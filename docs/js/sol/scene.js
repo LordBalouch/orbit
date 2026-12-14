@@ -49,6 +49,7 @@ export class SolScene {
     this.controls.maxDistance = 900;
     this.controls.rotateSpeed = 0.5;
     this.controls.zoomSpeed = 1.1;
+    this.controls.zoomToCursor = true;
 
     this._stars();
     this._sun();
@@ -318,19 +319,29 @@ export class SolScene {
     return { k: best, d2: bestD };
   }
 
-  // Move the camera to look at `target` (ecliptic) from `distance` AU, keeping the view direction.
-  flyTo(target, distance, ms = 1500) {
+  /* Move the camera to look at `target` (ecliptic) from `distance` AU. It turns towards the
+     target first and closes in on a logarithmic path, so a flight from 7 AU to a planet's
+     surface does not rush past everything in the last frame. */
+  flyTo(target, distance, ms = 1800) {
     const t = toThree(target);
-    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
-    if (dir.y < 0.25) dir.y = 0.25;
-    dir.normalize();
-    const to = t.clone().add(dir.multiplyScalar(distance));
+    const off = this.camera.position.clone().sub(this.controls.target);
+    const d0 = Math.max(off.length(), 1e-9);
+    const dir0 = off.clone().normalize(), dir1 = dir0.clone();
+    if (dir1.y < 0.25) dir1.y = 0.25;
+    dir1.normalize();
     if (this.still) {
-      this.camera.position.copy(to);
       this.controls.target.copy(t);
+      this.camera.position.copy(t.clone().add(dir1.multiplyScalar(distance)));
       return;
     }
-    this.fly = { from: this.camera.position.clone(), to, fromT: this.controls.target.clone(), toT: t, start: performance.now(), ms };
+    this.fly = { fromT: this.controls.target.clone(), toT: t, d0, d1: distance, dir0, dir1, start: performance.now(), ms };
+  }
+
+  /* What the camera turns around. Following a body: zoom goes towards it, no closer than
+     `minDistance` (just outside its surface). Free: zoom goes towards the cursor. */
+  setPivot({ minDistance = 1e-4, follow = false } = {}) {
+    this.controls.minDistance = minDistance;
+    this.controls.zoomToCursor = !follow;
   }
 
   // Keep the camera's target on a moving point (ecliptic), moving the camera along with it.
@@ -345,13 +356,87 @@ export class SolScene {
     this.camera.position.add(delta);
   }
 
+  /* The Sun and the planets as spheres at their true size. From afar they are far below a
+     pixel and the glowing markers stand in for them; up close they are real globes, lit from
+     the Sun. list: [{ r: radius in AU, color, sun?, pole?: ecliptic unit vector, ring?: [inner, outer] AU }] */
+  setBodies(list) {
+    const lit = (color, bands) => new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(color) }, uBands: { value: bands } },
+      vertexShader: `varying vec3 vN; varying vec3 vW; varying float vLat;
+        void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vLat = normal.y;
+          gl_Position = projectionMatrix * viewMatrix * w; }`,
+      // Lit from the Sun (the origin); gas giants get faint bands along their latitude. Kept
+      // below the bloom threshold so a globe reads as a surface, not a glare.
+      fragmentShader: `uniform vec3 uColor; uniform float uBands; varying vec3 vN; varying vec3 vW; varying float vLat;
+        void main(){ vec3 n = normalize(vN), l = normalize(-vW), v = normalize(cameraPosition - vW);
+          float day = max(dot(n, l), 0.), rim = pow(1. - max(dot(n, v), 0.), 3.);
+          float band = 1. - uBands * (.5 + .5 * sin(vLat * 23. + sin(vLat * 7.) * 2.));
+          vec3 c = uColor * band * .38;
+          gl_FragColor = vec4(c * (0.03 + day) + c * rim * 0.6 * smoothstep(-.2, .3, dot(n, l)), 1.); }`,
+    });
+    const sunMat = new THREE.ShaderMaterial({
+      vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.);
+        vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float mu = max(dot(normalize(vN), vV), 0.);
+        gl_FragColor = vec4(pow(vec3(1., .78, .42), vec3(2.2)) * (0.9 + 1.6 * pow(mu, .5)), 1.); }`,
+    });
+    this.bodies = list.map((b) => {
+      const g = new THREE.Group();
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.r, 64, 32), b.sun ? sunMat : lit(b.color, b.bands || 0));
+      sphere.rotation.x = -Math.PI / 2; // the sphere's poles on the group's z axis, like the ring's normal
+      g.add(sphere);
+      if (b.ring) {
+        const [r0, r1] = b.ring;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 192, 1), new THREE.ShaderMaterial({
+          transparent: true, side: THREE.DoubleSide, depthWrite: false,
+          uniforms: { uColor: { value: new THREE.Color(b.color) }, uR0: { value: r0 }, uR1: { value: r1 } },
+          vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+          // Brightness across the rings (inner C ring faint, B ring bright, the Cassini division dark, A ring medium).
+          fragmentShader: `uniform vec3 uColor; uniform float uR0; uniform float uR1; varying vec3 vL;
+            void main(){ float x = (length(vL.xy) - uR0) / (uR1 - uR0);
+              float a = x < .23 ? .18 : x < .62 ? .85 : x < .69 ? .06 : x < .96 ? .55 : .25;
+              a *= .85 + .15 * sin(x * 260.);
+              gl_FragColor = vec4(uColor * .22, a * .8); }`,
+        }));
+        g.add(ring);
+      }
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), toThree(b.pole || [0, 0, 1]).normalize());
+      g.userData.r = b.r;
+      this.scene.add(g);
+      return g;
+    });
+  }
+  setBody(k, p) {
+    const g = this.bodies?.[k];
+    if (!g) return;
+    g.visible = !!p;
+    if (p) toThree(p, g.position);
+  }
+  // Radius of body k on screen, in CSS pixels.
+  bodyPixels(k) {
+    const g = this.bodies?.[k];
+    if (!g || !g.visible) return 0;
+    const d = g.position.distanceTo(this.camera.position);
+    return d <= g.userData.r ? Infinity : (g.userData.r / Math.sqrt(d * d - g.userData.r ** 2)) * (this.height / 2) / Math.tan((this.camera.fov * Math.PI) / 360);
+  }
+
   frame(now) {
     if (this.fly) {
-      const k = Math.min(1, (now - this.fly.start) / this.fly.ms);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      this.camera.position.lerpVectors(this.fly.from, this.fly.to, e);
-      this.controls.target.lerpVectors(this.fly.fromT, this.fly.toT, e);
+      const f = this.fly, k = Math.min(1, (now - f.start) / f.ms);
+      const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const eT = ease(Math.min(1, k * 1.5)), eD = ease(k);
+      this.controls.target.lerpVectors(f.fromT, f.toT, eT);
+      const dir = f.dir0.clone().lerp(f.dir1, eT).normalize();
+      const d = Math.exp(Math.log(f.d0) + (Math.log(f.d1) - Math.log(f.d0)) * eD);
+      this.camera.position.copy(this.controls.target).add(dir.multiplyScalar(d));
       if (k >= 1) this.fly = null;
+    }
+    // Near plane follows the distance to what we look at, so a globe a few thousand km across
+    // can fill the screen without being clipped, and depth stays precise.
+    const near = Math.min(5e-4, Math.max(1e-8, this.camera.position.distanceTo(this.controls.target) * 0.01));
+    if (Math.abs(near - this.camera.near) > near * 0.1) {
+      this.camera.near = near;
+      this.camera.updateProjectionMatrix();
     }
     if (this.markerPos) this.markerPos.needsUpdate = true;
     this.controls.update();

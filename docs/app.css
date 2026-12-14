@@ -212,3 +212,4 @@ body.no-analysis .analysis { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.level-sol .reticle { animation-iteration-count: 2; }

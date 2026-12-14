@@ -138,8 +138,9 @@ Nivå 2, hentet samme dag:
 
 Nivå 2:
 
-- **Avstandene er ekte, størrelsene ikke.** Sola og planetene er lysende punkter. I ekte
-  størrelse ville de vært usynlige.
+- **Avstander og størrelser er ekte.** På avstand er sola og planetene mindre enn en piksel og
+  vises som lysende punkter. Klikk på en, så flyr kameraet dit og følger den, og du kan zoome
+  inn til en klode i riktig størrelse, opplyst fra sola. Fargene og stripene er forenklet.
 - **Utvalget:** asteroider med absolutt størrelse under 14 (omtrent 5–10 km og større),
   jordnære under 20 (omtrent 300 m og større), alle i Kuiperbeltet og alle kentaurer, og de
   nummererte kometene.

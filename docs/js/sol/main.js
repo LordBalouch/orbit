@@ -66,6 +66,25 @@ async function main() {
   });
   craft.forEach((c, k) => mColors.set(hex(CRAFT_COLOR), (NP + k) * 3));
   scene.setMarkers(mColors, mSizes);
+  // True-size globes: 0-7 the planets, 8 the Sun. Saturn's rings lie in its equator.
+  const AU_M = 1.495978707e11, SUN_R = 6.957e8 / AU_M;
+  const radiusAU = planets.map((p) => (p.radius || 6e6) / AU_M);
+  const eq2ecl = (ra, dec) => {
+    const e = (23.4392911 * Math.PI) / 180, a = (ra * Math.PI) / 180, d = (dec * Math.PI) / 180;
+    const x = Math.cos(d) * Math.cos(a), y = Math.cos(d) * Math.sin(a), z = Math.sin(d);
+    return [x, y * Math.cos(e) + z * Math.sin(e), -y * Math.sin(e) + z * Math.cos(e)];
+  };
+  // North poles (RA, Dec, J2000) from the IAU WGCCRE report 2015; the gas giants get faint bands.
+  const POLE = { Merkur: [281.01, 61.45], Venus: [272.76, 67.16], Jorda: [0, 90], Mars: [317.681, 52.887],
+    Jupiter: [268.057, 64.495], Saturn: [40.589, 83.537], Uranus: [257.311, -15.175], Neptun: [299.36, 43.46] };
+  const BANDS = { Jupiter: 0.35, Saturn: 0.18 };
+  scene.setBodies([
+    ...planets.map((p, k) => ({ r: radiusAU[k], color: PLANET_COLORS[p.navn], pole: eq2ecl(...POLE[p.navn]), bands: BANDS[p.navn] || 0,
+      ...(p.navn === "Saturn" ? { ring: [74500e3 / AU_M, 140220e3 / AU_M] } : {}) })),
+    { r: SUN_R, sun: true },
+  ]);
+  scene.setBody(NP, [0, 0, 0]);
+  const bodyR = (sel) => (sel?.kind === "planet" ? radiusAU[sel.k] : sel?.kind === "sun" ? SUN_R : 0);
   scene.setTrajectories(craft.map((c) => ({ ...c, p: c.p })), CRAFT_COLOR);
 
   // Planet orbits, from today's elements (they change by a fraction of a degree per century).
@@ -267,7 +286,9 @@ async function main() {
       // Right of the point, then below it, then to the left; hidden if all three overlap.
       const w = l.el.textContent.length * 6.6 + 6;
       const free = (b) => !placed.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
-      const box = [[9, -8], [9, 8], [-w - 9, -8]].map(([dx, dy]) => ({ x: s.x + dx, y: s.y + dy, w, h: 14 })).find(free);
+      // Up close a globe is bigger than the marker: the label moves out to its edge.
+      const r = l.sel.kind === "planet" ? Math.min(400, scene.bodyPixels(l.sel.k)) : l.sel.kind === "sun" ? Math.min(400, scene.bodyPixels(NP)) : 0;
+      const box = [[9 + r, -8], [9 + r * 0.7, 8 + r * 0.7], [-w - 9 - r, -8]].map(([dx, dy]) => ({ x: s.x + dx, y: s.y + dy, w, h: 14 })).find(free);
       if (!box) {
         l.el.hidden = true;
         continue;
@@ -314,15 +335,23 @@ async function main() {
     const jd = K.jdOf(simNow());
     const p = posOf(sel, jd);
     if (fly && p) {
-      const r = Math.hypot(...p);
-      const dist = sel.kind === "sun" ? 3 : sel.kind === "planet" ? Math.max(0.35, planets[sel.k].el[0] * 0.25) : Math.max(0.3, r * 0.18);
-      scene.flyTo(p, dist);
+      scene.flyTo(p, viewDistance(sel, p));
+      toggleFollow(true);
     }
+  }
+  // How close to come: a globe some 40 px across, or for points a view of their neighbourhood.
+  function viewDistance(sel, p) {
+    const r = bodyR(sel);
+    return r ? r * (sel.kind === "sun" ? 30 : 22) : Math.max(0.03, Math.hypot(...p) * 0.08);
   }
 
   function toggleFollow(on = !state.following) {
     state.following = on && !!state.sel;
     $$('[data-act="follow"]').forEach((b) => b.setAttribute("aria-pressed", String(state.following)));
+    // Following: the camera turns around the target and zooms towards it, down to just above
+    // its surface. Free: it zooms towards the cursor, so any part of the system can be reached.
+    const r = bodyR(state.sel);
+    scene.setPivot(state.following ? { minDistance: r ? r * 1.25 : 2e-4, follow: true } : {});
   }
 
   const wikiCache = new Map();
@@ -483,7 +512,10 @@ async function main() {
     release: () => select(null),
     flyhere: () => {
       const p = posOf(state.sel, K.jdOf(simNow()));
-      if (p) scene.flyTo(p, state.sel.kind === "planet" ? 0.25 : 0.3);
+      if (p) {
+        scene.flyTo(p, viewDistance(state.sel, p));
+        toggleFollow(true);
+      }
     },
   };
 
@@ -515,8 +547,8 @@ async function main() {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const r = canvas.getBoundingClientRect();
     const sel = pickAt(e.clientX - r.left, e.clientY - r.top, 9);
-    if (sel) select(sel, false);
-    else if (state.sel && !state.following) select(null);
+    if (sel && !same(sel, state.sel)) select(sel, true);
+    else if (!sel && state.sel && !state.following) select(null);
   });
   function hover() {
     if (!hoverXY) return;
@@ -639,7 +671,8 @@ async function main() {
       backToNow();
     } else if (e.key === "Escape") {
       if (!$("#about").hidden) $("#about").hidden = true;
-      else select(null);
+      else if (state.sel) select(null);
+      else scene.flyTo([0, 0, 0], MODE_VIEW[state.mode]);
     }
   });
   $("#open-search").addEventListener("click", openSearch);
@@ -678,20 +711,31 @@ async function main() {
     if (ms >= T_MAX && clock.warp > 0) setWarp(0);
     const jd = K.jdOf(ms);
     scene.setTime(jd - K.J2000);
-    planets.forEach((p, k) => scene.setMarker(k, planetAt(k, jd, tmp)));
+    planets.forEach((p, k) => {
+      planetAt(k, jd, tmp);
+      scene.setMarker(k, tmp);
+      scene.setBody(k, tmp);
+      // The glowing marker gives way to the globe once the globe is a few pixels across.
+      const px = scene.bodyPixels(k);
+      scene.markerSize.array[k] = mSizes[k] * Math.max(0, Math.min(1, 1 - (px - 2) / 6));
+    });
+    scene.markerSize.needsUpdate = true;
     craft.forEach((c, k) => scene.setMarker(NP + k, craftAt(k, jd, tmp)));
+    const selP = state.sel ? posOf(state.sel, jd, [0, 0, 0]) : null;
+    if (selP && state.following) scene.track(selP);
+    scene.frame(now);
+    // The reticle is placed after the camera has moved this frame, so it sits on the target
+    // instead of trailing it by a frame.
     if (state.sel) {
-      const p = posOf(state.sel, jd, [0, 0, 0]);
-      if (p && state.following) scene.track(p);
-      const s = p && scene.screen(p);
-      reticle.hidden = !s;
+      const s = selP && scene.screen(selP);
+      const big = state.sel.kind === "planet" ? scene.bodyPixels(state.sel.k) : state.sel.kind === "sun" ? scene.bodyPixels(NP) : 0;
+      reticle.hidden = !s || big > 10;
       if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
       if (now - lastLive > 250) {
         dossierLive(jd);
         lastLive = now;
       }
     }
-    scene.frame(now);
     drawLabels(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
