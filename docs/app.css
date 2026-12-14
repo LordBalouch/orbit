@@ -231,3 +231,13 @@ table.planets td { padding: 3px 4px; border-bottom: 1px solid rgba(148, 180, 220
 table.planets td i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .level-stjerner #c-hr { height: 200px; }
 .level-stjerner .label { background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
+
+/* level 2: near Earth */
+.side .tabs { display: flex; margin: 4px 0 10px; }
+.side .tabs button { flex: 1; font-size: 11.5px; padding: 6px 4px; }
+.side .risk { border: 1px solid rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.06); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.side .risk .kicker { color: #fb7185; }
+.side .risk p { margin: 6px 0; font-size: 12.5px; }
+.btn.small { font-size: 10.5px; padding: 2px 7px; }
+.level-sol .seg.big button { padding-left: 11px; padding-right: 11px; }
+.label.moon { color: #cbd5e1; }

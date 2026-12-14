@@ -65,6 +65,12 @@ jobs:
           python -m orbit.stjerner fetch navn eksoplaneter
           python -m orbit.stjerner planeter
 
+      # Level 2: NASA's risk list and close approaches change as new observations come in. If
+      # this fails, the lists in the repository are published.
+      - name: Nær jorda
+        continue-on-error: true
+        run: python -m orbit.sol naer
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

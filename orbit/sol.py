@@ -103,6 +103,44 @@ CRAFT = [
 # The article to use when the spacecraft's Wikidata item has none (Cassini's item is the orbiter
 # alone; the article is about the mission).
 CRAFT_WIKI = {"Cassini": "Cassini–Huygens"}
+# The large moons: JPL code, Norwegian name, the body they orbit, its Horizons centre, and the
+# Wikipedia titles (Norwegian, English).
+MOONS = [
+    (301, "Månen", "Jorda", 399, "Månen", "Moon"),
+    (401, "Phobos", "Mars", 499, "Phobos (måne)", "Phobos (moon)"),
+    (402, "Deimos", "Mars", 499, "Deimos (måne)", "Deimos (moon)"),
+    (501, "Io", "Jupiter", 599, "Io (måne)", "Io (moon)"),
+    (502, "Europa", "Jupiter", 599, "Europa (måne)", "Europa (moon)"),
+    (503, "Ganymedes", "Jupiter", 599, "Ganymedes (måne)", "Ganymede (moon)"),
+    (504, "Kallisto", "Jupiter", 599, "Kallisto (måne)", "Callisto (moon)"),
+    (601, "Mimas", "Saturn", 699, "Mimas (måne)", "Mimas (moon)"),
+    (602, "Enceladus", "Saturn", 699, "Enceladus (måne)", "Enceladus"),
+    (603, "Tethys", "Saturn", 699, "Tethys (måne)", "Tethys (moon)"),
+    (604, "Dione", "Saturn", 699, "Dione (måne)", "Dione (moon)"),
+    (605, "Rhea", "Saturn", 699, "Rhea (måne)", "Rhea (moon)"),
+    (606, "Titan", "Saturn", 699, "Titan (måne)", "Titan (moon)"),
+    (608, "Iapetus", "Saturn", 699, "Iapetus (måne)", "Iapetus (moon)"),
+    (705, "Miranda", "Uranus", 799, "Miranda (måne)", "Miranda (moon)"),
+    (701, "Ariel", "Uranus", 799, "Ariel (måne)", "Ariel (moon)"),
+    (702, "Umbriel", "Uranus", 799, "Umbriel", "Umbriel (moon)"),
+    (703, "Titania", "Uranus", 799, "Titania (måne)", "Titania (moon)"),
+    (704, "Oberon", "Uranus", 799, "Oberon (måne)", "Oberon (moon)"),
+    (801, "Triton", "Neptun", 899, "Triton (måne)", "Triton (moon)"),
+    (901, "Charon", "Pluto", 999, "Charon (måne)", "Charon (moon)"),
+]
+MOON_STEP = 73  # days between the sampled orbits: five a year
+
+SENTRY = "https://ssd-api.jpl.nasa.gov/sentry.api"
+CAD = "https://ssd-api.jpl.nasa.gov/cad.api"
+SBDB_ONE = "https://ssd-api.jpl.nasa.gov/sbdb.api"
+# The near-Earth lists: the highest impact risk (Sentry, by the cumulative Palermo scale), the
+# closest approaches in the next hundred years by objects of about 50 m or more (H up to 24),
+# and the next approaches within 0.05 AU (19 times the Moon's distance), whatever the size.
+NEAR_N = 20
+CAD_CLOSEST = {"dist-max": "0.02", "date-min": "now", "date-max": "+36525", "body": "Earth",
+               "sort": "dist", "h-max": "24", "fullname": "true"}  # fmt: skip
+CAD_NEXT = {"dist-max": "0.05", "date-min": "now", "date-max": "+730", "body": "Earth",
+            "sort": "date", "fullname": "true"}  # fmt: skip
 # Wikidata items for the Sun and the planets (checked against their labels when fetched).
 BODIES = {"Q525": "Sola", "Q308": "Merkur", "Q313": "Venus", "Q2": "Jorda", "Q111": "Mars",
           "Q319": "Jupiter", "Q193": "Saturn", "Q324": "Uranus", "Q332": "Neptun", "Q339": "Pluto"}  # fmt: skip
@@ -215,10 +253,55 @@ def fetch_wikidata() -> None:
     )
 
 
+def fetch_moons() -> None:
+    """Each moon's orbit round its planet (ecliptic J2000), five times a year from 1957 to 2050."""
+    for code, name, _, centre, *_ in MOONS:
+        query = {"format": "json", "COMMAND": f"'{code}'", "OBJ_DATA": "'NO'", "MAKE_EPHEM": "'YES'",
+                 "EPHEM_TYPE": "'ELEMENTS'", "CENTER": f"'500@{centre}'", "START_TIME": "'1957-01-01'",
+                 "STOP_TIME": "'2051-03-01'", "STEP_SIZE": f"'{MOON_STEP} d'", "OUT_UNITS": "'KM-D'",
+                 "CSV_FORMAT": "'YES'", "REF_PLANE": "'ECLIPTIC'"}  # fmt: skip
+        d = json.loads(get(f"{HORIZONS}?{urllib.parse.urlencode(query)}", timeout=300))
+        if "$$SOE" not in d.get("result", ""):
+            raise RuntimeError(f"Horizons, {name}: {(d.get('error') or d.get('result', ''))[:300]}")
+        _save(f"maane{code}.json", json.dumps(d).encode())
+        time.sleep(1)
+    _save("maaner-fysikk.html", get("https://ssd.jpl.nasa.gov/sats/phys_par/"))
+
+
+def fetch_near() -> None:
+    """The risk list, the close approaches, and the orbit of every object on the lists."""
+    sentry = get(SENTRY)
+    closest = get(f"{CAD}?{urllib.parse.urlencode(CAD_CLOSEST)}")
+    nxt = get(f"{CAD}?{urllib.parse.urlencode(CAD_NEXT)}")
+    lists = near_lists(json.loads(sentry), json.loads(closest), json.loads(nxt))
+    orbits = {}
+    for des in sorted({d for ds in lists.values() for d in ds}):
+        query = {"sstr": des, "phys-par": "1", "full-prec": "1"}
+        orbits[des] = json.loads(get(f"{SBDB_ONE}?{urllib.parse.urlencode(query)}"))
+        time.sleep(0.5)
+    _save("naer.json", json.dumps({"sentry": json.loads(sentry), "naermest": json.loads(closest),
+                                   "neste": json.loads(nxt), "baner": orbits}).encode())  # fmt: skip
+
+
+def near_lists(sentry: dict, closest: dict, nxt: dict) -> dict[str, list[str]]:
+    """The designations on each list, in order."""
+    risk = sorted(sentry["data"], key=lambda r: -float(r["ps_cum"]))
+
+    def first(rows):  # noqa: E306
+        out = []
+        for r in rows:
+            if r[0] not in out:
+                out.append(r[0])
+        return out[:NEAR_N]
+
+    return {"risiko": [r["des"] for r in risk[:NEAR_N]], "naermest": first(closest["data"]),
+            "neste": first(nxt["data"])}  # fmt: skip
+
+
 def fetch(steps: list[str]) -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     all_steps = {"planeter": fetch_planets, "smaa": fetch_small_bodies, "sonder": fetch_craft,
-                 "wikidata": fetch_wikidata}  # fmt: skip
+                 "wikidata": fetch_wikidata, "maaner": fetch_moons, "naer": fetch_near}  # fmt: skip
     for name in steps or all_steps:
         print(name, flush=True)
         all_steps[name]()
@@ -402,6 +485,145 @@ def craft_facts(raw: dict) -> dict[str, dict]:
     return out
 
 
+def html_rows(page: str) -> list[list[str]]:
+    """The cells of every table row in an HTML page, as text."""
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)
+        rows.append(
+            [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in cells]
+        )
+    return rows
+
+
+def horizons_elements(result: str) -> list[dict]:
+    """Osculating elements from a Horizons ELEMENTS table (CSV): JD, e, i, node, peri, M, n, a."""
+    body = result[result.index("$$SOE") + 5 : result.index("$$EOE")]
+    out = []
+    for line in body.strip().splitlines():
+        f = [x.strip() for x in line.split(",")]
+        out.append({"jd": float(f[0]), "e": float(f[2]), "i": float(f[4]), "om": float(f[5]),
+                    "w": float(f[6]), "n": float(f[8]), "ma": float(f[9]), "a": float(f[11])})  # fmt: skip
+    return out
+
+
+def unwrap_moon(rows: list[dict]) -> dict:
+    """Make the angles continuous between samples. The mean longitude goes round many times
+    between two samples (Phobos some 230 times in 73 days): the number of turns comes from the
+    mean motion, the rest from the two longitudes."""
+    lam, om, w = [], [], []
+    for k, r in enumerate(rows):
+        lr = (r["om"] + r["w"] + r["ma"]) % 360
+        if not k:
+            lam.append(lr), om.append(r["om"]), w.append(r["w"])
+            continue
+        prev = rows[k - 1]
+        dt = r["jd"] - prev["jd"]
+        expected = (prev["n"] + r["n"]) / 2 * dt
+        raw_d = (lr - lam[-1]) % 360
+        lam.append(lam[-1] + raw_d + 360 * round((expected - raw_d) / 360))
+        om.append(om[-1] + ((r["om"] - prev["om"] + 180) % 360 - 180))
+        w.append(w[-1] + ((r["w"] - prev["w"] + 180) % 360 - 180))
+    return {"t0": round(rows[0]["jd"] - J2000, 4), "dt": round(rows[1]["jd"] - rows[0]["jd"], 4),
+            "a": [round(r["a"], 1) for r in rows], "e": [round(r["e"], 6) for r in rows],
+            "i": [round(r["i"], 5) for r in rows], "om": [round(x, 5) for x in om],
+            "w": [round(x, 4) for x in w], "l": [round(x, 5) for x in lam]}  # fmt: skip
+
+
+def moons(raw: Path) -> list[dict]:
+    radius = {}
+    for r in html_rows((raw / "maaner-fysikk.html").read_text()):
+        if len(r) >= 5 and r[2].isdigit():
+            radius[int(r[2])] = float(r[4].split()[0].replace("±", "")) if r[4] else None
+    out = []
+    for code, name, parent, _, no, en in MOONS:
+        d = json.loads((raw / f"maane{code}.json").read_text())
+        out.append({"navn": name, "kode": code, "forelder": parent, "r": radius.get(code),
+                    "no": no, "en": en, **unwrap_moon(horizons_elements(d["result"]))})  # fmt: skip
+    return out
+
+
+def _diameter_from_h(h: float, albedo: float) -> float:
+    """Diameter in km from absolute magnitude and albedo (the usual relation)."""
+    return 1329 / math.sqrt(albedo) * 10 ** (-h / 5)
+
+
+def near_objects(raw: dict, hentet: str) -> dict:
+    """The near-Earth file: each object on the lists with its orbit, its risk entry and its
+    close approaches, and the three lists as indices into the objects."""
+    lists = near_lists(raw["sentry"], raw["naermest"], raw["neste"])
+    risk = {r["des"]: r for r in raw["sentry"]["data"]}
+    approaches: dict[str, list] = {}
+    for src in (raw["naermest"], raw["neste"]):
+        f = src["fields"]
+        for row in src["data"]:
+            r = dict(zip(f, row, strict=True))
+            a = {"jd": float(r["jd"]), "cd": r["cd"], "d": float(r["dist"]), "dmin": float(r["dist_min"]),
+                 "dmax": float(r["dist_max"]), "v": float(r["v_rel"])}  # fmt: skip
+            if all(abs(x["jd"] - a["jd"]) > 0.01 for x in approaches.setdefault(r["des"], [])):
+                approaches[r["des"]].append(a)
+    objects, index = [], {}
+    for des in sorted({d for ds in lists.values() for d in ds}):
+        sb = raw["baner"].get(des)
+        if not sb or "orbit" not in sb:
+            continue
+        el = {e["name"]: e["value"] for e in sb["orbit"]["elements"]}
+        e = float(el["e"])
+        if e >= 1:
+            continue
+        phys = {p["name"]: p["value"] for p in sb.get("phys_par", [])}
+        h = _f(phys.get("H")) or _f(risk.get(des, {}).get("h"))
+        diam = _f(phys.get("diameter")) or _f(risk.get(des, {}).get("diameter"))
+        rk = risk.get(des)
+        index[des] = len(objects)
+        objects.append({
+            "des": des, "navn": display_name(sb["object"]["fullname"]), "pha": bool(sb["object"].get("pha")),
+            "el": [float(el["a"]), e, float(el["i"]), float(el["om"]), float(el["w"]), float(el["ma"]),
+                   round(float(sb["orbit"]["epoch"]) - J2000, 4)],
+            "H": h, "d": diam,
+            # Without a measured size: the range for a dark (5 %) to a bright (25 %) surface.
+            "d_omr": None if diam or h is None else [round(_diameter_from_h(h, 0.25), 4), round(_diameter_from_h(h, 0.05), 4)],
+            "risiko": None if not rk else {
+                "ip": float(rk["ip"]), "ps": float(rk["ps_cum"]), "ts": int(rk["ts_max"] or 0), "aar": rk["range"],
+                "n": int(rk["n_imp"]), "v": _f(rk.get("v_inf")), "sist_sett": rk["last_obs"]},
+            "pass": sorted(approaches.get(des, []), key=lambda a: a["jd"]),
+        })  # fmt: skip
+
+    def pick(name, with_pass):  # noqa: E306
+        out = []
+        src = raw["naermest"] if name == "naermest" else raw["neste"]
+        for des in lists[name]:
+            if des not in index:
+                continue
+            item = {"k": index[des]}
+            if with_pass:  # the approach that put it on the list
+                row = next(r for r in src["data"] if r[0] == des)
+                jd = float(row[src["fields"].index("jd")])
+                item["p"] = next(
+                    j for j, a in enumerate(objects[index[des]]["pass"]) if abs(a["jd"] - jd) < 0.01
+                )
+            out.append(item)
+        return out
+
+    return {"hentet": hentet, "objekter": objects,
+            "lister": {"risiko": pick("risiko", False), "naermest": pick("naermest", True), "neste": pick("neste", True)},
+            "sentry_antall": len(raw["sentry"]["data"])}  # fmt: skip
+
+
+def build_near(raw: Path = RAW, out: Path = OUT) -> dict:
+    data = json.loads((raw / "naer.json").read_text())
+    hentet = datetime.fromtimestamp((raw / "naer.json").stat().st_mtime, UTC).strftime(
+        "%Y-%m-%dT%H:%M+00:00"
+    )
+    near = near_objects(data, hentet)
+    if len(near["objekter"]) < 20:
+        raise RuntimeError(f"Bare {len(near['objekter'])} objekter nær jorda. Beholder de gamle.")
+    (out / "naer.json").write_text(json.dumps(near, ensure_ascii=False, separators=(",", ":")))
+    print(f"  naer.json: {len(near['objekter'])} objekter, "
+          + ", ".join(f"{k} {len(v)}" for k, v in near["lister"].items()))  # fmt: skip
+    return near
+
+
 def build(raw: Path = RAW, out: Path = OUT) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     elements = planet_elements((raw / "approx.html").read_text())
@@ -447,7 +669,8 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
         "pluto": facts.get("Pluto", {}),
         "dverger": DWARFS,
     }  # fmt: skip
-    files = {"meta.json": meta, "planeter.json": planets, "smaa.json": small, "sonder.json": craft}
+    files = {"meta.json": meta, "planeter.json": planets, "smaa.json": small, "sonder.json": craft,
+             "maaner.json": moons(raw)}  # fmt: skip
     for name, data in files.items():
         (out / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     sizes = {name: (out / name).stat().st_size for name in files}
@@ -460,9 +683,19 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
 
 def main(argv: list[str] | None = None) -> None:
     args = sys.argv[1:] if argv is None else argv
-    if not args or args[0] not in ("fetch", "build"):
-        raise SystemExit("bruk: python -m orbit.sol fetch [planeter smaa sonder wikidata] | build")
-    fetch(args[1:]) if args[0] == "fetch" else build()
+    if not args or args[0] not in ("fetch", "build", "naer"):
+        raise SystemExit(
+            "bruk: python -m orbit.sol fetch [planeter smaa sonder wikidata maaner naer] | build | naer"
+        )
+    if args[0] == "fetch":
+        fetch(args[1:])
+    elif args[0] == "naer":  # the near-Earth lists alone, as the twice-daily job does
+        RAW.mkdir(parents=True, exist_ok=True)
+        fetch_near()
+        build_near()
+    else:
+        build()
+        build_near()
 
 
 if __name__ == "__main__":

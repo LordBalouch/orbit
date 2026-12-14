@@ -77,3 +77,33 @@ export function craftPosition(c, jd, out = [0, 0, 0]) {
   for (let k = 0; k < 3; k++) out[k] = c.p[lo * 3 + k] + (c.p[hi * 3 + k] - c.p[lo * 3 + k]) * f;
   return out;
 }
+
+/* A moon relative to its planet (ecliptic J2000, AU) at Julian day jd. Its orbit is sampled from
+   JPL Horizons five times a year (osculating elements, angles made continuous); in between the
+   elements are interpolated, the mean longitude linearly, so the moon goes round at the rate
+   between the two samples. */
+const KM_AU = 1 / 149597870.7;
+export function moonPosition(m, jd, out = [0, 0, 0]) {
+  if (m.kode === 301) return lunarPosition(jd, out);
+  const x = (jd - J2000 - m.t0) / m.dt;
+  const k = Math.max(0, Math.min(m.l.length - 2, Math.floor(x))), f = x - k;
+  const at = (v) => v[k] + (v[k + 1] - v[k]) * f;
+  const om = at(m.om), w = at(m.w);
+  return position(at(m.a) * KM_AU, at(m.e), at(m.i), om, w, at(m.l) - om - w, out);
+}
+
+/* Our Moon is pulled so hard by the Sun that five samples a year are not enough. Here it comes
+   from the low-precision series of the Astronomical Almanac (good to about 0.3 degrees), as
+   seen from the centre of the Earth, turned from the equinox of date back to J2000. */
+export function lunarPosition(jd, out = [0, 0, 0]) {
+  const T = (jd - J2000) / 36525, s = (a, b) => Math.sin((a + b * T) * DEG), c = (a, b) => Math.cos((a + b * T) * DEG);
+  const lon = 218.32 + 481267.881 * T + 6.29 * s(135.0, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22)
+    + 0.21 * s(269.9, 954397.74) - 0.19 * s(357.5, 35999.05) - 0.11 * s(186.5, 966404.03) - 1.3972 * T;
+  const lat = 5.13 * s(93.3, 483202.02) + 0.28 * s(228.2, 960400.89) - 0.28 * s(318.3, 6003.15) - 0.17 * s(217.6, -407332.21);
+  const par = 0.9508 + 0.0518 * c(135.0, 477198.87) + 0.0095 * c(259.3, -413335.36) + 0.0078 * c(235.7, 890534.22) + 0.0028 * c(269.9, 954397.74);
+  const r = (6378.14 / Math.sin(par * DEG)) * KM_AU;
+  out[0] = r * Math.cos(lat * DEG) * Math.cos(lon * DEG);
+  out[1] = r * Math.cos(lat * DEG) * Math.sin(lon * DEG);
+  out[2] = r * Math.sin(lat * DEG);
+  return out;
+}

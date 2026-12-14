@@ -190,3 +190,107 @@ def test_spacecraft_between_samples_match_horizons():
     )
     for (key, want), p in zip(CRAFT.items(), got, strict=True):
         assert math.dist(p, want) < 5e-4, (key, p, want)
+
+
+# ---------- the moons and the objects near Earth ----------
+
+# Planet-centred ecliptic J2000 vectors in km, from the Horizons API (fetched 2026-12-14):
+# J2000, 14 December 2026 and 2047. Phobos, Io and Ganymede, Titan and Iapetus, Miranda and
+# Titania, Triton, Charon, and our Moon (which the page computes from its own series).
+MOON_REF = {
+    (301, 2451545.0): (-291608.4, -274979.7, 36271.2),
+    (301, 2461388.5): (286817.5, -283405.5, -4054.7),
+    (301, 2469000.5): (-361602.9, 44998.0, -30696.7),
+    (401, 2461388.5): (1373.9, -9254.3, -1142.9),
+    (401, 2469000.5): (-7199.3, -5010.3, 3422.4),
+    (501, 2451545.0): (399714.2, 129266.7, 10663.3),
+    (501, 2469000.5): (-74507.2, -416505.8, -15972.8),
+    (503, 2461388.5): (-1016652.8, 343634.3, -1755.2),
+    (606, 2461388.5): (-387475.1, -1017065.4, 562947.4),
+    (608, 2469000.5): (-2350610.3, -2577010.6, 1049603.3),
+    (705, 2461388.5): (-110933.0, 24620.8, -62867.8),
+    (703, 2469000.5): (-130057.3, -29493.0, -414556.7),
+    (801, 2461388.5): (-244573.4, 52038.0, 251608.4),
+    (901, 2469000.5): (3849.1, -6979.5, -17902.4),
+}
+
+
+def test_moons_on_the_page_match_horizons():
+    moons = {m["kode"]: m for m in json.loads((SOL / "maaner.json").read_text())}
+    cases = [[moons[code], jd] for (code, jd) in MOON_REF]
+    got = run_js(
+        f"console.log(JSON.stringify({json.dumps(cases)}.map(([m, jd]) => K.moonPosition(m, jd).map((x) => x * 149597870.7))))"
+    )
+    for (key, want), p in zip(MOON_REF.items(), got, strict=True):
+        # Within 0.3 % of the distance from the planet: a pixel when the orbit fills the screen.
+        assert math.dist(p, want) < 3e-3 * math.hypot(*want), (key, p, want)
+
+
+def test_moon_angles_are_made_continuous():
+    from orbit.sol import unwrap_moon
+
+    rows = [
+        {"jd": 2451545.0 + 73 * k, "e": 0.01, "i": 1.0, "om": (350 + 20 * k) % 360,
+         "w": (10 - 30 * k) % 360, "ma": (100 + 73 * 3.7 * k) % 360, "n": 3.7, "a": 1000.0}
+        for k in range(4)
+    ]  # fmt: skip
+    m = unwrap_moon(rows)
+    assert m["om"] == [350, 370, 390, 410] and m["w"] == [10, -20, -50, -80]
+    # The mean longitude advances by the mean motion times the step: 270.1 degrees per step,
+    # with the node and periapsis changes, not modulo 360.
+    steps = [b - a for a, b in zip(m["l"], m["l"][1:], strict=False)]
+    assert steps == pytest.approx([73 * 3.7 - 10] * 3)
+
+
+def test_near_earth_lists_link_objects_risks_and_approaches():
+    from orbit.sol import near_objects
+
+    fields = [
+        "des",
+        "orbit_id",
+        "jd",
+        "cd",
+        "dist",
+        "dist_min",
+        "dist_max",
+        "v_rel",
+        "v_inf",
+        "t_sigma_f",
+        "h",
+        "fullname",
+    ]
+    apophis = [
+        "99942",
+        "220",
+        "2462240.4",
+        "2029-Apr-13 21:46",
+        "0.000254",
+        "0.000254",
+        "0.000254",
+        "7.42",
+        "5.84",
+        "<00:01",
+        "19.09",
+        " 99942 Apophis (2004 MN4)",
+    ]
+    orbit = lambda des, name: {  # noqa: E731
+        "object": {"fullname": name, "pha": True},
+        "orbit": {"epoch": "2461200.5", "elements": [{"name": k, "value": v} for k, v in
+                  [("a", "0.92"), ("e", "0.19"), ("i", "3.3"), ("om", "204"), ("w", "126"), ("ma", "142")]]},
+        "phys_par": [{"name": "H", "value": "19.09"}, {"name": "diameter", "value": "0.34"}],
+    }  # fmt: skip
+    raw = {
+        "sentry": {"data": [{"des": "2011 TO", "ps_cum": "-6.15", "ip": "2.952e-06", "ts_max": "0", "range": "2064-2064",
+                             "n_imp": 1, "v_inf": "8.55", "last_obs": "2013-01-12", "h": "26.32", "diameter": "0.018"}]},
+        "naermest": {"fields": fields, "data": [apophis]},
+        "neste": {"fields": fields, "data": []},
+        "baner": {"99942": orbit("99942", "99942 Apophis (2004 MN4)"), "2011 TO": orbit("2011 TO", "(2011 TO)")},
+    }  # fmt: skip
+    near = near_objects(raw, "2026-12-14T15:30+00:00")
+    names = [o["navn"] for o in near["objekter"]]
+    assert names == ["2011 TO", "99942 Apophis"]
+    risk = near["objekter"][0]["risiko"]
+    assert risk["ip"] == 2.952e-06 and risk["ts"] == 0 and risk["n"] == 1
+    assert near["lister"]["naermest"] == [{"k": 1, "p": 0}]
+    assert near["objekter"][1]["pass"][0]["cd"] == "2029-Apr-13 21:46"
+    assert near["objekter"][1]["el"][6] == 9655.5

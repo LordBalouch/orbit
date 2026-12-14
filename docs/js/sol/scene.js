@@ -417,6 +417,34 @@ export class SolScene {
     g.visible = !!p;
     if (p) toThree(p, g.position);
   }
+  // How many CSS pixels a length r (AU) at point p (ecliptic) spans on screen.
+  pixels(p, r) {
+    const d = toThree(p, this._pv || (this._pv = new THREE.Vector3())).distanceTo(this.camera.position);
+    return (r / Math.max(d, 1e-12)) * (this.height / 2) / Math.tan((this.camera.fov * Math.PI) / 360);
+  }
+
+  /* Lines drawn relative to a moving point (the moons' orbits round their planets): the shape is
+     kept small and the line is moved to the planet each frame, so it stays precise up close. */
+  setLocalLines(n, color) {
+    this.localLines = Array.from({ length: n }, () => {
+      const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.4 }));
+      l.frustumCulled = false;
+      l.visible = false;
+      this.scene.add(l);
+      return l;
+    });
+  }
+  setLocalLine(k, pts) {
+    const l = this.localLines[k];
+    l.geometry.dispose();
+    l.geometry = this._geo(pts);
+  }
+  placeLocalLine(k, p, visible) {
+    const l = this.localLines[k];
+    l.visible = !!(visible && p);
+    if (p) toThree(p, l.position);
+  }
+
   // Radius of body k on screen, in CSS pixels.
   bodyPixels(k) {
     const g = this.bodies?.[k];

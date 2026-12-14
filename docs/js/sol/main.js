@@ -25,7 +25,13 @@ const LIGHT_S_PER_AU = 499.004784;
 // The data is valid from the first satellite to 2050 (the planet table ends there).
 const T_MIN = K.msOf(2436115.5), T_MAX = K.msOf(2469807.5);
 const WARPS = [0, 1, 86400, 864000, 8640000];
-const MODE_VIEW = { smaa: 7.5, planeter: 62, sonder: 230 };
+const MODE_VIEW = { smaa: 7.5, planeter: 62, sonder: 230, naer: 3.2 };
+// Near Earth: the three lists and their colours (same order as the side panel's tabs).
+const NEAR_LISTS = [["risiko", "Størst risiko", "#fb7185"], ["naermest", "Kommer nærmest", "#f59e0b"], ["neste", "De neste", "#22d3ee"]];
+const MOON_COLORS = { Månen: "#c8c3bc", Io: "#e8d27a", Europa: "#e3d6bd", Titan: "#d9a441", Triton: "#cfd8dc", Charon: "#b9aa9a" };
+const LD_AU = 384400 / 149597870.7; // the Moon's mean distance, in AU
+const TORINO = ["0: ingen fare som er verdt å nevne", "1: normalt, et treff er svært usannsynlig", "2: verdt å følge med på, et treff er svært usannsynlig",
+  "3: verdt å følge med på", "4: verdt å følge med på", "5: truende", "6: truende", "7: truende", "8: sikkert treff", "9: sikkert treff", "10: sikkert treff"];
 
 const dateNo = (ms, opts = { day: "numeric", month: "long", year: "numeric" }) => new Date(ms).toLocaleDateString("nb-NO", { ...opts, timeZone: "UTC" });
 const isoDate = (s) => (s ? dateNo(Date.parse(s + "T00:00:00Z")) : "–");
@@ -41,7 +47,8 @@ async function load(name) {
 
 async function main() {
   if (STILL) document.body.classList.add("still");
-  const [meta, planets, S, craft] = await Promise.all(["meta", "planeter", "smaa", "sonder"].map(load));
+  const [meta, planets, S, craft, moons, near] = await Promise.all(["meta", "planeter", "smaa", "sonder", "maaner", "naer"].map(load));
+  const NM = moons.length, NO = near.objekter.length;
   const n = S.navn.length;
   const D = { ...S, n };
   // Read the link before anything rewrites the address.
@@ -63,12 +70,19 @@ async function main() {
   // precision, which up close is off by a fraction of the view; the selected one is drawn from
   // JavaScript instead, exactly where the reticle is, and its own point is hidden.
   const SEL_SLOT = NP + NC;
-  const mColors = new Float32Array((NP + NC + 1) * 3), mSizes = new Float32Array(NP + NC + 1);
+  // Then the moons (shown only when their planet is close), then the objects near Earth.
+  const MOON0 = SEL_SLOT + 1, NEAR0 = MOON0 + NM, NMARK = NEAR0 + NO;
+  const mColors = new Float32Array(NMARK * 3), mSizes = new Float32Array(NMARK);
   planets.forEach((p, k) => {
     mColors.set(hex(PLANET_COLORS[p.navn]), k * 3);
     mSizes[k] = PLANET_SIZE[p.navn];
   });
   craft.forEach((c, k) => mColors.set(hex(CRAFT_COLOR), (NP + k) * 3));
+  moons.forEach((m, j) => mColors.set(hex(MOON_COLORS[m.navn] || "#bdb6ab"), (MOON0 + j) * 3));
+  // Each object near Earth in the colour of the first list it is on.
+  const nearList = new Array(NO).fill(-1);
+  NEAR_LISTS.forEach(([key], li) => near.lister[key].forEach(({ k }) => nearList[k] < 0 && (nearList[k] = li)));
+  for (let k = 0; k < NO; k++) mColors.set(hex(NEAR_LISTS[Math.max(0, nearList[k])][2]), (NEAR0 + k) * 3);
   scene.setMarkers(mColors, mSizes);
   // True-size globes: 0-7 the planets, 8 the Sun. Saturn's rings lie in its equator.
   const AU_M = 1.495978707e11, SUN_R = 6.957e8 / AU_M;
@@ -86,9 +100,17 @@ async function main() {
     ...planets.map((p, k) => ({ r: radiusAU[k], color: PLANET_COLORS[p.navn], pole: eq2ecl(...POLE[p.navn]), bands: BANDS[p.navn] || 0,
       ...(p.navn === "Saturn" ? { ring: [74500e3 / AU_M, 140220e3 / AU_M] } : {}) })),
     { r: SUN_R, sun: true },
+    // The moons, then Pluto (a small body in the data, but a globe like the others up close).
+    ...moons.map((m) => ({ r: (m.r || 100) * 1000 / AU_M, color: MOON_COLORS[m.navn] || "#bdb6ab" })),
+    { r: 1188.3e3 / AU_M, color: "#d6b89a" },
   ]);
   scene.setBody(NP, [0, 0, 0]);
-  const bodyR = (sel) => (sel?.kind === "planet" ? radiusAU[sel.k] : sel?.kind === "sun" ? SUN_R : 0);
+  const MOON_B = NP + 1, PLUTO_B = MOON_B + NM, PLUTO_R = 1188.3e3 / AU_M;
+  const plutoK = S.navn.indexOf("134340 Pluto");
+  const bodyR = (sel) => (sel?.kind === "planet" ? radiusAU[sel.k] : sel?.kind === "sun" ? SUN_R : sel?.kind === "moon" ? (moons[sel.k].r || 100) * 1000 / AU_M
+    : sel?.kind === "small" && sel.k === plutoK ? PLUTO_R : 0);
+  const bodyOf = (sel) => (sel?.kind === "planet" ? sel.k : sel?.kind === "sun" ? NP : sel?.kind === "moon" ? MOON_B + sel.k : sel?.kind === "small" && sel.k === plutoK ? PLUTO_B : -1);
+  scene.setLocalLines(NM, 0x8aa4c0);
   scene.setTrajectories(craft.map((c) => ({ ...c, p: c.p })), CRAFT_COLOR);
 
   // Planet orbits, from today's elements (they change by a fraction of a degree per century).
@@ -119,15 +141,49 @@ async function main() {
 
   // ---------- positions ----------
   const tmp = [0, 0, 0];
-  const planetAt = (k, jd, out = [0, 0, 0]) => K.planetPosition(planets[k].el, jd, out);
+  // The planet table gives the Earth-Moon barycentre; the Earth itself is 1/82.3 of the way to
+  // the Moon from it, on the other side.
+  const geo = [0, 0, 0];
+  function planetAt(k, jd, out = [0, 0, 0]) {
+    K.planetPosition(planets[k].el, jd, out);
+    if (k === earthK) {
+      K.lunarPosition(jd, geo);
+      for (let c = 0; c < 3; c++) out[c] -= geo[c] / 82.30057;
+    }
+    return out;
+  }
   const craftAt = (k, jd, out = [0, 0, 0]) => K.craftPosition(craft[k], jd, out);
   const smallAt = (i, jd, out = [0, 0, 0]) => K.smallBodyPosition(S.a[i], S.e[i], S.i[i], S.om[i], S.w[i], S.ma[i], S.ep[i], jd, out);
   const earthK = planets.findIndex((p) => p.navn === "Jorda");
+  const parentK = moons.map((m) => planets.findIndex((p) => p.navn === m.forelder));
+  const rel = [0, 0, 0];
+  function moonAt(j, jd, out = [0, 0, 0]) {
+    if (parentK[j] >= 0) planetAt(parentK[j], jd, out);
+    else smallAt(plutoK, jd, out);
+    K.moonPosition(moons[j], jd, rel);
+    out[0] += rel[0]; out[1] += rel[1]; out[2] += rel[2];
+    return out;
+  }
+  const nearAt = (k, jd, out = [0, 0, 0]) => {
+    const e = near.objekter[k].el;
+    return K.smallBodyPosition(e[0], e[1], e[2], e[3], e[4], e[5], e[6], jd, out);
+  };
+  // A moon's path round its planet over one revolution, centred on jd (it changes slowly).
+  const moonPeriod = moons.map((m) => (m.kode === 301 ? 27.32166 : (360 * m.dt) / (m.l[1] - m.l[0])));
+  const moonPathAt = new Float64Array(NM).fill(-1e9);
+  function moonPath(j, jd) {
+    const P = moonPeriod[j], pts = new Float32Array(97 * 3), q = [0, 0, 0];
+    for (let s = 0; s <= 96; s++) pts.set(K.moonPosition(moons[j], jd + (P * (s - 48)) / 96, q), s * 3);
+    scene.setLocalLine(j, pts);
+    moonPathAt[j] = jd;
+  }
   function posOf(sel, jd, out = [0, 0, 0]) {
     if (!sel) return null;
     if (sel.kind === "sun") return ((out[0] = out[1] = out[2] = 0), out);
     if (sel.kind === "planet") return planetAt(sel.k, jd, out);
     if (sel.kind === "craft") return craftAt(sel.k, jd, out);
+    if (sel.kind === "moon") return moonAt(sel.k, jd, out);
+    if (sel.kind === "near") return nearAt(sel.k, jd, out);
     return smallAt(sel.k, jd, out);
   }
   // All small bodies on the CPU, for pointing and clicking: refreshed at most a few times a second.
@@ -183,7 +239,8 @@ async function main() {
     cacheAt = -1;
     scene.setSmallVisible(vis);
     const total = state.mode === "smaa" ? `<b>${nf.format(shown)}</b> av ${nf.format(n)} småplaneter`
-      : state.mode === "planeter" ? `<b>8</b> planeter og <b>5</b> dvergplaneter` : `<b>${NC}</b> romsonder`;
+      : state.mode === "planeter" ? `<b>8</b> planeter, <b>${NM}</b> måner og <b>5</b> dvergplaneter`
+      : state.mode === "naer" ? `<b>${NO}</b> objekter nær jorda` : `<b>${NC}</b> romsonder`;
     $("#shown").innerHTML = total;
     legend();
     chips();
@@ -202,6 +259,8 @@ async function main() {
       box.innerHTML = series.map((s, k) => `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${s.color}"></i>${esc(s.name)}<span>${nf.format(meta.per_gruppe[k])}</span></button>`).join("");
     } else if (state.mode === "planeter") {
       box.innerHTML = planets.map((p, k) => `<button type="button" class="lg" data-pick="planet:${k}"><i style="background:${PLANET_COLORS[p.navn]}"></i>${esc(p.navn)}<span>${nf1.format(p.el[0])} AU</span></button>`).join("");
+    } else if (state.mode === "naer") {
+      box.innerHTML = NEAR_LISTS.map(([key, name, color]) => `<div class="lg"><i style="background:${color}"></i>${name}<span>${near.lister[key].length}</span></div>`).join("");
     } else {
       box.innerHTML = `<div class="lg"><i style="background:${CRAFT_COLOR}"></i>Fløyet bane<span>sterk</span></div><div class="lg"><i style="background:${CRAFT_COLOR};opacity:.35"></i>JPLs prognose<span>svak</span></div>`;
     }
@@ -246,7 +305,8 @@ async function main() {
     window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
-    scene.setSmallDim(mode === "smaa" ? 1 : 0.32);
+    scene.setSmallDim(mode === "smaa" ? 1 : mode === "naer" ? 0.16 : 0.32);
+    for (let k = 0; k < NO; k++) mSizes[NEAR0 + k] = mode === "naer" ? 6 : 0;
     craft.forEach((c, k) => scene.setTrajectoryStyle(k, { dim: mode === "sonder" ? 1 : 0 }));
     for (let k = 0; k < NC; k++) mSizes[NP + k] = mode === "sonder" ? 7 : 4;
     scene.setMarkerSizes(mSizes);
@@ -260,7 +320,10 @@ async function main() {
   });
 
   // ---------- names and labels ----------
-  const nameOf = (sel) => sel.kind === "sun" ? "Sola" : sel.kind === "planet" ? planets[sel.k].navn : sel.kind === "craft" ? craft[sel.k].navn : D.navn[sel.k];
+  const nameOf = (sel) => sel.kind === "sun" ? "Sola" : sel.kind === "planet" ? planets[sel.k].navn : sel.kind === "craft" ? craft[sel.k].navn
+    : sel.kind === "moon" ? moons[sel.k].navn : sel.kind === "near" ? near.objekter[sel.k].navn : D.navn[sel.k];
+  // A moon shows (marker, label, orbit) when its orbit is big enough on screen to tell it apart.
+  const moonShown = new Uint8Array(NM);
   const dwarfs = [];
   for (let i = 0; i < n; i++) if (D.dverg[i]) dwarfs.push(i);
   const labelBox = $("#labels");
@@ -269,6 +332,8 @@ async function main() {
     ...planets.map((p, k) => ({ sel: { kind: "planet", k }, cls: "planet", show: () => true })),
     ...dwarfs.map((i) => ({ sel: { kind: "small", k: i }, cls: "dwarf", show: () => state.mode !== "sonder" })),
     ...craft.map((c, k) => ({ sel: { kind: "craft", k }, cls: "craft", show: () => state.mode === "sonder" })),
+    ...moons.map((m, j) => ({ sel: { kind: "moon", k: j }, cls: "moon", show: () => moonShown[j] === 1 })),
+    ...near.lister.risiko.slice(0, 8).map(({ k }) => ({ sel: { kind: "near", k }, cls: "craft", show: () => state.mode === "naer" })),
   ];
   for (const l of labels) {
     l.el = document.createElement("span");
@@ -292,7 +357,7 @@ async function main() {
       const w = l.el.textContent.length * 6.6 + 6;
       const free = (b) => !placed.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
       // Up close a globe is bigger than the marker: the label moves out to its edge.
-      const r = l.sel.kind === "planet" ? Math.min(400, scene.bodyPixels(l.sel.k)) : l.sel.kind === "sun" ? Math.min(400, scene.bodyPixels(NP)) : 0;
+      const bi = bodyOf(l.sel), r = bi >= 0 ? Math.min(400, scene.bodyPixels(bi)) : 0;
       const box = [[9 + r, -8], [9 + r * 0.7, 8 + r * 0.7], [-w - 9 - r, -8]].map(([dx, dy]) => ({ x: s.x + dx, y: s.y + dy, w, h: 14 })).find(free);
       if (!box) {
         l.el.hidden = true;
@@ -307,10 +372,17 @@ async function main() {
   // ---------- locking a target ----------
   const panel = $("#side");
   const same = (a, b) => a && b && a.kind === b.kind && a.k === b.k;
-  const keyOf = (sel) => (sel.kind === "small" ? String(D.spk[sel.k]) : sel.kind === "craft" ? String(craft[sel.k].id) : nameOf(sel));
+  const keyOf = (sel) => (sel.kind === "small" ? String(D.spk[sel.k]) : sel.kind === "craft" ? String(craft[sel.k].id)
+    : sel.kind === "near" ? `naer:${near.objekter[sel.k].des}` : nameOf(sel));
   function fromKey(key) {
     if (!key) return null;
     if (key === "Sola") return { kind: "sun" };
+    if (key.startsWith("naer:")) {
+      const k = near.objekter.findIndex((o) => o.des === key.slice(5));
+      return k >= 0 ? { kind: "near", k } : null;
+    }
+    const m = moons.findIndex((x) => x.navn.toLowerCase() === key.toLowerCase());
+    if (m >= 0) return { kind: "moon", k: m };
     const p = planets.findIndex((x) => x.navn.toLowerCase() === key.toLowerCase());
     if (p >= 0) return { kind: "planet", k: p };
     const c = craft.findIndex((x) => String(x.id) === key);
@@ -333,9 +405,10 @@ async function main() {
     if (sel?.kind === "small") mColors.set(hex(GROUP_COLORS[D.gruppe[sel.k]]), SEL_SLOT * 3);
     scene.setMarkerColors(mColors);
     scene.setMarkerSizes(mSizes);
-    if (sel?.kind === "small") {
-      const i = sel.k, pts = new Float32Array(361 * 3), q = [0, 0, 0];
-      for (let k = 0; k <= 360; k++) pts.set(K.position(D.a[i], D.e[i], D.i[i], D.om[i], D.w[i], k, q), k * 3);
+    if (sel?.kind === "small" || sel?.kind === "near") {
+      const el = sel.kind === "near" ? near.objekter[sel.k].el : [D.a[sel.k], D.e[sel.k], D.i[sel.k], D.om[sel.k], D.w[sel.k]];
+      const pts = new Float32Array(361 * 3), q = [0, 0, 0];
+      for (let k = 0; k <= 360; k++) pts.set(K.position(el[0], el[1], el[2], el[3], el[4], k, q), k * 3);
       scene.setSelectedOrbit(pts);
     } else {
       scene.setSelectedOrbit(null);
@@ -352,7 +425,8 @@ async function main() {
   // How close to come: a globe some 40 px across, or for points a view of their neighbourhood.
   function viewDistance(sel, p) {
     const r = bodyR(sel);
-    return r ? r * (sel.kind === "sun" ? 30 : 22) : Math.max(0.03, Math.hypot(...p) * 0.08);
+    if (sel.kind === "near") return 0.06;
+    return r ? r * (sel.kind === "sun" ? 30 : sel.kind === "moon" ? 40 : 22) : Math.max(0.03, Math.hypot(...p) * 0.08);
   }
 
   function toggleFollow(on = !state.following) {
@@ -437,6 +511,40 @@ async function main() {
         ])}
         <div id="wiki" class="wiki"></div>`;
       story(sel, [["no", c.no], ["en", c.en, "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+    } else if (sel.kind === "moon") {
+      const m = moons[sel.k];
+      panel.innerHTML = `<div class="kicker">Mål låst · Måne · rundt ${esc(m.forelder)}</div><h2>${esc(m.navn)}</h2>
+        ${liveBox(["Fra " + (m.forelder === "Jorda" ? "jorda" : m.forelder), "Fra jorda", "Fart rundt"])}${buttons}
+        ${facts([
+          ["Omløpstid", moonPeriod[sel.k] < 2 ? `${nf1.format(moonPeriod[sel.k] * 24)} timer` : `${nf2.format(moonPeriod[sel.k])} dager`],
+          ["Avstand", `omtrent ${nf.format(Math.round(m.a[0] / 100) * 100)} km`],
+          m.r ? ["Radius", `${nf.format(Math.round(m.r))} km`] : null,
+          ["Banedata", m.kode === 301 ? "Astronomical Almanac (månens bane)" : "JPL Horizons, fem ganger i året"],
+        ])}
+        <div id="wiki" class="wiki"></div>`;
+      story(sel, [["no", m.no], ["en", m.en, "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+    } else if (sel.kind === "near") {
+      const o = near.objekter[sel.k], r = o.risiko;
+      const size = o.d ? (o.d < 1 ? `${nf.format(Math.round(o.d * 1000))} m` : `${nf1.format(o.d)} km`) + ` <span class="muted">(målt eller anslått av NASA)</span>`
+        : o.d_omr ? `omtrent ${nf.format(Math.round(o.d_omr[0] * 1000))}–${nf.format(Math.round(o.d_omr[1] * 1000))} m <span class="muted">(fra lysstyrken: lys eller mørk overflate)</span>` : "ukjent";
+      const odds = r ? `1 av ${nf.format(Math.round(1 / r.ip))}` : null;
+      const passes = o.pass.map((a, j) => `<tr title="${nf1.format(a.v)} km/s i forhold til jorda"><td>${esc(dateNo(K.msOf(a.jd), { day: "numeric", month: "short", year: "numeric" }))}</td><td>${nf1.format(a.d / LD_AU)} × månen</td><td>${nf.format(Math.round(a.d * 149597870.7))} km</td>
+        <td>${K.msOf(a.jd) < T_MAX && K.msOf(a.jd) > T_MIN ? `<button type="button" class="btn small" data-act="passage" data-j="${j}">Se den</button>` : ""}</td></tr>`).join("");
+      panel.innerHTML = `<div class="kicker">Mål låst · Nær jorda${o.pha ? " · potensielt farlig" : ""}</div><h2>${esc(o.navn)}</h2>
+        ${liveBox(["Fra jorda", "Fra sola", "Fart"])}${buttons}
+        ${r ? `<div class="risk"><div class="kicker">Sjansen for treff, ifølge NASA</div>
+          <p><b>${odds}</b> til sammen, fordelt på ${nf.format(r.n)} mulige treff ${esc(r.aar)}.</p>
+          ${facts([["Torino-skalaen", esc(TORINO[r.ts] || r.ts), true], ["Palermo-skalaen", `${nf2.format(r.ps)} <span class="muted">(under −2: ingen grunn til bekymring; 0: like stor fare som bakgrunnen av ukjente objekter)</span>`, true],
+            r.v ? ["Fart ved treff", `${nf1.format(r.v)} km/s`] : null, ["Sist sett", esc(r.sist_sett)]])}
+          <p class="note">Tallene kommer fra NASAs overvåking (Sentry). De bygger på observasjonene så langt, og nesten alltid faller sjansen til null når banen blir bedre kjent.</p></div>` : ""}
+        ${o.pass.length ? `<div class="kicker" style="margin-top:12px">Nærpasseringer</div><table class="planets"><tbody>${passes}</tbody></table>
+          <p class="note">Avstander og datoer er NASAs (CAD). Siden tegner banen enklere, uten jordas dragning, så selve passeringen i bildet er omtrentlig.</p>` : ""}
+        ${facts([["Størrelse", size, true], o.H != null ? ["Absolutt størrelse", nf1.format(o.H)] : null,
+          ["Avstand fra sola", `${nf2.format(o.el[0] * (1 - o.el[1]))}–${nf2.format(o.el[0] * (1 + o.el[1]))} AU`], ["Omløpstid", years(K.periodYears(o.el[0]))]])}
+        <div id="wiki" class="wiki"></div>`;
+      const named = /^\d+ [A-Za-z]/.test(o.navn);
+      story(sel, named ? [["no", o.navn], ["no", o.navn.replace(/^\d+ /, "")], ["en", o.navn.replace(" ", "_"), "fra engelsk Wikipedia"]] : [],
+        named ? "Ingen artikkel om denne." : "Den har ikke noe navn ennå, bare en betegnelse, og ingen artikkel.");
     } else {
       const i = sel.k, a = D.a[i], e = D.e[i];
       const kind = meta.klasser[D.klasse[i]] || D.klasse[i];
@@ -480,6 +588,16 @@ async function main() {
     else if (sel.kind === "planet" && sel.k === earthK) cells.push(["Fra sola", `${nf3.format(fromSun)} AU`], ["Fart", `${nf1.format(speed)} km/s`], ["Lyset fra sola", signal(fromSun * LIGHT_S_PER_AU)]);
     else if (sel.kind === "planet") cells.push(["Fra sola", `${nf2.format(fromSun)} AU`], ["Fra jorda", `${nf2.format(fromEarth)} AU`], ["Signal fra jorda", signal(fromEarth * LIGHT_S_PER_AU)]);
     else if (sel.kind === "craft") cells.push(["Fra sola", `${nf2.format(fromSun)} AU`], ["Fart", speed != null ? `${nf1.format(speed)} km/s` : "–"], ["Signal fra jorda", signal(fromEarth * LIGHT_S_PER_AU)]);
+    else if (sel.kind === "moon") {
+      const pp = moonAt(sel.k, jd, [0, 0, 0]);
+      const par = [0, 0, 0];
+      if (parentK[sel.k] >= 0) planetAt(parentK[sel.k], jd, par); else smallAt(plutoK, jd, par);
+      const fromParent = Math.hypot(pp[0] - par[0], pp[1] - par[1], pp[2] - par[2]) * AU_KM;
+      const a2 = K.moonPosition(moons[sel.k], jd - 0.01), b2 = K.moonPosition(moons[sel.k], jd + 0.01);
+      const vrel = (Math.hypot(b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]) * AU_KM) / 1728;
+      cells.push([moons[sel.k].forelder === "Jorda" ? "Fra jorda" : `Fra ${moons[sel.k].forelder}`, `${nf.format(Math.round(fromParent))} km`],
+        ["Fra jorda", moons[sel.k].forelder === "Jorda" ? `${nf1.format(fromParent / 299792.458)} lyssekunder` : `${nf2.format(fromEarth)} AU`], ["Fart rundt", `${nf2.format(vrel)} km/s`]);
+    } else if (sel.kind === "near") cells.push(["Fra jorda", fromEarth < 0.05 ? `${nf1.format(fromEarth / LD_AU)} × månen` : `${nf2.format(fromEarth)} AU`], ["Fra sola", `${nf2.format(fromSun)} AU`], ["Fart", `${nf1.format(speed)} km/s`]);
     else cells.push(["Fra sola", `${nf2.format(fromSun)} AU`], ["Fra jorda", `${nf2.format(fromEarth)} AU`], ["Fart", `${nf1.format(speed)} km/s`]);
     live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
   }
@@ -506,21 +624,49 @@ async function main() {
           const where = p ? `${nf1.format(Math.hypot(...p))} AU fra sola` : jd < K.J2000 + c.t0 ? "ikke skutt opp ennå" : `JPL-banen slutter ${new Date(K.msOf(K.J2000 + c.t1)).getUTCFullYear()}`;
           return `<li><button type="button" data-pick="craft:${k}"><span>${esc(c.nb || c.navn)}</span><small>${new Date(K.msOf(K.J2000 + c.t0)).getUTCFullYear()} · ${where}</small></button></li>`;
         }).join("")}</ul>`;
+    } else if (state.mode === "naer") {
+      panel.hidden = false;
+      const tab = state.nearTab || "risiko";
+      const row = ({ k, p: pj }) => {
+        const o = near.objekter[k], r = o.risiko, a = pj != null ? o.pass[pj] : null;
+        const sub = tab === "risiko" ? `1 av ${nf.format(Math.round(1 / r.ip))} · ${esc(r.aar)}` : `${esc(a.cd.slice(0, 11))} · ${nf1.format(a.d / LD_AU)} × månens avstand`;
+        return `<li><button type="button" data-pick="near:${k}"><span>${esc(o.navn)}</span><small>${sub}</small></button></li>`;
+      };
+      const intro = { risiko: "NASAs liste over kjente objekter som ikke kan utelukkes å treffe jorda de neste hundre årene. Sjansene er små, og de fleste forsvinner fra lista med flere observasjoner.",
+        naermest: "De nærmeste passeringene de neste hundre årene, av objekter på omtrent 50 meter eller mer.",
+        neste: "De neste passeringene innenfor 19 ganger månens avstand, uansett størrelse. Mange er bare noen meter og ble funnet nylig." }[tab];
+      panel.innerHTML = `<div class="kicker">Nær jorda · NASA JPL</div><h2>Asteroider og kometer som kommer nær</h2>
+        <div class="seg tabs" role="tablist">${NEAR_LISTS.map(([key, name]) => `<button type="button" data-tab="${key}" aria-pressed="${key === tab}">${name}</button>`).join("")}</div>
+        <p class="muted">${intro}</p>
+        <ul class="list">${near.lister[tab].map(row).join("")}</ul>
+        <p class="note">Oppdatert ${dateNo(Date.parse(near.hentet))}. Klikk for å fly dit og følge den.</p>`;
     } else {
       panel.hidden = true;
     }
   }
   setInterval(() => (state.mode !== "smaa" && !state.sel ? side() : null), 2000);
   panel.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tab]");
+    if (tab) {
+      state.nearTab = tab.dataset.tab;
+      return side();
+    }
     const pick = e.target.closest("[data-pick]");
     if (pick) {
       const [kind, k] = pick.dataset.pick.split(":");
       select({ kind, k: Number(k) }, true);
     }
     const act = e.target.closest("[data-act]");
-    if (act) actions[act.dataset.act]?.();
+    if (act) actions[act.dataset.act]?.(act);
   });
   const actions = {
+    // Jump to three days before a close approach and play it at a day per second.
+    passage: (b) => {
+      const a = near.objekter[state.sel.k].pass[Number(b.dataset.j)];
+      setTime(K.msOf(a.jd - 3));
+      setWarp(86400);
+      toggleFollow(true);
+    },
     follow: () => toggleFollow(),
     release: () => select(null),
     flyhere: () => {
@@ -545,7 +691,16 @@ async function main() {
     }
     // Bright things first: the Sun, planets and spacecraft, then the small bodies.
     const big = [{ kind: "sun" }, ...planets.map((p, k) => ({ kind: "planet", k })),
-      ...craft.map((c, k) => ({ kind: "craft", k })).filter(() => state.mode === "sonder")];
+      ...craft.map((c, k) => ({ kind: "craft", k })).filter(() => state.mode === "sonder"),
+      ...moons.map((m, k) => ({ kind: "moon", k })).filter((s) => moonShown[s.k]),
+      ...near.objekter.map((o, k) => ({ kind: "near", k })).filter(() => state.mode === "naer")];
+    // Up close a moon is a globe too.
+    for (let j = 0; j < NM; j++) {
+      const px = scene.bodyPixels(MOON_B + j);
+      if (px < 4) continue;
+      const c = moonAt(j, jd, [0, 0, 0]), sc = scene.screen(c);
+      if (sc && Math.hypot(sc.x - x, sc.y - y) <= px + 4) return { kind: "moon", k: j };
+    }
     const b = scene.nearest(x, y, big.length, (k, out) => !!posOf(big[k], jd, out), radius + 4);
     if (b.k >= 0) return big[b.k];
     const pos = smallCache(jd);
@@ -581,18 +736,21 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    const what = sel.kind === "sun" ? "Stjerne" : sel.kind === "planet" ? "Planet" : sel.kind === "craft" ? `Romsonde, skutt opp ${new Date(K.msOf(K.J2000 + craft[sel.k].t0)).getUTCFullYear()}` : `${D.dverg[sel.k] ? "Dvergplanet" : meta.grupper[D.gruppe[sel.k]]} · ${nf2.format(D.a[sel.k])} AU${D.d[sel.k] != null ? ` · ${nf1.format(D.d[sel.k])} km` : ""}`;
+    const what = sel.kind === "sun" ? "Stjerne" : sel.kind === "planet" ? "Planet" : sel.kind === "moon" ? `Måne rundt ${moons[sel.k].forelder}`
+      : sel.kind === "near" ? (near.objekter[sel.k].risiko ? `På NASAs risikoliste · 1 av ${nf.format(Math.round(1 / near.objekter[sel.k].risiko.ip))}` : "Kommer nær jorda") : sel.kind === "craft" ? `Romsonde, skutt opp ${new Date(K.msOf(K.J2000 + craft[sel.k].t0)).getUTCFullYear()}` : `${D.dverg[sel.k] ? "Dvergplanet" : meta.grupper[D.gruppe[sel.k]]} · ${nf2.format(D.a[sel.k])} AU${D.d[sel.k] != null ? ` · ${nf1.format(D.d[sel.k])} km` : ""}`;
     tip.innerHTML = `<b>${esc(nameOf(sel))}</b><span>${esc(what)}</span>`;
   }
 
   // ---------- search ----------
   const search = $("#search"), input = $("#search input"), results = $("#search ul");
-  const everything = [{ kind: "sun" }, ...planets.map((p, k) => ({ kind: "planet", k })), ...craft.map((c, k) => ({ kind: "craft", k }))];
+  const everything = [{ kind: "sun" }, ...planets.map((p, k) => ({ kind: "planet", k })), ...moons.map((m, k) => ({ kind: "moon", k })),
+    ...craft.map((c, k) => ({ kind: "craft", k })), ...near.objekter.map((o, k) => ({ kind: "near", k }))];
   const bigLabels = everything.map((s) => `${nameOf(s)} ${s.kind === "craft" ? craft[s.k].nb || "" : ""}`.toLowerCase());
   const smallLabels = D.navn.map((s) => s.toLowerCase());
   const number = D.nr.map((d) => (/^\d+[PI]?(-[A-Z]+)?$/.test(d) ? parseInt(d, 10) : Infinity));
   let hits = [], cursor = 0;
-  const describe = (s) => s.kind === "sun" ? "Stjerne" : s.kind === "planet" ? "Planet" : s.kind === "craft" ? `Romsonde · ${craft[s.k].cospar}` : `${D.dverg[s.k] ? "Dvergplanet" : meta.grupper[D.gruppe[s.k]]} · ${nf2.format(D.a[s.k])} AU`;
+  const describe = (s) => s.kind === "sun" ? "Stjerne" : s.kind === "planet" ? "Planet" : s.kind === "moon" ? `Måne rundt ${moons[s.k].forelder}`
+    : s.kind === "near" ? "Nær jorda" : s.kind === "craft" ? `Romsonde · ${craft[s.k].cospar}` : `${D.dverg[s.k] ? "Dvergplanet" : meta.grupper[D.gruppe[s.k]]} · ${nf2.format(D.a[s.k])} AU`;
   function openSearch() {
     search.hidden = false;
     input.value = "";
@@ -641,6 +799,7 @@ async function main() {
   function goTo(sel) {
     closeSearch();
     if (sel.kind === "craft" && state.mode !== "sonder") setMode("sonder", false);
+    if (sel.kind === "near" && state.mode !== "naer") setMode("naer", false);
     if (sel.kind === "small" && !vis[sel.k]) {
       for (const k of ["a", "box", "group", "d"]) {
         state[k] = null;
@@ -739,6 +898,22 @@ async function main() {
       const px = scene.bodyPixels(k);
       scene.markerSize.array[k] = mSizes[k] * Math.max(0, Math.min(1, 1 - (px - 2) / 6));
     });
+    // Moons: globe, marker and orbit, once their planet is close enough to tell them apart.
+    for (let j = 0; j < NM; j++) {
+      const pk = parentK[j];
+      if (pk >= 0) planetAt(pk, jd, tmp); else smallAt(plutoK, jd, tmp);
+      const orbitPx = scene.pixels(tmp, moons[j].a[0] / AU_KM);
+      moonShown[j] = orbitPx > 14 ? 1 : 0;
+      if (moonShown[j] && Math.abs(jd - moonPathAt[j]) > moonPeriod[j] / 6) moonPath(j, jd);
+      scene.placeLocalLine(j, tmp, moonShown[j]);
+      moonAt(j, jd, tmp);
+      scene.setBody(MOON_B + j, tmp);
+      scene.setMarker(MOON0 + j, tmp);
+      const px = scene.bodyPixels(MOON_B + j);
+      scene.markerSize.array[MOON0 + j] = moonShown[j] ? 6 * Math.max(0, Math.min(1, 1 - (px - 2) / 6)) : 0;
+    }
+    if (plutoK >= 0) scene.setBody(PLUTO_B, smallAt(plutoK, jd, tmp));
+    if (state.mode === "naer") for (let k = 0; k < NO; k++) scene.setMarker(NEAR0 + k, nearAt(k, jd, tmp));
     scene.markerSize.needsUpdate = true;
     craft.forEach((c, k) => scene.setMarker(NP + k, craftAt(k, jd, tmp)));
     scene.setMarker(SEL_SLOT, state.sel?.kind === "small" ? posOf(state.sel, jd, tmp) : null);
@@ -749,7 +924,7 @@ async function main() {
     // instead of trailing it by a frame.
     if (state.sel) {
       const s = selP && scene.screen(selP);
-      const big = state.sel.kind === "planet" ? scene.bodyPixels(state.sel.k) : state.sel.kind === "sun" ? scene.bodyPixels(NP) : 0;
+      const b = bodyOf(state.sel), big = b >= 0 ? scene.bodyPixels(b) : 0;
       reticle.hidden = !s || big > 10;
       if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
       if (now - lastLive > 250) {
@@ -773,7 +948,7 @@ async function main() {
   requestAnimationFrame(frame);
 
   // Links: #modus=planeter|sonder, #velg=Jupiter | -31 (spacecraft) | 20000001 (SPK-ID).
-  if (["planeter", "sonder"].includes(params.get("modus"))) setMode(params.get("modus"), !params.get("velg"));
+  if (["planeter", "sonder", "naer"].includes(params.get("modus"))) setMode(params.get("modus"), !params.get("velg"));
   else if (!STILL) scene.flyTo([0, 0, 0], MODE_VIEW.smaa, 2400);
   const want = fromKey(params.get("velg"));
   if (want) goTo(want);

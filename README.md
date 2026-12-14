@@ -45,12 +45,21 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Dra i en graf for å filtrere, som på nivå 1.
 - **Planetene** regnes ut fra JPLs tabell for 1800–2050. Lås en planet for avstand fra sola og
   jorda, hvor lenge et signal bruker, masse, radius og Wikipedia-teksten.
+- **Månene:** 21 store måner som kloder i ekte størrelse med banene sine, fra Månen og
+  Phobos til de galileiske, Titan, Uranus-månene, Triton og Charon. Fly til en planet, så
+  dukker de opp. Banene er fra JPL Horizons, og testene sjekker dem mot Horizons.
+- **Nær jorda:** NASAs lister over asteroider og kometer som kommer nær. *Størst risiko* er
+  NASAs risikoliste (Sentry) med sjansen for treff og Torino-skalaen. *Kommer nærmest* er de
+  nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
+  Klikk for å fly dit og følge objektet, og «Se den» spoler til passeringen. Listene hentes på
+  nytt to ganger i døgnet.
 - **Romsondene** følger banene JPL har for dem: Voyager, Pioneer, New Horizons, Parker, Juno,
   Cassini og ti til. Banen så langt er sterk, resten svak.
 - **Tidslinjen** går fra 1957 til 2050. Dra den til 5. mars 1979 og se Voyager 1 passere
   Jupiter. Fartsknappene går opp til 100 dager i sekundet.
 - **Søk** finner planeter, sonder og alle småplanetene (Ceres, Apophis, 1P/Halley, …).
-- **Lenker:** `sol.html#velg=-31` (Voyager 1), `#velg=Jupiter`, `#modus=sonder`.
+- **Lenker:** `sol.html#velg=-31` (Voyager 1), `#velg=Jupiter`, `#velg=Titan`, `#modus=naer`,
+  `#velg=naer:99942` (Apophis).
 
 ![Voyager 1 låst, 172 AU fra sola, signalet bruker 24 timer](docs/img/sol-voyager.jpg)
 
@@ -95,8 +104,9 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Nivå 1 og eksoplanetene på nivå 3 får nye data to ganger i døgnet. Nivå 2 og stjernene endrer
-seg sakte og bygges for hånd (`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
+Nivå 1, listene over objekter nær jorda på nivå 2 og eksoplanetene på nivå 3 får nye data to
+ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
+(`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
 siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
 
@@ -184,6 +194,11 @@ Nivå 2:
 - **Romsondene etter i dag** er JPLs prognoser.
 - **Oppskytingsdatoer:** Wikidata oppgir 1973 for Pioneer 10, mens JPLs bane begynner 3. mars
   1972, som er riktig. Der de to ikke stemmer, viser siden JPLs dato og sier fra.
+- **Nær jorda:** sjansene og avstandene er NASAs egne tall. Siden tegner banene enklere, uten
+  jordas dragning, så selve passeringen i bildet er omtrentlig. Apophis kommer i bildet nærmest
+  29 000 km fra jordas sentrum, omtrent tre timer etter NASAs tidspunkt. NASA regner 38 000 km.
+- **Månene** stemmer med Horizons innen noen tideler av en prosent. Jordas måne regnes fra
+  Astronomical Almanacs formel og stemmer innen omtrent 0,2 %.
 - **Den gule prikklinja** nær Jupiter-banen er ekte: over 50 biter av kometen
   73P/Schwassmann–Wachmann, som brakk opp i 1995 og 2006.
 
@@ -209,7 +224,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
-| Romsondebaner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
+| Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
+| Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
 | Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |

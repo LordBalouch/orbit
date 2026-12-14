@@ -42,6 +42,7 @@
     <button type="button" data-mode="smaa" aria-pressed="true">Småplaneter</button>
     <button type="button" data-mode="planeter" aria-pressed="false">Planeter</button>
     <button type="button" data-mode="sonder" aria-pressed="false">Romsonder</button>
+    <button type="button" data-mode="naer" aria-pressed="false">Nær jorda</button>
   </div>
   <div class="shown">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
@@ -79,7 +80,7 @@
     <button type="button" class="close" data-close aria-label="Lukk">×</button>
     <div class="kicker">Om dataene</div>
     <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
-    <p>Sola, de åtte planetene, <b id="about-count"></b> småplaneter av <b id="about-known"></b> kjente, og banene til 16 romsonder. Alle posisjoner regnes ut i nettleseren. Småplanetene beveger seg på skjermkortet, som løser Keplers ligning for hver av dem flere ganger i sekundet.</p>
+    <p>Sola, de åtte planetene og 21 store måner, <b id="about-count"></b> småplaneter av <b id="about-known"></b> kjente, og banene til 16 romsonder. Alle posisjoner regnes ut i nettleseren. Småplanetene beveger seg på skjermkortet, som løser Keplers ligning for hver av dem flere ganger i sekundet.</p>
     <h3>Utvalget av småplaneter</h3>
     <ul>
       <li>Asteroider med absolutt størrelse under 14, omtrent 5–10 km og større.</li>
@@ -92,6 +93,8 @@
       <li><b>Planetene:</b> JPL, «Approximate Positions of the Planets», tabell 1 (gyldig 1800–2050).</li>
       <li><b>Småplanetene:</b> JPL Small-Body Database (baner, størrelse og lysstyrke).</li>
       <li><b>Romsondene:</b> JPL Horizons (de virkelige banene, fra oppskyting til så langt JPL har data).</li>
+      <li><b>Månene:</b> JPL Horizons, fem ganger i året fra 1957 til 2050. Jordas måne fra Astronomical Almanacs formel for månebanen. Radiene fra JPL.</li>
+      <li><b>Nær jorda:</b> NASA JPL Sentry (risikolista) og Close Approach Data (nærpasseringene), med banene fra Small-Body Database. Hentes på nytt to ganger i døgnet.</li>
       <li><b>Masse, radius, oppskyting og operatør:</b> Wikidata (CC0). Teksten hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
     </ul>
     <h3>Verdt å vite</h3>
@@ -101,6 +104,7 @@
       <li><b>Etter i dag</b> er sondebanene JPLs prognoser, og planene kan endre seg.</li>
       <li><b>Oppskytingsdatoer:</b> der Wikidata og starten på JPLs bane ikke stemmer (i dag gjelder det Pioneer 10), viser siden JPLs dato og sier fra.</li>
       <li><b>Den gule prikklinja</b> nær Jupiter-banen er ekte: over 50 biter av kometen 73P/Schwassmann–Wachmann, som brakk opp i 1995 og 2006 og nå følger samme bane.</li>
+      <li><b>Nær jorda:</b> sjansene og avstandene er NASAs egne tall. Banene tegnes enklere, uten jordas dragning, så selve passeringen i bildet er omtrentlig.</li>
       <li><b>Bakgrunnsstjernene</b> er pynt. Et ekte stjernekart er nivå 3.</li>
     </ul>
   </div>
