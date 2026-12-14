@@ -65,6 +65,7 @@
 <footer class="hud hud-bl">
   <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> lås mål · <kbd>F</kbd> følg · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid</span>
   <span class="muted">Banedata <span id="data-date"></span> · <button type="button" id="open-about" class="link">Om dataene</button></span>
+  <span id="data-old" class="data-old" role="status" hidden></span>
 </footer>
 
 <div id="search" class="overlay" hidden>
@@ -89,7 +90,7 @@
     </ul>
     <h3>Verdt å vite</h3>
     <ul>
-      <li><b>Nøyaktighet:</b> posisjonene stemmer typisk innen noen kilometer når banedataene er ferske, og blir dårligere jo eldre de er. Spoler du langt fram i tid, blir de mindre presise.</li>
+      <li><b>Nøyaktighet:</b> banedataene hentes på nytt to ganger i døgnet. Posisjonene stemmer typisk innen noen kilometer når dataene er ferske, og blir dårligere jo eldre de er. Spoler du langt fram i tid, blir de mindre presise.</li>
       <li><b>Hva som mangler:</b> hemmelige satellitter er ikke med i den offentlige katalogen, og biter mindre enn omtrent 10 cm spores ikke.</li>
       <li><b>Grafen over tid:</b> den bygger på hele katalogen, også objekter som har falt ned igjen. Kloden kan bare vise det som er i bane nå.</li>
       <li><b>Fargene:</b> gruppene er satt ut fra navnet i katalogen (for eksempel STARLINK eller NAVSTAR), ikke for hånd per satellitt.</li>

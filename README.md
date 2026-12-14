@@ -40,11 +40,27 @@ make data
 make serve
 ```
 
-Åpne så http://127.0.0.1:8770. `make data` laster ned kildene og bygger filene siden leser. Dataene i `docs/data/` er allerede med i repoet, så `make serve` alene
-holder for å se siden.
+Åpne så http://127.0.0.1:8770. `make data` laster ned kildene og bygger filene siden leser.
+Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
+siden ble lagd, og den publiserte siden har nyere data (se under).
 
 CelesTrak gir ikke ut de samme dataene igjen før det er gått to timer. Spør du for ofte, blir du
 stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
+
+## Ferske data
+
+Den publiserte siden får nye banedata to ganger i døgnet. Jobben `Ferske data`
+(`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
+siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
+
+- **Hvis noe feiler**, publiseres siden med dataene den allerede har, og jobben blir rød, så
+  GitHub sender e-post.
+- **Hvis de nye dataene ser ufullstendige ut**, brukes de ikke. `orbit/check.py` krever minst
+  ni tideler av objektene som er ute nå.
+- **Hvis dataene blir mer enn tre dager gamle**, sier siden selv fra nederst til venstre.
+
+Jobben kjører også ved push til `main`, så kodeendringer publiseres. Kommer en push innen to
+timer etter forrige henting, sier CelesTrak nei, og siden publiseres med dataene som er ute.
 
 ## Slik virker det
 
@@ -69,8 +85,8 @@ Hentet 14. desember 2026:
 
 ## Verdt å vite
 
-- **Nøyaktighet:** posisjonene stemmer typisk innen noen kilometer når banedataene er ferske, og
-  blir dårligere jo eldre de er og jo lenger du spoler.
+- **Nøyaktighet:** posisjonene stemmer typisk innen noen kilometer når banedataene er ferske
+  (de hentes to ganger i døgnet), og blir dårligere jo eldre de er og jo lenger du spoler.
 - **Hva som mangler:** hemmelige satellitter er ikke i den offentlige katalogen, og biter under
   omtrent 10 cm spores ikke.
 - **Rusket:** noen biter som fortsatt regnes som i bane, har ingen ferske banedata. De er talt
