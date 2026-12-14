@@ -54,6 +54,26 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Voyager 1 låst, 172 AU fra sola, signalet bruker 24 timer](docs/img/sol-voyager.jpg)
 
+## Nivå 3: stjernene
+
+![262 001 stjerner innenfor 326 lysår, med HR-diagrammet](docs/img/stjerner-nabolaget.jpg)
+
+- **Alle stjernene innenfor 326 lysår** (100 parsec), 262 001 stykker, målt av romteleskopet
+  Gaia. Hver prikk er en ekte stjerne, i sin egen farge, og så lys som den ville sett ut fra
+  der kameraet er.
+- **Spol tiden hundre tusen år** fram eller tilbake og se stjernene bevege seg. Farten er Gaias
+  målte bevegelse, og skjermkortet flytter alle stjernene hvert bilde.
+- **HR-diagrammet** viser hovedserien, kjempene og de hvite dvergene. Dra over de hvite
+  dvergene, så ser du hvor de 22 000 er i rommet.
+- **Eksoplanetene:** alle 6 477 kjente planeter rundt 4 868 andre stjerner. Spill av funnene
+  fra 1989 til i dag, og se Kepler-feltet fylles opp. Grafene viser varme Jupitere,
+  radiusdalen rundt 1,8 jordradier og hvordan funnene fordeler seg på metodene.
+- **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
+  planetene.
+- **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`.
+
+![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](docs/img/stjerner-trappist.jpg)
+
 ## Kjøre den selv
 
 Krever Python 3.13 eller nyere.
@@ -64,9 +84,9 @@ make data
 make serve
 ```
 
-Åpne så http://127.0.0.1:8770 (nivå 1) eller http://127.0.0.1:8770/sol.html (nivå 2).
-`make data` laster ned kildene til nivå 1 og bygger filene siden leser, `make sol` gjør det samme
-for nivå 2.
+Åpne så http://127.0.0.1:8770 (nivå 1), http://127.0.0.1:8770/sol.html (nivå 2) eller
+http://127.0.0.1:8770/stjerner.html (nivå 3). `make data` laster ned kildene til nivå 1 og
+bygger filene siden leser. `make sol` og `make stjerner` gjør det samme for nivå 2 og 3.
 Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
 siden ble lagd, og den publiserte siden har nyere data (se under).
 
@@ -75,8 +95,8 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Nivå 1 får nye banedata to ganger i døgnet. Nivå 2 endrer seg sakte og bygges for hånd
-(`make sol`) innimellom. Jobben `Ferske data`
+Nivå 1 og eksoplanetene på nivå 3 får nye data to ganger i døgnet. Nivå 2 og stjernene endrer
+seg sakte og bygges for hånd (`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
 siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
 
@@ -105,6 +125,12 @@ tynnes ut slik at rette linjer mellom punktene aldri avviker mer enn 30 000 km f
 Voyager 1 går fra 26 416 punkter til 434. Regnestykkene i `docs/js/sol/kepler.js` testes mot
 posisjoner fra JPL Horizons (`tests/test_sol.py`).
 
+Nivå 3: **`orbit/stjerner.py`** henter stjernene fra Gaia-arkivet med en ADQL-spørring og
+sjekker at svaret har like mange rader som spørringen gir (arkivet stopper ellers ved 50 000).
+Posisjoner og farter regnes om til galaktiske koordinater og lagres binært, 23 byte per
+stjerne. Eksoplanetene bygges på nytt to ganger i døgnet og kobles til stjernene med Gaia-
+eller Hipparcos-nummer.
+
 ## Tallene
 
 Hentet 14. desember 2026:
@@ -121,6 +147,14 @@ Nivå 2, hentet samme dag:
 - 39 700 småplaneter av 1 603 751 kjente: 19 994 i hovedbeltet, 8 484 i Kuiperbeltet, 4 812
   jordnære, 4 511 Jupiter-trojanere, 1 145 kentaurer, 610 kometer og 144 andre.
 - 20 447 av dem har målt diameter. Størrelsesgrafen viser bare dem.
+
+Nivå 3:
+
+- 262 001 stjerner innenfor 100 parsec: 256 326 fra Gaia og 5 675 fra Hipparcos. 119 navngitte
+  stjerner lenger ut er med i 3D, men ikke i grafene. 402 stjerner har offisielt navn.
+- 186 498 røde dverger (M og kaldere), 27 263 K, 13 604 G, 9 345 F, 1 445 A og 121 B,
+  1 205 kjemper og 22 520 hvite dverger. Typene er anslått fra farge og lysstyrke.
+- 6 477 eksoplaneter i 4 868 systemer, 1 078 av dem rundt en stjerne i stjernekartet.
 
 ## Verdt å vite
 
@@ -153,6 +187,15 @@ Nivå 2:
 - **Den gule prikklinja** nær Jupiter-banen er ekte: over 50 biter av kometen
   73P/Schwassmann–Wachmann, som brakk opp i 1995 og 2006.
 
+Nivå 3:
+
+- **Bevegelsen** er en rett linje. Uten målt fart mot eller fra oss beveger stjernen seg bare
+  på tvers av synslinja.
+- **Hipparcos-stjernene** har omregnet farge og lysstyrke og er ikke med i HR-diagrammet. Tette
+  dobbeltstjerner kan ha unøyaktige avstander: Alfa Centauri A og B får 4,32 og 4,09 lysår,
+  mens de beste målingene gir 4,37.
+- **Masser og radier** i grafene er bare de målte. Arkivets anslag fra en modell er utelatt.
+
 ## Kilder og lisenser
 
 Koden er MIT-lisensiert (se `LICENSE`).
@@ -167,6 +210,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
 | Romsondebaner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
+| Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
+| Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
+| Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
@@ -180,6 +226,4 @@ three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere.
 Hvert nivå har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i og
 koblede grafer.
 
-- **Nivå 3, stjernene:** et ekte stjernekart og kjente eksoplaneter (ESA Gaia, NASA Exoplanet
-  Archive).
 - **Nivå 4, galaksene:** nabogalaksene og den store strukturen.

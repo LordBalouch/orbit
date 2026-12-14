@@ -49,7 +49,7 @@ export class SolCharts {
   _wire() {
     const brush = (type) => ({
       toolbox: { show: false },
-      brush: { brushType: type, xAxisIndex: type === "lineX" ? 0 : undefined, throttleType: "debounce", throttleDelay: 120,
+      brush: { brushType: type, xAxisIndex: 0, yAxisIndex: type === "rect" ? 0 : undefined, throttleType: "debounce", throttleDelay: 120,
         brushStyle: { color: "rgba(34,211,238,0.10)", borderColor: "rgba(34,211,238,0.7)", borderWidth: 1 }, outOfBrush: { colorAlpha: 0.35 } },
     });
     this.dist.setOption({ ...base(), ...brush("lineX") });

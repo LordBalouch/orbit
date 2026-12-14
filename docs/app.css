@@ -213,3 +213,21 @@ body.no-analysis .analysis { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .level-sol .reticle { animation-iteration-count: 2; }
+
+/* level 3: the stars */
+.level-stjerner[data-mode="stjerner"] .chart-box[data-for="planeter"],
+.level-stjerner[data-mode="planeter"] .chart-box[data-for="stjerner"] { display: none; }
+.level-stjerner .side .sub { font-size: 11px; color: var(--text-3); margin: -4px 0 10px; }
+.level-stjerner .label.dwarf { font-size: 9.5px; opacity: 0.75; }
+.system-fig { margin: 12px 0 4px; }
+.system-fig svg { display: block; width: 100%; max-width: 260px; margin: 0 auto; }
+.system-fig figcaption { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+.system .orbit { fill: none; stroke: rgba(148, 180, 220, 0.35); stroke-width: 0.6; }
+.system .earth { fill: none; stroke: rgba(226, 236, 247, 0.45); stroke-width: 0.6; stroke-dasharray: 2 2; }
+.system .hz { fill: none; stroke: rgba(52, 211, 153, 0.22); }
+table.planets { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 10px 0 2px; font-variant-numeric: tabular-nums; }
+table.planets th { text-align: left; font-weight: 500; color: var(--text-3); font-size: 10.5px; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+table.planets td { padding: 3px 4px; border-bottom: 1px solid rgba(148, 180, 220, 0.07); white-space: nowrap; }
+table.planets td i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.level-stjerner #c-hr { height: 200px; }
+.level-stjerner .label { background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
