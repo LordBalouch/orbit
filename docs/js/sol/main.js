@@ -59,7 +59,11 @@ async function main() {
 
   // Markers: 0-7 the planets, 8.. the spacecraft.
   const NP = planets.length, NC = craft.length;
-  const mColors = new Float32Array((NP + NC) * 3), mSizes = new Float32Array(NP + NC);
+  // Last slot: the selected small body. The graphics card computes the small bodies in single
+  // precision, which up close is off by a fraction of the view; the selected one is drawn from
+  // JavaScript instead, exactly where the reticle is, and its own point is hidden.
+  const SEL_SLOT = NP + NC;
+  const mColors = new Float32Array((NP + NC + 1) * 3), mSizes = new Float32Array(NP + NC + 1);
   planets.forEach((p, k) => {
     mColors.set(hex(PLANET_COLORS[p.navn]), k * 3);
     mSizes[k] = PLANET_SIZE[p.navn];
@@ -163,6 +167,7 @@ async function main() {
       colors.set(c, i * 3);
       sizes[i] = D.dverg[i] ? 7 : GROUP_SIZE[D.gruppe[i]];
     }
+    if (state.sel?.kind === "small") sizes[state.sel.k] = 0;
     scene.setSmallColors(colors);
     scene.setSmallSizes(sizes);
   }
@@ -323,6 +328,11 @@ async function main() {
     $("#reticle").hidden = !sel;
     scene.highlightOrbit(sel?.kind === "planet" ? sel.k : -1);
     craft.forEach((c, k) => scene.setTrajectoryStyle(k, { dim: sel?.kind === "craft" && sel.k === k ? 2.2 : state.mode === "sonder" ? 1 : 0, color: sel?.kind === "craft" && sel.k === k ? "#fde68a" : CRAFT_COLOR }));
+    paint();
+    mSizes[SEL_SLOT] = sel?.kind === "small" ? 8 : 0;
+    if (sel?.kind === "small") mColors.set(hex(GROUP_COLORS[D.gruppe[sel.k]]), SEL_SLOT * 3);
+    scene.setMarkerColors(mColors);
+    scene.setMarkerSizes(mSizes);
     if (sel?.kind === "small") {
       const i = sel.k, pts = new Float32Array(361 * 3), q = [0, 0, 0];
       for (let k = 0; k <= 360; k++) pts.set(K.position(D.a[i], D.e[i], D.i[i], D.om[i], D.w[i], k, q), k * 3);
@@ -347,7 +357,10 @@ async function main() {
 
   function toggleFollow(on = !state.following) {
     state.following = on && !!state.sel;
-    $$('[data-act="follow"]').forEach((b) => b.setAttribute("aria-pressed", String(state.following)));
+    $$('[data-act="follow"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(state.following));
+      b.textContent = state.following ? "Kamera låst" : "Lås kamera";
+    });
     // Following: the camera turns around the target and zooms towards it, down to just above
     // its surface. Free: it zooms towards the cursor, so any part of the system can be reached.
     const r = bodyR(state.sel);
@@ -383,7 +396,7 @@ async function main() {
   }
 
   const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
-  const buttons = `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">Følg <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">Fly hit</button><button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
+  const buttons = `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="Kameraet følger målet (F)">${state.following ? "Kamera låst" : "Lås kamera"}</button><button type="button" class="btn" data-act="flyhere">Fly hit</button><button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
   const liveBox = (cells) => `<div class="live" id="live">${cells.map((c) => `<div><span>${c}</span><b>–</b></div>`).join("")}</div>`;
 
   function dossier(sel) {
@@ -523,6 +536,13 @@ async function main() {
   const canvas = $("#gl"), tip = $("#tip");
   function pickAt(x, y, radius) {
     const jd = K.jdOf(simNow());
+    // Up close a planet or the Sun is a globe: anywhere on it picks it.
+    for (const [g, sel] of [...planets.map((p, k) => [k, { kind: "planet", k }]), [NP, { kind: "sun" }]]) {
+      const px = scene.bodyPixels(g);
+      if (px < 4) continue;
+      const c = posOf(sel, jd, [0, 0, 0]), s = scene.screen(c);
+      if (s && Math.hypot(s.x - x, s.y - y) <= px + 4) return sel;
+    }
     // Bright things first: the Sun, planets and spacecraft, then the small bodies.
     const big = [{ kind: "sun" }, ...planets.map((p, k) => ({ kind: "planet", k })),
       ...craft.map((c, k) => ({ kind: "craft", k })).filter(() => state.mode === "sonder")];
@@ -721,6 +741,7 @@ async function main() {
     });
     scene.markerSize.needsUpdate = true;
     craft.forEach((c, k) => scene.setMarker(NP + k, craftAt(k, jd, tmp)));
+    scene.setMarker(SEL_SLOT, state.sel?.kind === "small" ? posOf(state.sel, jd, tmp) : null);
     const selP = state.sel ? posOf(state.sel, jd, [0, 0, 0]) : null;
     if (selP && state.following) scene.track(selP);
     scene.frame(now);

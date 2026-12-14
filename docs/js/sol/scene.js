@@ -194,7 +194,8 @@ export class SolScene {
     const g = new THREE.BufferGeometry();
     this.markerPos = new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
     g.setAttribute("position", this.markerPos);
-    g.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+    this.markerColor = new THREE.BufferAttribute(colors, 3);
+    g.setAttribute("aColor", this.markerColor);
     this.markerSize = new THREE.BufferAttribute(sizes, 1);
     g.setAttribute("aSize", this.markerSize);
     this.markers = new THREE.Points(g, new THREE.ShaderMaterial({
@@ -213,6 +214,10 @@ export class SolScene {
   setMarker(k, p) {
     if (p) toThree(p, this._v || (this._v = new THREE.Vector3())).toArray(this.markerPos.array, k * 3);
     else this.markerPos.array.fill(NaN, k * 3, k * 3 + 3);
+  }
+  setMarkerColors(c) {
+    this.markerColor.array.set(c);
+    this.markerColor.needsUpdate = true;
   }
   setMarkerSizes(s) {
     this.markerSize.array.set(s);
