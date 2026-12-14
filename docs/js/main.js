@@ -674,6 +674,14 @@ async function main() {
   // ---------- about ----------
   const fetched = new Date(meta.hentet);
   $("#data-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  // The data is refreshed twice a day. If it is days old, the refresh has stopped, and the
+  // positions drift: say so instead of showing them as if they were exact.
+  const ageDays = (Date.now() - fetched.getTime()) / 86400000;
+  if (ageDays >= 3) {
+    const old = $("#data-old");
+    old.hidden = false;
+    old.textContent = `Banedataene er ${Math.floor(ageDays)} dager gamle, så posisjonene kan være merkbart feil.`;
+  }
   $("#about-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
   $("#about-count").textContent = nf.format(meta.antall);
   $("#about-active").textContent = nf.format(meta.aktive);

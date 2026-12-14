@@ -1,0 +1,73 @@
+name: Ferske data
+
+# Fetches fresh orbital data twice a day and publishes the site with it. The data goes straight
+# into the published site and is not committed, so the repository does not grow by megabytes
+# a day. If the download fails or looks incomplete, the site keeps the data it has now.
+#
+# CelesTrak refuses the same data again within two hours, so this runs twice a day (and on
+# pushes to main, to publish code changes), never in a loop.
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+    - cron: "23 15 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  LIVE: https://lordbalouch.github.io/orbit/data
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Hent og bygg
+        id: fresh
+        continue-on-error: true
+        run: |
+          python -m orbit.fetch celestrak wikidata earth
+          python -m orbit.fetch launches || echo "::warning::Fikk ikke hentet oppskytinger. Siden henter dem selv."
+          python -m orbit.build
+          python -m orbit.check "$LIVE/meta.json"
+
+      - name: Behold dataene som er ute nå
+        if: steps.fresh.outcome == 'failure'
+        run: |
+          echo "::warning::Nye data ble ikke brukt. Publiserer med dataene som er ute nå."
+          git checkout -- docs/data
+          for f in meta objekter historikk oppskytinger jorda; do
+            curl -fsS --retry 3 -o "docs/data/$f.json" "$LIVE/$f.json"
+          done
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      # A scheduled run that could not refresh the data turns red, so GitHub sends an e-mail.
+      # (A push within two hours of the last download is refused by CelesTrak; that is expected.)
+      - name: Varsle hvis dataene ikke ble oppdatert
+        if: steps.fresh.outcome == 'failure' && github.event_name != 'push'
+        run: |
+          echo "::error::Banedataene ble ikke oppdatert i denne kjøringen. Se loggen under «Hent og bygg»."
+          exit 1

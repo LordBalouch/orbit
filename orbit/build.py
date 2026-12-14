@@ -309,7 +309,11 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
         "objekter.json": cols,
         "meta.json": meta,
         "historikk.json": history(satcat, date.today().year),
-        "oppskytinger.json": launches(json.loads((raw / "launches.json").read_text())),
+        # The page fetches the launches itself; this copy is only for when that fails, so a
+        # missing download (the API has a quota) leaves it empty instead of stopping the build.
+        "oppskytinger.json": launches(json.loads((raw / "launches.json").read_text()))
+        if (raw / "launches.json").exists()
+        else [],
         "jorda.json": earth,
     }
     for name, data in files.items():

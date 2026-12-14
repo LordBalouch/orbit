@@ -11,7 +11,7 @@ Sources, all open:
 - Natural Earth: coastlines and the outline of Norway (public domain).
 
 CelesTrak asks that the same data is not downloaded more often than it changes (about every
-two hours), so this is run by hand, or once a day at most.
+two hours), so this runs twice a day in the `Ferske data` workflow, or by hand, never in a loop.
 """
 
 import json
