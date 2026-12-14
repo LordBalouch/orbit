@@ -1,0 +1,394 @@
+/* ORBIT: the 3D scene. A dark Earth with glowing coastlines and the real day and night side, a
+   thin atmosphere, and one glowing point per object. Units: one = Earth's equatorial radius.
+   The scene is in the inertial frame; the Earth group turns with the sidereal angle. */
+
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const DEG = Math.PI / 180;
+
+// Latitude and longitude (degrees) to a point on the Earth group, three.js axes.
+export function lonLat(lon, lat, r = 1) {
+  const la = lat * DEG, lo = lon * DEG;
+  const x = Math.cos(la) * Math.cos(lo), y = Math.cos(la) * Math.sin(lo), z = Math.sin(la);
+  return new THREE.Vector3(x * r, z * r, -y * r);
+}
+
+// The Sun's direction in the inertial frame (low precision, good to a fraction of a degree).
+export function sunDirection(ms) {
+  const n = ms / 86400000 + 2440587.5 - 2451545;
+  const L = (280.46 + 0.9856474 * n) * DEG;
+  const g = (357.528 + 0.9856003 * n) * DEG;
+  const lam = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * DEG;
+  const eps = (23.439 - 0.0000004 * n) * DEG;
+  const X = Math.cos(lam), Y = Math.cos(eps) * Math.sin(lam), Z = Math.sin(eps) * Math.sin(lam);
+  return new THREE.Vector3(X, Z, -Y).normalize();
+}
+
+export class OrbitScene {
+  constructor(canvas, { still = false } = {}) {
+    this.still = still;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setClearColor(0x02040a, 1);
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, 1, 0.001, 200);
+    this.camera.position.set(0.9, 1.4, 4.2);
+    this.controls = new OrbitControls(this.camera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.minDistance = 1.08;
+    this.controls.maxDistance = 30;
+    this.controls.rotateSpeed = 0.5;
+    this.controls.zoomSpeed = 0.8;
+
+    this.earth = new THREE.Group();
+    this.scene.add(this.earth);
+    this.sun = new THREE.Vector3(1, 0, 0);
+    this._stars();
+    this._globe();
+    this._atmosphere();
+
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    // Only bright things glow (points, coastlines, the rim), not the dark surface.
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.75, 0.45, 0.32);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
+
+    this.fly = null;
+    this.followIndex = -1;
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  }
+
+  resize() {
+    const w = this.renderer.domElement.clientWidth || window.innerWidth;
+    const h = this.renderer.domElement.clientHeight || window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.width = w;
+    this.height = h;
+  }
+
+  // Background stars: decoration only, not real positions (the star map is a later level).
+  _stars() {
+    const n = 2500, pos = new Float32Array(n * 3), size = new Float32Array(n);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < n; i++) {
+      const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 90;
+      const s = Math.sqrt(1 - u * u);
+      pos.set([r * s * Math.cos(a), r * u, r * s * Math.sin(a)], i * 3);
+      size[i] = 0.4 + Math.pow(rnd(), 6) * 2.2;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uScale: { value: this.renderer.getPixelRatio() } },
+      vertexShader: `attribute float aSize; uniform float uScale;
+        void main(){ gl_PointSize = aSize * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+      fragmentShader: `void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+        gl_FragColor = vec4(pow(vec3(.55,.62,.75), vec3(2.2)), .5 * smoothstep(.5, 0., d)); }`,
+    });
+    this.stars = new THREE.Points(g, m);
+    this.scene.add(this.stars);
+  }
+
+  _globe() {
+    this.earthMat = new THREE.ShaderMaterial({
+      uniforms: { uSun: { value: this.sun } },
+      vertexShader: `varying vec3 vN; varying vec3 vW;
+        void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform vec3 uSun; varying vec3 vN; varying vec3 vW;
+        void main(){
+          float d = dot(normalize(vN), uSun);
+          float day = smoothstep(-0.12, 0.18, d);
+          vec3 night = vec3(0.025, 0.045, 0.09);
+          vec3 lit = vec3(0.06, 0.13, 0.24) + vec3(0.03, 0.07, 0.11) * max(d, 0.);
+          vec3 c = mix(night, lit, day);
+          // the line between day and night, faint
+          c += vec3(0.08, 0.18, 0.3) * (1. - smoothstep(0., 0.06, abs(d))) * 0.5;
+          vec3 v = normalize(cameraPosition - vW);
+          float rim = pow(1. - max(dot(normalize(vN), v), 0.), 3.);
+          c += vec3(0.1, 0.32, 0.55) * rim * (0.3 + 0.7 * day);
+          gl_FragColor = vec4(pow(c, vec3(2.2)), 1.); // colours above are display (sRGB) values
+        }`,
+    });
+    this.globe = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), this.earthMat);
+    this.earth.add(this.globe);
+
+    // Latitude and longitude lines every 30 degrees.
+    const grid = [];
+    for (let lat = -60; lat <= 60; lat += 30) {
+      for (let lon = -180; lon < 180; lon += 3) grid.push(lonLat(lon, lat, 1.001), lonLat(lon + 3, lat, 1.001));
+    }
+    for (let lon = -180; lon < 180; lon += 30) {
+      for (let lat = -87; lat < 87; lat += 3) grid.push(lonLat(lon, lat, 1.001), lonLat(lon, lat + 3, 1.001));
+    }
+    const gg = new THREE.BufferGeometry().setFromPoints(grid);
+    this.earth.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.35 })));
+  }
+
+  setCoast(lines, norway) {
+    const seg = (polys, r) => {
+      const pts = [];
+      for (const p of polys) {
+        for (let k = 0; k + 3 < p.length; k += 2) pts.push(lonLat(p[k], p[k + 1], r), lonLat(p[k + 2], p[k + 3], r));
+      }
+      return new THREE.BufferGeometry().setFromPoints(pts);
+    };
+    this.coast = new THREE.LineSegments(seg(lines, 1.0015),
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+    this.earth.add(this.coast);
+    this.norway = new THREE.LineSegments(seg(norway, 1.002),
+      new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0 }));
+    this.earth.add(this.norway);
+  }
+
+  _atmosphere() {
+    const m = new THREE.ShaderMaterial({
+      side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uSun: { value: this.sun } },
+      vertexShader: `varying vec3 vN; varying vec3 vW;
+        void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform vec3 uSun; varying vec3 vN; varying vec3 vW;
+        void main(){ vec3 v = normalize(cameraPosition - vW);
+          float i = pow(max(0., 0.72 + dot(vN, v)), 3.2);
+          float day = 0.35 + 0.65 * smoothstep(-0.3, 0.4, dot(normalize(vW), uSun));
+          gl_FragColor = vec4(pow(vec3(0.12, 0.45, 0.9), vec3(2.2)) * i * day * 1.6, i * 0.9); }`,
+    });
+    this.atmo = new THREE.Mesh(new THREE.SphereGeometry(1.06, 96, 64), m);
+    this.scene.add(this.atmo);
+  }
+
+  // One point per object. colors: Float32Array(3n), sizes: Float32Array(n).
+  setObjects(n, colors, sizes) {
+    this.n = n;
+    this.pos = new Float32Array(n * 3);
+    this.vis = new Float32Array(n).fill(1);
+    const g = new THREE.BufferGeometry();
+    this.posAttr = new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.colAttr = new THREE.BufferAttribute(colors, 3);
+    this.sizeAttr = new THREE.BufferAttribute(sizes, 1);
+    this.visAttr = new THREE.BufferAttribute(this.vis, 1);
+    g.setAttribute("position", this.posAttr);
+    g.setAttribute("aColor", this.colAttr);
+    g.setAttribute("aSize", this.sizeAttr);
+    g.setAttribute("aVis", this.visAttr);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50);
+    this.pointMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uScale: { value: this.renderer.getPixelRatio() }, uSel: { value: -1 } },
+      vertexShader: `attribute vec3 aColor; attribute float aSize; attribute float aVis; uniform float uScale;
+        varying vec3 vC; varying float vA;
+        void main(){
+          vec4 mv = modelViewMatrix * vec4(position, 1.);
+          float near = clamp(3.2 / -mv.z, 0.6, 1.35);
+          gl_PointSize = aSize * near * mix(0.55, 1., aVis) * uScale;
+          gl_Position = projectionMatrix * mv;
+          vC = aColor; vA = mix(0.07, 1., aVis);
+          if (position.x != position.x) { gl_Position = vec4(2., 2., 2., 1.); }
+        }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+          float core = smoothstep(.5, .0, d);
+          gl_FragColor = vec4(vC * (0.55 + core * 0.9), vA * core); }`,
+    });
+    this.points = new THREE.Points(g, this.pointMat);
+    this.points.frustumCulled = false;
+    this.scene.add(this.points);
+
+    // The locked object: a brighter point, its orbit, and a line down to the ground.
+    this.selPoint = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3)),
+      new THREE.PointsMaterial({ color: 0xffffff, size: 9 * this.renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.selPoint.visible = false;
+    this.scene.add(this.selPoint);
+    this.orbitLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.75 }));
+    this.orbitLine.visible = false;
+    this.orbitLine.frustumCulled = false;
+    this.scene.add(this.orbitLine);
+    this.dropLine = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3)),
+      new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.35 }));
+    this.dropLine.visible = false;
+    this.dropLine.frustumCulled = false;
+    this.scene.add(this.dropLine);
+
+    // Marker for a launch pad or the observer: a ring on the ground.
+    this.marker = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.018, 48),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
+    this.marker.visible = false;
+    this.earth.add(this.marker);
+  }
+
+  setColors(colors) {
+    this.colAttr.array.set(colors);
+    this.colAttr.needsUpdate = true;
+  }
+
+  setSizes(sizes) {
+    this.sizeAttr.array.set(sizes);
+    this.sizeAttr.needsUpdate = true;
+  }
+
+  setVisible(vis) {
+    this.vis.set(vis);
+    this.visAttr.needsUpdate = true;
+  }
+
+  setOrbit(pts) {
+    if (!pts) {
+      this.orbitLine.visible = false;
+      return;
+    }
+    this.orbitLine.geometry.dispose();
+    this.orbitLine.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pts, 3));
+    this.orbitLine.visible = true;
+  }
+
+  setMarker(lon, lat, color = 0xfbbf24) {
+    if (lon == null) {
+      this.marker.visible = false;
+      return;
+    }
+    const p = lonLat(lon, lat, 1.003);
+    this.marker.position.copy(p);
+    this.marker.lookAt(p.clone().multiplyScalar(2));
+    this.marker.material.color.set(color);
+    this.marker.visible = true;
+  }
+
+  showNorway(on) {
+    if (this.norway) this.norway.material.opacity = on ? 0.95 : 0;
+  }
+
+  setTime(ms, gmst) {
+    this.earth.rotation.y = gmst;
+    this.sun.copy(sunDirection(ms));
+  }
+
+  point(i, out = new THREE.Vector3()) {
+    return out.set(this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]);
+  }
+
+  // Screen position of object i, or null when it is behind the Earth or off screen.
+  screen(i) {
+    const p = this.point(i);
+    if (!isFinite(p.x) || this._hidden(p)) return null;
+    const v = p.clone().project(this.camera);
+    if (v.z > 1) return null;
+    return { x: (v.x * 0.5 + 0.5) * this.width, y: (-v.y * 0.5 + 0.5) * this.height };
+  }
+
+  // Is the point behind the Earth, seen from the camera?
+  _hidden(p) {
+    const c = this.camera.position;
+    const d = p.clone().sub(c);
+    const len = d.length();
+    d.divideScalar(len);
+    const b = c.dot(d), cc = c.lengthSq() - 1;
+    const disc = b * b - cc;
+    if (disc < 0) return false;
+    const t = -b - Math.sqrt(disc);
+    return t > 0 && t < len;
+  }
+
+  // The visible object nearest the screen point (x, y), within `radius` pixels.
+  pick(x, y, radius = 10) {
+    const m = new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    const e = m.elements;
+    let best = -1, bestD = radius * radius;
+    const w2 = this.width / 2, h2 = this.height / 2;
+    for (let i = 0; i < this.n; i++) {
+      if (this.vis[i] < 0.5) continue;
+      const px = this.pos[i * 3], py = this.pos[i * 3 + 1], pz = this.pos[i * 3 + 2];
+      if (px !== px) continue;
+      const cw = e[3] * px + e[7] * py + e[11] * pz + e[15];
+      if (cw <= 0) continue;
+      const sx = ((e[0] * px + e[4] * py + e[8] * pz + e[12]) / cw) * w2 + w2;
+      const sy = (-(e[1] * px + e[5] * py + e[9] * pz + e[13]) / cw) * h2 + h2;
+      const d = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+      if (d < bestD && !this._hidden(new THREE.Vector3(px, py, pz))) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  // Move the camera to look at `target` from `distance`, over `ms` milliseconds.
+  flyTo(target, distance, ms = 1400) {
+    const from = this.camera.position.clone();
+    const fromT = this.controls.target.clone();
+    const dir = target.lengthSq() > 0 ? target.clone().normalize() : this.camera.position.clone().normalize();
+    const to = dir.multiplyScalar(Math.max(target.length(), 0) + distance);
+    const toT = new THREE.Vector3();
+    if (this.still) {
+      this.camera.position.copy(to);
+      this.controls.target.copy(toT);
+      return;
+    }
+    this.fly = { from, to, fromT, toT, start: performance.now(), ms };
+  }
+
+  follow(i) {
+    this.followIndex = i;
+    if (i >= 0) {
+      const p = this.point(i);
+      this.controls.target.copy(p);
+      const out = p.clone().normalize().multiplyScalar(0.35);
+      const side = new THREE.Vector3(0, 1, 0).cross(p).normalize().multiplyScalar(0.25);
+      this.camera.position.copy(p.clone().add(out).add(side));
+      this.controls.minDistance = 0.02;
+    } else {
+      this.controls.target.set(0, 0, 0);
+      this.controls.minDistance = 1.08;
+    }
+  }
+
+  setSelected(i) {
+    this.selected = i;
+    this.selPoint.visible = i >= 0;
+    this.dropLine.visible = i >= 0;
+    if (i < 0) this.orbitLine.visible = false;
+  }
+
+  frame(now) {
+    if (this.fly) {
+      const k = Math.min(1, (now - this.fly.start) / this.fly.ms);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      this.camera.position.lerpVectors(this.fly.from, this.fly.to, e);
+      this.controls.target.lerpVectors(this.fly.fromT, this.fly.toT, e);
+      if (k >= 1) this.fly = null;
+    }
+    if (this.followIndex >= 0) {
+      const p = this.point(this.followIndex);
+      if (isFinite(p.x)) {
+        const delta = p.clone().sub(this.controls.target);
+        this.controls.target.add(delta);
+        this.camera.position.add(delta);
+      }
+    }
+    if (this.selected >= 0) {
+      const p = this.point(this.selected);
+      this.selPoint.geometry.attributes.position.array.set([p.x, p.y, p.z]);
+      this.selPoint.geometry.attributes.position.needsUpdate = true;
+      const g = p.clone().normalize();
+      this.dropLine.geometry.attributes.position.array.set([p.x, p.y, p.z, g.x, g.y, g.z]);
+      this.dropLine.geometry.attributes.position.needsUpdate = true;
+    }
+    this.posAttr.needsUpdate = true;
+    this.controls.update();
+    this.composer.render();
+  }
+}

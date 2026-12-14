@@ -1,0 +1,18 @@
+[project]
+name = "orbit"
+version = "0.1.0"
+description = "Every tracked object in orbit around Earth, live in the browser: positions from public orbital elements, owners and history from open catalogues."
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT · alt som går i bane rundt jorda, live</title>
+<meta name="description" content="Alle sporede satellitter og ruskbiter rundt jorda, i sanntid i nettleseren. Eier, oppskyting og historikk fra åpne kataloger.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-mode="aktive">
+<canvas id="gl" aria-label="Jordkloden med satellittene. Dra for å rotere, rull for å zoome, klikk et punkt for å låse det."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster banedata og regner ut posisjoner …</p></div>
+
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 1 · Jorda</small></div></div>
+  <div class="clockline"><span id="status" class="status" data-state="live">LIVE</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Tid">
+    <button type="button" data-w="0" title="Pause (mellomrom)" aria-label="Pause">❚❚</button>
+    <button type="button" data-w="1" title="Sanntid (1)">×1</button>
+    <button type="button" data-w="10" title="Ti ganger fortere (2)">×10</button>
+    <button type="button" data-w="100" title="Hundre ganger fortere (3)">×100</button>
+    <button type="button" data-w="1000" title="Tusen ganger fortere (4)">×1000</button>
+    <button type="button" data-now title="Tilbake til nå (N)">NÅ</button>
+  </div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning">
+    <button type="button" data-mode="aktive" aria-pressed="true">Aktive</button>
+    <button type="button" data-mode="rusk" aria-pressed="false">Rusk</button>
+    <button type="button" data-mode="norge" aria-pressed="false">Norge</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box"><h3>Høyde over bakken <span>km, logaritmisk</span></h3><div id="c-height" class="chart"></div></div>
+  <div class="chart-box"><h3>Banehelning og høyde <span>hver prikk er et objekt</span></h3><div id="c-scatter" class="chart tall"></div></div>
+  <div class="chart-box"><h3>Eiere <span>klikk for å velge</span></h3><div id="c-owners" class="chart"></div></div>
+  <div class="chart-box"><h3>Objekter i bane, 1957 til i dag <span>hele katalogen</span></h3><div id="c-history" class="chart"></div>
+    <p class="note"><span class="dash" aria-hidden="true"></span> Stiplet: antisatellittesten 2007, kollisjonen 2009 og antisatellittesten 2021.</p>
+    <p id="years-note" class="note" hidden>Kloden viser bare objekter som er i bane i dag og ble skutt opp i de valgte årene. Det er ikke himmelen slik den så ut da.</p></div>
+</section>
+
+<button type="button" id="launch" class="launch" hidden><span class="kicker">Neste oppskyting</span><span id="t-minus" class="mono t"></span><span id="launch-what" class="what"></span></button>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> lås mål · <kbd>F</kbd> følg · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid</span>
+  <span class="muted">Banedata <span id="data-date"></span> · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter navn eller NORAD-nummer, for eksempel ISS eller Hubble" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p>Kloden viser <b id="about-count"></b> objekter: <b id="about-active"></b> aktive satellitter, og bitene fra tre hendelser som laget rusk i bane. Banedataene ble hentet <span id="about-date"></span>. Nettleseren regner ut hvor hvert objekt er, mange ganger i sekundet, med SGP4, samme modell som banedataene er laget for. Ingen server er involvert.</p>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>Banedata og katalog:</b> CelesTrak (celestrak.org), som bygger på det amerikanske romforsvarets offentlige katalog. Eier, oppskytingsdato og -sted, type og radartverrsnitt kommer fra katalogen.</li>
+      <li><b>Operatør, bilder og artikler:</b> Wikidata (CC0) og Wikipedia (CC BY-SA 4.0). Teksten hentes direkte fra Wikipedia når du låser et mål.</li>
+      <li><b>Oppskytinger:</b> Launch Library 2 fra The Space Devs.</li>
+      <li><b>Kystlinjer og Norges grense:</b> Natural Earth (fritt).</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Nøyaktighet:</b> posisjonene stemmer typisk innen noen kilometer når banedataene er ferske, og blir dårligere jo eldre de er. Spoler du langt fram i tid, blir de mindre presise.</li>
+      <li><b>Hva som mangler:</b> hemmelige satellitter er ikke med i den offentlige katalogen, og biter mindre enn omtrent 10 cm spores ikke.</li>
+      <li><b>Grafen over tid:</b> den bygger på hele katalogen, også objekter som har falt ned igjen. Kloden kan bare vise det som er i bane nå.</li>
+      <li><b>Fargene:</b> gruppene er satt ut fra navnet i katalogen (for eksempel STARLINK eller NAVSTAR), ikke for hånd per satellitt.</li>
+      <li><b>Bakgrunnsstjernene</b> er pynt, ikke ekte posisjoner. Et ekte stjernekart er et senere nivå.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

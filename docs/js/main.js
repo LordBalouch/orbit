@@ -1,0 +1,735 @@
+/* ORBIT, level 1: Earth. Wires the data, the scene, the worker, the HUD and the charts. */
+
+import * as THREE from "three";
+import { OrbitScene, lonLat } from "./scene.js";
+import { Charts } from "./charts.js";
+
+const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const nf = new Intl.NumberFormat("nb-NO");
+const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const GROUP_COLORS = ["#22d3ee", "#a78bfa", "#f59e0b", "#cbd5e1"];
+const EVENTS = ["fengyun", "kollisjon", "kosmos1408"];
+const EVENT_COLORS = { fengyun: "#fb7185", kollisjon: "#f59e0b", kosmos1408: "#a78bfa" };
+const DIM = "#475569";
+const NOR_COLOR = "#fbbf24";
+const TYPE_NO = { PAY: "Satellitt", "R/B": "Rakettrinn", DEB: "Rusk", UNK: "Ukjent" };
+const ORBIT_NO = { LEO: "Lav jordbane (LEO)", MEO: "Middels jordbane (MEO)", GEO: "Geostasjonær bane (GEO)", HEO: "Svært avlang bane (HEO)" };
+// The article about a whole constellation, for members without their own.
+const FAMILY_WIKI = {
+  Starlink: "Starlink", OneWeb: "OneWeb", Kuiper: "Project_Kuiper", Qianfan: "Qianfan", Guowang: "Guowang",
+  Iridium: "Iridium_satellite_constellation", Globalstar: "Globalstar", Orbcomm: "Orbcomm",
+  GPS: "Global_Positioning_System", GLONASS: "GLONASS", Galileo: "Galileo_(satellite_navigation)", BeiDou: "BeiDou",
+  NavIC: "Indian_Regional_Navigation_Satellite_System", QZSS: "Quasi-Zenith_Satellite_System",
+  Planet: "Planet_Labs", Spire: "Spire_Global", Yaogan: "Yaogan",
+};
+const EVENT_WIKI = { fengyun: "2007_Chinese_anti-satellite_missile_test", kollisjon: "2009_satellite_collision", kosmos1408: "2021_Russian_anti-satellite_missile_test" };
+const OSLO = { lat: 59.91, lon: 10.75, navn: "Oslo" };
+const WARPS = [0, 1, 10, 100, 1000];
+
+// Colours for the point shader, as linear values (the last pass turns them back into display colours).
+const hex = (h) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
+const dateNo = (iso) => (iso ? new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "–");
+const timeNo = (ms) => new Date(ms).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+const dayTimeNo = (ms) => new Date(ms).toLocaleString("nb-NO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const period = (min) => (min >= 90 ? `${Math.floor(min / 60)} t ${Math.round(min % 60)} min` : `${nf1.format(min)} min`);
+
+async function load(name) {
+  const r = await fetch(`data/${name}.json`);
+  if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return r.json();
+}
+
+async function main() {
+  if (STILL) document.body.classList.add("still");
+  const [meta, obj, history, launchSnap, earth] = await Promise.all(
+    ["meta", "objekter", "historikk", "oppskytinger", "jorda"].map(load),
+  );
+  const n = obj.norad.length;
+  const D = { ...obj, n, history, year: obj.start.map((s) => (s ? Number(s.slice(0, 4)) : 0)) };
+  const active = [];
+  for (let i = 0; i < n; i++) if (!D.hendelse[i]) active.push(i);
+
+  // ---------- scene and worker ----------
+  const scene = new OrbitScene($("#gl"), { still: STILL });
+  scene.setCoast(earth.kyst, earth.norge);
+  const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
+  scene.setObjects(n, colors, sizes);
+  if (!STILL) scene.camera.position.set(2, 6, 22);
+
+  const worker = new Worker("js/worker.js");
+  worker.postMessage({ type: "init", l1: obj.l1, l2: obj.l2 });
+
+  // Simulated time: real time times the warp, from the moment the warp was last changed.
+  const clock = { base: Date.now(), perf: performance.now(), warp: 1, before: 1 };
+  const simNow = () => clock.base + (performance.now() - clock.perf) * clock.warp;
+  function setWarp(w) {
+    clock.base = simNow();
+    clock.perf = performance.now();
+    if (w === 0 && clock.warp !== 0) clock.before = clock.warp;
+    clock.warp = w;
+    $$("#warp button[data-w]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.w) === w)));
+    tickSoon();
+  }
+  function backToNow() {
+    clock.base = Date.now();
+    clock.perf = performance.now();
+    setWarp(1);
+  }
+
+  let last = null, inflight = false, ready = false;
+  function tickSoon() {
+    if (!inflight && ready) {
+      inflight = true;
+      worker.postMessage({ type: "tick", t: simNow() });
+    }
+  }
+  const pending = {};
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "ready") {
+      ready = true;
+      tickSoon();
+      overheadLoop(); // a page opened straight into Norway mode asked before the worker was ready
+    } else if (m.type === "tick") {
+      last = m;
+      inflight = false;
+      if (!firstFrame) {
+        firstFrame = true;
+        document.body.classList.add("loaded");
+        if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
+        else scene.camera.position.set(1.2, 1.6, 3.9);
+      }
+      setTimeout(tickSoon, clock.warp === 0 ? 250 : 30);
+    } else if (pending[m.type]) {
+      pending[m.type](m);
+    }
+  };
+  let firstFrame = false;
+
+  // ---------- filters ----------
+  const state = { mode: "aktive", hidden: new Set(), owner: null, alt: null, box: null, years: null, event: null, selected: -1, following: false, observer: OSLO };
+  const inMode = (i) => (state.mode === "rusk" ? !!D.hendelse[i] : !D.hendelse[i]);
+  function pass(i, except) {
+    if (!inMode(i)) return false;
+    if (state.mode === "norge" && D.eier[i] !== "NOR") return false;
+    if (state.mode === "aktive" && except !== "group" && state.hidden.has(D.gruppe[i])) return false;
+    if (state.mode === "rusk" && except !== "group" && state.event && D.hendelse[i] !== state.event) return false;
+    if (except !== "owner" && state.owner && D.eier[i] !== state.owner) return false;
+    const h = D.hoyde[i];
+    if (except !== "alt" && state.alt && (h < state.alt[0] || h >= state.alt[1])) return false;
+    if (except !== "box" && state.box) {
+      const b = state.box;
+      if (D.helning[i] < b.incl[0] || D.helning[i] > b.incl[1] || h < b.alt[0] || h > b.alt[1]) return false;
+    }
+    if (except !== "years" && state.years && (D.year[i] < state.years[0] || D.year[i] > state.years[1])) return false;
+    return true;
+  }
+  function seriesSpec() {
+    if (state.mode === "rusk") {
+      return { series: EVENTS.map((k) => ({ name: meta.hendelser[k].navn, color: EVENT_COLORS[k] })), seriesOf: (i) => (D.hendelse[i] ? EVENTS.indexOf(D.hendelse[i]) : -1) };
+    }
+    return { series: meta.grupper.map((g, k) => ({ name: g, color: state.mode === "norge" ? NOR_COLOR : GROUP_COLORS[k] })), seriesOf: (i) => (D.hendelse[i] ? -1 : state.mode === "norge" ? (D.eier[i] === "NOR" ? D.gruppe[i] : -1) : D.gruppe[i]) };
+  }
+
+  function paint() {
+    for (let i = 0; i < n; i++) {
+      let c, s;
+      if (state.mode === "rusk") {
+        c = D.hendelse[i] ? EVENT_COLORS[D.hendelse[i]] : DIM;
+        s = D.hendelse[i] ? 3.4 : 1.8;
+      } else if (state.mode === "norge") {
+        c = D.hendelse[i] ? DIM : D.eier[i] === "NOR" ? NOR_COLOR : GROUP_COLORS[D.gruppe[i]];
+        s = D.hendelse[i] ? 0 : D.eier[i] === "NOR" ? 8 : 2.2;
+      } else {
+        c = D.hendelse[i] ? DIM : GROUP_COLORS[D.gruppe[i]];
+        s = D.hendelse[i] ? 0 : D.gruppe[i] === 0 ? 2.6 : 3.4;
+      }
+      const [r, g, b] = hex(c);
+      colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
+      sizes[i] = s;
+    }
+    scene.setColors(colors);
+    scene.setSizes(sizes);
+    scene.showNorway(state.mode === "norge");
+  }
+
+  const vis = new Float32Array(n);
+  let charts = null;
+  function apply() {
+    let shown = 0;
+    for (let i = 0; i < n; i++) {
+      vis[i] = pass(i, null) ? 1 : 0;
+      shown += vis[i];
+    }
+    scene.setVisible(vis);
+    const total = state.mode === "rusk" ? n - active.length : state.mode === "norge" ? active.filter((i) => D.eier[i] === "NOR").length : active.length;
+    $("#shown").innerHTML = `<b>${nf.format(shown)}</b> av ${nf.format(total)}`;
+    legend();
+    chips();
+    charts?.update({ ...seriesSpec(), pass, owner: state.owner, ownerNames: meta.eiere });
+  }
+  let applyTimer = 0;
+  const applySoon = () => {
+    clearTimeout(applyTimer);
+    applyTimer = setTimeout(apply, 30);
+  };
+
+  function setFilter(key, value) {
+    state[key] = state[key] && value && key === "owner" && state.owner === value ? null : value;
+    applySoon();
+  }
+
+  function legend() {
+    const box = $("#legend");
+    if (state.mode === "rusk") {
+      box.innerHTML = EVENTS.map((k) => {
+        const e = meta.hendelser[k];
+        return `<button type="button" class="lg" data-event="${k}" aria-pressed="${!state.event || state.event === k}"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<span>${nf.format(e.vist)}</span></button>`;
+      }).join("");
+    } else if (state.mode === "norge") {
+      const nor = active.filter((i) => D.eier[i] === "NOR").length;
+      box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>Norskeide<span>${nf.format(nor)}</span></div>`;
+    } else {
+      const count = [0, 0, 0, 0];
+      for (const i of active) count[D.gruppe[i]]++;
+      box.innerHTML = meta.grupper.map((g, k) => `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${GROUP_COLORS[k]}"></i>${esc(g)}<span>${nf.format(count[k])}</span></button>`).join("");
+    }
+  }
+  $("#legend").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.group) {
+      const k = Number(b.dataset.group);
+      state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k);
+    } else if (b.dataset.event) {
+      state.event = state.event === b.dataset.event ? null : b.dataset.event;
+      side();
+    }
+    apply();
+  });
+
+  function chips() {
+    const c = [];
+    if (state.alt) c.push(["alt", `Høyde ${nf.format(Math.round(state.alt[0]))}–${nf.format(Math.round(state.alt[1]))} km`]);
+    if (state.box) c.push(["box", `Helning ${Math.round(state.box.incl[0])}–${Math.round(state.box.incl[1])}°, høyde ${nf.format(Math.round(state.box.alt[0]))}–${nf.format(Math.round(state.box.alt[1]))} km`]);
+    if (state.owner) c.push(["owner", `Eier: ${meta.eiere[state.owner] || state.owner}`]);
+    if (state.years) c.push(["years", `Skutt opp ${state.years[0]}–${state.years[1]}`]);
+    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="Fjern filteret">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
+      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">Nullstill</button>` : "");
+    $("#years-note").hidden = !state.years;
+  }
+  $("#chips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-clear]");
+    if (!b) return;
+    const keys = b.dataset.clear === "all" ? ["alt", "box", "owner", "years"] : [b.dataset.clear];
+    for (const k of keys) {
+      state[k] = null;
+      charts?.clearBrush(k);
+    }
+    apply();
+  });
+
+  function setMode(mode) {
+    state.mode = mode;
+    state.event = null;
+    const h = new URLSearchParams(location.hash.slice(1));
+    mode === "aktive" ? h.delete("modus") : h.set("modus", mode);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    state.owner = null;
+    $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    document.body.dataset.mode = mode;
+    paint();
+    apply();
+    if (state.selected < 0) side();
+    if (mode === "norge") {
+      scene.setMarker(state.observer.lon, state.observer.lat);
+      const p = lonLat(state.observer.lon, state.observer.lat);
+      scene.flyTo(scene.earth.localToWorld(p.clone()), 2.2);
+      overheadLoop();
+    } else {
+      scene.setMarker(null);
+    }
+  }
+  $("#mode").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-mode]");
+    if (b) setMode(b.dataset.mode);
+  });
+
+  // ---------- the side panel: dossier, events, Norway, launch ----------
+  const panel = $("#side");
+  function side() {
+    if (state.selected >= 0) return;
+    if (state.mode === "rusk") return eventsPanel();
+    if (state.mode === "norge") return norwayPanel();
+    panel.hidden = true;
+  }
+
+  function eventsPanel() {
+    panel.hidden = false;
+    panel.innerHTML = `<div class="kicker">Rusk i bane</div><h2>Tre hendelser som fylte banene med rusk</h2>
+      <p class="muted">Bitene vises i fargen til hendelsen. Aktive satellitter er dempet. Klikk en hendelse for å vise bare den.</p>
+      ${EVENTS.map((k) => {
+        const e = meta.hendelser[k];
+        return `<button type="button" class="event${state.event === k ? " on" : ""}" data-event="${k}">
+          <span class="ev-head"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<time>${dateNo(e.dato)}</time></span>
+          <span class="ev-text">${esc(e.tekst)}</span>
+          <span class="ev-stats"><span><b>${nf.format(e.i_katalogen)}</b> i katalogen</span><span><b>${nf.format(e.i_bane)}</b> fortsatt i bane</span><span><b>${nf.format(e.vist)}</b> med banedata her</span></span>
+        </button>`;
+      }).join("")}
+      <p class="note">«I katalogen» er alle bitene som er sporet fra hendelsen. «Med banedata her» er dem CelesTrak publiserer ferske banedata for nå, og det er dem kloden viser. Noen biter som fortsatt regnes som i bane, mangler det. Små biter under omtrent 10 cm spores ikke og er ikke med.</p>`;
+  }
+  panel.addEventListener("click", (e) => {
+    const ev = e.target.closest("button.event");
+    if (ev) {
+      state.event = state.event === ev.dataset.event ? null : ev.dataset.event;
+      eventsPanel();
+      apply();
+      return;
+    }
+    const pick = e.target.closest("[data-pick]");
+    if (pick) select(Number(pick.dataset.pick), true);
+    const act = e.target.closest("[data-act]");
+    if (act) actions[act.dataset.act]?.();
+  });
+
+  let overheadList = [];
+  function norwayPanel() {
+    panel.hidden = false;
+    const nor = active.filter((i) => D.eier[i] === "NOR").sort((a, b) => D.navn[a].localeCompare(D.navn[b]));
+    const over = overheadList.slice(0, 10);
+    panel.innerHTML = `<div class="kicker">Norge i rommet</div><h2>${nf.format(nor.length)} aktive satellitter eid fra Norge</h2>
+      <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${nf.format(D.hoyde[i])} km</small></button></li>`).join("")}</ul>
+      <div class="kicker" style="margin-top:18px">Over ${esc(state.observer.navn)} nå</div>
+      <h3>${overheadList.length ? `${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten` : "Regner ut …"}</h3>
+      <ul class="list">${over.map(([i, el]) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${el}° over horisonten</small></button></li>`).join("")}</ul>
+      <div class="row"><button type="button" class="btn" data-act="locate">Bruk min posisjon</button></div>
+      <p class="note">Posisjonen brukes bare i nettleseren din og sendes ingen steder.</p>`;
+  }
+  let overheadTimer = 0;
+  function overheadLoop() {
+    clearTimeout(overheadTimer);
+    if (state.mode !== "norge" || !ready) return;
+    pending.overhead = (m) => {
+      overheadList = m.list;
+      if (state.mode === "norge" && state.selected < 0) norwayPanel();
+      overheadTimer = setTimeout(overheadLoop, 4000);
+    };
+    worker.postMessage({ type: "overhead", t: simNow(), lat: state.observer.lat, lon: state.observer.lon, only: active });
+  }
+  const actions = {
+    locate() {
+      navigator.geolocation?.getCurrentPosition((p) => {
+        state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, navn: "deg" };
+        scene.setMarker(state.observer.lon, state.observer.lat);
+        overheadLoop();
+      });
+    },
+    follow() { toggleFollow(); },
+    release() { select(-1); },
+    flyhere() {
+      if (state.selected >= 0) scene.flyTo(scene.point(state.selected), 0.9);
+    },
+  };
+
+  const nice = (i) => {
+    const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
+    return w?.nb || w?.en || D.navn[i];
+  };
+
+  // ---------- locking a target ----------
+  let liveInfo = null, passList = null;
+  function select(i, fly = false) {
+    state.selected = i;
+    const h = new URLSearchParams(location.hash.slice(1));
+    i >= 0 ? h.set("velg", D.norad[i]) : h.delete("velg");
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    scene.setSelected(i);
+    if (state.following && i < 0) toggleFollow(false);
+    liveInfo = null;
+    passList = null;
+    $("#reticle").hidden = i < 0;
+    if (i < 0) {
+      scene.setOrbit(null);
+      side();
+      return;
+    }
+    requestOrbit();
+    requestNow();
+    pending.passes = (m) => {
+      if (m.i === state.selected) {
+        passList = m.list;
+        dossierLive();
+      }
+    };
+    worker.postMessage({ type: "passes", i, t: simNow(), lat: state.observer.lat, lon: state.observer.lon });
+    dossier(i);
+    if (fly && !state.following) {
+      const p = scene.point(i);
+      if (isFinite(p.x)) scene.flyTo(p, Math.max(1.3, p.length() * 0.45));
+    }
+  }
+  function requestOrbit() {
+    const i = state.selected;
+    if (i < 0) return;
+    pending.orbit = (m) => {
+      if (m.i === state.selected) scene.setOrbit(m.pts);
+    };
+    worker.postMessage({ type: "orbit", i, t: simNow() });
+  }
+  function requestNow() {
+    const i = state.selected;
+    if (i < 0) return;
+    pending.now = (m) => {
+      if (m.i === state.selected) {
+        liveInfo = m.info;
+        dossierLive();
+      }
+    };
+    worker.postMessage({ type: "now", i, t: simNow() });
+  }
+  setInterval(requestNow, 500);
+  setInterval(() => (clock.warp > 1 ? requestOrbit() : null), 1500);
+  setInterval(requestOrbit, 20000);
+
+  function toggleFollow(on = !state.following) {
+    state.following = on && state.selected >= 0;
+    scene.follow(state.following ? state.selected : -1);
+    if (!state.following) scene.flyTo(new THREE.Vector3(), 4.3, 1200);
+    $$('[data-act="follow"]').forEach((b) => b.setAttribute("aria-pressed", String(state.following)));
+  }
+
+  const wikiCache = new Map();
+  async function wiki(lang, title) {
+    const key = `${lang}:${title}`;
+    if (!wikiCache.has(key)) {
+      wikiCache.set(key, fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${title}`)
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    }
+    return wikiCache.get(key);
+  }
+
+  function dossier(i) {
+    panel.hidden = false;
+    const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
+    const owner = meta.eiere[D.eier[i]] || D.eier[i] || "Ukjent";
+    const site = meta.steder[D.sted[i]] || D.sted[i];
+    const years = D.start[i] ? (Date.now() - Date.parse(D.start[i])) / (365.25 * 864e5) : null;
+    const ev = D.hendelse[i] ? meta.hendelser[D.hendelse[i]] : null;
+    const rows = [
+      ["Type", TYPE_NO[D.type[i]] || D.type[i]],
+      ["Eier", `${owner}${D.eier[i] ? ` <span class="code">${esc(D.eier[i])}</span>` : ""}`, true],
+      w?.op ? ["Operatør", w.op] : null,
+      D.familie[i] ? ["Familie", D.familie[i]] : null,
+      ["Skutt opp", D.start[i] ? `${dateNo(D.start[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}` : "Ukjent", true],
+      years != null ? ["I bane i", `${nf.format(Math.floor(years))} år`] : null,
+      ["Bane", ORBIT_NO[D.bane[i]]],
+      ["Høyde", `${nf.format(D.perigeum[i])}–${nf.format(D.apogeum[i])} km`],
+      ["Helning", `${nf1.format(D.helning[i])}°`],
+      ["Omløpstid", period(D.periode[i])],
+      D.rcs[i] != null ? ["Radartverrsnitt", `${nf1.format(D.rcs[i])} m²`] : null,
+      ["Banedata fra", new Date(D.epoke[i] * 1000).toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"],
+    ].filter(Boolean);
+    panel.innerHTML = `<div class="kicker">Mål låst · <span class="mono">NORAD ${D.norad[i]}</span>${D.cospar[i] ? ` · <span class="mono">${esc(D.cospar[i])}</span>` : ""}</div>
+      <h2>${esc(nice(i))}</h2>
+      ${nice(i) !== D.navn[i] ? `<div class="muted mono small">${esc(D.navn[i])}</div>` : ""}
+      <div class="live" id="live"><div><span>Høyde nå</span><b>–</b></div><div><span>Fart</span><b>–</b></div><div><span>Over</span><b>–</b></div></div>
+      <div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">Følg <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">Fly hit</button><button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>
+      <dl class="facts">${rows.map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>
+      <div class="kicker" style="margin-top:14px">Neste passeringer over ${esc(state.observer.navn)}</div>
+      <div id="passes" class="passes muted">Regner ut …</div>
+      ${ev ? `<div class="kicker" style="margin-top:14px">Hendelsen</div><p class="ev-text">${esc(ev.tekst)}</p>` : ""}
+      <div id="wiki" class="wiki"></div>`;
+    story(i, w, ev);
+  }
+
+  async function story(i, w, ev) {
+    const box = $("#wiki");
+    const tries = [];
+    if (w?.no) tries.push(["no", w.no, ""]);
+    if (w?.enw) tries.push(["en", w.enw, "fra engelsk Wikipedia"]);
+    if (D.familie[i] && FAMILY_WIKI[D.familie[i]]) tries.push(["en", FAMILY_WIKI[D.familie[i]], `om ${D.familie[i]}-familien, fra engelsk Wikipedia`]);
+    if (ev) tries.push(["en", EVENT_WIKI[D.hendelse[i]], "om hendelsen, fra engelsk Wikipedia"]);
+    for (const [lang, title, note] of tries) {
+      const s = await wiki(lang, title);
+      if (state.selected !== i) return;
+      if (s && s.extract) {
+        const img = s.thumbnail?.source;
+        box.innerHTML = `<div class="kicker">Historien${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
+          ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
+          <p>${esc(s.extract.length > 700 ? s.extract.slice(0, 700).replace(/\s+\S*$/, "") + " …" : s.extract)}</p>
+          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">Les hele artikkelen ↗</a>
+          <div class="note">Tekst fra Wikipedia, CC BY-SA 4.0.</div>`;
+        return;
+      }
+    }
+    box.innerHTML = `<div class="kicker">Historien</div><p class="muted">Ingen Wikipedia-artikkel om dette objektet. Det gjelder de fleste: katalogen har tusenvis av satellitter, rakettrinn og biter uten egen artikkel.</p>`;
+  }
+
+  function dossierLive() {
+    const live = $("#live");
+    if (live && liveInfo) {
+      const ns = liveInfo.lat >= 0 ? "N" : "S", ew = liveInfo.lon >= 0 ? "Ø" : "V";
+      live.innerHTML = `<div><span>Høyde nå</span><b>${nf.format(Math.round(liveInfo.hoyde))} km</b></div>
+        <div><span>Fart</span><b>${nf1.format(liveInfo.fart)} km/s</b></div>
+        <div><span>Over</span><b>${nf1.format(Math.abs(liveInfo.lat))}° ${ns} ${nf1.format(Math.abs(liveInfo.lon))}° ${ew}</b></div>`;
+    }
+    const box = $("#passes");
+    if (box && passList) {
+      box.innerHTML = passList.length
+        ? `<ul>${passList.map((p) => `<li><b>${dayTimeNo(p.opp)}</b>–${timeNo(p.ned)} · høyest ${Math.round(p.maks)}°</li>`).join("")}</ul><div class="note">Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.</div>`
+        : "Ingen passering over 10° de neste to døgnene.";
+    }
+  }
+
+  // ---------- pointer: hover and click ----------
+  const canvas = $("#gl"), tip = $("#tip");
+  let down = null, hoverXY = null;
+  canvas.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
+  canvas.addEventListener("pointermove", (e) => (hoverXY = { x: e.clientX, y: e.clientY }));
+  canvas.addEventListener("pointerleave", () => {
+    hoverXY = null;
+    tip.hidden = true;
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    const r = canvas.getBoundingClientRect();
+    const i = scene.pick(e.clientX - r.left, e.clientY - r.top, 12);
+    if (i >= 0) select(i, false);
+    else if (state.selected >= 0 && !state.following) select(-1);
+  });
+  function hover() {
+    if (!hoverXY || !last) return;
+    const r = canvas.getBoundingClientRect();
+    const i = scene.pick(hoverXY.x - r.left, hoverXY.y - r.top, 10);
+    canvas.style.cursor = i >= 0 ? "pointer" : "grab";
+    if (i < 0) {
+      tip.hidden = true;
+      return;
+    }
+    tip.hidden = false;
+    tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
+    tip.innerHTML = `<b>${esc(nice(i))}</b><span>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(meta.eiere[D.eier[i]] || D.eier[i])} · ${nf.format(D.hoyde[i])} km</span>`;
+  }
+
+  // ---------- search ----------
+  const search = $("#search"), input = $("#search input"), results = $("#search ul");
+  const labels = Array.from({ length: n }, (_, i) => `${D.navn[i]} ${nice(i)} ${D.familie[i]}`.toLowerCase());
+  let hits = [], cursor = 0;
+  function openSearch() {
+    search.hidden = false;
+    input.value = "";
+    find("");
+    input.focus();
+  }
+  function closeSearch() {
+    search.hidden = true;
+  }
+  function find(q) {
+    q = q.trim().toLowerCase();
+    hits = [];
+    if (q) {
+      const num = /^\d+$/.test(q) ? Number(q) : null;
+      for (let i = 0; i < n && hits.length < 400; i++) {
+        if ((num && D.norad[i] === num) || labels[i].includes(q)) hits.push(i);
+      }
+      const score = (i) => (D.norad[i] === num ? -2 : nice(i).toLowerCase().startsWith(q) || D.navn[i].toLowerCase().startsWith(q) ? -1 : 0) + (D.wiki[i] >= 0 ? -0.5 : 0);
+      hits.sort((a, b) => score(a) - score(b));
+      hits = hits.slice(0, 10);
+    } else {
+      hits = ["ISS (ZARYA)", "HST", "CSS (TIANHE)", "NOAA 19"].map((s) => D.navn.indexOf(s)).filter((i) => i >= 0);
+    }
+    cursor = 0;
+    results.innerHTML = hits.length
+      ? hits.map((i, k) => `<li><button type="button" data-i="${i}" aria-selected="${k === cursor}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(meta.eiere[D.eier[i]] || D.eier[i])} · NORAD ${D.norad[i]}</small></button></li>`).join("")
+      : `<li class="muted empty">Ingen treff.</li>`;
+  }
+  input.addEventListener("input", () => find(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      cursor = (cursor + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % Math.max(1, hits.length);
+      $$("button", results).forEach((b, k) => b.setAttribute("aria-selected", String(k === cursor)));
+    } else if (e.key === "Enter" && hits[cursor] != null) {
+      goTo(hits[cursor]);
+    }
+  });
+  results.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-i]");
+    if (b) goTo(Number(b.dataset.i));
+  });
+  search.addEventListener("click", (e) => e.target === search && closeSearch());
+  function goTo(i) {
+    closeSearch();
+    if (!inMode(i)) setMode(D.hendelse[i] ? "rusk" : "aktive");
+    select(i, true);
+  }
+
+  // ---------- next launch ----------
+  let launches = launchSnap;
+  async function liveLaunches() {
+    try {
+      const cached = JSON.parse(localStorage.getItem("orbit-ll2") || "null");
+      if (cached && Date.now() - cached.t < 3600e3) return cached.data;
+      const r = await fetch("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=12");
+      if (!r.ok) return null;
+      const data = (await r.json()).results.map((x) => ({
+        navn: x.name, tid: x.net, status: x.status?.abbrev, rakett: x.rocket?.configuration?.full_name, hvem: x.launch_service_provider?.name,
+        sted: x.pad?.name, omrade: x.pad?.location?.name, lat: Number(x.pad?.latitude), lon: Number(x.pad?.longitude),
+        oppdrag: x.mission?.name, bane: x.mission?.orbit?.name, om: (x.mission?.description || "").slice(0, 400), bilde: x.image,
+      }));
+      localStorage.setItem("orbit-ll2", JSON.stringify({ t: Date.now(), data }));
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+  const nextLaunch = () => launches.filter((l) => Date.parse(l.tid) > Date.now() - 600e3).sort((a, b) => Date.parse(a.tid) - Date.parse(b.tid))[0];
+  function countdown() {
+    const l = nextLaunch();
+    const box = $("#launch");
+    if (!l) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    let s = Math.round((Date.parse(l.tid) - Date.now()) / 1000);
+    const sign = s < 0 ? "+" : "–";
+    s = Math.abs(s);
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    const pad = (x) => String(x).padStart(2, "0");
+    $("#t-minus").textContent = `T${sign} ${d ? `${d}d ` : ""}${pad(h)}:${pad(m)}:${pad(ss)}`;
+    $("#launch-what").textContent = `${l.rakett || ""} · ${l.oppdrag || l.navn} · ${l.omrade || ""}`;
+  }
+  $("#launch").addEventListener("click", () => {
+    const l = nextLaunch();
+    if (!l) return;
+    select(-1);
+    panel.hidden = false;
+    const when = new Date(l.tid).toLocaleString("nb-NO", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    panel.innerHTML = `<div class="kicker">Neste oppskyting</div><h2>${esc(l.oppdrag || l.navn)}</h2>
+      ${l.bilde ? `<img class="hero" src="${esc(l.bilde)}" alt="" loading="lazy">` : ""}
+      <dl class="facts"><dt>Når</dt><dd>${esc(when)}</dd><dt>Rakett</dt><dd>${esc(l.rakett || "–")}</dd><dt>Hvem</dt><dd>${esc(l.hvem || "–")}</dd>
+      <dt>Fra</dt><dd>${esc(l.sted || "")}<br><span class="muted">${esc(l.omrade || "")}</span></dd>${l.bane ? `<dt>Til</dt><dd>${esc(l.bane)}</dd>` : ""}<dt>Status</dt><dd>${esc(l.status || "–")}</dd></dl>
+      ${l.om ? `<p>${esc(l.om)}</p>` : ""}
+      <div class="note">Fra Launch Library 2 (The Space Devs). Tidspunktet kan flytte seg.</div>`;
+    if (isFinite(l.lat) && isFinite(l.lon)) {
+      scene.setMarker(l.lon, l.lat, 0xfb7185);
+      scene.flyTo(scene.earth.localToWorld(lonLat(l.lon, l.lat)), 1.8);
+    }
+  });
+  liveLaunches().then((d) => {
+    if (d && d.length) launches = d;
+    countdown();
+  });
+  setInterval(countdown, 1000);
+  countdown();
+
+  // ---------- time controls and keys ----------
+  $("#warp").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.now != null) backToNow();
+    else setWarp(Number(b.dataset.w));
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      search.hidden ? openSearch() : closeSearch();
+      return;
+    }
+    if (e.target.closest("input, textarea")) {
+      if (e.key === "Escape") closeSearch();
+      return;
+    }
+    if (e.key === "/") {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === " ") {
+      e.preventDefault();
+      setWarp(clock.warp === 0 ? clock.before || 1 : 0);
+    } else if (["1", "2", "3", "4"].includes(e.key)) {
+      setWarp(WARPS[Number(e.key)]);
+    } else if (e.key.toLowerCase() === "f" && state.selected >= 0) {
+      toggleFollow();
+    } else if (e.key.toLowerCase() === "n") {
+      backToNow();
+    } else if (e.key === "Escape") {
+      if (!$("#about").hidden) $("#about").hidden = true;
+      else select(-1);
+    }
+  });
+  $("#open-search").addEventListener("click", openSearch);
+  $("#open-about").addEventListener("click", () => ($("#about").hidden = false));
+  $("#about").addEventListener("click", (e) => (e.target.id === "about" || e.target.closest("[data-close]")) && ($("#about").hidden = true));
+  $("#toggle-analysis").addEventListener("click", () => {
+    const open = document.body.classList.toggle("no-analysis");
+    $("#toggle-analysis").setAttribute("aria-pressed", String(!open));
+    setTimeout(() => charts?.resize(), 50);
+  });
+
+  // ---------- about ----------
+  const fetched = new Date(meta.hentet);
+  $("#data-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#about-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  $("#about-count").textContent = nf.format(meta.antall);
+  $("#about-active").textContent = nf.format(meta.aktive);
+
+  // ---------- charts ----------
+  charts = new Charts($("#analysis"), D, (key, value) => {
+    if (key === "owner") setFilter("owner", value);
+    else {
+      state[key] = value;
+      applySoon();
+    }
+  });
+  charts.drawHistory(history, meta.hendelser);
+  paint();
+  apply();
+
+  // ---------- the frame ----------
+  const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle");
+  let hoverTick = 0;
+  function frame(now) {
+    const t = simNow();
+    if (last) {
+      const dt = (t - last.t) / 1000;
+      const p = last.pos, v = last.vel, out = scene.pos;
+      for (let k = 0; k < p.length; k++) out[k] = p[k] + v[k] * dt;
+      scene.setTime(t, last.gmst + 7.2921159e-5 * dt);
+    }
+    scene.frame(now);
+    if (state.selected >= 0) {
+      const s = scene.screen(state.selected);
+      reticle.hidden = !s;
+      if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    }
+    if (++hoverTick % 3 === 0) hover();
+    const d = new Date(t);
+    clockEl.textContent = d.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+    const live = clock.warp === 1 && Math.abs(t - Date.now()) < 3000;
+    statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : `SIMULERT ×${nf.format(clock.warp)}`;
+    statusEl.dataset.state = clock.warp === 0 ? "pause" : live ? "live" : "sim";
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setWarp(1);
+
+  // Links: #modus=rusk, #velg=25544 (NORAD number). The address follows what is locked.
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (["rusk", "norge"].includes(params.get("modus"))) setMode(params.get("modus"));
+  const want = D.norad.indexOf(Number(params.get("velg")));
+  if (want >= 0) {
+    const go = () => (last ? goTo(want) : setTimeout(go, 100));
+    go();
+  }
+  window.__orbit = { scene, state, D, select, setMode, setWarp };
+}
+
+main().catch((err) => {
+  console.error(err);
+  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+});

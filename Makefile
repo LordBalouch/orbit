@@ -1,0 +1,29 @@
+PY := .venv/bin/python
+
+.PHONY: setup fetch build data serve test lint fmt
+
+setup:
+	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+
+# Download the sources to data/raw/ (CelesTrak refuses the same data again within two hours).
+fetch:
+	$(PY) -m orbit.fetch
+
+# Turn the downloads into the files the page reads (docs/data/).
+build:
+	$(PY) -m orbit.build
+
+data: fetch build
+
+# The page on http://127.0.0.1:8770 (it needs a server: browsers do not load workers from file://).
+serve:
+	python3 -m http.server 8770 --bind 127.0.0.1 --directory docs
+
+test:
+	$(PY) -m pytest
+
+lint:
+	.venv/bin/ruff check . && .venv/bin/ruff format --check .
+
+fmt:
+	.venv/bin/ruff format . && .venv/bin/ruff check --fix .
