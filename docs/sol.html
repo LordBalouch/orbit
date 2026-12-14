@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT · solsystemet: planeter, 40 000 småplaneter og romsondene</title>
+<meta name="description" content="Planetene, titusenvis av asteroider, kometer og objekter i Kuiperbeltet, og de virkelige banene til romsondene, regnet ut i nettleseren fra NASA JPLs data.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/sol/main.js"></script>
+</head>
+<body data-mode="smaa" class="level-sol">
+<canvas id="gl" aria-label="Solsystemet. Dra for å rotere, rull for å zoome, klikk et punkt for å låse det."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster banene til planetene, småplanetene og romsondene …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 2 · Solsystemet</small></div></div>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html" aria-current="page">2 Solsystemet</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="sim">SIMULERT</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Tid">
+    <button type="button" data-w="0" title="Pause (mellomrom)" aria-label="Pause">❚❚</button>
+    <button type="button" data-w="1" title="Sanntid (1)">×1</button>
+    <button type="button" data-w="86400" title="Én dag per sekund (2)">1 d/s</button>
+    <button type="button" data-w="864000" title="Ti dager per sekund (3)">10 d/s</button>
+    <button type="button" data-w="8640000" title="Hundre dager per sekund (4)">100 d/s</button>
+    <button type="button" data-now title="Tilbake til i dag (N)">I DAG</button>
+  </div>
+  <div class="timeline"><input id="year" type="range" min="1957" max="2049.99" step="0.01" aria-label="År"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning">
+    <button type="button" data-mode="smaa" aria-pressed="true">Småplaneter</button>
+    <button type="button" data-mode="planeter" aria-pressed="false">Planeter</button>
+    <button type="button" data-mode="sonder" aria-pressed="false">Romsonder</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box"><h3>Avstand fra sola <span>store halvakse, AU, logaritmisk</span></h3><div id="c-dist" class="chart"></div>
+    <p class="note"><span class="dash" aria-hidden="true"></span> Stiplet: Kirkwood-hullene, der en asteroide ville gått 3, 5/2, 7/3 eller 2 runder for hver runde Jupiter går. Jupiter har tømt dem.</p></div>
+  <div class="chart-box"><h3>Banehelning og avstand <span>hver prikk er et objekt</span></h3><div id="c-scatter" class="chart tall"></div></div>
+  <div class="chart-box"><h3>Grupper <span>klikk for å velge</span></h3><div id="c-groups" class="chart"></div></div>
+  <div class="chart-box"><h3>Størrelse <span id="size-note">km, bare de med målt diameter</span></h3><div id="c-size" class="chart"></div></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> lås mål · <kbd>F</kbd> følg · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid</span>
+  <span class="muted">Data fra NASA JPL <span id="data-date"></span> · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter planet, romsonde, asteroide eller komet, for eksempel Voyager, Ceres eller Halley" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p>Sola, de åtte planetene, <b id="about-count"></b> småplaneter av <b id="about-known"></b> kjente, og banene til 16 romsonder. Alle posisjoner regnes ut i nettleseren. Småplanetene beveger seg på skjermkortet, som løser Keplers ligning for hver av dem flere ganger i sekundet.</p>
+    <h3>Utvalget av småplaneter</h3>
+    <ul>
+      <li>Asteroider med absolutt størrelse under 14, omtrent 5–10 km og større.</li>
+      <li>Jordnære objekter med absolutt størrelse under 20, omtrent 300 meter og større.</li>
+      <li>Alle kjente objekter bortenfor Neptun og alle kentaurene.</li>
+      <li>De nummererte kometene.</li>
+    </ul>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>Planetene:</b> JPL, «Approximate Positions of the Planets», tabell 1 (gyldig 1800–2050).</li>
+      <li><b>Småplanetene:</b> JPL Small-Body Database (baner, størrelse og lysstyrke).</li>
+      <li><b>Romsondene:</b> JPL Horizons (de virkelige banene, fra oppskyting til så langt JPL har data).</li>
+      <li><b>Masse, radius, oppskyting og operatør:</b> Wikidata (CC0). Teksten hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Avstandene er ekte, størrelsene ikke:</b> planetene og sola er tegnet som lysende punkter. I ekte størrelse ville de vært usynlige.</li>
+      <li><b>Nøyaktighet:</b> planetene stemmer med JPL til omtrent en tusendel av avstanden fra sola. Småplanetene følger én fast bane fra datoen banen gjelder for, uten dragningen fra planetene. Rundt i dag er de nøyaktige, men tiår unna er de omtrentlige. Sondene følger JPLs egne baner.</li>
+      <li><b>Etter i dag</b> er sondebanene JPLs prognoser, og planene kan endre seg.</li>
+      <li><b>Oppskytingsdatoer:</b> der Wikidata og starten på JPLs bane ikke stemmer (i dag gjelder det Pioneer 10), viser siden JPLs dato og sier fra.</li>
+      <li><b>Den gule prikklinja</b> nær Jupiter-banen er ekte: over 50 biter av kometen 73P/Schwassmann–Wachmann, som brakk opp i 1995 og 2006 og nå følger samme bane.</li>
+      <li><b>Bakgrunnsstjernene</b> er pynt. Et ekte stjernekart er nivå 3.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

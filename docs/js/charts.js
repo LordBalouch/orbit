@@ -3,8 +3,8 @@
    in a chart sets a filter; the globe and the other charts follow. */
 
 const echarts = window.echarts;
-const nf = new Intl.NumberFormat("nb-NO");
-const TEXT = "#9fb3c8", LINE = "rgba(148,180,220,0.14)", MONO = "JetBrains Mono, ui-monospace, monospace";
+export const nf = new Intl.NumberFormat("nb-NO");
+export const TEXT = "#9fb3c8", LINE = "rgba(148,180,220,0.14)", MONO = "JetBrains Mono, ui-monospace, monospace";
 
 // Height bins: even steps on a log scale, 150 km to 50 000 km.
 export const EDGES = (() => {
@@ -18,7 +18,8 @@ export function binOf(h) {
 }
 const km = (x) => (x >= 1000 ? `${nf.format(Math.round(x / 100) * 100)} km` : `${Math.round(x)} km`);
 
-function base() {
+// Shared look, also used by level 2.
+export function base() {
   return {
     animation: false,
     textStyle: { fontFamily: "Inter, system-ui, sans-serif", color: TEXT, fontSize: 11 },
@@ -29,7 +30,7 @@ function base() {
     },
   };
 }
-const axis = (extra = {}) => ({
+export const axis = (extra = {}) => ({
   axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false },
   axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO }, splitLine: { lineStyle: { color: LINE } }, ...extra,
 });
