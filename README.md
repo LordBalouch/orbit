@@ -1,15 +1,24 @@
 # ORBIT
 
-Alt som går i bane rundt jorda, i sanntid i nettleseren. Du ser 15 767 aktive satellitter og
-2 697 ruskbiter fra tre kjente hendelser. Klikk et punkt for å se hva det er, hvem som eier det,
-hvor det er nå og når det passerer over deg.
+Rommet, i nettleseren, i fire nivåer fra jorda og utover:
+
+- **Nivå 1, Jorda:** alt som går i bane rundt jorda, i sanntid. 15 767 aktive satellitter og
+  2 697 ruskbiter fra tre kjente hendelser. Klikk et punkt for å se hva det er, hvem som eier
+  det, hvor det er nå og når det passerer over deg.
+- **Nivå 2, solsystemet** (`sol.html`): planetene og 21 måner, 39 700 asteroider, kometer og
+  objekter i Kuiperbeltet, de virkelige banene til 16 romsonder fra 1957 til 2050, og NASAs
+  lister over det som kommer nær jorda.
+- **Nivå 3, stjernene** (`stjerner.html`): 262 001 stjerner innenfor 326 lysår, målt av Gaia,
+  og alle 6 477 kjente eksoplaneter.
+- **Nivå 4, galaksene** (`galakser.html`): nabogalaksene og 43 507 galakser ut til rundt
+  2 milliarder lysår.
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](docs/img/aktive.jpg)
 
 Alt regnes ut på din maskin, også posisjonene til alle objektene mange ganger i sekundet.
 Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger ingen server.
 
-## Hva du kan gjøre
+## Nivå 1: hva du kan gjøre
 
 - **Låse et mål.** Klikk et punkt eller søk (⌘K eller /). Du får et sikte, banen tegnet rundt
   jorda, høyde og fart akkurat nå, eier, oppskytingsdato og -sted, og de neste passeringene over
@@ -30,6 +39,74 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 | --- | --- |
 | ![Ruskbitene fra de tre hendelsene, med forklaring](docs/img/rusk.jpg) | ![ISS valgt, med høyde, fart, passeringer og Wikipedia-tekst](docs/img/iss.jpg) |
 
+## Nivå 2: solsystemet
+
+![Hovedbeltet mellom Mars og Jupiter, med grafene over avstand og banehelning](docs/img/sol-smaplaneter.jpg)
+
+- **Småplanetene beveger seg på skjermkortet.** Hver av de 39 700 prikkene har sine
+  baneelementer, og skjermkortet løser Keplers ligning for alle sammen flere ganger i sekundet.
+- **Grafene viser ekte struktur.** Avstanden fra sola viser hullene i asteroidebeltet der
+  Jupiter har tømt banene (Kirkwood-hullene), trojanerne i Jupiters bane og Kuiperbeltet.
+  Dra i en graf for å filtrere, som på nivå 1.
+- **Planetene** regnes ut fra JPLs tabell for 1800–2050. Lås en planet for avstand fra sola og
+  jorda, hvor lenge et signal bruker, masse, radius og Wikipedia-teksten.
+- **Månene:** 21 store måner som kloder i ekte størrelse med banene sine, fra Månen og
+  Phobos til de galileiske, Titan, Uranus-månene, Triton og Charon. Fly til en planet, så
+  dukker de opp. Banene er fra JPL Horizons, og testene sjekker dem mot Horizons.
+- **Nær jorda:** NASAs lister over asteroider og kometer som kommer nær. *Størst risiko* er
+  NASAs risikoliste (Sentry) med sjansen for treff og Torino-skalaen. *Kommer nærmest* er de
+  nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
+  Klikk for å fly dit og følge objektet, og «Se den» spoler til passeringen. Listene hentes på
+  nytt to ganger i døgnet.
+- **Romsondene** følger banene JPL har for dem: Voyager, Pioneer, New Horizons, Parker, Juno,
+  Cassini og ti til. Banen så langt er sterk, resten svak.
+- **Tidslinjen** går fra 1957 til 2050. Dra den til 5. mars 1979 og se Voyager 1 passere
+  Jupiter. Fartsknappene går opp til 100 dager i sekundet.
+- **Søk** finner planeter, sonder og alle småplanetene (Ceres, Apophis, 1P/Halley, …).
+- **Lenker:** `sol.html#velg=-31` (Voyager 1), `#velg=Jupiter`, `#velg=Titan`, `#modus=naer`,
+  `#velg=naer:99942` (Apophis).
+
+![Voyager 1 låst, 172 AU fra sola, signalet bruker 24 timer](docs/img/sol-voyager.jpg)
+
+## Nivå 3: stjernene
+
+![262 001 stjerner innenfor 326 lysår, med HR-diagrammet](docs/img/stjerner-nabolaget.jpg)
+
+- **Alle stjernene innenfor 326 lysår** (100 parsec), 262 001 stykker, målt av romteleskopet
+  Gaia. Hver prikk er en ekte stjerne, i sin egen farge, og så lys som den ville sett ut fra
+  der kameraet er.
+- **Spol tiden hundre tusen år** fram eller tilbake og se stjernene bevege seg. Farten er Gaias
+  målte bevegelse, og skjermkortet flytter alle stjernene hvert bilde.
+- **HR-diagrammet** viser hovedserien, kjempene og de hvite dvergene. Dra over de hvite
+  dvergene, så ser du hvor de 22 000 er i rommet.
+- **Eksoplanetene:** alle 6 477 kjente planeter rundt 4 868 andre stjerner. Spill av funnene
+  fra 1989 til i dag, og se Kepler-feltet fylles opp. Grafene viser varme Jupitere,
+  radiusdalen rundt 1,8 jordradier og hvordan funnene fordeler seg på metodene.
+- **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
+  planetene.
+- **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`.
+
+![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](docs/img/stjerner-trappist.jpg)
+
+## Nivå 4: galaksene
+
+![Andromedagalaksen låst, 2,5 millioner lysår unna](docs/img/galakser-andromeda.jpg)
+
+- **Nabolaget:** alle 869 kjente galakser innenfor omtrent 85 millioner lysår, hver med sin
+  egen målte avstand og i sin egen størrelse. Melkeveien med Magellanske skyer, Andromeda,
+  Triangelgalaksen og gruppene rundt oss.
+- **Det store bildet:** 43 507 galakser over hele himmelen fra 2MASS Redshift Survey, ut til
+  rundt 2 milliarder lysår. Galaksene ligger i hoper, vegger og tråder. Virgo, Coma, Perseus,
+  Den store attraktoren og de andre hopene er merket.
+- **Lysets reise:** tidslinja viser hvor langt lyset har kommet, og hva som skjedde på jorda da
+  lyset dro. Lyset fra Andromeda dro omtrent da slekten Homo oppsto, og lyset fra Comahopen 76
+  millioner år før den største masseutryddelsen.
+- **Grafene:** Hubbles lov (fart mot avstand), avstander, typer og størrelser. I det store
+  bildet viser himmelkartet båndet der Melkeveiens støv skjuler galaksene bak.
+- **Lenker:** `galakser.html#velg=Andromedagalaksen`, `#modus=store`, `#velg=hop:Comahopen`.
+
+![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
+
 ## Kjøre den selv
 
 Krever Python 3.13 eller nyere.
@@ -40,7 +117,10 @@ make data
 make serve
 ```
 
-Åpne så http://127.0.0.1:8770. `make data` laster ned kildene og bygger filene siden leser.
+Åpne så http://127.0.0.1:8770 (nivå 1), http://127.0.0.1:8770/sol.html (nivå 2) eller
+http://127.0.0.1:8770/stjerner.html (nivå 3) eller http://127.0.0.1:8770/galakser.html (nivå 4).
+`make data` laster ned kildene til nivå 1 og bygger filene siden leser. `make sol`,
+`make stjerner` og `make galakser` gjør det samme for nivå 2, 3 og 4.
 Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
 siden ble lagd, og den publiserte siden har nyere data (se under).
 
@@ -49,7 +129,9 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Den publiserte siden får nye banedata to ganger i døgnet. Jobben `Ferske data`
+Nivå 1, listene over objekter nær jorda på nivå 2 og eksoplanetene på nivå 3 får nye data to
+ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
+(`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
 siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
 
@@ -72,6 +154,18 @@ timer etter forrige henting, sier CelesTrak nei, og siden publiseres med dataene
 3. **Nettleseren** regner posisjonene med SGP4, samme modell som banedataene er laget for
    (satellite.js i en egen tråd). three.js tegner kloden og punktene, og ECharts tegner grafene.
 
+Nivå 2: **`orbit/sol.py`** henter planettabellen, småplanetene og romsondebanene fra JPL og
+fakta fra Wikidata. Sondebanene hentes per dag (Parker og Solar Orbiter hver sjette time) og
+tynnes ut slik at rette linjer mellom punktene aldri avviker mer enn 30 000 km fra JPLs bane.
+Voyager 1 går fra 26 416 punkter til 434. Regnestykkene i `docs/js/sol/kepler.js` testes mot
+posisjoner fra JPL Horizons (`tests/test_sol.py`).
+
+Nivå 3: **`orbit/stjerner.py`** henter stjernene fra Gaia-arkivet med en ADQL-spørring og
+sjekker at svaret har like mange rader som spørringen gir (arkivet stopper ellers ved 50 000).
+Posisjoner og farter regnes om til galaktiske koordinater og lagres binært, 23 byte per
+stjerne. Eksoplanetene bygges på nytt to ganger i døgnet og kobles til stjernene med Gaia-
+eller Hipparcos-nummer.
+
 ## Tallene
 
 Hentet 14. desember 2026:
@@ -82,6 +176,20 @@ Hentet 14. desember 2026:
   2 307 rakettrinn og 8 av ukjent type. Kloden viser bare de aktive satellittene
   og rusket fra de tre hendelsene, ikke alt dette.
 - 1 392 av objektene har en oppføring i Wikidata med navn, operatør eller artikkel.
+
+Nivå 2, hentet samme dag:
+
+- 39 700 småplaneter av 1 603 751 kjente: 19 994 i hovedbeltet, 8 484 i Kuiperbeltet, 4 812
+  jordnære, 4 511 Jupiter-trojanere, 1 145 kentaurer, 610 kometer og 144 andre.
+- 20 447 av dem har målt diameter. Størrelsesgrafen viser bare dem.
+
+Nivå 3:
+
+- 262 001 stjerner innenfor 100 parsec: 256 326 fra Gaia og 5 675 fra Hipparcos. 119 navngitte
+  stjerner lenger ut er med i 3D, men ikke i grafene. 402 stjerner har offisielt navn.
+- 186 498 røde dverger (M og kaldere), 27 263 K, 13 604 G, 9 345 F, 1 445 A og 121 B,
+  1 205 kjemper og 22 520 hvite dverger. Typene er anslått fra farge og lysstyrke.
+- 6 477 eksoplaneter i 4 868 systemer, 1 078 av dem rundt en stjerne i stjernekartet.
 
 ## Verdt å vite
 
@@ -97,6 +205,49 @@ Hentet 14. desember 2026:
   med lavest Q-nummer, og opplysningene blandes aldri.
 - **Bakgrunnsstjernene** er pynt, ikke ekte posisjoner.
 
+Nivå 2:
+
+- **Avstander og størrelser er ekte.** På avstand er sola og planetene mindre enn en piksel og
+  vises som lysende punkter. Klikk på en, så flyr kameraet dit og følger den, og du kan zoome
+  inn til en klode i riktig størrelse, opplyst fra sola. Fargene og stripene er forenklet.
+- **Utvalget:** asteroider med absolutt størrelse under 14 (omtrent 5–10 km og større),
+  jordnære under 20 (omtrent 300 m og større), alle i Kuiperbeltet og alle kentaurer, og de
+  nummererte kometene.
+- **Nøyaktighet:** planetene stemmer med JPL Horizons til omtrent en tusendel av avstanden fra
+  sola. Småplanetene følger én fast bane fra datoen banen gjelder for, uten dragningen fra
+  planetene. Rundt i dag er de nøyaktige, men tiår unna er de omtrentlige.
+- **Romsondene etter i dag** er JPLs prognoser.
+- **Oppskytingsdatoer:** Wikidata oppgir 1973 for Pioneer 10, mens JPLs bane begynner 3. mars
+  1972, som er riktig. Der de to ikke stemmer, viser siden JPLs dato og sier fra.
+- **Nær jorda:** sjansene og avstandene er NASAs egne tall. Siden tegner banene enklere, uten
+  jordas dragning, så selve passeringen i bildet er omtrentlig. Apophis kommer i bildet nærmest
+  29 000 km fra jordas sentrum, omtrent tre timer etter NASAs tidspunkt. NASA regner 38 000 km.
+- **Månene** stemmer med Horizons innen noen tideler av en prosent. Jordas måne regnes fra
+  Astronomical Almanacs formel og stemmer innen omtrent 0,2 %.
+- **Den gule prikklinja** nær Jupiter-banen er ekte: over 50 biter av kometen
+  73P/Schwassmann–Wachmann, som brakk opp i 1995 og 2006.
+
+Nivå 3:
+
+- **Bevegelsen** er en rett linje. Uten målt fart mot eller fra oss beveger stjernen seg bare
+  på tvers av synslinja.
+- **Hipparcos-stjernene** har omregnet farge og lysstyrke og er ikke med i HR-diagrammet. Tette
+  dobbeltstjerner kan ha unøyaktige avstander: Alfa Centauri A og B får 4,32 og 4,09 lysår,
+  mens de beste målingene gir 4,37.
+- **Masser og radier** i grafene er bare de målte. Arkivets anslag fra en modell er utelatt.
+
+Nivå 4:
+
+- **Avstanden i det store bildet** er regnet fra rødforskyvningen, i et flatt univers med
+  Hubble-konstant 70 og 30 % materie (z = 0,1 gir 418 Mpc og 1,30 milliarder år, som vanlige
+  kalkulatorer). Galaksenes egen fart flytter dem noen titalls millioner lysår, så hopene er
+  strukket ut mot oss.
+- **Hubble-diagrammet flater ut** lenger ut enn 36 millioner lysår. Det skyldes utvalget:
+  katalogen tar bare med galakser som er nærmere enn det eller beveger seg saktere enn omtrent
+  600 km/s.
+- **Melkeveien** er en skisse av riktig størrelse, ikke data.
+- **VizieR** svarer fra flere speil som kommer og går. Nedlastingen prøver dem etter tur.
+
 ## Kilder og lisenser
 
 Koden er MIT-lisensiert (se `LICENSE`).
@@ -108,6 +259,15 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Artikkeltekst (hentes live) | [Wikipedia](https://www.wikipedia.org) | CC BY-SA 4.0 |
 | Oppskytinger | [Launch Library 2, The Space Devs](https://thespacedevs.com) | Gratis, med grense på antall kall |
 | Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
+| Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
+| Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
+| Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
+| Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
+| Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
+| Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
+| Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
+| Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
+| Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
@@ -116,12 +276,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere. Lisensfilene til bibliotekene og skriftene ligger ved siden av dem i `docs/vendor/` og
 `docs/fonts/`.
 
-## Videre
+## Oppsettet
 
-ORBIT er nivå 1. Motoren er laget så flere nivåer kan legges til, med samme oppsett: et objekt
-du kan låse, en mappe med fakta og koblede grafer.
+Alle fire nivåene har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i
+og koblede grafer. Tiden er sanntid på jorda, år og tiår i solsystemet, hundre tusen år for
+stjernene og lysets reise for galaksene.
 
-- **Nivå 2, solsystemet:** planeter, måner og romsonder (NASA JPL Horizons).
-- **Nivå 3, stjernene:** et ekte stjernekart og kjente eksoplaneter (ESA Gaia, NASA Exoplanet
-  Archive).
-- **Nivå 4, galaksene:** nabogalaksene og den store strukturen.

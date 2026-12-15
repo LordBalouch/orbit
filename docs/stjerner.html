@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT · stjernene: 260 000 nabostjerner og 6 000 eksoplaneter</title>
+<meta name="description" content="Alle stjernene innenfor 326 lysår, målt av romteleskopet Gaia, og alle kjente planeter rundt andre stjerner, i 3D i nettleseren. Spol tiden hundre tusen år og se stjernene bevege seg.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/stjerner/main.js"></script>
+</head>
+<body data-mode="stjerner" class="level-sol level-stjerner">
+<canvas id="gl" aria-label="Stjernene rundt sola. Dra for å rotere, rull for å zoome, klikk en stjerne for å fly dit."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster 260 000 stjerner og 6 000 planeter …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 3 · Stjernene</small></div></div>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html" aria-current="page">3 Stjernene</a><a href="galakser.html">4 Galaksene</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Tid"></div>
+  <div class="timeline"><input id="year" type="range" aria-label="År"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning">
+    <button type="button" data-mode="stjerner" aria-pressed="true">Stjerner</button>
+    <button type="button" data-mode="planeter" aria-pressed="false">Eksoplaneter</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box" data-for="stjerner"><h3>Farge og lysstyrke <span>HR-diagrammet: hver rute teller stjerner</span></h3><div id="c-hr" class="chart tall"></div>
+    <p class="note">Opp er lysere (absolutt størrelse i Gaias G-bånd), til høyre rødere og kaldere. Diagonalen er hovedserien, der stjernene brenner hydrogen. Nede til venstre ligger de hvite dvergene, oppe til høyre kjempene.</p></div>
+  <div class="chart-box" data-for="stjerner"><h3>Avstand <span>lysår</span></h3><div id="c-dist" class="chart"></div>
+    <p class="note">Det blir flere stjerner jo lenger ut du går, fordi skallet er større. Den siste søylen dekker bare 320–326 lysår.</p></div>
+  <div class="chart-box" data-for="stjerner"><h3>Typer <span>klikk for å velge</span></h3><div id="c-types" class="chart"></div></div>
+  <div class="chart-box" data-for="stjerner"><h3>Fart <span id="speed-note">km/s i forhold til sola</span></h3><div id="c-speed" class="chart"></div>
+    <p class="note">Loddrett akse er logaritmisk. De få raskeste er gamle stjerner fra Melkeveiens halo, på vei gjennom nabolaget vårt.</p></div>
+  <div class="chart-box" data-for="planeter"><h3>Funn per år <span>etter metode</span></h3><div id="c-years" class="chart"></div>
+    <p class="note">Toppen i 2016 er Kepler-teleskopet: NASA bekreftet 1 284 planeter på én dag.</p></div>
+  <div class="chart-box" data-for="planeter"><h3>Masse og omløpstid <span>× jorda og dager, begge logaritmiske</span></h3><div id="c-mp" class="chart tall"></div>
+    <p class="note">Bare målte masser. Ringene er solsystemets planeter. Oppe til venstre ligger de «varme Jupiterne», som ikke finnes hos oss.</p></div>
+  <div class="chart-box" data-for="planeter"><h3>Metode <span>klikk for å velge</span></h3><div id="c-methods" class="chart"></div></div>
+  <div class="chart-box" data-for="planeter"><h3>Radius <span id="radius-note">× jorda</span></h3><div id="c-radius" class="chart"></div>
+    <p class="note">Dalen rundt 1,8 × jorda er ekte: planeter mellom «superjorder» og «mini-Neptuner» er sjeldne.</p></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid</span>
+  <span class="muted">Data fra ESA Gaia og NASA Exoplanet Archive <span id="data-date"></span> · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter stjerne, planetsystem eller planet, for eksempel Sirius, TRAPPIST-1 eller 51 Peg b" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p><b id="about-stars"></b> stjerner innenfor 100 parsec (326 lysår) fra sola, og <b id="about-planets"></b> kjente planeter rundt <b id="about-systems"></b> andre stjerner. Posisjonene, bevegelsene og hvor lyse stjernene ser ut fra der du står, regnes ut på skjermkortet.</p>
+    <h3>Utvalget av stjerner</h3>
+    <ul>
+      <li>Fra Gaia: stjerner med avstand målt bedre enn 10 %, god astrometri (RUWE under 1,4) og målt farge.</li>
+      <li>Fra Hipparcos: <b id="about-hip"></b> stjerner som mangler i Gaia-utvalget, blant dem de klareste (Sirius, Vega, Alfa Centauri). Gaia måler ikke så klare stjerner, og tette dobbeltstjerner faller ut av kravene. Fargen og lysstyrken deres er omregnet og er ikke med i HR-diagrammet.</li>
+      <li><b id="about-far"></b> stjerner med offisielt navn lenger ute (Polaris, Rigel, Deneb, Betelgeuse) er med i 3D, men ikke i grafene.</li>
+      <li><b id="about-named"></b> stjerner har navn fra Den internasjonale astronomiske unionen (IAU).</li>
+    </ul>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>Stjernene:</b> ESA, Gaia DR3 (2022), og Hipparcos, ny reduksjon (van Leeuwen 2007), hentet fra Gaia-arkivet.</li>
+      <li><b>Navnene:</b> IAU Catalog of Star Names (WGSN), CC BY.</li>
+      <li><b>Eksoplanetene:</b> NASA Exoplanet Archive, Planetary Systems Composite Parameters. Hentes på nytt to ganger i døgnet.</li>
+      <li><b>Teksten</b> hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Bevegelsen</b> er en rett linje med farten Gaia målte. Det holder godt i noen hundre tusen år. <b id="about-rv"></b> av stjernene har målt fart mot eller fra oss. De andre beveger seg bare på tvers av synslinja.</li>
+      <li><b>Lysstyrken</b> du ser i 3D, er hvor lys stjernen ville sett ut fra kameraet. Alle stjernene vises som minst en svak prikk, så dataene synes.</li>
+      <li><b>Typene</b> er anslått fra farge og lysstyrke. Grensene mellom dem er omtrentlige.</li>
+      <li><b>Masser og radier</b> i grafene er bare de som er målt. Arkivet fyller hullene med en modell, og de anslagene er utelatt.</li>
+      <li><b>Den beboelige sonen</b> er regnet ut fra stjernens lysstyrke (Kopparapu mfl. 2013) og er omtrentlig.</li>
+      <li><b>Tette dobbeltstjerner</b> kan ha unøyaktige avstander i Hipparcos. Alfa Centauri A og B får 4,32 og 4,09 lysår, mens de beste målingene gir 4,37 for begge.</li>
+      <li><b>Systemer langt unna</b> (mange funnet med mikrolinsing) har usikre avstander.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

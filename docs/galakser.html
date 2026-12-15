@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT · galaksene: nabolaget vårt og 43 000 galakser ut til to milliarder lysår</title>
+<meta name="description" content="Nabogalaksene med målte avstander, og universets store struktur fra 2MASS Redshift Survey, i 3D i nettleseren. Se hvor langt lyset har reist, og hva som skjedde på jorda da det dro.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/galakser/main.js"></script>
+</head>
+<body data-mode="nabo" class="level-sol level-galakser">
+<canvas id="gl" aria-label="Galaksene rundt Melkeveien. Dra for å rotere, rull for å zoome, klikk en galakse for å fly dit."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster 44 000 galakser …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 4 · Galaksene</small></div></div>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html" aria-current="page">4 Galaksene</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Lysets reise"></div>
+  <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning">
+    <button type="button" data-mode="nabo" aria-pressed="true">Nabolaget</button>
+    <button type="button" data-mode="store" aria-pressed="false">Det store bildet</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box" data-for="nabo"><h3>Hubbles lov <span>fart mot avstand, km/s</span></h3><div id="c-hubble" class="chart tall"></div>
+    <p class="note">Jo lenger unna, jo fortere fjerner galaksene seg: universet utvider seg. Den stiplede linja er 70 km/s per megaparsec. Nærmest oss holder tyngdekraften Den lokale gruppen sammen. Lenger ut enn 36 millioner lysår flater punktene ut fordi katalogen bare tar med galakser som er nærmere enn det eller beveger seg saktere enn omtrent 600 km/s.</p></div>
+  <div class="chart-box" data-for="nabo"><h3>Avstand <span>millioner lysår</span></h3><div id="c-ndist" class="chart"></div></div>
+  <div class="chart-box" data-for="nabo"><h3>Typer <span>klikk for å velge</span></h3><div id="c-ntypes" class="chart"></div></div>
+  <div class="chart-box" data-for="nabo"><h3>Størrelse <span id="size-note">tusen lysår</span></h3><div id="c-size" class="chart"></div>
+    <p class="note">De fleste nabogalaksene er dverger på noen få tusen lysår. Melkeveien og Andromeda er blant de største.</p></div>
+  <div class="chart-box" data-for="store"><h3>Himmelen <span>galaktisk lengde og bredde</span></h3><div id="c-sky" class="chart tall"></div>
+    <p class="note">Det tomme båndet langs midten er ikke tomt rom. Det er Melkeveiens støv og stjerner, som skjuler galaksene bak.</p></div>
+  <div class="chart-box" data-for="store"><h3>Lysets reisetid <span>millioner år</span></h3><div id="c-fdist" class="chart"></div>
+    <p class="note">Toppene er hoper og vegger av galakser. Lenger ut blir bare de lyseste galaksene sterke nok for kartleggingen.</p></div>
+  <div class="chart-box" data-for="store"><h3>Typer <span>klikk for å velge</span></h3><div id="c-ftypes" class="chart"></div></div>
+  <div class="chart-box" data-for="store"><h3>Lysstyrke <span>absolutt størrelse i infrarødt, lavere er lysere</span></h3><div id="c-lum" class="chart"></div></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys</span>
+  <span class="muted">Data fra VizieR (CDS) · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter galakse eller hop, for eksempel Andromeda, M87 eller Coma" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p><b id="about-near"></b> nabogalakser med målte avstander, og <b id="about-far"></b> galakser over hele himmelen med avstand fra rødforskyvningen.</p>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>Nabolaget:</b> Updated Nearby Galaxy Catalog (Karachentsev, Makarov og Kaisina 2013). Alle kjente galakser innenfor omtrent 11 megaparsec, hver med sin egen avstandsmåling.</li>
+      <li><b>Det store bildet:</b> 2MASS Redshift Survey (Huchra mfl. 2012). De lyseste galaksene i infrarødt over hele himmelen, med rødforskyvning.</li>
+      <li>Begge hentet fra VizieR (CDS, Strasbourg). Teksten hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Avstanden i det store bildet</b> er regnet fra rødforskyvningen, i et flatt univers med Hubble-konstant 70 og 30 % materie. Galaksenes egen fart, opptil tusen km/s i en hop, flytter dem noen titalls millioner lysår langs synslinja. Derfor ser hopene ut som fingre som peker mot oss.</li>
+      <li><b>Lysets reise:</b> tidslinja viser hvor langt lyset har kommet på den tiden du velger. Galaksene utenfor kula er dempet: lyset vi ser fra dem i dag, dro tidligere enn det.</li>
+      <li><b>Melkeveien</b> er en skisse av riktig størrelse, ikke data. Vi kan ikke se vår egen galakse utenfra.</li>
+      <li><b>Størrelsene</b> i nabolaget er galaksenes målte diameter. I det store bildet er galaksene prikker, større jo lysere de er.</li>
+      <li><b>Typene</b> er fra katalogenes morfologiske klasser. 2MRS mangler type for omtrent 42 % av galaksene.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

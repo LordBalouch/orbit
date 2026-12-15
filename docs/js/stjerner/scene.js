@@ -1,0 +1,124 @@
+/* ORBIT level 3: the stars in 3D. Units: parsec. Frame: galactic, with the plane of the Milky
+   Way as the horizontal plane (galactic x, y, z -> three.js x, z, -y): x points to the centre of
+   the Milky Way, y the way the Sun moves round it.
+
+   The camera, controls, flights, picking and markers are level 2's (SolScene); what is new is
+   the star field. Each star carries its position at Gaia's epoch (2016.0) and its velocity, and
+   the vertex shader moves it to the year shown and works out how bright it looks from where the
+   camera is. */
+
+import * as THREE from "three";
+import { SolScene, toThree } from "../sol/scene.js";
+
+export { toThree };
+export const KMS_PC_YR = 1.0227121650537077e-6; // 1 km/s in parsecs per year
+
+export class StarScene extends SolScene {
+  constructor(canvas, opts) {
+    super(canvas, opts);
+    this.camera.far = 3e5;
+    this.camera.fov = 50;
+    this.camera.updateProjectionMatrix();
+    this.controls.maxDistance = 60000;
+    this.bloom.strength = 0.35;
+  }
+
+  // Level 2's decorations are not wanted here: the stars are the real thing.
+  _stars() {}
+  _sun() {}
+
+  // Rings in the plane of the Milky Way, at round distances in light years (radii in parsecs).
+  _ecliptic() {}
+  setGrid(radii) {
+    if (this.grid) this.scene.remove(this.grid);
+    const pts = [];
+    for (const r of radii) {
+      for (let k = 0; k < 256; k++) {
+        const a = (k / 256) * Math.PI * 2, b = ((k + 1) / 256) * Math.PI * 2;
+        pts.push(new THREE.Vector3(r * Math.cos(a), 0, r * Math.sin(a)), new THREE.Vector3(r * Math.cos(b), 0, r * Math.sin(b)));
+      }
+    }
+    // A line towards the centre of the Milky Way.
+    pts.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(radii[radii.length - 1] * 1.15, 0, 0));
+    this.grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.32 }));
+    this.scene.add(this.grid);
+  }
+
+  /* The stars. pos: 3n galactic parsecs at the epoch; vel: 3n km/s; mg: n absolute magnitudes
+     (G band); colors: 3n linear RGB. */
+  setStars(n, pos, vel, mg, colors) {
+    const g = new THREE.BufferGeometry();
+    const p3 = new Float32Array(n * 3), v3 = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      p3[i * 3] = pos[i * 3]; p3[i * 3 + 1] = pos[i * 3 + 2]; p3[i * 3 + 2] = -pos[i * 3 + 1];
+      v3[i * 3] = vel[i * 3] * KMS_PC_YR; v3[i * 3 + 1] = vel[i * 3 + 2] * KMS_PC_YR; v3[i * 3 + 2] = -vel[i * 3 + 1] * KMS_PC_YR;
+    }
+    g.setAttribute("position", new THREE.BufferAttribute(p3, 3));
+    g.setAttribute("aVel", new THREE.BufferAttribute(v3, 3));
+    g.setAttribute("aMg", new THREE.BufferAttribute(mg, 1));
+    this.starCol = new THREE.BufferAttribute(colors, 3);
+    this.starVis = new THREE.BufferAttribute(new Float32Array(n).fill(1), 1);
+    this.starSize = new THREE.BufferAttribute(new Float32Array(n).fill(1), 1);
+    g.setAttribute("aColor", this.starCol);
+    g.setAttribute("aVis", this.starVis);
+    g.setAttribute("aOn", this.starSize);
+    this.starMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uLim: { value: 12 }, uScale: { value: this.px }, uDim: { value: 1 }, uFloor: { value: 0.05 } },
+      vertexShader: `attribute vec3 aVel; attribute float aMg; attribute vec3 aColor; attribute float aVis; attribute float aOn;
+        uniform float uT; uniform float uLim; uniform float uScale; uniform float uDim; uniform float uFloor; varying vec3 vC; varying float vA;
+        void main(){
+          vec3 p = position + aVel * uT;
+          vec4 mv = modelViewMatrix * vec4(p, 1.);
+          gl_Position = projectionMatrix * mv;
+          // How bright it looks from the camera: apparent magnitude, then the flux relative to
+          // the current limit (1 at the limit, 100 five magnitudes brighter).
+          float d = max(length(mv.xyz), 1e-4);
+          float m = aMg + 5. * log(d) / log(10.) - 5.;
+          float f = pow(10., -0.4 * (m - uLim));
+          gl_PointSize = clamp(1.9 * pow(f, 0.2), 1.1, 14.) * mix(0.7, 1., aVis) * uScale * aOn;
+          // Every star stays visible as a faint dot, so the data can be seen; brighter ones glow.
+          vA = clamp(uFloor + (1. - uFloor) * f, 0., 1.) * mix(0.05, 1., aVis) * uDim;
+          vC = aColor;
+        }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+          float core = smoothstep(.5, .0, d);
+          gl_FragColor = vec4(vC * (.45 + core * 1.1), vA * core); }`,
+    });
+    this.starPoints = new THREE.Points(g, this.starMat);
+    this.starPoints.frustumCulled = false;
+    this.scene.add(this.starPoints);
+  }
+  setStarVisible(v) {
+    this.starVis.array.set(v);
+    this.starVis.needsUpdate = true;
+  }
+  // 0 hides a star's own point (the selected star is drawn as a marker instead).
+  setStarOn(i, on) {
+    this.starSize.array[i] = on ? 1 : 0;
+    this.starSize.needsUpdate = true;
+  }
+  // How visible the faintest stars are: more when a filter has picked out a few.
+  setStarFloor(f) {
+    this.starMat.uniforms.uFloor.value = f;
+  }
+  setStarDim(d) {
+    this.starMat.uniforms.uDim.value = d;
+  }
+  // Years since Gaia's epoch (2016.0).
+  setTime(years) {
+    if (this.starMat) this.starMat.uniforms.uT.value = years;
+  }
+
+  frame(now) {
+    // The faintest star that glows: like an eye that adapts, it goes deeper the farther out the
+    // camera is (about magnitude 3.5 at one parsec from what you look at, 13 at 250).
+    if (this.starMat) {
+      const d = this.camera.position.distanceTo(this.controls.target);
+      this.starMat.uniforms.uLim.value = 3.5 + 4 * Math.log10(Math.max(0.3, d));
+    }
+    super.frame(now);
+  }
+}

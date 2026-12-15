@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -15,7 +15,35 @@ build:
 
 data: fetch build
 
-# The page on http://127.0.0.1:8770 (it needs a server: browsers do not load workers from file://).
+# Level 2, the solar system: JPL (planets, small bodies, spacecraft) and Wikidata. The result is
+# committed; run it now and then, not on a schedule.
+sol-fetch:
+	$(PY) -m orbit.sol fetch
+
+sol-build:
+	$(PY) -m orbit.sol build
+
+sol: sol-fetch sol-build
+
+# Level 3. The Gaia download takes a few minutes; `stjerner-build` alone rebuilds from it.
+stjerner-fetch:
+	$(PY) -m orbit.stjerner fetch
+
+stjerner-build:
+	$(PY) -m orbit.stjerner build
+
+stjerner: stjerner-fetch stjerner-build
+
+# Level 4.
+galakser-fetch:
+	$(PY) -m orbit.galakser fetch
+
+galakser-build:
+	$(PY) -m orbit.galakser build
+
+galakser: galakser-fetch galakser-build
+
+# The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
 serve:
 	python3 -m http.server 8770 --bind 127.0.0.1 --directory docs
 

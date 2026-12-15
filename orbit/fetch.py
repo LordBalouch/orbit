@@ -26,9 +26,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 UA = {"User-Agent": "orbit-data/0.1 (open data visualisation)"}
-# Python from python.org on a Mac has no certificates of its own; the system's are here.
-_MAC = "/etc/ssl/cert.pem"
-_CTX = ssl.create_default_context(cafile=_MAC if os.path.exists(_MAC) else None)
+# Python from python.org on a Mac has no certificates of its own. certifi's bundle is current
+# (the Mac's /etc/ssl/cert.pem lacks the root JPL's certificate chains to); without certifi,
+# the system's file, and elsewhere (Linux, CI) the system's store.
+try:
+    import certifi
+
+    _CAFILE = certifi.where()
+except ImportError:
+    _CAFILE = "/etc/ssl/cert.pem" if os.path.exists("/etc/ssl/cert.pem") else None
+_CTX = ssl.create_default_context(cafile=_CAFILE)
 
 CELESTRAK = "https://celestrak.org"
 # Debris events, fetched by the international designator of the launch the pieces came from.
