@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -33,6 +33,15 @@ stjerner-build:
 	$(PY) -m orbit.stjerner build
 
 stjerner: stjerner-fetch stjerner-build
+
+# Level 4.
+galakser-fetch:
+	$(PY) -m orbit.galakser fetch
+
+galakser-build:
+	$(PY) -m orbit.galakser build
+
+galakser: galakser-fetch galakser-build
 
 # The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
 serve:

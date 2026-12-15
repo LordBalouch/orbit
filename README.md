@@ -1,12 +1,17 @@
 # ORBIT
 
-Rommet, i nettleseren, i to nivåer så langt:
+Rommet, i nettleseren, i fire nivåer fra jorda og utover:
 
 - **Nivå 1, Jorda:** alt som går i bane rundt jorda, i sanntid. 15 767 aktive satellitter og
   2 697 ruskbiter fra tre kjente hendelser. Klikk et punkt for å se hva det er, hvem som eier
   det, hvor det er nå og når det passerer over deg.
-- **Nivå 2, solsystemet** (`sol.html`): planetene, 39 700 asteroider, kometer og objekter i
-  Kuiperbeltet, og de virkelige banene til 16 romsonder, fra 1957 til 2050.
+- **Nivå 2, solsystemet** (`sol.html`): planetene og 21 måner, 39 700 asteroider, kometer og
+  objekter i Kuiperbeltet, de virkelige banene til 16 romsonder fra 1957 til 2050, og NASAs
+  lister over det som kommer nær jorda.
+- **Nivå 3, stjernene** (`stjerner.html`): 262 001 stjerner innenfor 326 lysår, målt av Gaia,
+  og alle 6 477 kjente eksoplaneter.
+- **Nivå 4, galaksene** (`galakser.html`): nabogalaksene og 43 507 galakser ut til rundt
+  2 milliarder lysår.
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](docs/img/aktive.jpg)
 
@@ -83,6 +88,25 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](docs/img/stjerner-trappist.jpg)
 
+## Nivå 4: galaksene
+
+![Andromedagalaksen låst, 2,5 millioner lysår unna](docs/img/galakser-andromeda.jpg)
+
+- **Nabolaget:** alle 869 kjente galakser innenfor omtrent 85 millioner lysår, hver med sin
+  egen målte avstand og i sin egen størrelse. Melkeveien med Magellanske skyer, Andromeda,
+  Triangelgalaksen og gruppene rundt oss.
+- **Det store bildet:** 43 507 galakser over hele himmelen fra 2MASS Redshift Survey, ut til
+  rundt 2 milliarder lysår. Galaksene ligger i hoper, vegger og tråder. Virgo, Coma, Perseus,
+  Den store attraktoren og de andre hopene er merket.
+- **Lysets reise:** tidslinja viser hvor langt lyset har kommet, og hva som skjedde på jorda da
+  lyset dro. Lyset fra Andromeda dro omtrent da slekten Homo oppsto, og lyset fra Comahopen 76
+  millioner år før den største masseutryddelsen.
+- **Grafene:** Hubbles lov (fart mot avstand), avstander, typer og størrelser. I det store
+  bildet viser himmelkartet båndet der Melkeveiens støv skjuler galaksene bak.
+- **Lenker:** `galakser.html#velg=Andromedagalaksen`, `#modus=store`, `#velg=hop:Comahopen`.
+
+![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
+
 ## Kjøre den selv
 
 Krever Python 3.13 eller nyere.
@@ -94,8 +118,9 @@ make serve
 ```
 
 Åpne så http://127.0.0.1:8770 (nivå 1), http://127.0.0.1:8770/sol.html (nivå 2) eller
-http://127.0.0.1:8770/stjerner.html (nivå 3). `make data` laster ned kildene til nivå 1 og
-bygger filene siden leser. `make sol` og `make stjerner` gjør det samme for nivå 2 og 3.
+http://127.0.0.1:8770/stjerner.html (nivå 3) eller http://127.0.0.1:8770/galakser.html (nivå 4).
+`make data` laster ned kildene til nivå 1 og bygger filene siden leser. `make sol`,
+`make stjerner` og `make galakser` gjør det samme for nivå 2, 3 og 4.
 Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
 siden ble lagd, og den publiserte siden har nyere data (se under).
 
@@ -211,6 +236,18 @@ Nivå 3:
   mens de beste målingene gir 4,37.
 - **Masser og radier** i grafene er bare de målte. Arkivets anslag fra en modell er utelatt.
 
+Nivå 4:
+
+- **Avstanden i det store bildet** er regnet fra rødforskyvningen, i et flatt univers med
+  Hubble-konstant 70 og 30 % materie (z = 0,1 gir 418 Mpc og 1,30 milliarder år, som vanlige
+  kalkulatorer). Galaksenes egen fart flytter dem noen titalls millioner lysår, så hopene er
+  strukket ut mot oss.
+- **Hubble-diagrammet flater ut** lenger ut enn 36 millioner lysår. Det skyldes utvalget:
+  katalogen tar bare med galakser som er nærmere enn det eller beveger seg saktere enn omtrent
+  600 km/s.
+- **Melkeveien** er en skisse av riktig størrelse, ikke data.
+- **VizieR** svarer fra flere speil som kommer og går. Nedlastingen prøver dem etter tur.
+
 ## Kilder og lisenser
 
 Koden er MIT-lisensiert (se `LICENSE`).
@@ -229,6 +266,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
 | Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
+| Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
+| Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
@@ -237,9 +276,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere. Lisensfilene til bibliotekene og skriftene ligger ved siden av dem i `docs/vendor/` og
 `docs/fonts/`.
 
-## Videre
+## Oppsettet
 
-Hvert nivå har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i og
-koblede grafer.
+Alle fire nivåene har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i
+og koblede grafer. Tiden er sanntid på jorda, år og tiår i solsystemet, hundre tusen år for
+stjernene og lysets reise for galaksene.
 
-- **Nivå 4, galaksene:** nabogalaksene og den store strukturen.
