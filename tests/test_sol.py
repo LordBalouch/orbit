@@ -151,8 +151,9 @@ def run_js(script: str):
         pytest.skip("node is not installed")
     url = (ROOT / "docs" / "js" / "sol" / "kepler.js").as_uri()
     code = f"import * as K from {json.dumps(url)}; import fs from 'node:fs';\n{script}"
+    # On stdin, not as an argument: Linux limits one argument to 128 KB.
     out = subprocess.run(
-        ["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True
+        ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True
     )
     return json.loads(out.stdout)
 
