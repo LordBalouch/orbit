@@ -176,7 +176,7 @@ async function main() {
   const cmbPoint = [0, 0, K.CMB];
   const L = U.labeller(scene);
   const lmLabels = marks.map((m, k) => ({ sel: { kind: "lm", k }, el: L.mk(m.navn, "sun") }));
-  const ringLabels = RINGS_GLY.map((v) => ({ p: [0, -(v * 1000) / K.MLY, 0], el: L.mk(`${nf.format(v)} ${tr("milliarder lysår", "billion light years")}`, "dwarf") }));
+  const ringLabels = RINGS_GLY.map((v) => ({ p: [0, -(v * 1000) / K.MLY, 0], el: L.mk(`${nf.format(v)} ${v === 1 ? tr("milliard lysår", "billion light year") : tr("milliarder lysår", "billion light years")}`, "dwarf") }));
   const fixed = [
     { p: [0, 0, 0], el: L.mk(tr("Melkeveien", "Milky Way"), "sun") },
     { p: [0, 0, K.CMB], el: L.mk(tr("Bakgrunnsstrålingen, 45 milliarder lysår", "The background radiation, 45 billion light years"), "planet"), layer: "cmb" },
@@ -184,7 +184,7 @@ async function main() {
   ];
   const famous = [];
   for (let i = 0; i < nC; i++) if (C.en[i]) famous.push(i);
-  const hopLabels = famous.map((i) => ({ sel: { kind: "hop", k: i }, el: L.mk(C.navn[i], "planet") }));
+  const hopLabels = famous.map((i) => ({ sel: { kind: "hop", k: i }, el: L.mk(nameOf({ kind: "hop", k: i }), "planet") }));
   const deepLabel = deep ? { sel: { kind: "deep", k: 0 }, el: L.mk(`→ ${deep.navn}`, "dwarf") } : null;
   const selLabel = { el: L.mk("", "planet") };
   function drawLabels() {
