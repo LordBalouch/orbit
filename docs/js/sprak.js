@@ -11,9 +11,9 @@
 
 const KEY = "orbit-sprak";
 
-// Until every level has its English text, the button stays hidden and visitors get Norwegian
-// unless they ask for English with ?lang=en.
-export const BUTTON = false;
+// The switch is shown, and the browser's language decides for a first visit. Set to false to hide
+// the switch and give Norwegian unless ?lang=en asks for English.
+export const BUTTON = true;
 
 function pick() {
   // Outside a browser (the tests run some modules in Node): Norwegian.
@@ -72,9 +72,9 @@ export function set(l) {
   location.href = u.href;
 }
 
-// The NO / EN switch, in the tools in the top right.
+// The NO / EN switch, in the tools in the top right (or the header of the about page).
 export function button() {
-  const tools = document.querySelector(".hud-tr .tools");
+  const tools = document.querySelector(".hud-tr .tools") || document.querySelector(".doc-head");
   if (!BUTTON || !tools || tools.querySelector(".lang-btn")) return;
   const b = document.createElement("button");
   b.type = "button";

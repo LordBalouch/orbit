@@ -404,6 +404,7 @@ body.doc-page { background: radial-gradient(ellipse at 70% -10%, rgba(34, 211, 2
 .doc-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 14px 24px; background: rgba(2, 4, 10, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .doc-head .brand { text-decoration: none; }
 .doc-head .levels { align-self: center; }
+.doc-head .lang-btn { margin-left: auto; }
 .doc { max-width: 980px; margin: 0 auto; padding: 24px 24px 40px; }
 .doc section { margin: 0 0 56px; }
 .doc-hero { padding: 56px 0 8px; }

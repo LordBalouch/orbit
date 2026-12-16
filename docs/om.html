@@ -8,8 +8,8 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="app.css">
 <script type="module">
-  import { apply } from "./js/sprak.js";
-  apply();
+  import { button } from "./js/sprak.js";
+  button();
   // «Take the tour» starts the tour on level 1, the way the button there does.
   document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => {
     try { sessionStorage.setItem("orbit-tur", JSON.stringify({ step: 0 })); } catch {}
