@@ -134,6 +134,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   `tests/test_hvaom.py`.
 - **Romsondene** følger banene JPL har for dem: Voyager, Pioneer, New Horizons, Parker, Juno,
   Cassini og ti til. Banen så langt er sterk, resten svak.
+- **Historiene.** Seks sonder har en historie i kapitler: Voyager 1 og 2, New Horizons, Cassini,
+  Rosetta og Parker Solar Probe. For hvert kapittel hopper tidslinjen til datoen, kameraet låses
+  på sonden der JPL-banen har den, og tiden går så du ser passeringen. Eksempler: Voyager 1 forbi
+  Jupiter i 1979, Voyager 2 ved Neptun i 1989, Cassini inn i Saturn i 2017. Piltastene blar.
+  Lenke: `sol.html#historie=voyager2&kapittel=5`.
 - **Tidslinjen** går fra 1957 til 2050. Dra den til 5. mars 1979 og se Voyager 1 passere
   Jupiter. Fartsknappene går opp til 100 dager i sekundet.
 - **Søk** finner planeter, sonder og alle småplanetene (Ceres, Apophis, 1P/Halley, …).
