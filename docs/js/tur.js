@@ -7,6 +7,7 @@
    the order, the words and the timing, and remembers where it is across pages. */
 
 import * as W from "./warp.js";
+import * as L from "./lyd.js";
 
 const KEY = "orbit-tur";
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -113,6 +114,7 @@ function run(k) {
   c.querySelector(".t-n").textContent = `Turen · ${k + 1} av ${STEPS.length}`;
   c.querySelector("p").textContent = typeof said === "string" ? said : text;
   c.classList.add("on");
+  L.chime();
   document.querySelector(".tour-btn")?.replaceChildren("■ Stopp turen");
   const ms = (STILL ? 1 : secs) * 1000;
   running = { k, ms, left: ms, from: performance.now(), paused: false };

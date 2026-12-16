@@ -332,4 +332,6 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .tour .t-bar s { display: block; height: 100%; width: 0; background: var(--accent); }
 .tour .row { display: flex; gap: 6px; margin-top: 10px; justify-content: flex-end; }
 .tour-btn { color: var(--accent); border-color: var(--line-strong) !important; }
+.sound-btn { color: var(--text-2); }
+.sound-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--line-strong); }
 body:has(.tour.on) .edge { display: none; }

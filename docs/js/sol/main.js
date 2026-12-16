@@ -347,14 +347,20 @@ async function main() {
     labelBox.appendChild(l.el);
   }
   // Labels in order of importance (the locked target, the Sun, planets, dwarf planets,
-  // spacecraft); one that would overlap a label already placed is left out.
+  // spacecraft); one that would overlap a label already placed is left out. So is one whose
+  // point is almost on top of a point already named: far out, Mercury and Venus sit on the Sun,
+  // and their names would only crowd round it.
   function drawLabels(jd) {
-    const placed = [];
+    const placed = [], points = [];
     const order = state.sel ? [...labels].sort((a, b) => same(b.sel, state.sel) - same(a.sel, state.sel)) : labels;
     for (const l of order) {
       const p = l.show() || same(l.sel, state.sel) ? posOf(l.sel, jd, tmp) : null;
       const s = p && scene.screen(p);
       if (!s || s.x < -50 || s.x > scene.width + 50 || s.y < -20 || s.y > scene.height + 20) {
+        l.el.hidden = true;
+        continue;
+      }
+      if (!same(l.sel, state.sel) && points.some((q) => (q.x - s.x) ** 2 + (q.y - s.y) ** 2 < 28 * 28)) {
         l.el.hidden = true;
         continue;
       }
@@ -369,6 +375,7 @@ async function main() {
         continue;
       }
       placed.push(box);
+      points.push(s);
       l.el.hidden = false;
       l.el.style.transform = `translate(${box.x}px, ${box.y}px)`;
     }

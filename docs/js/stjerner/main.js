@@ -35,7 +35,11 @@ const TYPE_COLORS = ["#9bb2ff", "#cad7ff", "#f8f7ff", "#fff1d6", "#ffcc8f", "#ff
 const COLOR_STOPS = [[-0.4, "#9bb2ff"], [-0.1, "#aabfff"], [0, "#cad7ff"], [0.37, "#f8f7ff"], [0.73, "#fff4ea"], [0.98, "#ffe5c6"],
   [1.4, "#ffcc8f"], [1.84, "#ffb46b"], [2.6, "#ff9a50"], [3.5, "#ff7f3f"], [4.5, "#ff6a3a"]];
 
-const yearText = (y) => (y >= 1 ? `år ${Math.round(y) > 9999 ? nf.format(Math.round(y)) : Math.round(y)}` : `${nf.format(Math.round(1 - y))} f.Kr.`);
+// The calendar year y falls in: 2026.96 is still 2026. Year 0 is 1 BC (astronomical years).
+const yearText = (y) => {
+  const yr = Math.floor(y);
+  return yr >= 1 ? `år ${yr > 9999 ? nf.format(yr) : yr}` : `${nf.format(1 - yr)} f.Kr.`;
+};
 const lyText = (pc) => (pc * LY < 10 ? `${nf2.format(pc * LY)} lysår` : `${nf.format(Math.round(pc * LY))} lysår`);
 const hex = (h) => lin(h);
 
