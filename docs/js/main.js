@@ -5,6 +5,7 @@ import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
 import * as T from "./tur.js";
+import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
@@ -121,7 +122,10 @@ async function main() {
       if (!firstFrame) {
         firstFrame = true;
         document.body.classList.add("loaded");
-        if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
+        if (state.mode === "norge") {
+          // A link straight to Norway: fly there once the Earth has turned to the right time.
+          setTimeout(() => scene.flyTo(scene.earth.localToWorld(lonLat(14, 64)), 1.75, 2600), 60);
+        } else if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
         else scene.camera.position.set(1.2, 1.6, 3.9);
         W.ready();
         T.setup(1, {
@@ -239,7 +243,8 @@ async function main() {
       box.innerHTML = weatherLegend();
     } else if (state.mode === "norge") {
       const nor = active.filter((i) => D.eier[i] === "NOR").length;
-      box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide", "Norwegian-owned")}<span>${nf.format(nor)}</span></div>`;
+      box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide satellitter", "Norwegian-owned satellites")}<span>${nf.format(nor)}</span></div>` +
+        Object.keys(KINDS).map((k) => `<button type="button" class="lg" data-traffic="${k}" aria-pressed="${traffic.show[k]}"><i style="background:${KINDS[k].color}"></i>${k === "rail" ? tr("Tog nå", "Trains now") : tr("Ferjer nå", "Ferries now")}<span>${traffic.when ? nf.format(traffic.count(k)) : "…"}</span></button>`).join("");
     } else {
       const count = [0, 0, 0, 0];
       for (const i of active) count[D.gruppe[i]]++;
@@ -249,7 +254,9 @@ async function main() {
   $("#legend").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.wlayer) {
+    if (b.dataset.traffic) {
+      traffic.toggle(b.dataset.traffic);
+    } else if (b.dataset.wlayer) {
       weather.setLayer(weather.layer === b.dataset.wlayer ? "none" : b.dataset.wlayer);
     } else if (b.dataset.wind != null) {
       weather.setWind(!weather.wind);
@@ -296,13 +303,14 @@ async function main() {
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     weather.setVisible(mode === "vaer");
+    traffic.setVisible(mode === "norge");
     paint();
     apply();
     if (state.selected < 0) side();
     if (mode === "norge") {
       scene.setMarker(state.observer.lon, state.observer.lat);
-      const p = lonLat(state.observer.lon, state.observer.lat);
-      scene.flyTo(scene.earth.localToWorld(p.clone()), 2.2);
+      // The middle of Norway, close enough to see the trains and ferries.
+      scene.flyTo(scene.earth.localToWorld(lonLat(14, 64)), 1.75);
       overheadLoop();
     } else if (mode === "vaer") {
       scene.setMarker(state.observer.lon, state.observer.lat);
@@ -384,6 +392,7 @@ async function main() {
     scene.setMarker(null);
     scene.showNorway(false);
     weather.setVisible(false);
+    traffic.setVisible(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;
     $("#legend").innerHTML = TM_LABEL.slice(0, 3).map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`).join("");
@@ -515,6 +524,11 @@ async function main() {
     if (pick) select(Number(pick.dataset.pick), true);
     const wx = e.target.closest("[data-wx]");
     if (wx) weatherFly(wx.dataset.wx);
+    const veh = e.target.closest("[data-veh]");
+    if (veh && traffic.byId.has(veh.dataset.veh)) {
+      const [lon, lat] = traffic.where(traffic.byId.get(veh.dataset.veh));
+      scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 1.25);
+    }
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.();
   });
@@ -530,7 +544,17 @@ async function main() {
       <h3>${overheadList.length ? tr(`${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten`, `${nf.format(overheadList.length)} active objects are more than 10° above the horizon`) : tr("Regner ut …", "Working it out …")}</h3>
       <ul class="list">${over.map(([i, el]) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${el}° ${tr("over horisonten", "above the horizon")}</small></button></li>`).join("")}</ul>
       <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button></div>
-      <p class="note">${tr("Posisjonen brukes bare i nettleseren din og sendes ingen steder.", "Your location is used only in your browser and is sent nowhere.")}</p>`;
+      <p class="note">${tr("Posisjonen brukes bare i nettleseren din og sendes ingen steder.", "Your location is used only in your browser and is sent nowhere.")}</p>
+      ${trafficSection()}`;
+  }
+  function trafficSection() {
+    const head = `<div class="kicker" style="margin-top:18px">${tr("Tog og ferjer i Norge nå", "Trains and ferries in Norway now")}</div>`;
+    if (!traffic.when) return `${head}<h3>${traffic.error ? tr("Fikk ikke kontakt med Entur", "Could not reach Entur") : tr("Henter …", "Fetching …")}</h3>`;
+    const late = traffic.list.filter((x) => x.kind === "rail" && x.delay > 60).sort((a, b) => b.delay - a.delay).slice(0, 6);
+    const ago = Math.round((Date.now() - traffic.when) / 1000);
+    return `${head}<h3>${tr(`${nf.format(traffic.count("rail"))} tog og ${nf.format(traffic.count("ferry"))} ferjer`, `${nf.format(traffic.count("rail"))} trains and ${nf.format(traffic.count("ferry"))} ferries`)}</h3>
+      ${late.length ? `<div class="muted small">${tr("Mest forsinket", "Most delayed")}</div><ul class="list">${late.map((x) => `<li><button type="button" data-veh="${esc(x.id)}"><span>${esc(vehName(x))}</span><small>${esc(delayText(x.delay))}</small></button></li>`).join("")}</ul>` : `<p class="muted">${tr("Ingen tog er mer enn ett minutt forsinket.", "No train is more than a minute late.")}</p>`}
+      <p class="note">${tr(`Fra Entur (NLOD), hentet for ${ago} s siden og på nytt hvert 20. sekund. Prikkene glir mellom posisjonene og ligger rundt et halvt minutt etter. Tog og ferjer vises bare i sanntid, ikke når du spoler.`, `From Entur (NLOD), fetched ${ago} s ago and again every 20 seconds. The dots glide between positions and are about half a minute behind. Trains and ferries show only in real time, not when you run the clock.`)}${traffic.error ? ` ${tr("Siste henting feilet.", "The last fetch failed.")}` : ""}</p>`;
   }
   let overheadTimer = 0;
   function overheadLoop() {
@@ -545,6 +569,12 @@ async function main() {
   }
   // ---------- the weather ----------
   const weather = new Weather(scene, { still: STILL });
+  const traffic = new Traffic(scene);
+  traffic.onUpdate(() => {
+    if (state.mode !== "norge") return;
+    legend();
+    if (state.selected < 0) norwayPanel();
+  });
   let wcharts = null, wxError = null, wxDrawn = { t: 0, lat: null, lon: null };
   const wxWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const fmtLon = (v) => `${Math.abs(v)}° ${v >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
@@ -799,6 +829,15 @@ async function main() {
   function hover() {
     if (!hoverXY || !last) return;
     const r = canvas.getBoundingClientRect();
+    const veh = state.mode === "norge" ? traffic.pick(hoverXY.x - r.left, hoverXY.y - r.top) : null;
+    if (veh) {
+      canvas.style.cursor = "default";
+      tip.hidden = false;
+      tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
+      const what = veh.kind === "rail" ? tr("Tog", "Train") : tr("Ferje", "Ferry");
+      tip.innerHTML = `<b>${esc(vehName(veh))}</b><span>${what}${veh.to ? ` ${tr("mot", "to")} ${esc(veh.to)}` : ""}${veh.delay != null ? ` · ${esc(delayText(veh.delay))}` : ""}${veh.op ? ` · ${esc(veh.op)}` : ""}</span>`;
+      return;
+    }
     const i = scene.pick(hoverXY.x - r.left, hoverXY.y - r.top, 10);
     canvas.style.cursor = i >= 0 ? "pointer" : "grab";
     if (i < 0) {
@@ -1005,6 +1044,7 @@ async function main() {
   function frame(now) {
     const t = simNow();
     weather.frame(t, prevFrame ? (now - prevFrame) / 1000 : 0, clock.warp !== 0);
+    traffic.frame(Math.abs(t - Date.now()) < 60000);
     prevFrame = now;
     if (last) {
       const dt = (t - last.t) / 1000;
@@ -1038,7 +1078,7 @@ async function main() {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
     go();
   }
-  window.__orbit = { scene, state, D, select, setMode, setWarp, weather };
+  window.__orbit = { scene, state, D, select, setMode, setWarp, weather, traffic };
 }
 
 main().catch((err) => {

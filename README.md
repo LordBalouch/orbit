@@ -41,7 +41,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Kosmos 2251 i 2009, og Russlands test i 2021, hver i sin farge. Tallene viser hvor mange biter
   som ble sporet og hvor mange som fortsatt er i bane.
 - **Norge.** De 19 aktive norskeide satellittene, og hvor mange objekter som er over horisonten
-  der du er akkurat nå. Bruker du din egen posisjon, blir den i nettleseren.
+  der du er akkurat nå. Bruker du din egen posisjon, blir den i nettleseren. Togene og ferjene i
+  Norge vises live fra Entur, hentet hvert 20. sekund, med linje, retning og forsinkelse når du
+  holder musa over, og de mest forsinkede togene i panelet. Lenke: `#modus=norge`.
 - **Filtrere med grafene.** Dra over et høydeintervall, et område i helning mot høyde eller et
   tidsrom, eller klikk en eier. Kloden og de andre grafene følger med.
 - **Følge med på neste oppskyting.** Nedtellingen øverst kommer fra Launch Library 2. Klikk den
@@ -457,6 +459,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda i går | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), VIIRS på NOAA-20 / Suomi NPP | NASA, fritt |
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
+| Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
