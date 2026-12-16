@@ -71,6 +71,10 @@ jobs:
         continue-on-error: true
         run: python -m orbit.sol naer
 
+      - name: Kollisjoner mellom svarte hull
+        continue-on-error: true
+        run: python -m orbit.svarte_hull kollisjoner
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

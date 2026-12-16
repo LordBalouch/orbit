@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var w=JSON.parse(sessionStorage.getItem("orbit-warp")||"null");if(w&&Date.now()-w.t<15000)document.documentElement.classList.add("warp-in")}catch(e){}</script>
 <title>ORBIT · galaksene: nabolaget vårt og 43 000 galakser ut til to milliarder lysår</title>
 <meta name="description" content="Nabogalaksene med målte avstander, og universets store struktur fra 2MASS Redshift Survey, i 3D i nettleseren. Se hvor langt lyset har reist, og hva som skjedde på jorda da det dro.">
 <link rel="icon" href="favicon.svg">
@@ -24,7 +25,7 @@
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 4 · Galaksene</small></div></div>
-  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html" aria-current="page">4 Galaksene</a></nav>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html" aria-current="page">4 Galaksene</a><a href="svarte-hull.html" class="bh">Svarte hull</a></nav>
   <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
   <div id="warp" class="seg" role="group" aria-label="Lysets reise"></div>
   <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist"><span id="year-label" class="mono"></span></div>
@@ -38,6 +39,7 @@
   <div class="shown">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
   <div class="tools">
+    <button type="button" id="toggle-bh" class="btn bh" aria-pressed="false" title="Vis svarte hull (B)">Svarte hull</button>
     <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
     <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
   </div>
@@ -62,7 +64,7 @@
 </section>
 
 <footer class="hud hud-bl">
-  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys</span>
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys · <kbd>B</kbd> svarte hull</span>
   <span class="muted">Data fra VizieR (CDS) · <button type="button" id="open-about" class="link">Om dataene</button></span>
 </footer>
 

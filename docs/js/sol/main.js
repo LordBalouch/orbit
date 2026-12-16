@@ -4,6 +4,7 @@
 import { SolScene, lin } from "./scene.js";
 import { SolCharts } from "./charts.js";
 import * as K from "./kepler.js";
+import * as W from "../warp.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -880,6 +881,20 @@ async function main() {
   paint();
   setMode("smaa", false);
   scene.camera.position.set(0, 5.2, 5.6);
+  // Arriving from the Earth: start at the Earth and pull out to the Sun. From the stars: start
+  // at the edge of this level and fly in.
+  const arrived = W.arrival(2);
+  if (arrived && !STILL && arrived.dir === "out") {
+    const e = planetAt(earthK, K.jdOf(simNow()), [0, 0, 0]);
+    scene.controls.target.set(e[0], e[2], -e[1]);
+    scene.camera.position.copy(scene.controls.target).add(scene.camera.position.clone().normalize().multiplyScalar(0.0008));
+  } else if (arrived && !STILL) scene.camera.position.setLength(scene.controls.maxDistance * 0.9);
+  W.setupNav(2);
+  const viewD = () => scene.camera.position.distanceTo(scene.controls.target);
+  W.edges({ scene, level: 2, unit: 1.495978707e11,
+    out: { to: 3, at: () => viewD() >= scene.controls.maxDistance * 0.95 },
+    // Into the Earth, once it is locked and fills much of the screen.
+    inn: { to: 1, at: () => state.sel?.kind === "planet" && state.sel.k === earthK && viewD() <= 0.0006 } });
 
   // ---------- the frame ----------
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle"), yearLabel = $("#year-label");
@@ -949,7 +964,8 @@ async function main() {
 
   // Links: #modus=planeter|sonder, #velg=Jupiter | -31 (spacecraft) | 20000001 (SPK-ID).
   if (["planeter", "sonder", "naer"].includes(params.get("modus"))) setMode(params.get("modus"), !params.get("velg"));
-  else if (!STILL) scene.flyTo([0, 0, 0], MODE_VIEW.smaa, 2400);
+  else if (!STILL) scene.flyTo([0, 0, 0], MODE_VIEW.smaa, arrived ? 3800 : 2400);
+  W.ready();
   const want = fromKey(params.get("velg"));
   if (want) goTo(want);
   window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets };

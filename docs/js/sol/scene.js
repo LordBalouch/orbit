@@ -198,6 +198,8 @@ export class SolScene {
     g.setAttribute("aColor", this.markerColor);
     this.markerSize = new THREE.BufferAttribute(sizes, 1);
     g.setAttribute("aSize", this.markerSize);
+    // Hidden markers have NaN positions; a fixed bounding sphere keeps three.js from measuring them.
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
     this.markers = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { uScale: { value: this.px } },
@@ -222,6 +224,31 @@ export class SolScene {
   setMarkerSizes(s) {
     this.markerSize.array.set(s);
     this.markerSize.needsUpdate = true;
+  }
+
+  /* Rings that mark black holes (they give no light of their own): n of them, size in px.
+     The black-hole page and levels 3 and 4 use them. */
+  setHoleMarkers(n, size = 22) {
+    const g = new THREE.BufferGeometry();
+    this.holePos = new THREE.BufferAttribute(new Float32Array(n * 3).fill(NaN), 3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("position", this.holePos);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
+    this.holeMarks = new THREE.Points(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uScale: { value: this.px }, uSize: { value: size } },
+      vertexShader: `uniform float uScale; uniform float uSize; void main(){ gl_PointSize = uSize * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        if (position.x != position.x) gl_Position = vec4(2., 2., 2., 1.); }`,
+      fragmentShader: `void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
+        float ring = smoothstep(.12, 0., abs(d - .62)), glow = pow(max(0., 1. - d), 2.) * .35;
+        gl_FragColor = vec4(vec3(1., .55, .2) * (ring * 1.4 + glow), ring + glow * .5); }`,
+    }));
+    this.holeMarks.frustumCulled = false;
+    this.scene.add(this.holeMarks);
+  }
+  setHoleMarker(k, p) {
+    if (p) toThree(p, this._v || (this._v = new THREE.Vector3())).toArray(this.holePos.array, k * 3);
+    else this.holePos.array.fill(NaN, k * 3, k * 3 + 3);
+    this.holePos.needsUpdate = true;
   }
 
   // Closed orbits (planets), as lines. orbits: array of Float32Array (x, y, z ecliptic, AU).

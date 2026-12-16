@@ -6,6 +6,7 @@
 import { GalaxyScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { GalaxyCharts } from "./charts.js";
+import * as W from "../warp.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -77,6 +78,11 @@ async function main() {
   };
   const [meta, N, B, clusters] = await Promise.all(["meta", "nabo", "store", "hoper"].map(get));
   const params = new URLSearchParams(location.hash.slice(1));
+  // Black holes with measured masses in other galaxies (the black-hole button), and Sagittarius A*.
+  const [bhFar, bhCentre] = await Promise.all(["galakser", "sentrum"].map((f) => fetch(`data/svarte_hull/${f}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  const BH = (bhCentre ? [{ navn: "Sagittarius A*", galakse: "Melkeveien", wiki: "Sagittarius A*", d: bhCentre.sgr.R0 / 1e6, logM: Math.log10(bhCentre.sgr.masse),
+    grense: false, metode: "stars", p: bhCentre.sgr.p.map((x) => x / 1e6) }] : []).concat((bhFar || []).map((b) => ({ ...b, galakse: b.navn })));
+  const NBH = BH.length, SGR_LOGM = BH[0]?.logM ?? 6.63;
   const groups = meta.grupper.map((name, k) => ({ name, color: GROUP_COLORS[k] }));
   const U_MAX = Math.log10(Math.max(...B.t) * 1.02);
 
@@ -124,6 +130,9 @@ async function main() {
   clusters.forEach((c, k) => mColors.set(hex("#fde68a"), (1 + k) * 3));
   scene.setMarkers(mColors, mSizes);
   clusters.forEach((c, k) => scene.setMarker(1 + k, [c.x, c.y, c.z]));
+  scene.setHoleMarkers(Math.max(1, NBH), 16);
+  BH.forEach((b, k) => scene.setHoleMarker(k, b.p));
+  scene.holeMarks.visible = false;
 
   // ---------- the light's journey ----------
   const clock = { u: U_MAX, warp: 0, before: 0.2, perf: performance.now() };
@@ -149,7 +158,7 @@ async function main() {
 
   // ---------- filters ----------
   const state = { mode: "nabo", sel: null, following: false, ntype: null, ndist: null, size: null, hubble: null,
-    ftype: null, fdist: null, lum: null, sky: null };
+    ftype: null, fdist: null, lum: null, sky: null, bh: false };
   function passNear(i, except) {
     const g = N[i];
     if (except !== "ntype" && state.ntype != null && g.gruppe !== state.ntype) return false;
@@ -264,9 +273,10 @@ async function main() {
   });
 
   // ---------- names and labels ----------
-  const nameOf = (sel) => sel.kind === "nabo" ? N[sel.k].navn : sel.kind === "hop" ? clusters[sel.k].navn : B.navn[sel.k] || "Galakse uten navn";
+  const nameOf = (sel) => sel.kind === "bh" ? BH[sel.k].navn : sel.kind === "nabo" ? N[sel.k].navn : sel.kind === "hop" ? clusters[sel.k].navn : B.navn[sel.k] || "Galakse uten navn";
   function posOf(sel, out = [0, 0, 0]) {
     if (!sel) return null;
+    if (sel.kind === "bh") return ((out[0] = BH[sel.k].p[0]), (out[1] = BH[sel.k].p[1]), (out[2] = BH[sel.k].p[2]), out);
     if (sel.kind === "nabo") {
       const g = N[sel.k];
       if (sel.k === mwK) return ((out[0] = 0.0082), (out[1] = 0), (out[2] = 0), out);
@@ -297,9 +307,11 @@ async function main() {
     ...farNamed.slice(0, 150).map((i) => ({ sel: { kind: "store", k: i }, el: mk(B.navn[i], "planet") }))];
   const ringLabels = RINGS_MLY.map((v) => ({ p: [0, -v / MLY, 0], el: mk(v < 1000 ? `${nf.format(v)} millioner lysår` : `${nf.format(v / 1000)} milliarder lysår`, "dwarf") }));
   const selLabel = { el: mk("", "planet") };
+  const bhOrder = BH.map((b, k) => k).filter((k) => !BH[k].grense).sort((a, b) => (a === 0 ? -1 : b === 0 ? 1 : BH[b].logM - BH[a].logM));
+  const bhLabels = bhOrder.slice(0, 40).map((k) => ({ sel: { kind: "bh", k }, el: mk(BH[k].navn, "bh") }));
   const same = (a, b) => a && b && a.kind === b.kind && a.k === b.k;
   function drawLabels() {
-    for (const l of [...nearLabels, ...farLabels, ...ringLabels, selLabel]) l.el.hidden = true;
+    for (const l of [...nearLabels, ...farLabels, ...ringLabels, selLabel, ...bhLabels]) l.el.hidden = true;
     const placed = [];
     const viewD = scene.camera.position.distanceTo(scene.controls.target);
     const put = (l, p, important = false) => {
@@ -318,6 +330,10 @@ async function main() {
       selLabel.el.textContent = nameOf(state.sel);
       put(selLabel, posOf(state.sel), true);
     }
+    if (state.bh) {
+      let n = 0;
+      for (const l of bhLabels) if (!same(l.sel, state.sel) && n < 18 && put(l, BH[l.sel.k].p, l.sel.k === 0)) n++;
+    }
     const list = state.mode === "nabo" ? nearLabels : farLabels;
     let shown = 0;
     for (const l of list) {
@@ -332,9 +348,13 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = $("#side");
-  const keyOf = (sel) => (sel.kind === "hop" ? `hop:${clusters[sel.k].navn}` : nameOf(sel));
+  const keyOf = (sel) => (sel.kind === "hop" ? `hop:${clusters[sel.k].navn}` : sel.kind === "bh" ? `bh:${BH[sel.k].navn}` : nameOf(sel));
   function fromKey(key) {
     if (!key) return null;
+    if (key.startsWith("bh:")) {
+      const k = BH.findIndex((b) => b.navn === key.slice(3));
+      return k >= 0 ? { kind: "bh", k } : null;
+    }
     if (key.startsWith("hop:")) {
       const k = clusters.findIndex((c) => c.navn === key.slice(4));
       return k >= 0 ? { kind: "hop", k } : null;
@@ -351,11 +371,12 @@ async function main() {
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
     window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
     $("#reticle").hidden = !sel;
-    mSizes[0] = sel && sel.kind !== "hop" ? 6 : 0;
-    if (sel && sel.kind !== "hop") mColors.set(hex(GROUP_COLORS[sel.kind === "nabo" ? N[sel.k].gruppe : B.gruppe[sel.k]]), 0);
+    const own = sel && sel.kind !== "hop" && sel.kind !== "bh";
+    mSizes[0] = own ? 6 : 0;
+    if (own) mColors.set(hex(GROUP_COLORS[sel.kind === "nabo" ? N[sel.k].gruppe : B.gruppe[sel.k]]), 0);
     scene.setMarkerColors(mColors);
     scene.setMarkerSizes(mSizes);
-    scene.setMarker(0, sel && sel.kind !== "hop" ? posOf(sel) : null);
+    scene.setMarker(0, own ? posOf(sel) : null);
     if (!sel) return side();
     dossier(sel);
     const p = posOf(sel);
@@ -368,6 +389,7 @@ async function main() {
   function viewDistance(sel, p) {
     if (sel.kind === "nabo") return sel.k === mwK ? 0.09 : Math.max(0.08, ((N[sel.k].D || 5) / 1000) * 6, Math.hypot(...p) * 0.05);
     if (sel.kind === "hop") return 25;
+    if (sel.kind === "bh") return sel.k === 0 ? 0.09 : Math.max(0.3, Math.hypot(...p) * 0.05);
     return Math.max(4, Math.hypot(...p) * 0.04);
   }
   function toggleFollow(on = !state.following) {
@@ -408,7 +430,7 @@ async function main() {
     box.innerHTML = `<div class="kicker">Historien</div><p class="muted">${esc(none)}</p>`;
   }
   const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
-  const buttons = () => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="Kameraet følger målet (F)">${state.following ? "Kamera låst" : "Lås kamera"}</button><button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
+  const buttons = (extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="Kameraet følger målet (F)">${state.following ? "Kamera låst" : "Lås kamera"}</button>${extra}<button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
   const short = (v) => String(v).replace(" millioner", " mill.").replace(" milliarder", " mrd.");
   const cells = (rows) => `<div class="live">${rows.map(([k, v]) => `<div><span>${k}</span><b>${short(v)}</b></div>`).join("")}</div>`;
   // The nearest event in time (on a log scale), and how it relates: "omtrent da", or so long
@@ -424,8 +446,27 @@ async function main() {
     return `Lyset vi ser fra den nå, dro for ${lyText(myr)} siden${e ? `, ${e}` : ""}.`;
   };
 
+  const METHOD = { star: "stjernenes bevegelse", stars: "stjernenes bevegelse", gas: "gassens bevegelse", maser: "masere, mikrobølgelys fra gass nær hullet",
+    reverb: "ekko i lyset fra gassen rundt hullet", CO: "molekylgass (CO)" };
+  const massText = (m) => (m >= 1e9 ? `${nf1.format(m / 1e9)} milliarder` : m >= 1e6 ? `${nf1.format(m / 1e6)} millioner` : nf.format(Math.round(m / 1000) * 1000));
   function dossier(sel) {
     panel.hidden = false;
+    if (sel.kind === "bh") {
+      const b = BH[sel.k], m = Math.pow(10, b.logM), times = Math.pow(10, b.logM - SGR_LOGM);
+      panel.innerHTML = `<div class="kicker">Mål låst · Supermassivt svart hull</div><h2>${esc(sel.k === 0 ? "Sagittarius A*" : `Hullet i ${b.navn}`)}</h2>
+        ${buttons(`<button type="button" class="btn bh" data-act="bhpage">${sel.k === 0 ? "Åpne svarte hull" : "Svarte hull"}</button>`)}
+        ${facts([
+          ["Masse", `${b.grense ? "under " : ""}${massText(m)} solmasser`],
+          sel.k ? ["Mot Sagittarius A*", times >= 1 ? `${nf.format(Math.round(times))} ganger tyngre` : `${nf.format(Math.round(1 / times))} ganger lettere`] : null,
+          ["Avstand", sel.k === 0 ? "27 000 lysår, i sentrum av Melkeveien" : distText(b.d)],
+          ["Målt fra", METHOD[b.metode] || b.metode],
+          ["Kilde", sel.k === 0 ? "Gillessen mfl. 2017" : "van den Bosch 2016"],
+        ])}
+        ${b.grense ? `<p class="muted">Bare en øvre grense: hullet er ikke tyngre enn dette, men kan være mye lettere, eller ikke finnes.</p>` : ""}
+        <div id="wiki" class="wiki"></div>`;
+      story(sel, b.wiki ? [["no", b.wiki], ["en", b.wiki, "fra engelsk Wikipedia"]] : [], "Ingen egen artikkel om denne galaksen.");
+      return;
+    }
     if (sel.kind === "nabo") {
       const g = N[sel.k], t = mly(g.d);
       if (sel.k === mwK) {
@@ -505,12 +546,23 @@ async function main() {
       select({ kind, k: Number(k) }, true);
     }
     const act = e.target.closest("[data-act]");
-    if (act) ({ follow: () => toggleFollow(), release: () => select(null) })[act.dataset.act]?.();
+    if (act) ({ follow: () => toggleFollow(), release: () => select(null), bhpage: () => W.go(5, 4, state.sel?.kind === "bh" && state.sel.k === 0 ? "#velg=Sgr%20A*" : "") })[act.dataset.act]?.();
   });
+  function setBh(on) {
+    state.bh = on;
+    scene.holeMarks.visible = on;
+    $("#toggle-bh").setAttribute("aria-pressed", String(on));
+    if (!on && state.sel?.kind === "bh") select(null);
+  }
+  $("#toggle-bh").addEventListener("click", () => setBh(!state.bh));
 
   // ---------- pointer ----------
   const canvas = $("#gl"), tip = $("#tip");
   function pickAt(x, y, radius) {
+    if (state.bh) {
+      const h = scene.nearest(x, y, NBH, (k, out) => ((out[0] = BH[k].p[0]), (out[1] = BH[k].p[1]), (out[2] = BH[k].p[2]), true), radius + 4);
+      if (h.k >= 0) return { kind: "bh", k: h.k };
+    }
     if (state.mode === "store") {
       const c = scene.nearest(x, y, NC, (k, out) => posOf({ kind: "hop", k }, out) && true, radius + 2);
       if (c.k >= 0) return { kind: "hop", k: c.k };
@@ -545,7 +597,7 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    const what = sel.kind === "hop" ? `Galaksehop · ${distText(clusters[sel.k].d)}` : sel.kind === "nabo" ? `${GROUP_ONE[N[sel.k].gruppe]} · ${distText(N[sel.k].d)}`
+    const what = sel.kind === "bh" ? `Svart hull, ${BH[sel.k].grense ? "under " : ""}${massText(Math.pow(10, BH[sel.k].logM))} solmasser` : sel.kind === "hop" ? `Galaksehop · ${distText(clusters[sel.k].d)}` : sel.kind === "nabo" ? `${GROUP_ONE[N[sel.k].gruppe]} · ${distText(N[sel.k].d)}`
       : `${GROUP_ONE[B.gruppe[sel.k]]} · ${distText(F.d[sel.k])}`;
     tip.innerHTML = `<b>${esc(nameOf(sel))}</b><span>${esc(what)}</span>`;
   }
@@ -556,6 +608,8 @@ async function main() {
     ...N.map((g, i) => ({ sel: { kind: "nabo", k: i }, text: `${g.navn} ${g.kat} ${g.en}`.toLowerCase(), label: g.navn, sub: `${GROUP_ONE[g.gruppe]} · ${i === mwK ? "her" : distText(g.d)}` })),
     ...clusters.map((c, k) => ({ sel: { kind: "hop", k }, text: `${c.navn} ${c.galakse} ${CLUSTER_WIKI[c.navn] || ""}`.toLowerCase(), label: c.navn, sub: `Galaksehop · ${distText(c.d)}` })),
   ];
+  BH.forEach((b, k) => entries.push({ sel: { kind: "bh", k }, text: `svart hull black hole ${b.navn} ${b.wiki || ""}`.toLowerCase(), label: k ? `Hullet i ${b.navn}` : b.navn,
+    sub: `Svart hull · ${b.grense ? "under " : ""}${massText(Math.pow(10, b.logM))} solmasser` }));
   for (let i = 0; i < nB; i++) if (B.navn[i]) entries.push({ sel: { kind: "store", k: i }, text: B.navn[i].toLowerCase(), label: B.navn[i], sub: `${GROUP_ONE[B.gruppe[i]]} · ${distText(F.d[i])}` });
   let hits = [], cursor = 0;
   function openSearch() {
@@ -596,6 +650,10 @@ async function main() {
   search.addEventListener("click", (e) => e.target === search && closeSearch());
   function goTo(sel) {
     closeSearch();
+    if (sel.kind === "bh") {
+      setBh(true);
+      return select(sel, true);
+    }
     const mode = sel.kind === "nabo" ? "nabo" : "store";
     if (mode !== state.mode) {
       state.sel = null;
@@ -644,6 +702,8 @@ async function main() {
     } else if (e.key.toLowerCase() === "a") {
       setWarp(0);
       setU(U_MAX);
+    } else if (e.key.toLowerCase() === "b") {
+      setBh(!state.bh);
     } else if (e.key.toLowerCase() === "f" && state.sel) {
       toggleFollow();
     } else if (e.key === "Escape") {
@@ -671,6 +731,13 @@ async function main() {
   setMode(params.get("modus") === "store" ? "store" : "nabo", false);
   scene.camera.position.set(0, 4, 7);
   scene.setPivot({ minDistance: 1e-4 });
+  // Arriving from the stars: start just outside the Milky Way and pull out. From the black
+  // holes: start far out and fly in.
+  const arrived = W.arrival(4);
+  if (arrived && !STILL) scene.camera.position.setLength(arrived.dir === "out" ? 0.05 : 3000);
+  W.setupNav(4);
+  W.edges({ scene, level: 4, unit: 3.0856775814913673e22,
+    inn: { to: 3, at: () => scene.camera.position.length() <= 0.0004 } });
 
   // ---------- the frame ----------
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle"), yearLabel = $("#year-label");
@@ -682,8 +749,10 @@ async function main() {
     const t = Math.pow(10, u), all = u >= U_MAX - 1e-3;
     scene.setAge(all ? 1e9 : t);
     scene.setLightSphere(all ? 0 : radiusOf(t));
-    // The Milky Way sketch fades out when the camera is far from it.
-    scene.setMilkyWayAlpha(state.mode === "nabo" ? 1 : 0.6);
+    // The Milky Way sketch: fainter in the large-scale view, and dimmed close up, where its glow
+    // would fill the screen.
+    const cam = scene.camera.position, toMw = Math.hypot(cam.x - 0.0082, cam.y, cam.z);
+    scene.setMilkyWayAlpha((state.mode === "nabo" ? 1 : 0.6) * Math.min(1, Math.max(0.12, (toMw - 0.01) / 0.1)));
     const selP = state.sel ? posOf(state.sel) : null;
     if (selP && state.following) scene.track(selP);
     scene.frame(now);
@@ -711,8 +780,10 @@ async function main() {
   }
   requestAnimationFrame(frame);
 
-  if (!params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], 2400);
+  if (!params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
+  W.ready();
   const want = fromKey(params.get("velg"));
+  if (params.get("svarte") === "1") setBh(true);
   if (want) goTo(want);
   window.__gal = { scene, state, N, B, F, clusters, select, setMode, setU, setWarp, apply };
 }

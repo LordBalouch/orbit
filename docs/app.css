@@ -249,3 +249,46 @@ table.planets td i { display: inline-block; width: 7px; height: 7px; border-radi
 .level-galakser .label { background: rgba(2, 4, 10, 0.55); padding: 0 4px; border-radius: 3px; }
 .level-galakser .label.dwarf { font-size: 9.5px; opacity: 0.75; }
 .level-galakser #c-hubble, .level-galakser #c-sky { height: 190px; }
+
+/* the warp between levels (js/warp.js) */
+html.warp-in body > :not(#warp-fx):not(#warp-title) { opacity: 0; }
+html.warp-reveal body > :not(#warp-fx):not(#warp-title) { transition: opacity 900ms ease; }
+#warp-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 200; pointer-events: none; opacity: 0; }
+#gl { transform-origin: 50% 50%; }
+#gl.warp-leave-out { transition: transform 720ms cubic-bezier(.55, 0, .85, .35), filter 720ms; transform: scale(.5); filter: blur(6px) brightness(1.7) saturate(1.4); }
+#gl.warp-leave-in { transition: transform 720ms cubic-bezier(.55, 0, .85, .35), filter 720ms; transform: scale(2); filter: blur(6px) brightness(1.7) saturate(1.4); }
+#gl.warp-arrive-out { transform: scale(1.7); filter: blur(6px) brightness(1.5); }
+#gl.warp-arrive-in { transform: scale(.6); filter: blur(6px) brightness(1.5); }
+html.warp-reveal #gl { transition: transform 1500ms cubic-bezier(.2, .7, .2, 1), filter 1300ms ease, opacity 900ms ease; }
+.warp-title { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); z-index: 210; pointer-events: none; text-align: center; opacity: 0; transition: opacity 600ms ease, transform 1200ms ease; }
+.warp-title.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
+.warp-title b { display: block; font-family: var(--mono); font-size: 26px; letter-spacing: 0.42em; text-transform: uppercase; color: #f0fbff; text-shadow: 0 0 24px rgba(34, 211, 238, 0.8), 0 0 60px rgba(34, 211, 238, 0.35); }
+.warp-title span { display: block; margin-top: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+.edge { position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); z-index: 12; }
+.edge button { display: grid; gap: 3px; justify-items: center; padding: 8px 16px 9px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); backdrop-filter: blur(10px); cursor: pointer; box-shadow: 0 0 24px rgba(34, 211, 238, 0.18); animation: edge-in 400ms ease; }
+.edge span { font-size: 10.5px; color: var(--text-2); letter-spacing: 0.08em; text-transform: uppercase; }
+.edge b { font-family: var(--mono); font-size: 12.5px; color: var(--accent); letter-spacing: 0.08em; }
+.edge i { display: block; width: 160px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.edge s { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+@keyframes edge-in { from { opacity: 0; transform: translateY(6px); } }
+.scale { position: fixed; left: 50%; bottom: var(--gap); transform: translateX(-50%); z-index: 11; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); letter-spacing: 0.04em; pointer-events: none; white-space: nowrap; }
+.scale i { width: 40px; height: 6px; border: 1px solid var(--text-3); border-top: 0; }
+@media (max-width: 980px) { .scale { display: none; } }
+
+/* the black holes */
+.levels a.bh { color: #fdba74; }
+.levels a.bh::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #000; box-shadow: 0 0 0 1.5px #fb923c, 0 0 8px #fb923c; margin-right: 6px; vertical-align: 0; }
+.levels a.bh[aria-current="page"] { color: #fb923c; background: rgba(251, 146, 60, 0.12); }
+.btn.bh[aria-pressed="true"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.6); background: rgba(251, 146, 60, 0.12); }
+.label.bh { color: #fdba74; background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
+.level-svarte[data-mode="sentrum"] .chart-box[data-for="kollisjoner"],
+.level-svarte[data-mode="kollisjoner"] .chart-box[data-for="sentrum"] { display: none; }
+.level-svarte .side .sub { font-size: 11px; color: var(--text-3); margin: -4px 0 10px; }
+.level-svarte .label { background: rgba(2, 4, 10, 0.55); padding: 0 4px; border-radius: 3px; }
+.level-svarte .status[data-state="sim"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.5); background: rgba(251, 146, 60, 0.1); }
+.level-svarte .analysis { top: 240px; }
+.side .sound { border: 1px solid rgba(251, 146, 60, 0.35); background: rgba(251, 146, 60, 0.06); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.side .sound .kicker { color: #fb923c; }
+.side .sound .row { margin-top: 8px; }
+.side .sound canvas { display: block; width: 100%; height: 54px; margin-top: 8px; }
