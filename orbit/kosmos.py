@@ -321,6 +321,15 @@ LANDMARKS = [
     ("ULAS J1342+0928", 205.53375, 9.47739, 7.541, "Kvasar med et svart hull på 800 millioner solmasser, bare 690 millioner år etter Big Bang. Da den ble funnet i 2017, var den den fjerneste kjente kvasaren.", "Bañados mfl. 2018"),
     ("Hubble Ultra Deep Field", 53.1625, -27.7914, 0, "Retningen Hubble stirret mot i fire måneder og fant omtrent 10 000 galakser i en flekk på himmelen en tidel så stor som fullmånen.", "Beckwith mfl. 2006"),
 ]  # fmt: skip
+# The same in English, for the language button.
+WHAT_EN = {
+    "JADES-GS-z14-0": "One of the most distant galaxies ever measured, seen with the James Webb telescope.",
+    "GN-z11": "The galaxy Hubble found in 2016, measured precisely with James Webb in 2023.",
+    "J0313−1806": "One of the most distant known quasars, powered by a black hole of 1.6 billion solar masses.",
+    "ULAS J1342+0928": "A quasar with a black hole of 800 million solar masses, only 690 million years after the Big Bang. When it was found in 2017, it was the most distant known quasar.",
+    "Hubble Ultra Deep Field": "The direction Hubble stared at for four months, finding about 10,000 galaxies in a patch of sky a tenth the size of the full Moon.",
+}
+assert set(WHAT_EN) == {m[0] for m in LANDMARKS}
 
 
 def _radec_to_gal(ra: float, dec: float) -> tuple[float, float]:
@@ -341,7 +350,7 @@ def landmarks() -> list[dict]:
         lon, lat = _radec_to_gal(ra, dec)
         d = comoving_mpc(rs) if rs else HORIZON_MPC
         out.append({"navn": name, "rs": rs, "p": [round(v, 1) for v in galactic_xyz(lon, lat, d)], "l": round(lon, 3), "b": round(lat, 3),
-                    "d": round(d, 1), "t": round(lookback_gyr(rs), 3) if rs else None, "hva": what, "kilde": src})  # fmt: skip
+                    "d": round(d, 1), "t": round(lookback_gyr(rs), 3) if rs else None, "hva": what, "hva_en": WHAT_EN[name], "kilde": src})  # fmt: skip
     return out
 
 
