@@ -8,6 +8,7 @@ import * as W from "../warp.js";
 import * as T from "../tur.js";
 import { tr, EN, LOCALE } from "../sprak.js";
 import { openImpact } from "./nedslag-vis.js";
+import * as St from "./historier.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -654,7 +655,7 @@ async function main() {
           const c = craft[k], p = craftAt(k, jd);
           const where = p ? `${nf1.format(Math.hypot(...p))} ${tr("AU fra sola", "AU from the Sun")}` : jd < K.J2000 + c.t0 ? tr("ikke skutt opp ennå", "not launched yet") : `${tr("JPL-banen slutter", "JPL orbit ends")} ${new Date(K.msOf(K.J2000 + c.t1)).getUTCFullYear()}`;
           return `<li><button type="button" data-pick="craft:${k}"><span>${esc(cName(c))}</span><small>${new Date(K.msOf(K.J2000 + c.t0)).getUTCFullYear()} · ${where}</small></button></li>`;
-        }).join("")}</ul>`;
+        }).join("")}</ul>${St.listHtml()}`;
     } else if (state.mode === "naer") {
       panel.hidden = false;
       const tab = state.nearTab || "risiko";
@@ -680,6 +681,8 @@ async function main() {
   }
   setInterval(() => (state.mode !== "smaa" && !state.sel ? side() : null), 2000);
   panel.addEventListener("click", (e) => {
+    const story = e.target.closest("[data-story]");
+    if (story) return St.start(story.dataset.story);
     const tab = e.target.closest("[data-tab]");
     if (tab) {
       state.nearTab = tab.dataset.tab;
@@ -1020,8 +1023,24 @@ async function main() {
     },
     voyager: () => goTo(fromKey("-31")),
   });
+  // The stories of the spacecraft: the clock jumps, the camera locks on and the time runs.
+  St.setup({
+    show(id, ms, dist, warp) {
+      const sel = fromKey(String(id));
+      if (!sel) return;
+      // JPL's trajectory starts some hours after launch: begin half a day into it.
+      const c = craft[sel.k];
+      setTime(Math.min(K.msOf(K.J2000 + c.t1), Math.max(ms ?? Date.now(), K.msOf(K.J2000 + c.t0 + 0.5))));
+      setWarp(warp || 1);
+      goTo(sel);
+      const p = posOf(sel, K.jdOf(simNow()));
+      if (p) scene.flyTo(p, dist, 2200);
+    },
+    stop() {},
+  });
   const want = fromKey(params.get("velg"));
-  if (want) goTo(want);
+  if (params.get("historie")) St.start(params.get("historie"), Math.max(0, (Number(params.get("kapittel")) || 1) - 1));
+  else if (want) goTo(want);
   window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets };
 }
 
