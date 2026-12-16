@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (natt, etter PR #11)
+Sist oppdatert: 2026-12-16 (natt, etter PR #12)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -35,8 +35,17 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `ET-Client-Name: orbit-web`, og CORS er åpent. Hover gir linje, forsinkelse og operatør.
   Panelet viser de mest forsinkede togene. Kode i `docs/js/trafikk.js`. Entur sin modus heter
   `FERRY`, ikke `WATER`. Busser er utelatt, for det er tusenvis.
-- **Neste: steg 4, nordlys og romvær** (NOAA SWPC: Kp-indeks og nordlysovalen, gratis JSON,
-  sjekk CORS). Etter det kommer:
+- **Steg 4 publisert 2026-12-16: nordlys og romvær** (PR #12, merge `30e618b`). Det ligger i
+  Vær-visningen, ikke som en egen knapp:
+  - OVATION-ovalen som grønn glød (r = 1,017);
+  - Kp målt og varslet, solvind og Bz, og skalaene G, S og R;
+  - sjansen for nordlys der du er, og om det er mørkt.
+
+  Kode i `docs/js/romvaer.js`. SWPC har åpen CORS. Solvindfilene i `json/rtsw/` er 2–3 MB, så
+  vi bruker `products/summary/*`. `products/solar-wind/*` finnes ikke lenger (404).
+- **Neste: steg 5, «Over deg i kveld»**: synlige ISS-passeringer (opplyst satellitt over mørk
+  himmel), planeter og Starlink-tog der du er. Bygger på passeringene på nivå 1 (`worker.js`).
+  Etter det kommer:
   - nordlys og romvær (SWPC);
   - «Over deg i kveld»;
   - del og opptak;
@@ -219,7 +228,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#11 (nivå 5 og 6, intro, engelsk, vær, tog). |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#12 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -227,6 +236,7 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** nordlys og romvær publisert (PR #12).
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** tog og ferjer fra Entur publisert (PR #11).
   Deployen feilet med «No artifacts», og `gh run rerun` løste det.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** været på nivå 1 publisert (PR #10). 56 tester.
