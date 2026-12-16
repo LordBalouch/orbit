@@ -30,9 +30,9 @@ from .fetch import ROOT, get
 RAW = ROOT / "data" / "raw" / "galakser"
 OUT = ROOT / "docs" / "data" / "galakser"
 MIRRORS = [
-    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
     "https://vizier.idia.ac.za/viz-bin/asu-tsv",
     "https://vizier.cds.unistra.fr/viz-bin/asu-tsv",
+    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
 ]
 UNGC = {"-source": "J/AJ/145/101/catalog",
         "-out": "Name,a26,Kmag,TT,HRV,Dist,A26,i,MHI,Vlg,Ti1,SimbadName", "-out.add": "_Glon,_Glat"}  # fmt: skip

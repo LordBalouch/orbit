@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var w=JSON.parse(sessionStorage.getItem("orbit-warp")||"null");if(w&&Date.now()-w.t<15000)document.documentElement.classList.add("warp-in")}catch(e){}</script>
+<title>ORBIT · hopene: 6 700 galaksehoper og 600 superhoper i 3D</title>
+<meta name="description" content="Galaksehopene med målt masse, fra røntgenlyset og fra Planck, og superhopene de ligger i, i 3D i nettleseren. Se hvor tunge de er, og hvor langt lyset fra dem har reist.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/kosmos/hoper.js"></script>
+</head>
+<body data-mode="hoper" class="level-sol level-galakser level-hoper">
+<canvas id="gl" aria-label="Galaksehopene rundt oss. Dra for å rotere, rull for å zoome, klikk en hop for å fly dit."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster 6 700 galaksehoper …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 5 · Hopene</small></div></div>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html">4 Galaksene</a><a href="hoper.html" aria-current="page">5 Hopene</a><a href="svarte-hull.html" class="bh">Svarte hull</a><a href="universet.html">6 Universet</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Lysets reise"></div>
+  <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning">
+    <button type="button" data-mode="hoper" aria-pressed="true">Galaksehoper</button>
+    <button type="button" data-mode="superhoper" aria-pressed="false">Superhoper</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box" data-for="hoper"><h3>Masse og avstand <span>10¹⁴ solmasser</span></h3><div id="c-mz" class="chart tall"></div>
+    <p class="note">Langt ute ser vi bare de tyngste hopene: de lettere er for svake. Planck (blått) finner tunge hoper langt unna, fordi skyggen en hop kaster i bakgrunnsstrålingen ikke blir svakere med avstanden.</p></div>
+  <div class="chart-box" data-for="hoper"><h3>Masse <span>solmasser, logaritmisk</span></h3><div id="c-mass" class="chart"></div>
+    <p class="note">Det finnes mange lette hoper og få tunge. Melkeveien med mørk materie veier omtrent 10¹² solmasser, en fjerdedel av den letteste søylen.</p></div>
+  <div class="chart-box" data-for="hoper"><h3>Lysets reisetid <span>milliarder år</span></h3><div id="c-time" class="chart"></div></div>
+  <div class="chart-box" data-for="hoper"><h3>Funnet med <span>klikk for å velge</span></h3><div id="c-kat" class="chart"></div></div>
+  <div class="chart-box" data-for="superhoper"><h3>Hoper i hver superhop <span>antall Abell-hoper</span></h3><div id="c-srich" class="chart"></div>
+    <p class="note">De fleste superhopene er par og små grupper. De største har 20 til 40 hoper.</p></div>
+  <div class="chart-box" data-for="superhoper"><h3>Størrelse og avstand <span>største avstand mellom to hoper i superhopen</span></h3><div id="c-ssize" class="chart tall"></div></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys · <kbd>M</kbd> lyd</span>
+  <span class="muted">Data fra VizieR (CDS) · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter hop eller superhop, for eksempel Coma, Abell 1689 eller Shapley" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p><b id="about-n"></b> galaksehoper, <b id="about-m"></b> av dem med målt masse, og <b id="about-s"></b> superhoper.</p>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>Røntgenhopene:</b> MCXC (Piffaretti mfl. 2011). Gassen mellom galaksene i en hop er så varm at den lyser i røntgen. Massen er regnet fra hvor sterkt den lyser.</li>
+      <li><b>Planck-hopene:</b> PSZ2 (Planck-samarbeidet 2016). En hop kaster en svak skygge i bakgrunnsstrålingen, fordi den varme gassen sprer strålingen. Massen er regnet fra skyggen. Bare de som ikke alt er i MCXC, og som har rødforskyvning, er med.</li>
+      <li><b>Abell-hopene og superhopene:</b> MSCC (Chow-Martínez mfl. 2014). Abell-hopene er funnet ved å telle galakser på fotografier, så de har ingen målt masse. Superhopene er grupper av Abell-hoper som ligger tett, ut til rødforskyvning 0,15.</li>
+      <li><b>Galaksene i bakgrunnen:</b> 2MASS Redshift Survey, som på nivå 4.</li>
+      <li>Alt er hentet fra VizieR (CDS, Strasbourg). Teksten hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Avstandene</b> er der hopene er nå, regnet fra rødforskyvningen i et flatt univers med Planck-verdiene fra 2018 (Hubble-konstant 67,7 og 31 % materie). Nivå 4 bruker de runde verdiene 70 og 30 %. Her er galaksene fra nivå 4 regnet om, så hoper og galakser ligger der de skal.</li>
+      <li><b>Massen</b> er det som er innenfor radien der hopen er 500 ganger tettere enn universet i snitt. Det meste av den er mørk materie. Hele hopen er tyngre.</li>
+      <li><b>Størrelsen</b> du ser når du flyr nær, er den samme radien, regnet fra massen. Abell-hopene uten masse er tegnet med radius 3 millioner lysår.</li>
+      <li><b>Laniakea,</b> superhopen vi bor i, er ikke i katalogen. Grensen er funnet fra hvordan galaksene beveger seg, ikke fra hvor de ligger (Tully mfl. 2014).</li>
+      <li><b>Linjene</b> i superhopene går fra hver hop inn til midten av superhopen. De viser hvem som hører sammen, ikke tråder i rommet.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

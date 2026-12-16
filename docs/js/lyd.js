@@ -12,7 +12,7 @@
 
 const KEY = "orbit-lyd";
 // The root of the drone on each level, in Hz: A1, G1, E1, D1, and C1 at the black hole.
-const ROOT = { 1: 55, 2: 49, 3: 41.2, 4: 36.7, 5: 32.7 };
+const ROOT = { 1: 55, 2: 49, 3: 41.2, 4: 36.7, 5: 32.7, 6: 30.9, 7: 27.5 };
 // The bells use a pentatonic scale over the root, so any two of them sound well together.
 const BELLS = [8, 9, 10, 12, 13.5, 16, 18];
 
