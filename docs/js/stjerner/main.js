@@ -5,6 +5,7 @@
 import { KMS_PC_YR, StarScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { HR, StarCharts } from "./charts.js";
+import * as W from "../warp.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -61,6 +62,11 @@ async function main() {
   };
   const [meta, named, exo, bin] = await Promise.all([get("meta.json"), get("navn.json"), get("eksoplaneter.json"), get("stjerner.bin", "bin")]);
   const params = new URLSearchParams(location.hash.slice(1));
+  // The black holes of the Milky Way (shown with the black-hole button), and Sagittarius A*.
+  const [bhNear, bhCentre] = await Promise.all(["naer", "sentrum"].map((f) => fetch(`data/svarte_hull/${f}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  const BH = (bhNear || []).concat(bhCentre ? [{ navn: "Sagittarius A*", wiki: "Sagittarius A*", d: bhCentre.sgr.R0, masse: bhCentre.sgr.masse, p: bhCentre.sgr.p,
+    kilde: "Gillessen mfl. 2017", slag: "supermassivt" }] : []);
+  const NB = BH.length;
 
   // ---------- the stars ----------
   const n = meta.n, L = meta.layout, F = meta.flagg;
@@ -108,6 +114,9 @@ async function main() {
   scene.setMarkers(mColors, mSizes);
   scene.setMarker(0, [0, 0, 0]);
   for (let k = 0; k < nsys; k++) scene.setMarker(M0 + k, Y.x[k] == null ? null : [Y.x[k], Y.y[k], Y.z[k]]);
+  scene.setHoleMarkers(Math.max(1, NB), 18);
+  BH.forEach((b, k) => scene.setHoleMarker(k, b.p));
+  scene.holeMarks.visible = false;
 
   // ---------- clocks ----------
   const clocks = {
@@ -115,7 +124,7 @@ async function main() {
     planeter: { base: YEAR_NOW + 0.999, perf: performance.now(), warp: 0, before: 1, min: 1989, max: YEAR_NOW + 0.999, now: YEAR_NOW + 0.999 },
   };
   const state = { mode: "stjerner", sel: null, following: false, type: null, dist: null, speed: null, hr: null,
-    years: null, mp: null, method: null, radius: null, hidden: new Set() };
+    years: null, mp: null, method: null, radius: null, hidden: new Set(), bh: false };
   const clk = () => clocks[state.mode];
   const valueOf = (c) => Math.min(c.max, Math.max(c.min, c.base + ((performance.now() - c.perf) / 1000) * c.warp));
   const starYear = () => valueOf(clocks.stjerner);
@@ -160,6 +169,7 @@ async function main() {
     if (!sel) return null;
     if (sel.kind === "sun") return ((out[0] = out[1] = out[2] = 0), out);
     if (sel.kind === "star") return starAt(sel.k, out);
+    if (sel.kind === "bh") return ((out[0] = BH[sel.k].p[0]), (out[1] = BH[sel.k].p[1]), (out[2] = BH[sel.k].p[2]), out);
     const k = sel.k;
     if (Y.x[k] == null) return null;
     out[0] = Y.x[k]; out[1] = Y.y[k]; out[2] = Y.z[k];
@@ -327,7 +337,7 @@ async function main() {
   // ---------- names and labels ----------
   const sysName = (k) => Y.iau[k] ? `${Y.iau[k]} (${Y.navn[k]})` : Y.navn[k];
   const starName = (i) => nameOfStar.get(i)?.name || (sysOfStar.has(i) ? Y.navn[sysOfStar.get(i)] : null);
-  const nameOf = (sel) => sel.kind === "sun" ? "Sola" : sel.kind === "sys" ? (Y.iau[sel.k] || Y.navn[sel.k])
+  const nameOf = (sel) => sel.kind === "sun" ? "Sola" : sel.kind === "bh" ? BH[sel.k].navn : sel.kind === "sys" ? (Y.iau[sel.k] || Y.navn[sel.k])
     : starName(sel.k) || (ids ? idText(sel.k) : "Stjerne");
   let ids = null;
   const idText = (i) => {
@@ -354,7 +364,8 @@ async function main() {
   const selLabel = { sel: null, el: mkLabel("", "planet") };
   const ringLabels = RINGS_LY.map((ly) => ({ p: [0, -ly / LY, 0], el: mkLabel(ly === 326 ? "326 lysår, utvalgets kant" : `${nf.format(ly)} lysår`, "dwarf") }));
   const centreLabel = { el: mkLabel("→ mot sentrum av Melkeveien, 26 000 lysår", "dwarf") };
-  const allLabels = [sunLabel, ...starLabels, ...sysLabels, selLabel, ...ringLabels, centreLabel];
+  const bhLabels = BH.map((b, k) => ({ sel: { kind: "bh", k }, el: mkLabel(b.navn, "bh") }));
+  const allLabels = [sunLabel, ...starLabels, ...sysLabels, selLabel, ...ringLabels, centreLabel, ...bhLabels];
   const same = (a, b) => a && b && a.kind === b.kind && a.k === b.k;
 
   function drawLabels() {
@@ -378,6 +389,7 @@ async function main() {
       put(selLabel, posOf(state.sel, [0, 0, 0]), true);
     }
     put(sunLabel, [0, 0, 0], true);
+    if (state.bh) for (const l of bhLabels) if (!same(l.sel, state.sel)) put(l, BH[l.sel.k].p, true);
     if (state.mode === "stjerner") {
       // Named stars, the brightest as seen from the camera first.
       const lit = [];
@@ -402,10 +414,14 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = $("#side");
-  const keyOf = (sel) => (sel.kind === "sun" ? "Sola" : sel.kind === "sys" ? `sys:${Y.navn[sel.k]}` : starName(sel.k) ? starName(sel.k) : `stjerne:${sel.k}`);
+  const keyOf = (sel) => (sel.kind === "sun" ? "Sola" : sel.kind === "bh" ? `bh:${BH[sel.k].navn}` : sel.kind === "sys" ? `sys:${Y.navn[sel.k]}` : starName(sel.k) ? starName(sel.k) : `stjerne:${sel.k}`);
   function fromKey(key) {
     if (!key) return null;
     if (key === "Sola") return { kind: "sun" };
+    if (key.startsWith("bh:")) {
+      const k = BH.findIndex((b) => b.navn === key.slice(3));
+      return k >= 0 ? { kind: "bh", k } : null;
+    }
     if (key.startsWith("sys:")) {
       const k = Y.navn.indexOf(key.slice(4));
       return k >= 0 ? { kind: "sys", k } : null;
@@ -446,7 +462,7 @@ async function main() {
     }
   }
   // How close to come: near enough to see the neighbourhood.
-  const viewDistance = (sel, p) => (sel.kind === "sun" ? 6 : Math.max(sel.kind === "sys" ? 2 : 1.2, Math.hypot(...p) * 0.06));
+  const viewDistance = (sel, p) => (sel.kind === "sun" ? 6 : Math.max(sel.kind === "sys" ? 2 : sel.kind === "bh" ? 8 : 1.2, Math.hypot(...p) * 0.06));
   function toggleFollow(on = !state.following) {
     state.following = on && !!state.sel;
     $$('[data-act="follow"]').forEach((b) => {
@@ -502,8 +518,30 @@ async function main() {
     return { year: EPOCH + t, d: Math.hypot(p[0] + v[0] * t, p[1] + v[1] * t, p[2] + v[2] * t) };
   }
 
+  const BH_KIND = { sovende: "Sovende svart hull", røntgen: "Svart hull i en røntgendobbeltstjerne", supermassivt: "Supermassivt svart hull" };
+  const BH_NOTE = {
+    sovende: "Ingen gass faller inn, så hullet er helt mørkt. Gaia fant det fordi følgestjernen vugger fram og tilbake rundt noe usynlig og tungt.",
+    røntgen: "Hullet river gass av en følgestjerne. Gassen blir så varm før den faller inn at den lyser i røntgen. BlackCAT har både bekreftede svarte hull og kandidater.",
+    supermassivt: "Sentrum av Melkeveien. Stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde.",
+  };
   async function dossier(sel) {
     panel.hidden = false;
+    if (sel.kind === "bh") {
+      const b = BH[sel.k];
+      panel.innerHTML = `<div class="kicker">Mål låst · ${esc(BH_KIND[b.slag])}</div><h2>${esc(b.navn)}</h2>
+        ${b.katalog ? `<div class="sub mono">${esc(b.katalog)}</div>` : ""}
+        ${buttons(b.slag === "supermassivt" ? `<button type="button" class="btn bh" data-act="bhpage">Åpne svarte hull</button>` : "")}
+        ${facts([
+          ["Avstand", `${b.omtrent ? "omtrent " : ""}${lyText(b.d)}`],
+          ["Masse", b.masse ? `${b.masse >= 1e6 ? `${nf1.format(b.masse / 1e6)} millioner` : nfs.format(b.masse)} solmasser` : `<span class="muted">ikke i katalogen</span>`, true],
+          ["Kilde", b.kilde],
+        ])}
+        <p class="muted">${esc(BH_NOTE[b.slag])}</p>
+        ${b.slag === "supermassivt" ? `<p class="muted">Stjernene rundt det og lyset som bøyes, ser du på siden om svarte hull.</p>` : ""}
+        <div id="wiki" class="wiki"></div>`;
+      story(sel, b.wiki ? [["no", b.wiki], ["en", b.wiki, "fra engelsk Wikipedia"]] : [], "Ingen egen artikkel om dette svarte hullet.");
+      return;
+    }
     if (sel.kind === "sun") {
       panel.innerHTML = `<div class="kicker">Mål låst · Stjerne · Gul dverg (G2)</div><h2>Sola</h2>${buttons()}
         ${facts([["Temperatur", "5 772 K"], ["Farge (BP−RP)", "0,82"], ["Absolutt størrelse (G)", "4,67"], ["Alder", "4,6 milliarder år"],
@@ -647,11 +685,23 @@ async function main() {
     release: () => select(null),
     system: (b) => goTo({ kind: "sys", k: Number(b.dataset.k) }),
     star: (b) => goTo({ kind: "star", k: Number(b.dataset.k) }),
+    bhpage: () => W.go(5, 3, "#velg=Sgr%20A*"),
   };
+  function setBh(on) {
+    state.bh = on;
+    scene.holeMarks.visible = on;
+    $("#toggle-bh").setAttribute("aria-pressed", String(on));
+    if (!on && state.sel?.kind === "bh") select(null);
+  }
+  $("#toggle-bh").addEventListener("click", () => setBh(!state.bh));
 
   // ---------- pointer ----------
   const canvas = $("#gl"), tip = $("#tip");
   function pickAt(x, y, radius) {
+    if (state.bh) {
+      const h = scene.nearest(x, y, NB, (k, out) => ((out[0] = BH[k].p[0]), (out[1] = BH[k].p[1]), (out[2] = BH[k].p[2]), true), radius + 4);
+      if (h.k >= 0) return { kind: "bh", k: h.k };
+    }
     const sun = scene.nearest(x, y, 1, (k, out) => ((out[0] = out[1] = out[2] = 0), true), radius + 2);
     if (state.mode === "planeter") {
       const s = scene.nearest(x, y, nsys, (k, out) => {
@@ -696,7 +746,7 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    const what = sel.kind === "sun" ? "Vår egen stjerne" : sel.kind === "sys"
+    const what = sel.kind === "sun" ? "Vår egen stjerne" : sel.kind === "bh" ? `${BH_KIND[BH[sel.k].slag]} · ${lyText(BH[sel.k].d)}` : sel.kind === "sys"
       ? `${planetsOf[sel.k].length} ${planetsOf[sel.k].length === 1 ? "planet" : "planeter"} · ${Y.d[sel.k] != null ? lyText(Y.d[sel.k]) : ""}`
       : `${TYPE_ONE[S.type[sel.k]]} · ${lyText(Math.hypot(...starAt(sel.k, tmp)))}`;
     tip.innerHTML = `<b>${esc(sel.kind === "star" && !starName(sel.k) ? "Stjerne uten navn" : nameOf(sel))}</b><span>${esc(what)}</span>`;
@@ -707,6 +757,7 @@ async function main() {
   const entries = [{ sel: { kind: "sun" }, text: "sola solen sun", label: "Sola", sub: "Vår egen stjerne" }];
   for (const [i, name, short] of named) entries.push({ sel: { kind: "star", k: i }, text: `${name} ${short}`.toLowerCase(), label: name, sub: `${short} · ${lyText(S.d[i])}` });
   for (let k = 0; k < nsys; k++) entries.push({ sel: { kind: "sys", k }, text: `${Y.navn[k]} ${Y.iau[k] || ""}`.toLowerCase(), label: sysName(k), sub: `Planetsystem · ${planetsOf[k].length} ${planetsOf[k].length === 1 ? "planet" : "planeter"}${Y.d[k] != null ? ` · ${lyText(Y.d[k])}` : ""}` });
+  BH.forEach((b, k) => entries.push({ sel: { kind: "bh", k }, text: `${b.navn} ${b.katalog || ""} svart hull black hole`.toLowerCase(), label: b.navn, sub: `${BH_KIND[b.slag]} · ${lyText(b.d)}` }));
   const planetEntries = P.navn.map((name, i) => ({ sel: { kind: "sys", k: P.sys[i] }, text: name.toLowerCase(), label: name, sub: `Planet · funnet ${P.aar[i]}` }));
   let hits = [], cursor = 0;
   function openSearch() {
@@ -749,6 +800,10 @@ async function main() {
   search.addEventListener("click", (e) => e.target === search && closeSearch());
   function goTo(sel) {
     closeSearch();
+    if (sel.kind === "bh") {
+      setBh(true);
+      return select(sel, true);
+    }
     const mode = sel.kind === "sys" ? "planeter" : sel.kind === "star" ? "stjerner" : state.mode;
     if (mode !== state.mode) {
       state.sel = null;
@@ -804,6 +859,8 @@ async function main() {
       toggleFollow();
     } else if (e.key.toLowerCase() === "n") {
       backToNow();
+    } else if (e.key.toLowerCase() === "b") {
+      setBh(!state.bh);
     } else if (e.key === "Escape") {
       if (!$("#about").hidden) $("#about").hidden = true;
       else if (state.sel) select(null);
@@ -833,6 +890,15 @@ async function main() {
   setMode(["planeter"].includes(params.get("modus")) ? "planeter" : "stjerner", false);
   scene.camera.position.set(0, 140, 230);
   scene.setPivot({ minDistance: 0.002 });
+  // Arriving from the solar system: start at its edge, close to the Sun, and pull out. From the
+  // galaxies: start at the edge of this level and fly in.
+  const arrived = W.arrival(3);
+  if (arrived && !STILL) scene.camera.position.setLength(arrived.dir === "out" ? 0.0045 : scene.controls.maxDistance * 0.9);
+  W.setupNav(3);
+  const viewD = () => scene.camera.position.distanceTo(scene.controls.target);
+  W.edges({ scene, level: 3, unit: 3.0856775814913673e16,
+    out: { to: 4, at: () => viewD() >= scene.controls.maxDistance * 0.95 },
+    inn: { to: 2, at: () => scene.camera.position.length() <= 0.006 } });
 
   // ---------- the frame ----------
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle"), yearLabel = $("#year-label");
@@ -880,8 +946,10 @@ async function main() {
   requestAnimationFrame(frame);
 
   // Links: #modus=planeter, #velg=Sirius | sys:TRAPPIST-1 | Sola.
-  if (!STILL && !params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], 2400);
+  if (!STILL && !params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
+  W.ready();
   const want = fromKey(params.get("velg"));
+  if (params.get("svarte") === "1") setBh(true);
   if (want) goTo(want);
   window.__stj = { scene, state, S, Y, P, select, setMode, setWarp, setTime, clocks, named, apply, starAt };
 }

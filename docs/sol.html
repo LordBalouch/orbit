@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var w=JSON.parse(sessionStorage.getItem("orbit-warp")||"null");if(w&&Date.now()-w.t<15000)document.documentElement.classList.add("warp-in")}catch(e){}</script>
 <title>ORBIT · solsystemet: planeter, 40 000 småplaneter og romsondene</title>
 <meta name="description" content="Planetene, titusenvis av asteroider, kometer og objekter i Kuiperbeltet, og de virkelige banene til romsondene, regnet ut i nettleseren fra NASA JPLs data.">
 <link rel="icon" href="favicon.svg">
@@ -24,7 +25,7 @@
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 2 · Solsystemet</small></div></div>
-  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html" aria-current="page">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html">4 Galaksene</a></nav>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html" aria-current="page">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html">4 Galaksene</a><a href="svarte-hull.html" class="bh">Svarte hull</a></nav>
   <div class="clockline"><span id="status" class="status" data-state="sim">SIMULERT</span><span id="clock" class="mono"></span></div>
   <div id="warp" class="seg" role="group" aria-label="Tid">
     <button type="button" data-w="0" title="Pause (mellomrom)" aria-label="Pause">❚❚</button>

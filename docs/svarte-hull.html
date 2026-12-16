@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var w=JSON.parse(sessionStorage.getItem("orbit-warp")||"null");if(w&&Date.now()-w.t<15000)document.documentElement.classList.add("warp-in")}catch(e){}</script>
+<title>ORBIT · svarte hull: stjernene rundt Sagittarius A* og kollisjonene vi har hørt</title>
+<meta name="description" content="Det svarte hullet i sentrum av Melkeveien med de målte banene til stjernene rundt det, og lyset som bøyes. Og 282 sammenstøt mellom svarte hull målt med gravitasjonsbølger, med lyden av signalet.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/svarte/main.js"></script>
+</head>
+<body data-mode="sentrum" class="level-sol level-svarte">
+<canvas id="gl" aria-label="Det svarte hullet i sentrum av Melkeveien og stjernene rundt det. Dra for å rotere, rull for å zoome, klikk en stjerne for å fly dit."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster de svarte hullene …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Tema · Svarte hull</small></div></div>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html">4 Galaksene</a><a href="svarte-hull.html" class="bh" aria-current="page">Svarte hull</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Tid"></div>
+  <div class="timeline"><input id="year" type="range" aria-label="Tid"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning">
+    <button type="button" data-mode="sentrum" aria-pressed="true">Sagittarius A*</button>
+    <button type="button" data-mode="kollisjoner" aria-pressed="false">Kollisjoner</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · klikk et punkt for å låse det</div></div>
+  <div class="chart-box" data-for="sentrum"><h3>Avstand til hullet <span id="track-note">AU</span></h3><div id="c-track" class="chart"></div>
+    <p class="note">Regnet fra banen. Stiplet: når stjernen er nærmest.</p></div>
+  <div class="chart-box" data-for="sentrum"><h3>Banene <span>omløpstid og nærmeste avstand, AU</span></h3><div id="c-orbits" class="chart tall"></div>
+    <p class="note">Blå: unge, varme stjerner. Oransje: eldre, kalde. Plutos avstand fra sola er 39,5 AU.</p></div>
+  <div class="chart-box" data-for="sentrum"><h3>Raskest <span>toppfart, prosent av lysfarten</span></h3><div id="c-speed" class="chart tall"></div></div>
+  <div class="chart-box" data-for="kollisjoner"><h3>Massene <span>den letteste mot den tyngste, solmasser</span></h3><div id="c-masses" class="chart tall"></div>
+    <p class="note">Under omtrent tre solmasser er det nøytronstjerner, ikke svarte hull.</p></div>
+  <div class="chart-box" data-for="kollisjoner"><h3>Funn per år <span>detektorene blir stadig bedre</span></h3><div id="c-years" class="chart"></div>
+    <p class="note">Ingen funn i årene uten måleperioder.</p></div>
+  <div class="chart-box" data-for="kollisjoner"><h3>Hvor lenge bølgene reiste <span>milliarder år</span></h3><div id="c-travel" class="chart"></div></div>
+  <div class="chart-box" data-for="kollisjoner"><h3>Masse som ble til bølger <span>solmasser</span></h3><div id="c-energy" class="chart"></div>
+    <p class="note">Omtrent 5 % av massen forsvinner som energi i gravitasjonsbølgene.</p></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp · <kbd>Mellomrom</kbd> pause · <kbd>H</kbd> inn til hullet</span>
+  <span class="muted">Data fra VizieR, Gaia og GWOSC · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter stjerne eller kollisjon, for eksempel S2 eller GW150914" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p>Banene til <b id="about-stars"></b> stjerner rundt det svarte hullet i sentrum av Melkeveien, <b id="about-events"></b> sammenstøt målt med gravitasjonsbølger, og <b id="about-near"></b> svarte hull i Melkeveien og <b id="about-far"></b> i andre galakser (på nivå 3 og 4).</p>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>S-stjernene:</b> Gillessen mfl. 2017, 25 års målinger av banene rundt Sagittarius A*. Banene er tilpasset et svart hull på 4,28 millioner solmasser, 8,32 kiloparsec unna, og det er tallene som brukes her.</li>
+      <li><b>Kollisjonene:</b> GWTC-katalogen fra LIGO, Virgo og KAGRA, via Gravitational Wave Open Science Center. Massene er hullenes egne (før rødforskyvningen).</li>
+      <li><b>Svarte hull i Melkeveien:</b> BlackCAT (Corral-Santana mfl. 2016), Gaia BH1–3 (posisjon fra Gaia DR3, avstand og masse fra oppdagelsesartiklene) og Cygnus X-1 (Miller-Jones mfl. 2021).</li>
+      <li><b>Svarte hull i andre galakser:</b> van den Bosch 2016. Der katalogen bare har en øvre grense, står det.</li>
+      <li>Katalogene er hentet fra VizieR (CDS), Gaia-arkivet (ESA) og GWOSC. Teksten om S2 og kollisjonene hentes fra Wikipedia (CC BY-SA 4.0).</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Lysbøyningen</b> er regnet slik Einstein gjorde det for lys som passerer et stykke unna: vinkelen er 2 Rs / b. Helt inn mot hullet bøyes lyset enda mer, så bildet der er riktig i form, ikke i hver detalj. Skyggen har riktig størrelse, 2,6 ganger Schwarzschild-radien.</li>
+      <li><b>Ringen</b> rundt skyggen er tegnet slik Event Horizon Telescope så den. Størrelsen er riktig, lysstyrken er pynt.</li>
+      <li><b>Bakgrunnsstjernene</b> er pynt, slik at du ser lyset bli bøyd. Stjernene i banene er ekte.</li>
+      <li><b>Kollisjonene</b> er regnet med Newtons tyngdekraft og energitapet fra relativitetsteorien fram til den innerste stabile banen, og deretter som en utklingende tone. Det er en forenkling av det detektorene målte. Massene er ekte, men retningen er ukjent (den er bare et stort område på himmelen), så hendelsene står ikke på kartet.</li>
+      <li><b>Rutenettet</b> viser bølgene: formen og takten er fysikken, men høyden er gjort milliarder av milliarder ganger større. Ekte bølger strekker rommet mindre enn bredden av et proton.</li>
+      <li><b>Lyden</b> er bølgen slik den kom fram til jorda. Den ekte tonen ligger lavt, 20 til 300 Hz. «To oktaver opp» gjør den lettere å høre i små høyttalere.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

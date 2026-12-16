@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
+import * as W from "./warp.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -59,6 +60,12 @@ async function main() {
   const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
   scene.setObjects(n, colors, sizes);
   if (!STILL) scene.camera.position.set(2, 6, 22);
+  // Arriving from the solar system: start close in, where its zoom left off, and pull back.
+  const arrived = W.arrival(1);
+  if (arrived && !STILL) scene.camera.position.setLength(12);
+  W.setupNav(1);
+  W.edges({ scene, level: 1, unit: 6378137,
+    out: { to: 2, at: () => scene.camera.position.distanceTo(scene.controls.target) >= scene.controls.maxDistance * 0.95 } });
 
   const worker = new Worker("js/worker.js");
   worker.postMessage({ type: "init", l1: obj.l1, l2: obj.l2 });
@@ -102,6 +109,7 @@ async function main() {
         document.body.classList.add("loaded");
         if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
         else scene.camera.position.set(1.2, 1.6, 3.9);
+        W.ready();
       }
       setTimeout(tickSoon, clock.warp === 0 ? 250 : 30);
     } else if (pending[m.type]) {

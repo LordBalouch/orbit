@@ -12,6 +12,12 @@ Rommet, i nettleseren, i fire nivåer fra jorda og utover:
   og alle 6 477 kjente eksoplaneter.
 - **Nivå 4, galaksene** (`galakser.html`): nabogalaksene og 43 507 galakser ut til rundt
   2 milliarder lysår.
+- **Svarte hull** (`svarte-hull.html`): det svarte hullet i sentrum av Melkeveien med de målte
+  banene til 39 stjerner rundt det, lys som bøyes rundt skyggen, og 282 kollisjoner målt med
+  gravitasjonsbølger, med lyden av signalet. Knappen «Svarte hull» viser dem også på nivå 3 og 4.
+
+Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
+(og inn igjen mot sola eller jorda). Menyen hopper på samme måte.
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](docs/img/aktive.jpg)
 
@@ -107,6 +113,39 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
 
+## Svarte hull
+
+![Sagittarius A*: skyggen, ringen og banene til stjernene rundt, bøyd av hullet](docs/img/svarte-sgr.jpg)
+
+- **Sagittarius A\*:** et svart hull på 4,3 millioner solmasser, 27 000 lysår unna. De 39
+  stjernene rundt det går i banene som er målt gjennom 25 år. S2 går rundt på 16 år, kommer
+  121 AU fra hullet (tre ganger Plutos avstand fra sola) og når 2,6 % av lysfarten. Fly inn
+  (`H`), og lyset fra stjernene bak bøyes rundt skyggen.
+- **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
+  hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
+  Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.
+  GW150914 mistet 3,1 solmasser som bølger, like mye energi som sola stråler ut på 46 billioner
+  år.
+- **På nivå 3 og 4:** knappen «Svarte hull» (eller `B`) viser 34 svarte hull i Melkeveien (de
+  nærmeste er Gaia BH1, 1 600 lysår unna, og Gaia BH3 på 33 solmasser) og 219 supermassive
+  hull med målt masse i andre galakser.
+- **Grafene:** avstanden til hullet over tid, banene, toppfarten, massene, funn per år, hvor
+  lenge bølgene reiste, og hvor mye masse som ble til bølger.
+- **Lenker:** `svarte-hull.html#velg=S2`, `#velg=Sgr A*`, `#velg=GW150914`,
+  `stjerner.html#velg=bh:Gaia BH3`, `galakser.html#velg=bh:M87`.
+
+![GW250114: to svarte hull på 34 og 32 solmasser rett før de smelter sammen](docs/img/svarte-kollisjon.jpg)
+
+## Én zoom
+
+![Hoppet fra nivå 3 til nivå 4](docs/img/warp.jpg)
+
+Rull ut til kanten av et nivå, og en knapp nederst sier hvor du kommer: «Rull videre ut → Nivå
+3 · Stjernene». Ruller du videre, strekker stjernene seg til streker, og neste nivå åpner der
+forrige slapp: solsystemet starter ved jorda, stjernene ved sola, galaksene rett utenfor
+Melkeveien. Det går like godt innover, mot sola eller (med jorda låst) inn til jorda. Skalaen
+nederst viser hvor bred skjermen er, fra kilometer til milliarder lysår.
+
 ## Kjøre den selv
 
 Krever Python 3.13 eller nyere.
@@ -118,9 +157,10 @@ make serve
 ```
 
 Åpne så http://127.0.0.1:8770 (nivå 1), http://127.0.0.1:8770/sol.html (nivå 2) eller
-http://127.0.0.1:8770/stjerner.html (nivå 3) eller http://127.0.0.1:8770/galakser.html (nivå 4).
+http://127.0.0.1:8770/stjerner.html (nivå 3), http://127.0.0.1:8770/galakser.html (nivå 4)
+eller http://127.0.0.1:8770/svarte-hull.html.
 `make data` laster ned kildene til nivå 1 og bygger filene siden leser. `make sol`,
-`make stjerner` og `make galakser` gjør det samme for nivå 2, 3 og 4.
+`make stjerner`, `make galakser` og `make svarte` gjør det samme for resten.
 Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
 siden ble lagd, og den publiserte siden har nyere data (se under).
 
@@ -129,8 +169,8 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Nivå 1, listene over objekter nær jorda på nivå 2 og eksoplanetene på nivå 3 får nye data to
-ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
+Nivå 1, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og kollisjonene
+mellom svarte hull får nye data to ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
 (`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
 siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
@@ -191,6 +231,14 @@ Nivå 3:
   1 205 kjemper og 22 520 hvite dverger. Typene er anslått fra farge og lysstyrke.
 - 6 477 eksoplaneter i 4 868 systemer, 1 078 av dem rundt en stjerne i stjernekartet.
 
+Svarte hull, hentet 16. desember 2026:
+
+- 39 S-stjerner med målte baner (40 i katalogen, én uten bane som lukker seg).
+- 34 svarte hull i Melkeveien med kjent avstand: Gaia BH1–3, Cygnus X-1 og 30 fra BlackCAT.
+- 219 supermassive hull med målt masse, og 55 der katalogen bare har en øvre grense.
+- 282 kollisjoner: 273 mellom to svarte hull, 7 mellom et svart hull og en nøytronstjerne, 2
+  mellom to nøytronstjerner.
+
 ## Verdt å vite
 
 - **Nøyaktighet:** posisjonene stemmer typisk innen noen kilometer når banedataene er ferske
@@ -247,6 +295,17 @@ Nivå 4:
   600 km/s.
 - **Melkeveien** er en skisse av riktig størrelse, ikke data.
 - **VizieR** svarer fra flere speil som kommer og går. Nedlastingen prøver dem etter tur.
+- **Lysbøyningen** rundt svarte hull bruker Einsteins formel for lys som passerer et stykke
+  unna (2 Rs / b). Helt inn mot skyggen bøyes lyset enda mer, så bildet der er riktig i form,
+  ikke i hver detalj. Skyggen har riktig størrelse. Ringen rundt den er tegnet, og
+  bakgrunnsstjernene på siden om svarte hull er pynt.
+- **Kollisjonene** er regnet med Newtons tyngdekraft og energitapet fra relativitetsteorien fram
+  til den innerste stabile banen, og deretter som en utklingende tone. Det er en forenkling av
+  det detektorene målte, men tallene stemmer: GW150914 brukte 0,17 sekunder fra 35 Hz til
+  sammenstøtet og ringte på omtrent 250 Hz. Rutenettet har riktig form og takt, men bølgene
+  er gjort milliarder av milliarder ganger høyere. Retningen til kollisjonene er bare kjent som
+  store områder på himmelen, så de står ikke på kartet.
+- **Under tre solmasser** regnes som nøytronstjerner. De tegnes som glødende kuler, ikke som hull.
 
 ## Kilder og lisenser
 
@@ -268,6 +327,10 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
 | Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
+| S-stjernene | [Gillessen mfl. 2017](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/837/30), via VizieR | Kreditert her |
+| Svarte hull i Melkeveien | [BlackCAT](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/587/A61), Corral-Santana mfl. 2016; Gaia BH1–3 (Gaia DR3, El-Badry mfl. 2023, Gaia-samarbeidet 2024); Cygnus X-1 (Miller-Jones mfl. 2021) | Kreditert her |
+| Svarte hull i andre galakser | [van den Bosch 2016](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/831/134), via VizieR | Kreditert her |
+| Kollisjonene | [GWTC, LIGO, Virgo og KAGRA](https://gwosc.org/eventapi/html/GWTC/), via Gravitational Wave Open Science Center | CC BY 4.0 |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
@@ -278,7 +341,7 @@ three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere.
 
 ## Oppsettet
 
-Alle fire nivåene har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i
+Alle fire nivåene og siden om svarte hull har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i
 og koblede grafer. Tiden er sanntid på jorda, år og tiår i solsystemet, hundre tusen år for
 stjernene og lysets reise for galaksene.
 
