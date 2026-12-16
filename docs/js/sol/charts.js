@@ -2,9 +2,10 @@
    pass every filter except its own, and selecting in a chart filters the scene and the others. */
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
+import { tr, LOCALE } from "../sprak.js";
 
 const echarts = window.echarts;
-const nf2 = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 2 });
+const nf2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 // Log-spaced bins: distance from the Sun 0.4 to 20 000 AU, the whole range of the data, fine
 // enough to show the gaps in the asteroid belt; and diameter 0.1 to 3000 km.
@@ -122,7 +123,7 @@ export class SolCharts {
       grid: { left: 118, right: 52, top: 4, bottom: 4 },
       xAxis: { type: "value", show: false, max: (v) => v.max * 1.02 },
       yAxis: { type: "category", data: order.map((k) => series[k].name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT, fontSize: 11 } },
-      tooltip: { trigger: "item", formatter: (p) => `${series[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">Klikk for å vise bare disse</span>` },
+      tooltip: { trigger: "item", formatter: (p) => `${series[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">${tr("Klikk for å vise bare disse", "Click to show only these")}</span>` },
       series: [{ type: "bar", barWidth: "62%", barMaxWidth: 16, cursor: "pointer",
         data: order.map((k) => ({ value: count[k], k, itemStyle: { color: series[k].color, opacity: group == null || group === k ? 1 : 0.3, borderRadius: [0, 3, 3, 0] } })),
         label: { show: true, position: "right", color: "#cfe3f5", fontSize: 10, fontFamily: MONO, formatter: (p) => nf.format(p.value) } }],
@@ -142,7 +143,7 @@ export class SolCharts {
       xAxis: axis({ type: "category", data: sl, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, interval: (k) => D_TICKS.has(k), formatter: (v, k) => D_TICKS.get(k) ?? "" } }),
       yAxis: axis({ type: "value", minInterval: 1, splitNumber: 3, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => (v >= 1000 ? `${v / 1000}k` : v) } }),
       tooltip: { trigger: "axis", axisPointer: { type: "shadow", shadowStyle: { color: "rgba(34,211,238,0.06)" } },
-        formatter: (ps) => `<b>omkring ${ps[0].axisValue}</b><br>` + ps.filter((p) => p.value).map((p) => `${p.marker}${p.seriesName}: ${nf.format(p.value)}`).join("<br>") },
+        formatter: (ps) => `<b>${tr("omkring", "around")} ${ps[0].axisValue}</b><br>` + ps.filter((p) => p.value).map((p) => `${p.marker}${p.seriesName}: ${nf.format(p.value)}`).join("<br>") },
       series: series.map((s, k) => ({ name: s.name, type: "bar", stack: "d", data: sb[k], barCategoryGap: "10%", itemStyle: { color: s.color } })),
     }, { replaceMerge: ["series"] });
     return { measured };
