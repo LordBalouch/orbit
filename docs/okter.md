@@ -28,6 +28,19 @@ den rekkefølgen, i små biter som pushes og publiseres hver for seg (i tilfelle
 (brukerens idé: quiz, kanskje et romskip som skyter ned romvesener). Punkt 5 under er derfor
 flyttet til slutten.
 
+**Svar fra brukeren 2026-12-16:**
+- **Norsk og engelsk.** Siden velger språk fra nettleseren (norsk for nb/nn/no, ellers
+  engelsk), og en knapp NO/EN bytter og huskes. Wikipedia-tekst hentes på valgt språk.
+  Plan: introduksjonen og «Slik virker ORBIT» skrives på begge språk fra start, og så
+  oversettes nivåene ett for ett. Knappen vises når alle sidene er oversatt.
+- **Fly og skip venter** til brukeren har laget konto for mellomtjener. Vær, nordlys og tog
+  trenger ingen.
+- **Claude publiserer hvert ferdige steg selv** (PR, grønn CI, merge), uten å vente på
+  «publiser».
+- **Ny fane for teorier** som har fått oppmerksomhet (multivers og lignende), og hvordan de
+  kunne sett ut. Kommer etter stegene under. Må merkes tydelig som teori og illustrasjon, ikke
+  data.
+
 Forslagene, i Claudes anbefalte rekkefølge:
 
 1. **Introduksjon ved første besøk** og en side **«Slik virker ORBIT»** (bestilt av brukeren).

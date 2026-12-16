@@ -34,8 +34,10 @@ Push som bare endrer `docs/okter.md` eller `CLAUDE.md`, starter ikke jobben «Fe
 
 - Rommet i nettleseren i seks nivåer pluss svarte hull, statiske sider i `docs/`, publisert
   med GitHub Pages fra `main`. Se `README.md` for alt om innhold, data og kilder.
-- Alt brukeren ser, skrives på norsk: siden, README, commit-meldinger og svar.
+- Siden er på norsk og engelsk (språkknapp). README, commit-meldinger og svar til brukeren
+  skrives på norsk.
 - `make setup`, `make serve` (port 8770), `make data`. Tester: `pytest`. Lint: `ruff check .` og
   `ruff format --check .`.
 - three.js er låst til 0.183.2 (brukerens Chrome 90).
-- Ny funksjonalitet på egen gren. Push, PR og merge først når brukeren sier «publiser».
+- Ny funksjonalitet på egen gren, i små biter som pushes med én gang. Fra 2026-12-16 publiserer
+  Claude hvert ferdige steg selv (PR, grønn CI, merge).
