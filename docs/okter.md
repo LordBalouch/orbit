@@ -17,12 +17,44 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Neste steg
 
-1. **Brukeren ser på og lytter:** nivå 5 og 6 i egen nettleser (Chrome 90), turen helt ut, og
-   lyden. Rett det brukeren finner.
-2. **LinkedIn-innlegget:** utkastet ble gitt i svaret 2026-12-16 (ikke lagret i repoet).
-   Brukeren redigerer og poster selv. Turen er tenkt som opptaket til innlegget.
-3. Mulige forbedringer, ikke bestilt: flere kjente hoper og superhoper med navn, et skjermbilde
-   av turen i README for nivå 5 og 6.
+Brukeren sa 2026-12-16 (sen kveld): «vi er langt unna», vi skal gjøre mye mer. Brukeren vil ha
+en **introduksjon** og en forklaring på **hvordan det fungerer**, og spurte om **været** og
+**trafikk** (fly, tog, båt) kan kobles på. Claude la fram forslag med kilder (se under). Brukeren
+har ikke valgt ennå. Spør hva som skal først.
+
+Forslagene, i Claudes anbefalte rekkefølge:
+
+1. **Introduksjon ved første besøk** og en side **«Slik virker ORBIT»** (bestilt av brukeren).
+   Kort åpning som kan hoppes over og huskes i localStorage, og så hint første gang på hvert
+   nivå i stedet for en lang manual. Siden forklarer data, utregning og hva som er pynt.
+2. **Vær og trafikk på jorda** (brukerens ønske). Se «Kilder for vær og trafikk» under.
+3. **Nordlys og romvær**: Kp-indeks og nordlysovalen fra NOAA SWPC (gratis JSON), sola i dag.
+4. **«Over deg i kveld»**: synlige ISS-passeringer, planeter og Starlink-tog fra der du står.
+   Bygger på passeringene som allerede finnes på nivå 1.
+5. **Spillfølelse**: oppdrag og utforskerlogg (finn Voyager 1, besøk alle nivåene …).
+6. **Del og ta opp**: lenke til nøyaktig utsikt, bilde, og opptak av turen som video
+   (MediaRecorder) til LinkedIn.
+7. **Hva om?**: Kessler-kaskade på nivå 1, nedslag på nivå 2.
+8. **Størrelser side om side** og **oppdragshistorier** (Artemis, JWST, Voyager).
+9. **Engelsk versjon** for arbeidsgivere utenfor Norge (spørsmål til brukeren, alt er norsk nå).
+
+LinkedIn venter til brukeren mener ORBIT er klar.
+
+### Kilder for vær og trafikk (sjekket 2026-12-16)
+
+ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mellomtjener
+(for eksempel Cloudflare Worker, gratis), eller et øyeblikksbilde fra «Ferske data».
+
+- **Vær:** Open-Meteo (ingen nøkkel, CORS, under 10 000 kall i døgnet, ikke-kommersielt,
+  CC BY 4.0). MET Norway / Yr krever identifisering og anbefaler proxy for nettlesere.
+  Nedbørradar: RainViewer (gratis for personlig og undervisning, kreditering). Skyer: NASA
+  GIBS, som vi alt bruker.
+- **Fly:** OpenSky (anonymt 400 kreditter i døgnet, ikke-kommersielt) eller airplanes.live
+  (1 kall i sekundet, ikke-kommersielt). Begge krever proxy eller hurtigbuffer ved mange besøkende.
+- **Tog, buss, ferje i Norge:** Entur Vehicle Positions (GraphQL og WebSocket, NLOD, krever
+  bare `ET-Client-Name`).
+- **Skip:** BarentsWatch / Kystverket AIS (NLOD, men API-et krever registrert klient med
+  hemmelighet, altså proxy).
 
 ## Åpne spørsmål
 
@@ -54,8 +86,11 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   (03.23 og 15.23 UTC) og ved push til `main`. Ellers ville repoet vokst med hundrevis av MB i
   året. `orbit/check.py` stopper ufullstendige data.
 - **Ferske data er viktig** for brukeren.
-- **Mobil er ikke viktig nå** (brukeren, 2026-12-14).
-- **LinkedIn venter** til alt er ferdig.
+- **Mobil er ikke viktig nå** (brukeren, 2026-12-14, igjen 2026-12-16). Kjent problem til
+  senere: på mobil dekker infopanelet hele skjermen når du trykker på et objekt, og det er
+  vanskelig å komme ut igjen.
+- **LinkedIn venter** til alt er ferdig. Utkastet fra 2026-12-16 var for tidlig: brukeren sier
+  vi er langt unna.
 - **Lyd** (2026-12-16): alt lages i nettleseren (Web Audio), ingen lydfiler. Av til brukeren slår
   den på, og valget huskes i localStorage. Nettlesere starter ikke lyd før et klikk eller en
   tast på siden, så etter warp starter romlyden ved første klikk.
