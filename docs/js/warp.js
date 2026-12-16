@@ -23,6 +23,7 @@ export const LEVELS = {
 import * as L from "./lyd.js";
 import * as I from "./intro.js";
 import * as S from "./sprak.js";
+import * as Share from "./del.js";
 
 const KEY = "orbit-warp";
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -162,6 +163,7 @@ export function setupNav(level) {
   L.setup(level);
   I.setup(level, { warped: !!pending && pending.to === level });
   S.button();
+  Share.setup(LEVELS[level]?.title || "");
   document.querySelectorAll(".levels a").forEach((a) => {
     const to = Number(Object.keys(LEVELS).find((k) => a.getAttribute("href") === LEVELS[k].href || (k === "1" && a.getAttribute("href") === "index.html")));
     if (!to || to === level) return;
