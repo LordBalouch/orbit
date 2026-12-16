@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16
+Sist oppdatert: 2026-12-16 (kveld)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,42 +9,34 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Publisert:** alt til og med PR #4, «Én zoom gjennom nivåene, og temaet Svarte hull»,
-  merget 2026-12-16 (merge-commit `c6d9475`). Siden er live på
-  https://lordbalouch.github.io/orbit/.
-- **Ferdig, men ikke publisert:** grenen `tur` har tre commits oppå `main`. De er pushet til
-  GitHub 2026-12-16 som sikkerhetskopi, men det er ingen PR og ingenting er merget.
-  1. *Tidsmaskin på nivå 1, og riktig historikk.* Historikkgrafen utelot det som har falt ned
-     (IMP) eller landet (LAN). I 1973 var det 4 674 objekter i bane, ikke 2 402. Tidsmaskinen
-     viser alle 69 558 objekter som har vært i bane siden 1957, år for år, med sammenligning.
-  2. *Jorda og sola som i et spill.* Jorda er gårsdagens bilde fra NOAA-20 (NASA GIBS, hentes
-     hver natt av `orbit/jordbilde.py`), med bylys, solglimt og atmosfære. Sola har overflate,
-     korona og linseeffekt. Kometer innenfor 3 AU har hale.
-  3. *Guidet tur.* «▶ Ta turen» på alle sidene, 16 stopp fra jorda til de 43 507 galaksene.
-     Rekkefølge, tekst og tid står i `docs/js/tur.js`.
-- Alle 45 testene besto, lint var grønn og ingen sider ga feil i konsollen da `tur` ble
-  committet.
+- **Publisert:** alt til og med PR #6, «Lyd i hele ORBIT, og to småfeil», merget 2026-12-16
+  (`e9e858c`). PR #5 (tidsmaskin, jorda og sola, guidet tur) ble merget samme dag. Siden er
+  live på https://lordbalouch.github.io/orbit/.
+- **Under arbeid:** to nye nivåer på grenen `universet` (se Neste steg).
 
 ## Neste steg
 
-1. **Publisere `tur`** når brukeren sier «publiser»: åpne PR fra `tur`, vent på grønn CI,
-   merge, og sjekk at «Ferske data»-jobben publiserer siden. Brukeren bør gjerne se turen
-   lokalt først (`make serve`, åpne http://127.0.0.1:8770/ og trykk «▶ Ta turen»).
-2. **Lyd i hele ORBIT:** svak romlyd og et sus ved warp, laget i nettleseren uten lydfiler.
-   Av til brukeren slår den på.
-3. **Småfeil:**
-   - Nivå 3 viser «år 2027» i desember 2026, fordi året rundes av.
-   - Planetnavnene klumper seg sammen i oversikten på nivå 2 når man zoomer langt ut.
-4. **LinkedIn-utkast** når brukeren er fornøyd med alt. Turen er tenkt som opptaket til det.
+1. **Nivå 5 · Hopene og nivå 6 · Universet** (brukeren ba om dem 2026-12-16, «one go»):
+   - *Hopene* (`hoper.html`): galaksehoper med målt masse (MCXC, røntgen, 1 743 hoper, og
+     Planck PSZ2) og superhoper (MSCC, Chow-Martínez mfl. 2014, 601 superhoper av Abell-hoper).
+     Kjente superhoper navngis ut fra en kjent medlemshop (Shapley: A3558, Corona Borealis:
+     A2065, Herkules: A2151, Perseus–Fiskene: A0426, Coma: A1656, Horologium–Reticulum: A3266).
+   - *Universet* (`universet.html`): det observerbare universet, med galaksene, hopene og
+     kvasarene fra SDSS DR16Q (VII/289, utvalg) i riktig avstand, og bakgrunnsstrålingen som
+     et skall ytterst (WMAP 9 år, NASA, offentlig eiendom, Mollweide-bildet regnes om i
+     shaderen).
+   - Menyen blir 1–6 og så Svarte hull til slutt som tema. Zoomen går 4 → 5 → 6, og turen
+     forlenges ut til universet.
+   - VizieR-speilet `vizier.idia.ac.za` svarte 2026-12-16 da de andre ikke gjorde det.
+2. **LinkedIn-utkast** når brukeren er fornøyd. Turen er tenkt som opptaket til det.
 
 ## Åpne spørsmål
 
-- **Lyden i kollisjonene** («▶ To oktaver opp» på siden om svarte hull) er ikke hørt av noen
-  ennå. Testnettleseren har ingen høyttalere. Brukeren må sjekke den.
+- **Lyden** (romlyden fra PR #6 og «▶ To oktaver opp» på siden om svarte hull) er målt i
+  testnettleseren, men ikke hørt av noen. Brukeren må lytte.
 - **Claude Code på Mac-minien** er Intel-versjonen (`~/.local/bin/claude` peker på en x86_64-fil)
   og kjører gjennom Rosetta, derfor varselet «CPU lacks AVX support». Bør installeres på nytt
   som arm64. Ikke gjort.
-- **Rekkefølgen etter `tur`:** brukeren har ikke valgt mellom lyd, småfeil og LinkedIn.
 
 ## Beslutninger og hvorfor
 
@@ -70,6 +62,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 - **Ferske data er viktig** for brukeren.
 - **Mobil er ikke viktig nå** (brukeren, 2026-12-14).
 - **LinkedIn venter** til alt er ferdig.
+- **Lyd** (2026-12-16): alt lages i nettleseren (Web Audio), ingen lydfiler. Av til brukeren slår
+  den på, og valget huskes i localStorage. Nettlesere starter ikke lyd før et klikk eller en
+  tast på siden, så etter warp starter romlyden ved første klikk.
+- **Nivå 5 og 6, og menyen** (2026-12-16): brukeren ville ha hopene etter galaksene og før svarte
+  hull, og det observerbare universet til slutt. Svarte hull er et tema, ikke et nivå, så det
+  står sist i menyen, og zoomen går 1–6.
 - **Øktnotatet** (2026-12-16): denne filen og regelen i `CLAUDE.md` ble laget fordi en økt ble
   borte. Den var startet i feil mappe og var usynlig for `claude --resume` fra `~/kode/orbit`.
   Bare GitHub følger med overalt. Push som bare endrer `docs/okter.md` eller `CLAUDE.md`,
@@ -116,6 +114,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-16 (Mac mini, `~/kode/orbit`, forts.):** publiserte `tur` (PR #5), lyd og to småfeil
+  (PR #6: «år 2027» på nivå 3, navneklump på nivå 2). Startet nivå 5 og 6.
 - **2026-12-16 (Mac mini, `~/kode/orbit`):** laget `docs/okter.md` og `CLAUDE.md` med regelen om
   øktnotat. «Ferske data» hopper nå over push som bare endrer notatene. Pushet grenen `tur`
   som sikkerhetskopi uten PR.
