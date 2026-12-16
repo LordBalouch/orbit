@@ -73,3 +73,49 @@ def test_j2_spreads_the_cloud_round_the_earth():
     assert spread[0] < 10
     assert spread[0] < spread[1] < spread[2]
     assert spread[2] > 200
+
+
+def impact(body: str):
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    url = (ROOT / "docs" / "js" / "nedslag.js").as_uri()
+    code = f"import * as N from {json.dumps(url)};{body}"
+    out = subprocess.run(
+        ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True
+    )
+    return json.loads(out.stdout)
+
+
+def test_impacts_we_know():
+    chel, tung, meteor, chicx = impact(
+        "console.log(JSON.stringify(["
+        "N.impact({L0: 19, rho: 3300, v0: 19160, angle: 18}),"
+        "N.impact({L0: 60, rho: 2000, v0: 15000, angle: 45}),"
+        "N.impact({L0: 50, rho: 7800, v0: 12800, angle: 45}),"
+        "N.impact({L0: 10000, rho: 2600, v0: 20000, angle: 45})]))"
+    )
+    # Chelyabinsk 2013: about half a megatonne, burst some 27–30 km up.
+    assert 0.3 < chel["mt"] < 0.7
+    assert 20000 < chel["airburst"] < 40000
+    # Tunguska 1908: burst 5–10 km up.
+    assert 3000 < tung["airburst"] < 12000
+    # Meteor Crater, Arizona: an iron of about 50 m; the crater is 1.2 km.
+    assert "airburst" not in meteor
+    assert 900 < meteor["crater"] < 1800
+    # Chicxulub: a complex crater of 100–200 km, and once in a hundred million years or so.
+    assert not chicx["craterSimple"]
+    assert 80e3 < chicx["crater"] < 250e3
+    assert 3e7 < chicx["every"] < 1e9
+
+
+def test_the_blast():
+    p, r1, r2, high = impact(
+        "const E = 1e6 * N.KT;"
+        "console.log(JSON.stringify([N.overpressure(290, N.KT),"
+        " N.blastRadius(34470, E), N.blastRadius(6895, E), N.blastRadius(34470, E, 1e5)]))"
+    )
+    # The reference point of the scaling: a 1 kt surface burst gives 75 kPa at 290 m.
+    assert p == pytest.approx(75000)
+    # Lower pressure reaches further; a burst high enough leaves the ground below it.
+    assert 0 < r1 < r2
+    assert high == 0

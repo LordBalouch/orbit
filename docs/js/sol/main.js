@@ -7,6 +7,7 @@ import * as K from "./kepler.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
 import { tr, EN, LOCALE } from "../sprak.js";
+import { openImpact } from "./nedslag-vis.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -561,10 +562,11 @@ async function main() {
         <td>${K.msOf(a.jd) < T_MAX && K.msOf(a.jd) > T_MIN ? `<button type="button" class="btn small" data-act="passage" data-j="${j}">${tr("Se den", "Watch it")}</button>` : ""}</td></tr>`).join("");
       panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Nær jorda", "Near Earth")}${o.pha ? tr(" · potensielt farlig", " · potentially hazardous") : ""}</div><h2>${esc(o.navn)}</h2>
         ${liveBox([tr("Fra jorda", "From Earth"), tr("Fra sola", "From the Sun"), tr("Fart", "Speed")])}${buttons}
+        <div class="row"><button type="button" class="btn primary" data-act="impact">${tr("Hva om den traff? ▸", "What if it hit? ▸")}</button></div>
         ${r ? `<div class="risk"><div class="kicker">${tr("Sjansen for treff, ifølge NASA", "Chance of impact, according to NASA")}</div>
           <p>${tr(`<b>${odds}</b> til sammen, fordelt på ${nf.format(r.n)} mulige treff ${esc(r.aar)}.`, `<b>${odds}</b> in total, spread over ${nf.format(r.n)} possible impacts ${esc(r.aar)}.`)}</p>
           ${facts([[tr("Torino-skalaen", "Torino scale"), esc(TORINO[r.ts] || r.ts), true], [tr("Palermo-skalaen", "Palermo scale"), `${nf2.format(r.ps)} <span class="muted">${tr("(under −2: ingen grunn til bekymring; 0: like stor fare som bakgrunnen av ukjente objekter)", "(below −2: no cause for concern; 0: as hazardous as the background of unknown objects)")}</span>`, true],
-            r.v ? [tr("Fart ved treff", "Impact speed"), `${nf1.format(r.v)} km/s`] : null, [tr("Sist sett", "Last seen"), esc(r.sist_sett)]])}
+            r.v ? [tr("Fart mot jorda", "Speed towards Earth"), `${nf1.format(r.v)} km/s <span class="muted">${tr("(før jordas tyngdekraft trekker den inn)", "(before Earth&#39;s gravity pulls it in)")}</span>`, true] : null, [tr("Sist sett", "Last seen"), esc(r.sist_sett)]])}
           <p class="note">${tr("Tallene kommer fra NASAs overvåking (Sentry). De bygger på observasjonene så langt, og nesten alltid faller sjansen til null når banen blir bedre kjent.", "The numbers come from NASA&#39;s monitoring (Sentry). They rest on the observations so far, and almost always the chance drops to zero once the orbit is better known.")}</p></div>` : ""}
         ${o.pass.length ? `<div class="kicker" style="margin-top:12px">${tr("Nærpasseringer", "Close approaches")}</div><table class="planets"><tbody>${passes}</tbody></table>
           <p class="note">${tr("Avstander og datoer er NASAs (CAD). Siden tegner banen enklere, uten jordas dragning, så selve passeringen i bildet er omtrentlig.", "Distances and dates are NASA&#39;s (CAD). The page draws the orbit more simply, without Earth&#39;s pull, so the approach in the picture is approximate.")}</p>` : ""}
@@ -670,7 +672,8 @@ async function main() {
         <div class="seg tabs" role="tablist">${NEAR_LISTS.map(([key, name]) => `<button type="button" data-tab="${key}" aria-pressed="${key === tab}">${name}</button>`).join("")}</div>
         <p class="muted">${intro}</p>
         <ul class="list">${near.lister[tab].map(row).join("")}</ul>
-        <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.hentet))}. ${tr("Klikk for å fly dit og følge den.", "Click to fly there and follow it.")}</p>`;
+        <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.hentet))}. ${tr("Klikk for å fly dit og følge den.", "Click to fly there and follow it.")}</p>
+        <button type="button" class="event" data-act="impact"><span class="ev-head"><i style="background:#fb7185"></i>${tr("Hva om en traff?", "What if one hit?")}</span><span class="ev-text">${tr("Regn ut et nedslag: energien, om den sprekker i lufta eller lager krater, og hvor langt skadene når, tegnet rundt Oslo.", "Work out an impact: the energy, whether it bursts in the air or makes a crater, and how far the damage reaches, drawn round Oslo.")}</span></button>`;
     } else {
       panel.hidden = true;
     }
@@ -691,6 +694,14 @@ async function main() {
     if (act) actions[act.dataset.act]?.(act);
   });
   const actions = {
+    // «Hva om?»: the impact window, for the locked object or a free one.
+    impact: () => {
+      const o = state.sel?.kind === "near" ? near.objekter[state.sel.k] : null;
+      if (!o) return openImpact();
+      const d = o.d ? o.d * 1000 : o.d_omr ? ((o.d_omr[0] + o.d_omr[1]) / 2) * 1000 : null;
+      openImpact({ name: o.navn, d, vinf: o.risiko?.v || o.pass[0]?.v,
+        odds: o.risiko ? tr(`NASAs sjanse for treff: 1 av ${nf.format(Math.round(1 / o.risiko.ip))} (${esc(o.risiko.aar)}). Dette viser hva som ville skjedd, ikke at det skjer.`, `NASA's chance of impact: 1 in ${nf.format(Math.round(1 / o.risiko.ip))} (${esc(o.risiko.aar)}). This shows what would happen, not that it will.`) : tr("Den er ikke på NASAs risikoliste. Dette viser hva som ville skjedd, ikke at det skjer.", "It is not on NASA's risk list. This shows what would happen, not that it will.") });
+    },
     // Jump to three days before a close approach and play it at a day per second.
     passage: (b) => {
       const a = near.objekter[state.sel.k].pass[Number(b.dataset.j)];

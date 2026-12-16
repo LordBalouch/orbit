@@ -283,6 +283,27 @@ body[data-mode="hvaom"] .chart-box:not(.kx), body[data-mode="hvaom"] #chips { di
 .ks .row { flex-wrap: wrap; }
 .ks .seg button { padding: 5px 12px; }
 .ks .live em { font-style: normal; white-space: nowrap; }
+/* level 2: «Hva om?», an impact */
+#impact { padding-top: 5vh; }
+.impact { width: min(1060px, 95vw); max-height: 88vh; overflow: auto; padding: 22px 26px; }
+.impact h2 { margin: 6px 0 8px; font-size: 21px; }
+.im-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; margin-top: 10px; }
+.im-presets { flex-wrap: wrap; margin-bottom: 10px; }
+.im-presets button, .impact .seg button { padding: 5px 11px; font-size: 12px; }
+.im-slider { display: block; margin: 8px 0; font-size: 12px; color: var(--text-2); }
+.im-slider span { display: flex; justify-content: space-between; }
+.im-slider b { font-family: var(--mono); color: var(--text); font-weight: 600; }
+.im-slider input { width: 100%; accent-color: var(--accent); }
+.im-live { grid-template-columns: 1fr 1fr; }
+.im-live b { white-space: normal; }
+.im-live small { display: block; font-size: 11px; color: var(--text-3); margin-top: 2px; }
+#im-map { width: 100%; height: auto; display: block; }
+.im-coast path { fill: none; stroke: #3b5b7d; stroke-width: 0.8; }
+.im-label { fill: #e2ecf7; font: 11px var(--mono); }
+.im-legend { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--text-2); }
+.im-legend div { display: flex; align-items: center; gap: 8px; }
+.im-legend i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.im-legend b { margin-left: auto; font-family: var(--mono); font-weight: 600; color: var(--text); white-space: nowrap; }
 .live .wide b { white-space: normal; line-height: 1.35; }
 .wx-scale { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 0; padding: 6px 10px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
 .wx-scale i { grid-column: 1 / -1; height: 7px; border-radius: 4px; opacity: 0.85; }

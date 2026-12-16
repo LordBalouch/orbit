@@ -115,6 +115,23 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
   Klikk for å fly dit og følge objektet, og «Se den» spoler til passeringen. Listene hentes på
   nytt to ganger i døgnet.
+- **Hva om den traff?** Hvert objekt i Nær jorda har en knapp som regner ut et nedslag, og
+  lista har en for et fritt valgt. Du ser:
+  - energien;
+  - om objektet sprekker i lufta eller lager krater, og hvor stort krateret blir;
+  - jordskjelvet;
+  - hvor ofte et slikt nedslag skjer;
+  - hvor langt trykkbølgen knuser vinduer og river hus, tegnet som ringer rundt Oslo.
+
+  Du kan endre størrelse, fart, vinkel og materiale, og sammenligne med Tsjeljabinsk, Tunguska,
+  Meteor Crater, 1 km og nedslaget som tok dinosaurene. Kartet er asimutalt ekvidistant rundt
+  Oslo, så ringene er ekte avstander også når de dekker halve jorda.
+
+  Modellen er Collins, Melosh og Marcus (2005), den samme som i Earth Impact Effects Program.
+  Trykkbølgen er skalert fra kjernefysiske sprengninger (Glasstone og Dolan 1977). Varme og
+  tsunamier er ikke med. Kontroll: Tsjeljabinsk sprekker 35 km oppe (observert 27–30), og
+  Meteor Crater blir 1,4 km (er 1,2). Fysikken ligger i `docs/js/nedslag.js` og testes i
+  `tests/test_hvaom.py`.
 - **Romsondene** følger banene JPL har for dem: Voyager, Pioneer, New Horizons, Parker, Juno,
   Cassini og ti til. Banen så langt er sterk, resten svak.
 - **Tidslinjen** går fra 1957 til 2050. Dra den til 5. mars 1979 og se Voyager 1 passere
