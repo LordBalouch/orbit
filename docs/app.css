@@ -321,3 +321,15 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .flare .g3 { width: 140px; height: 140px; background: radial-gradient(circle, rgba(110, 160, 255, 0.10), transparent 65%); }
 .flare .g4 { width: 60px; height: 60px; background: radial-gradient(circle, rgba(255, 120, 200, 0.14), transparent 70%); }
 .flare .g5 { width: 220px; height: 220px; background: radial-gradient(circle, transparent 60%, rgba(120, 255, 220, 0.10) 68%, rgba(255, 140, 120, 0.08) 72%, transparent 76%); border: 0; }
+
+/* the guided tour (js/tur.js) */
+.tour { position: fixed; left: 50%; bottom: 44px; transform: translate(-50%, 12px); width: min(560px, calc(100vw - 32px)); z-index: 20; padding: 14px 18px 12px;
+  border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(6, 13, 26, 0.86); backdrop-filter: blur(12px);
+  box-shadow: 0 0 40px rgba(34, 211, 238, 0.16); opacity: 0; pointer-events: none; transition: opacity 500ms ease, transform 500ms ease; }
+.tour.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.tour p { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; color: #f0fbff; }
+.tour .t-bar { display: block; height: 2px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
+.tour .t-bar s { display: block; height: 100%; width: 0; background: var(--accent); }
+.tour .row { display: flex; gap: 6px; margin-top: 10px; justify-content: flex-end; }
+.tour-btn { color: var(--accent); border-color: var(--line-strong) !important; }
+body:has(.tour.on) .edge { display: none; }

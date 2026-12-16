@@ -120,11 +120,11 @@ function titleCard(text, sub) {
 
 // ---------- leaving ----------
 let leaving = false;
-export function go(to, from, hash = "") {
+export function go(to, from, hash = "", direction = null) {
   if (leaving) return;
   leaving = true;
   const href = (LEVELS[to]?.href || to) + hash;
-  const dir = to > from ? "out" : "in";
+  const dir = direction || (to > from ? "out" : "in");
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ dir, from, to, t: Date.now() }));
   } catch {
@@ -273,7 +273,8 @@ export function edges({ scene, level, unit, out = null, inn = null }) {
   }, { passive: true });
   box.querySelector("button").addEventListener("click", () => side && go(side.to, level));
   const loop = (now) => {
-    const s = atEdge();
+    // No edge prompt during the guided tour (it flies by itself).
+    const s = document.querySelector(".tour.on") ? null : atEdge();
     if (now - lastWheel > 700) push = Math.max(0, push - 18);
     if (s) {
       side = s;

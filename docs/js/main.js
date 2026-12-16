@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
+import * as T from "./tur.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -110,6 +111,26 @@ async function main() {
         if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
         else scene.camera.position.set(1.2, 1.6, 3.9);
         W.ready();
+        T.setup(1, {
+          home() {
+            if (state.mode !== "aktive") setMode("aktive");
+            select(-1);
+            scene.flyTo(new THREE.Vector3(), 4.3, 2400);
+            return `Jorda akkurat nå, med ${nf.format(meta.aktive)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`;
+          },
+          iss() {
+            const i = D.norad.indexOf(25544);
+            if (i >= 0) select(i, true);
+          },
+          history() {
+            setMode("historie").then(() => {
+              tm.year = tm.playYear = 1957;
+              tm.playFrom = performance.now();
+              tm.playing = true;
+              historyPanel();
+            });
+          },
+        });
       }
       setTimeout(tickSoon, clock.warp === 0 ? 250 : 30);
     } else if (pending[m.type]) {

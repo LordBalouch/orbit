@@ -2,9 +2,10 @@
 
 Rommet, i nettleseren, i fire nivåer fra jorda og utover:
 
-- **Nivå 1, Jorda:** alt som går i bane rundt jorda, i sanntid. 15 767 aktive satellitter og
-  2 697 ruskbiter fra tre kjente hendelser. Klikk et punkt for å se hva det er, hvem som eier
-  det, hvor det er nå og når det passerer over deg.
+- **Nivå 1, Jorda:** alt som går i bane rundt jorda, i sanntid, rundt jorda slik satellittene
+  så den i går. 15 767 aktive satellitter og 2 697 ruskbiter fra tre kjente hendelser. Klikk et
+  punkt for å se hva det er, hvem som eier det, hvor det er nå og når det passerer over deg.
+  Tidsmaskinen viser alt som har vært i bane, år for år siden 1957.
 - **Nivå 2, solsystemet** (`sol.html`): planetene og 21 måner, 39 700 asteroider, kometer og
   objekter i Kuiperbeltet, de virkelige banene til 16 romsonder fra 1957 til 2050, og NASAs
   lister over det som kommer nær jorda.
@@ -16,7 +17,8 @@ Rommet, i nettleseren, i fire nivåer fra jorda og utover:
   banene til 39 stjerner rundt det, lys som bøyes rundt skyggen, og 282 kollisjoner målt med
   gravitasjonsbølger, med lyden av signalet. Knappen «Svarte hull» viser dem også på nivå 3 og 4.
 
-Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
+**▶ Ta turen** øverst til høyre flyr deg gjennom alt, fra ISS til galaksehopene, med en kort
+tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
 (og inn igjen mot sola eller jorda). Menyen hopper på samme måte.
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](docs/img/aktive.jpg)
@@ -40,6 +42,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Følge med på neste oppskyting.** Nedtellingen øverst kommer fra Launch Library 2. Klikk den
   for rakett, sted og status.
 - **Dele en visning.** Lenker som `#velg=25544` (ISS) eller `#modus=rusk` åpner rett der.
+- **Tidsmaskinen.** Alt som har vært i bane rundt jorda, år for år fra 1957: spill av, hopp til
+  et år, eller sammenlign med et annet år i grått. I 1973 var det 4 674 sporede objekter i bane,
+  i dag 35 403. Lenke: `#modus=historie&aar=1973`.
+- **Jorda selv.** Dagsiden er jorda slik satellitten NOAA-20 så den i går, med gårsdagens skyer.
+  Den hentes på nytt hver natt. På nattsiden lyser byene.
+
+| Tidsmaskinen i 1973 | Jorda i går, med ISS låst |
+| --- | --- |
+| ![Tidsmaskinen i 1973: 4 674 objekter i bane](docs/img/tidsmaskin-1973.jpg) | ![Kloden med gårsdagens skyer og bylys på nattsiden](docs/img/jorda-i-gaar.jpg) |
 
 | Rusk fra tre hendelser | Mål låst: ISS |
 | --- | --- |
@@ -113,6 +124,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
 
+Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale rett bort fra den.
+
+![Sola på nært hold, med korona](docs/img/sola.jpg)
+
 ## Svarte hull
 
 ![Sagittarius A*: skyggen, ringen og banene til stjernene rundt, bøyd av hullet](docs/img/svarte-sgr.jpg)
@@ -135,6 +150,16 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   `stjerner.html#velg=bh:Gaia BH3`, `galakser.html#velg=bh:M87`.
 
 ![GW250114: to svarte hull på 34 og 32 solmasser rett før de smelter sammen](docs/img/svarte-kollisjon.jpg)
+
+## Turen
+
+![Turen ved ISS](docs/img/turen.jpg)
+
+Én knapp, **▶ Ta turen**, og kameraet flyr selv gjennom 16 stopp på alle nivåene: jorda nå,
+ISS, tidsmaskinen fra 1957, solsystemet, Saturn, Apophis, Voyager 1, stjernene, Proxima Centauri,
+TRAPPIST-1, Sagittarius A\* og lyset som bøyes rundt det, GW150914, nabogalaksene, Andromeda og
+de 43 507 galaksene. Mellom nivåene går den gjennom warp, alltid utover. Du kan pause, hoppe
+videre eller avslutte (`Esc`).
 
 ## Én zoom
 
@@ -169,8 +194,8 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Nivå 1, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og kollisjonene
-mellom svarte hull får nye data to ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
+Nivå 1, bildet av jorda, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og
+kollisjonene mellom svarte hull får nye data to ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
 (`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
 siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
@@ -245,6 +270,14 @@ Svarte hull, hentet 16. desember 2026:
   (de hentes to ganger i døgnet), og blir dårligere jo eldre de er og jo lenger du spoler.
 - **Hva som mangler:** hemmelige satellitter er ikke i den offentlige katalogen, og biter under
   omtrent 10 cm spores ikke.
+- **Tidsmaskinen** har antallet og høyden og helningen til hver bane fra katalogen, men ikke hvor
+  på banen hvert objekt var, så det er spredt tilfeldig. For det som har falt ned, er banen den
+  siste før det falt, og kan være lavere enn der det gikk det meste av tiden. 1 661 objekter
+  mangler bane i katalogen og er bare med i tallene.
+- **Jorda** fra i går har sømmer der satellittens striper møtes, og polarnatten er tom. Der
+  brukes Blue Marble.
+- **Sola og kometenes haler** er tegnet, ikke bilder. Halene peker riktig vei, lengden er
+  omtrentlig.
 - **Rusket:** noen biter som fortsatt regnes som i bane, har ingen ferske banedata. De er talt
   med i «fortsatt i bane», men vises ikke på kloden.
 - **Gruppene** er satt ut fra navnet i katalogen (for eksempel STARLINK eller NAVSTAR), ikke for
@@ -317,6 +350,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Operatør, bilder, artikkellenker | [Wikidata](https://www.wikidata.org) | CC0 |
 | Artikkeltekst (hentes live) | [Wikipedia](https://www.wikipedia.org) | CC BY-SA 4.0 |
 | Oppskytinger | [Launch Library 2, The Space Devs](https://thespacedevs.com) | Gratis, med grense på antall kall |
+| Jorda i går | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), VIIRS på NOAA-20 / Suomi NPP | NASA, fritt |
+| Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
