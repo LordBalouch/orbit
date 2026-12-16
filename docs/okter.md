@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (natt, etter PR #17)
+Sist oppdatert: 2026-12-17 (natt, etter PR #18)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -87,9 +87,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Koden ligger i `docs/js/sol/historier.js`. Hvert kapittel har dato, visningsavstand i AU,
     tidsfart og tekst.
   - JWST og Artemis er ikke med, fordi de ikke ligger i sondedataene.
-- **Neste: steg 8b, størrelser side om side**: en zoom fra det minste til det største (ISS,
-  asteroider, måner, planeter, stjerner, svarte hull, galakser), alt i ekte forhold. Mulig senere:
-  en kaskadegraf på nivå 1, JWST og Artemis. Etter det kommer:
+- **Steg 8b publisert 2026-12-17: Størrelser** (PR #18). Ny fane `storrelser.html`, sist i
+  menyen på alle sidene.
+  - 36 ting i ekte forhold over 27 tierpotenser.
+  - Siden er et 2D-lerret med id `gl`, så Del virker der også.
+  - Den er nøkkel 8 i `warp.js`, og fanene utenfor zoomen er «temaer».
+  - Koden ligger i `docs/js/storrelser.js`.
+- **Neste: steg 9, teorifanen** `teorier.html`. Plan: kort med en liten animasjon hver, et
+  merke for status (testet, alternativ, spekulativt) og «Illustrasjon, ikke data»:
+  - universets skjebne (a(t) fra Friedmann-likningene);
+  - Hubble-spenningen (ekte målinger);
+  - mørk materie mot MOND (rotasjonskurver);
+  - multiverset og evig inflasjon;
+  - mange verdener;
+  - ormehull (Flamms paraboloide);
+  - ekstra dimensjoner.
+
+  Mulig senere: en kaskadegraf på nivå 1, JWST og Artemis. Etter teorifanen kommer:
   - størrelser side om side og oppdragshistorier (Artemis, JWST, Voyager);
   - teorifanen (multivers og lignende, merket som teori og illustrasjon);
   - spill og quiz til slutt;
@@ -269,7 +283,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#17 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier). |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#18 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -277,6 +291,7 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-17 (Mac mini, `~/kode/orbit`, natt):** Størrelser publisert (PR #18).
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** historiene om romsondene publisert (PR #17).
   Deployen feilet med «No artifacts» og ble kjørt på nytt.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** «Hva om den traff?» publisert (PR #16).
