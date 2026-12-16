@@ -161,6 +161,13 @@ TRAPPIST-1, Sagittarius A\* og lyset som bøyes rundt det, GW150914, nabogalakse
 de 43 507 galaksene. Mellom nivåene går den gjennom warp, alltid utover. Du kan pause, hoppe
 videre eller avslutte (`Esc`).
 
+## Lyd
+
+**♪ Lyd** øverst til høyre (eller `M`) slår på romlyd: en lav, langsom tone som er dypere jo
+lenger ut du er, et svakt sus og nå og da en klokketone som ekker bort. Warp-overgangen suser,
+og turen klinger ved hvert stopp. Når en kollisjon spilles, dempes romlyden. Alt lages i
+nettleseren, uten lydfiler. Lyden er av til du slår den på, og valget huskes.
+
 ## Én zoom
 
 ![Hoppet fra nivå 3 til nivå 4](docs/img/warp.jpg)

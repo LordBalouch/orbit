@@ -15,6 +15,8 @@ export const LEVELS = {
   4: { href: "galakser.html", name: "Galaksene", title: "Nivå 4 · Galaksene" },
   5: { href: "svarte-hull.html", name: "Svarte hull", title: "Svarte hull" },
 };
+import * as L from "./lyd.js";
+
 const KEY = "orbit-warp";
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const nf = new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 2 });
@@ -134,6 +136,7 @@ export function go(to, from, hash = "", direction = null) {
     location.href = href;
     return;
   }
+  L.whoosh(dir);
   const f = streaks();
   f.dir = dir === "in" ? 1 : -1;
   f.start();
@@ -149,6 +152,7 @@ export function go(to, from, hash = "", direction = null) {
 
 // The level menu warps too.
 export function setupNav(level) {
+  L.setup(level);
   document.querySelectorAll(".levels a").forEach((a) => {
     const to = Number(Object.keys(LEVELS).find((k) => a.getAttribute("href") === LEVELS[k].href || (k === "1" && a.getAttribute("href") === "index.html")));
     if (!to || to === level) return;
@@ -179,6 +183,7 @@ if (pending && !STILL) {
   f.speed = 3.1;
   f.flash = 0.9;
   f.start();
+  L.whoosh(pending.dir, true);
   titleCard(LEVELS[pending.to]?.title || "", "laster …").classList.add("on");
   tween(500, (e) => (f.flash = 0.9 * (1 - e)));
   // If the page never says it is ready (an error), open it anyway.

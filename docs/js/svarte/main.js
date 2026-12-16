@@ -11,6 +11,7 @@ import { HoleCharts, STAR_COLORS, TYPE_COLORS, TYPE_NAMES } from "./charts.js";
 import * as F from "./fysikk.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import * as L from "../lyd.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -512,6 +513,7 @@ async function main() {
     gain.gain.value = 0.8;
     source.connect(gain).connect(audio.destination);
     source.start();
+    L.duck(buf.duration + 0.5);
   }
 
   // ---------- pointer ----------
