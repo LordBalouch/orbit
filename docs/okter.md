@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (natt, etter PR #9)
+Sist oppdatert: 2026-12-16 (natt, etter PR #10)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -21,11 +21,26 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   nivåene, svarte hull, turen, grafene og Om-siden. Knappen **NO · EN** står øverst til høyre
   (også på `om.html`), `BUTTON = true`. Første besøk følger nettleserens språk. Sjekket live
   uten feil på begge språk.
-- **Neste: steg 3, vær og tog på jorda (nivå 1)** på en ny gren. Vær fra Open-Meteo (ingen
-  nøkkel), skyer fra GIBS har vi alt, kanskje RainViewer-radar. Tog fra Entur Vehicle Positions
-  (`ET-Client-Name: orbit`, ingen e-post eller navn). Skriv alt med `tr(no, en)` og `data-en` fra
-  start. Deretter nordlys og romvær (SWPC), «Over deg i kveld», del og opptak, «Hva om?»,
-  størrelser og oppdragshistorier, teorifanen, og spill og quiz til slutt.
+- **Steg 3a+b publisert 2026-12-16: været** (PR #10, merge `47ac838`). Visningen **Vær** på
+  nivå 1 (`#modus=vaer`) har:
+  - vindstrømmer, og temperatur eller regn på kloden;
+  - et panel med været der du er og ytterpunktene;
+  - to grafer.
+
+  `orbit/vaer.py` henter GFS fra PacIOOS ERDDAP (CSV, bare standardbiblioteket). Det er 1,5°,
+  hver tredje time i 24 timer, 1 MB. Det er et eget steg i «Ferske data», og det virket i CI.
+  Kode i `docs/js/vaer.js`.
+- **Neste: steg 3d, togene fra Entur** på en ny gren. Det gjelder Norge-visningen eller en egen
+  visning: tog (og kanskje ferjer) som prikker. Entur Vehicle Positions bruker GraphQL og
+  header `ET-Client-Name` (bruk en generisk verdi som `orbit-web`, ikke navn eller e-post).
+  Sjekk CORS. Deretter kommer:
+  - nordlys og romvær (SWPC);
+  - «Over deg i kveld»;
+  - del og opptak;
+  - «Hva om?»;
+  - størrelser og oppdragshistorier;
+  - teorifanen;
+  - spill og quiz til slutt.
 
 ## Neste steg
 
@@ -122,6 +137,11 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
   vanskelig å komme ut igjen.
 - **LinkedIn venter** til alt er ferdig. Utkastet fra 2026-12-16 var for tidlig: brukeren sier
   vi er langt unna.
+- **Været fra GFS via ERDDAP, ikke Open-Meteo** (2026-12-16). Open-Meteo teller hvert punkt som
+  et kall (10 000 i døgnet, 600 i minuttet), så et globalt rutenett blir for grovt eller for dyrt.
+  NOMADS gir GRIB2, som krever en tung pakke (eccodes). ERDDAP gir CSV med bare
+  standardbiblioteket. Lisensen tillater fri bruk og deling. Skydekke finnes ikke der, men skyene
+  har vi fra GIBS. Vindstrømmene går 60 000 ganger fortere enn lufta, og det står på siden.
 - **Lyd** (2026-12-16): alt lages i nettleseren (Web Audio), ingen lydfiler. Av til brukeren slår
   den på, og valget huskes i localStorage. Nettlesere starter ikke lyd før et klikk eller en
   tast på siden, så etter warp starter romlyden ved første klikk.
@@ -196,7 +216,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#9 (nivå 5 og 6, intro, engelsk). |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#10 (nivå 5 og 6, intro, engelsk, vær). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -204,6 +224,7 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** været på nivå 1 publisert (PR #10). 56 tester.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** engelsk på alle sider og språkknappen
   publisert (PR #9). Hele turen (22 steg) testet på engelsk. Neste er vær og tog.
 
