@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (sen kveld)
+Sist oppdatert: 2026-12-16 (natt, etter PR #9)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -17,9 +17,15 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `om.html` «Slik virker ORBIT» på norsk og engelsk (PR #8). `docs/js/sprak.js` er grunnlaget
   for engelsk: `data-en="…"` i HTML, `tr(no, en)` i JS, `?lang=en` for å teste.
   `BUTTON = false` til alle nivåene er oversatt.
-- **Neste: engelsk på alle nivåene** (grenen `engelsk`), ett nivå om gangen, publisert hver for
-  seg med knappen skjult. Det kommer før vær og nordlys, så alt nytt skrives på begge språk fra
-  start i stedet for å oversettes etterpå.
+- **Steg 2 publisert 2026-12-16: engelsk på hele siden** (PR #9, merge `72fbee1`). Alle
+  nivåene, svarte hull, turen, grafene og Om-siden. Knappen **NO · EN** står øverst til høyre
+  (også på `om.html`), `BUTTON = true`. Første besøk følger nettleserens språk. Sjekket live
+  uten feil på begge språk.
+- **Neste: steg 3, vær og tog på jorda (nivå 1)** på en ny gren. Vær fra Open-Meteo (ingen
+  nøkkel), skyer fra GIBS har vi alt, kanskje RainViewer-radar. Tog fra Entur Vehicle Positions
+  (`ET-Client-Name: orbit`, ingen e-post eller navn). Skriv alt med `tr(no, en)` og `data-en` fra
+  start. Deretter nordlys og romvær (SWPC), «Over deg i kveld», del og opptak, «Hva om?»,
+  størrelser og oppdragshistorier, teorifanen, og spill og quiz til slutt.
 
 ## Neste steg
 
@@ -135,6 +141,19 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
   Bare GitHub følger med overalt. Push som bare endrer `docs/okter.md` eller `CLAUDE.md`,
   starter ikke «Ferske data», så notatene ikke henter fra CelesTrak hver gang.
 
+## Slik virker språket (for alt nytt)
+
+- HTML: norsk tekst, og `data-en="…"` med engelsk innerHTML. `data-en-title`, `-placeholder`,
+  `-aria-label`, `-content` og `-alt` gjør det samme for attributtene. Bruk `’`, ikke `'`, inne
+  i engelske attributter.
+- JS: `tr("norsk", "English")`, `EN`, `LOCALE` (`en-GB` / `nb-NO`), `WIKI`, og `cite()` for
+  kilder («mfl.» → «et al.») fra `docs/js/sprak.js`.
+- Data har norske navn som nøkler (`#velg=` bruker dem), og engelske i egne felt (`en`,
+  `navn_en`, `hva_en`). Vis navn gjennom hjelpere (`nameOf`, `pName`, `gName`, `hName`), aldri
+  rått.
+- `sprak.js` virker i Node (testene kjører `kosmologi.js`): da er språket norsk.
+- Test med `?lang=en` og `?lang=no`. Valget lagres i localStorage `orbit-sprak`.
+
 ## Slik jobber vi
 
 - Alt skrives på norsk: kode-kommentarer kan være engelske, men tekst på siden, README,
@@ -177,13 +196,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5, #6 og #7 (nivå 5 og 6). |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#9 (nivå 5 og 6, intro, engelsk). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** engelsk på alle sider og språkknappen
+  publisert (PR #9). Hele turen (22 steg) testet på engelsk. Neste er vær og tog.
 
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** introduksjon, tips per nivå og «Slik virker
   ORBIT» publisert (PR #8). Brukeren valgte norsk og engelsk, at Claude publiserer hvert steg,
