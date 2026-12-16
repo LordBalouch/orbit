@@ -48,6 +48,9 @@ const CONTROLS = [
   ["M", tr("lyd av og på", "sound on and off")],
 ];
 
+// ?intro in the address opens the introduction every time (for testing); read before the page
+// rewrites its address.
+const forced = new URLSearchParams(location.search).has("intro");
 let box = null, page = 0, level = 1;
 
 function cards() {
@@ -83,8 +86,8 @@ function cards() {
        <button type="button" class="choice" data-i="close"><b>${tr("Utforsk selv", "Explore on your own")}</b><span>${tr("Start her, og rull deg videre når du vil.", "Start here, and scroll on when you like.")}</span></button>
      </div>
      <p class="small muted">${tr(
-       'Vil du vite hvor dataene kommer fra og hvordan alt regnes ut? Les <a href="om.html">Slik virker ORBIT</a>. Introduksjonen finner du igjen under <kbd>?</kbd> øverst til høyre.',
-       'Want to know where the data comes from and how it is all worked out? Read <a href="om.html">How ORBIT works</a>. You can find this introduction again under <kbd>?</kbd> at the top right.',
+       'Vil du vite hvor dataene kommer fra og hvordan alt regnes ut? Les <a href="om.html">Slik virker ORBIT</a>. Introduksjonen finner du igjen under <kbd>?</kbd> ved siden av ORBIT øverst til venstre.',
+       'Want to know where the data comes from and how it is all worked out? Read <a href="om.html">How ORBIT works</a>. You can find this introduction again under <kbd>?</kbd> next to ORBIT at the top left.',
      )}</p>`,
   ];
 }
@@ -170,7 +173,7 @@ const HINT = {
 
 function showHint(lvl) {
   const seen = (store.get(HINTS) || "").split(",");
-  if (!HINT[lvl] || seen.includes(String(lvl)) || document.querySelector(".tour.on") || BOT) return;
+  if (!HINT[lvl] || seen.includes(String(lvl)) || document.querySelector(".tour.on") || (BOT && !forced)) return;
   store.set(HINTS, [...seen.filter(Boolean), lvl].join(","));
   const el = document.createElement("div");
   el.className = "hint";
@@ -191,8 +194,8 @@ function showHint(lvl) {
    level. ?intro in the address opens it every time (for testing). */
 export function setup(lvl, { warped = false } = {}) {
   level = lvl;
-  const tools = document.querySelector(".hud-tr .tools");
-  if (tools && !tools.querySelector(".help-btn")) {
+  const brand = document.querySelector(".hud-tl .brand");
+  if (brand && !brand.querySelector(".help-btn")) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn help-btn";
@@ -200,7 +203,7 @@ export function setup(lvl, { warped = false } = {}) {
     b.title = tr("Introduksjon og hjelp", "Introduction and help");
     b.setAttribute("aria-label", b.title);
     b.addEventListener("click", () => open(0));
-    tools.appendChild(b);
+    brand.appendChild(b);
   }
   const about = document.getElementById("open-about");
   if (about && !document.querySelector(".how-link")) {
@@ -210,7 +213,6 @@ export function setup(lvl, { warped = false } = {}) {
     a.textContent = tr("Slik virker ORBIT", "How ORBIT works");
     about.after(" · ", a);
   }
-  const forced = new URLSearchParams(location.search).has("intro");
   let touring = false;
   try {
     touring = !!sessionStorage.getItem("orbit-tur");

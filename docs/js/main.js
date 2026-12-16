@@ -269,7 +269,7 @@ async function main() {
     state.event = null;
     const h = new URLSearchParams(location.hash.slice(1));
     mode === "aktive" ? h.delete("modus") : h.set("modus", mode);
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     state.owner = null;
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
@@ -365,7 +365,7 @@ async function main() {
     charts?.markYear(null);
     const h = new URLSearchParams(location.hash.slice(1));
     h.delete("aar");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
   }
   function setYear(y, fromPlay = false) {
     tm.year = Math.max(1957, Math.min(tmNow(), y));
@@ -530,7 +530,7 @@ async function main() {
     state.selected = i;
     const h = new URLSearchParams(location.hash.slice(1));
     i >= 0 ? h.set("velg", D.norad[i]) : h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     scene.setSelected(i);
     if (state.following && i < 0) toggleFollow(false);
     liveInfo = null;

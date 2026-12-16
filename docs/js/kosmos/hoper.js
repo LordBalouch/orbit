@@ -183,7 +183,7 @@ async function main() {
     state.mode = mode;
     const h = new URLSearchParams(location.hash.slice(1));
     mode === "hoper" ? h.delete("modus") : h.set("modus", mode);
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     scene.setGalaxyDim("hop", mode === "hoper" ? 0.9 : 0.35);
@@ -268,7 +268,7 @@ async function main() {
     state.sel = sel;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $("#reticle").hidden = !sel;
     const own = sel?.kind === "hop";
     mSizes[0] = own ? 7 : 0;
@@ -340,7 +340,7 @@ async function main() {
     panel.hidden = false;
     if (state.mode === "hoper") {
       const list = famous.slice().sort((a, b) => C.d[a] - C.d[b]);
-      panel.innerHTML = `<div class="kicker">Galaksehopene</div><h2>${nf.format(n)} hoper ut til ${nf1.format(Math.max(...C.t))} milliarder lysår</h2>
+      panel.innerHTML = `<div class="kicker">Galaksehopene</div><h2>${nf.format(n)} hoper ut til ${nf1.format((Math.max(...C.d) * K.MLY) / 1000)} milliarder lysår</h2>
         <p class="muted">En galaksehop er hundrevis eller tusenvis av galakser som holdes sammen av tyngdekraften, i en sky av glovarm gass. Det meste av massen er mørk materie. Størrelsen på prikkene følger massen.</p>
         <div class="kicker" style="margin-top:12px">Kjente hoper</div>
         <ul class="list">${list.map((i) => `<li><button type="button" data-pick="hop:${i}"><span>${esc(C.navn[i])}</span><small>${K.mpcText(C.d[i])}</small></button></li>`).join("")}</ul>`;

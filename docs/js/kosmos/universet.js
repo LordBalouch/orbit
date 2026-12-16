@@ -214,7 +214,7 @@ async function main() {
     state.sel = sel;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $("#reticle").hidden = !sel;
     const own = sel && (sel.kind === "q" || sel.kind === "hop");
     mSizes[0] = own ? 7 : 0;
