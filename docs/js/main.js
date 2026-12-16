@@ -5,6 +5,7 @@ import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
 import * as T from "./tur.js";
+import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -185,6 +186,9 @@ async function main() {
       } else if (state.mode === "norge") {
         c = D.hendelse[i] ? DIM : D.eier[i] === "NOR" ? NOR_COLOR : GROUP_COLORS[D.gruppe[i]];
         s = D.hendelse[i] ? 0 : D.eier[i] === "NOR" ? 8 : 2.2;
+      } else if (state.mode === "vaer") {
+        c = "#94a3b8";
+        s = D.hendelse[i] ? 0 : 1.3;
       } else {
         c = D.hendelse[i] ? DIM : GROUP_COLORS[D.gruppe[i]];
         s = D.hendelse[i] ? 0 : D.gruppe[i] === 0 ? 2.6 : 3.4;
@@ -231,6 +235,8 @@ async function main() {
         const e = meta.hendelser[k];
         return `<button type="button" class="lg" data-event="${k}" aria-pressed="${!state.event || state.event === k}"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<span>${nf.format(e.vist)}</span></button>`;
       }).join("");
+    } else if (state.mode === "vaer") {
+      box.innerHTML = weatherLegend();
     } else if (state.mode === "norge") {
       const nor = active.filter((i) => D.eier[i] === "NOR").length;
       box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide", "Norwegian-owned")}<span>${nf.format(nor)}</span></div>`;
@@ -243,7 +249,11 @@ async function main() {
   $("#legend").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.group) {
+    if (b.dataset.wlayer) {
+      weather.setLayer(weather.layer === b.dataset.wlayer ? "none" : b.dataset.wlayer);
+    } else if (b.dataset.wind != null) {
+      weather.setWind(!weather.wind);
+    } else if (b.dataset.group) {
       const k = Number(b.dataset.group);
       state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k);
     } else if (b.dataset.event) {
@@ -285,6 +295,7 @@ async function main() {
     state.owner = null;
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
+    weather.setVisible(mode === "vaer");
     paint();
     apply();
     if (state.selected < 0) side();
@@ -293,6 +304,9 @@ async function main() {
       const p = lonLat(state.observer.lon, state.observer.lat);
       scene.flyTo(scene.earth.localToWorld(p.clone()), 2.2);
       overheadLoop();
+    } else if (mode === "vaer") {
+      scene.setMarker(state.observer.lon, state.observer.lat);
+      enterWeather();
     } else {
       scene.setMarker(null);
     }
@@ -369,6 +383,7 @@ async function main() {
     document.body.dataset.mode = "historie";
     scene.setMarker(null);
     scene.showNorway(false);
+    weather.setVisible(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;
     $("#legend").innerHTML = TM_LABEL.slice(0, 3).map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`).join("");
@@ -470,6 +485,7 @@ async function main() {
     if (state.mode === "historie") return historyPanel();
     if (state.mode === "rusk") return eventsPanel();
     if (state.mode === "norge") return norwayPanel();
+    if (state.mode === "vaer") return weatherPanel();
     panel.hidden = true;
   }
 
@@ -497,6 +513,8 @@ async function main() {
     }
     const pick = e.target.closest("[data-pick]");
     if (pick) select(Number(pick.dataset.pick), true);
+    const wx = e.target.closest("[data-wx]");
+    if (wx) weatherFly(wx.dataset.wx);
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.();
   });
@@ -525,12 +543,84 @@ async function main() {
     };
     worker.postMessage({ type: "overhead", t: simNow(), lat: state.observer.lat, lon: state.observer.lon, only: active });
   }
+  // ---------- the weather ----------
+  const weather = new Weather(scene, { still: STILL });
+  let wcharts = null, wxError = null, wxDrawn = { t: 0, lat: null, lon: null };
+  const wxWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const fmtLon = (v) => `${Math.abs(v)}° ${v >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
+  async function enterWeather() {
+    try {
+      await weather.load();
+    } catch (err) {
+      wxError = err;
+    }
+    if (state.mode !== "vaer") return;
+    weather.setVisible(true);
+    legend();
+    if (!wcharts && weather.meta) {
+      wcharts = new WeatherCharts($("#analysis"));
+      setTimeout(() => wcharts.resize(), 50);
+    }
+    weatherRefresh(true);
+  }
+  function weatherLegend() {
+    const scale = (stops, unit) => `<div class="wx-scale"><i style="background:linear-gradient(90deg,${stops.map((s) => s[1]).join(",")})"></i><span>${nf.format(stops[0][0])}${unit}</span><span>${nf.format(stops[stops.length - 1][0])}${unit}</span></div>`;
+    return `<button type="button" class="lg" data-wlayer="temp" aria-pressed="${weather.layer === "temp"}"><i style="background:#f97316"></i>${tr("Temperatur", "Temperature")}</button>
+      <button type="button" class="lg" data-wlayer="rain" aria-pressed="${weather.layer === "rain"}"><i style="background:#3b82f6"></i>${tr("Regn", "Rain")}</button>
+      <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
+      ${weather.layer === "temp" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}`;
+  }
+  function weatherPanel() {
+    panel.hidden = false;
+    const head = `<div class="kicker">${tr("Været på jorda · GFS-modellen", "The weather on Earth · the GFS model")}</div>`;
+    if (!weather.meta) {
+      panel.innerHTML = `${head}<h2>${wxError ? tr("Fikk ikke lastet været", "Could not load the weather") : tr("Laster været …", "Loading the weather …")}</h2>`;
+      return;
+    }
+    const t = simNow(), [t0, t1] = weather.range, o = state.observer;
+    const x = weather.sample(o.lon, o.lat, t), e = weather.extremes(t);
+    const where = o.navn === tr("deg", "you") ? tr("Der du er", "Where you are") : `${tr("I", "In")} ${esc(o.navn)}`;
+    const place = (p) => `${fmtLat(Math.round(p.lat))}, ${fmtLon(Math.round(p.lon))}`;
+    const ext = [["hot", tr("Varmest", "Warmest"), fmtT(e.hot.value)], ["cold", tr("Kaldest", "Coldest"), fmtT(e.cold.value)],
+      ["wind", tr("Mest vind", "Windiest"), fmtWind(e.wind.value)], ["rain", tr("Mest regn", "Wettest"), fmtRain(e.rain.value)]];
+    const outside = t < t0 - 5400e3 || t > t1 + 5400e3;
+    const age = (Date.now() - Date.parse(weather.meta.hentet)) / 864e5;
+    panel.innerHTML = `${head}<h2>${esc(wxWhen(Math.max(t0, Math.min(t1, t))))}</h2>
+      <div class="kicker" style="margin-top:12px">${where}</div>
+      <div class="live"><div><span>${tr("Temperatur", "Temperature")}</span><b>${fmtT(x.T)}</b></div><div><span>${tr("Vind", "Wind")}</span><b>${fmtWind(Math.hypot(x.u, x.v))} ${fromDir(x.u, x.v)}</b></div><div><span>${tr("Regn", "Rain")}</span><b>${fmtRain(x.rain)}</b></div></div>
+      <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button><button type="button" class="btn" data-wx="here">${tr("Fly hit", "Fly here")}</button></div>
+      <div class="kicker" style="margin-top:16px">${tr("Ytterpunktene på jorda nå", "The extremes on Earth now")}</div>
+      <ul class="list">${ext.map(([k, name, v]) => `<li><button type="button" data-wx="${k}"><span>${name} · <b>${v}</b></span><small>${place(e[k])}</small></button></li>`).join("")}</ul>
+      ${outside ? `<p class="note warn">${tr("Tiden du ser, er utenfor varselet. Været vises slik det er ved nærmeste ende.", "The time shown is outside the forecast. The weather is shown as at the nearest end.")}</p>` : ""}
+      ${age >= 2 ? `<p class="note warn">${tr(`Værdataene er ${Math.floor(age)} dager gamle.`, `The weather data is ${Math.floor(age)} days old.`)}</p>` : ""}
+      <p class="note">${tr(`Varselet går fra ${esc(wxWhen(t0))} til ${esc(wxWhen(t1))}, i steg på tre timer. Tidsknappene øverst spoler været også: med ×1000 går døgnet på halvannet minutt.`, `The forecast runs from ${esc(wxWhen(t0))} to ${esc(wxWhen(t1))}, in steps of three hours. The time buttons at the top run the weather too: at ×1000 the day passes in a minute and a half.`)}</p>
+      <p class="note">${tr(`Strømmene er vinden 10 meter over bakken. De går ${nf.format(SPEEDUP)} ganger fortere enn lufta, så mønsteret synes, men retningen og forskjellene i fart er modellens. Rutenettet er 1,5 grader, rundt 170 km, så byger og vind i fjordene kommer ikke med. Satellittene er dempet.`, `The streams are the wind 10 metres above the ground. They move ${nf.format(SPEEDUP)} times faster than the air, so the pattern shows, but the direction and the differences in speed are the model's. The grid is 1.5 degrees, about 170 km, so showers and wind in the fjords are not in it. The satellites are dimmed.`)}</p>`;
+  }
+  // The panel and the charts follow the clock: redrawn when the time on the page has moved
+  // a quarter of an hour, or the place has changed.
+  function weatherRefresh(force = false) {
+    if (state.mode !== "vaer" || !weather.meta) return;
+    const t = simNow(), o = state.observer;
+    if (!force && Math.abs(t - wxDrawn.t) < 900e3 && o.lat === wxDrawn.lat && o.lon === wxDrawn.lon) return;
+    wxDrawn = { t, lat: o.lat, lon: o.lon };
+    if (state.selected < 0) weatherPanel();
+    wcharts?.draw(weather, o, t);
+  }
+  setInterval(() => weatherRefresh(), 1000);
+  function weatherFly(kind) {
+    if (!weather.meta) return;
+    const p = kind === "here" ? state.observer : weather.extremes(simNow())[kind];
+    if (!p) return;
+    scene.flyTo(scene.earth.localToWorld(lonLat(p.lon, p.lat)), 2.2);
+  }
+
   const actions = {
     locate() {
       navigator.geolocation?.getCurrentPosition((p) => {
         state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, navn: tr("deg", "you") };
         scene.setMarker(state.observer.lon, state.observer.lat);
         overheadLoop();
+        if (state.mode === "vaer") weatherRefresh(true);
       });
     },
     follow() { toggleFollow(); },
@@ -873,7 +963,10 @@ async function main() {
   $("#toggle-analysis").addEventListener("click", () => {
     const open = document.body.classList.toggle("no-analysis");
     $("#toggle-analysis").setAttribute("aria-pressed", String(!open));
-    setTimeout(() => charts?.resize(), 50);
+    setTimeout(() => {
+      charts?.resize();
+      wcharts?.resize();
+    }, 50);
   });
 
   // ---------- about ----------
@@ -908,9 +1001,11 @@ async function main() {
 
   // ---------- the frame ----------
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle");
-  let hoverTick = 0;
+  let hoverTick = 0, prevFrame = 0;
   function frame(now) {
     const t = simNow();
+    weather.frame(t, prevFrame ? (now - prevFrame) / 1000 : 0, clock.warp !== 0);
+    prevFrame = now;
     if (last) {
       const dt = (t - last.t) / 1000;
       const p = last.pos, v = last.vel, out = scene.pos;
@@ -937,13 +1032,13 @@ async function main() {
 
   // Links: #modus=rusk, #velg=25544 (NORAD number). The address follows what is locked.
   const params = new URLSearchParams(location.hash.slice(1));
-  if (["rusk", "norge", "historie"].includes(params.get("modus"))) setMode(params.get("modus"));
+  if (["rusk", "norge", "historie", "vaer"].includes(params.get("modus"))) setMode(params.get("modus"));
   const want = D.norad.indexOf(Number(params.get("velg")));
   if (want >= 0) {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
     go();
   }
-  window.__orbit = { scene, state, D, select, setMode, setWarp };
+  window.__orbit = { scene, state, D, select, setMode, setWarp, weather };
 }
 
 main().catch((err) => {

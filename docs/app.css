@@ -34,6 +34,7 @@ kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radi
 .small { font-size: 11.5px; }
 .note { color: var(--text-3); font-size: 11.5px; margin: 8px 0 0; }
 .note .dash { display: inline-block; width: 14px; border-top: 1px dashed rgba(251,113,133,0.8); vertical-align: middle; margin-right: 4px; }
+.note.warn { color: #fbbf24; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
@@ -239,7 +240,8 @@ table.planets td i { display: inline-block; width: 7px; height: 7px; border-radi
 .side .risk .kicker { color: #fb7185; }
 .side .risk p { margin: 6px 0; font-size: 12.5px; }
 .btn.small { font-size: 10.5px; padding: 2px 7px; }
-.level-sol .seg.big button { padding-left: 11px; padding-right: 11px; }
+.level-sol .seg.big button, .level-jorda .seg.big button { padding-left: 11px; padding-right: 11px; }
+.seg.big button { white-space: nowrap; }
 .label.moon { color: #cbd5e1; }
 
 /* level 4: the galaxies */
@@ -254,6 +256,12 @@ table.planets td i { display: inline-block; width: 7px; height: 7px; border-radi
 
 /* level 1: the time machine */
 body[data-mode="historie"] .chart-box:not(.hist), body[data-mode="historie"] #chips, body[data-mode="historie"] .shown { display: none; }
+.chart-box.wx { display: none; }
+body[data-mode="vaer"] .chart-box.wx { display: block; }
+body[data-mode="vaer"] .chart-box:not(.wx), body[data-mode="vaer"] #chips { display: none; }
+.wx-scale { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 0; padding: 6px 10px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+.wx-scale i { grid-column: 1 / -1; height: 7px; border-radius: 4px; opacity: 0.85; }
+.wx-scale span:last-child { text-align: right; }
 body[data-mode="historie"] .analysis { top: 200px; bottom: auto; }
 .tm-year { font-family: var(--mono); font-size: 46px; font-weight: 700; letter-spacing: 0.04em; color: #f0fbff; line-height: 1; margin: 4px 0 2px; text-shadow: 0 0 22px rgba(34, 211, 238, 0.45); }
 .tm-sub { font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
