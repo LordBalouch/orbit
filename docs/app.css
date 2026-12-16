@@ -283,6 +283,15 @@ body[data-mode="hvaom"] .chart-box:not(.kx), body[data-mode="hvaom"] #chips { di
 .ks .row { flex-wrap: wrap; }
 .ks .seg button { padding: 5px 12px; }
 .ks .live em { font-style: normal; white-space: nowrap; }
+/* theme: sizes */
+.sz-canvas { position: fixed; inset: 0; display: block; cursor: zoom-in; }
+.sz-card { position: fixed; left: 16px; top: 150px; width: 340px; padding: 16px 18px; }
+.sz-card h2 { margin: 4px 0 2px; font-size: 22px; }
+.sz-size { font-size: 15px; color: var(--accent); margin-bottom: 8px; }
+.sz-card p { margin: 6px 0; line-height: 1.45; }
+.sz-bar { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: min(820px, calc(100vw - 32px)); }
+.sz-bar input { flex: 1; accent-color: var(--accent); }
+.sz-bar .sz-width { position: absolute; right: 0; top: -22px; font-size: 11px; color: var(--text-3); }
 /* level 2: «Hva om?», an impact */
 #impact { padding-top: 5vh; }
 .impact { width: min(1060px, 95vw); max-height: 88vh; overflow: auto; padding: 22px 26px; }
@@ -351,6 +360,8 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .levels a.bh { color: #fdba74; }
 .levels a.bh::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #000; box-shadow: 0 0 0 1.5px #fb923c, 0 0 8px #fb923c; margin-right: 6px; vertical-align: 0; }
 .levels a.bh[aria-current="page"] { color: #fb923c; background: rgba(251, 146, 60, 0.12); }
+.levels a.sz { color: #a5f3fc; }
+.levels a.sz::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #a5f3fc; box-shadow: 5px 1px 0 -0.5px #a5f3fc, 11px 2px 0 0.5px #a5f3fc; margin-right: 15px; vertical-align: 1px; }
 .btn.bh[aria-pressed="true"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.6); background: rgba(251, 146, 60, 0.12); }
 .label.bh { color: #fdba74; background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
 .level-svarte[data-mode="sentrum"] .chart-box[data-for="kollisjoner"],

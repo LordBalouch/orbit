@@ -250,6 +250,19 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 
 ![GW250114: to svarte hull på 34 og 32 solmasser rett før de smelter sammen](docs/img/svarte-kollisjon.jpg)
 
+## Størrelser
+
+`storrelser.html`, siste fane i menyen: 36 ting side om side i ekte forhold, fra en rusbit på
+10 cm og et menneske, via ISS, asteroider, måner, planeter, sola og kjempestjerner, til svarte
+hull, galakser og det observerbare universet. Det er 27 tierpotenser i én zoom. Rull, bruk
+piltastene, klikk en ting, eller trykk «Fra et menneske til universet» for hele reisen på drøyt
+et minutt. Kortet viser størrelsen, en setning og hvor mange ganger større tingen er enn den
+forrige. Lenke: `storrelser.html#ting=betelgeuse`.
+
+Svarte hull er tegnet med hendelseshorisonten regnet ut fra massen (4GM/c²). Størrelsene på
+kjempestjerner og galakser er usikre, og det står på siden. Tegningene er enkle former, ikke
+bilder. Alt ligger i `docs/js/storrelser.js`, uten data fra jobben.
+
 ## Turen
 
 ![Turen ved ISS](docs/img/turen.jpg)
