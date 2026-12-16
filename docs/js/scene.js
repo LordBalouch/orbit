@@ -231,6 +231,71 @@ export class OrbitScene {
     this.earth.add(this.marker);
   }
 
+  /* The time machine: everything that has been in orbit, moved on the graphics card. Each point
+     carries its orbit (a in Earth radii, e, inclination, mean motion in rad/s), three angles
+     the catalogue does not give (node, perigee and where it was on the orbit, so they are
+     spread at random), when it went up and came down (years from 1957), and its type. Only
+     those up in the year chosen are drawn; with a comparison year, those up then but not now
+     are drawn faint. */
+  setHistory(n, orb, ang, life, type, colors) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute("aOrb", new THREE.BufferAttribute(orb, 4));
+    g.setAttribute("aAng", new THREE.BufferAttribute(ang, 3));
+    g.setAttribute("aLife", new THREE.BufferAttribute(life, 2));
+    g.setAttribute("aType", new THREE.BufferAttribute(type, 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
+    this.histMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uYear: { value: 69 }, uYearB: { value: 0 }, uGhost: { value: 0 }, uScale: { value: this.renderer.getPixelRatio() },
+        uCol: { value: colors.map((c) => new THREE.Vector3(...c)) } },
+      vertexShader: `attribute vec4 aOrb; attribute vec3 aAng; attribute vec2 aLife; attribute float aType;
+        uniform float uT; uniform float uYear; uniform float uYearB; uniform float uGhost; uniform float uScale; uniform vec3 uCol[4];
+        varying vec3 vC; varying float vA;
+        void main(){
+          float up = step(aLife.x, uYear) * step(uYear, aLife.y);
+          float upB = uGhost * step(aLife.x, uYearB) * step(uYearB, aLife.y) * (1. - up);
+          if (up + upB < .5) { gl_Position = vec4(2., 2., 2., 1.); return; }
+          float a = aOrb.x, e = aOrb.y, inc = aOrb.z;
+          float M = mod(aAng.z + aOrb.w * uT, 6.2831853);
+          float E = M + e * sin(M);
+          for (int k = 0; k < 8; k++) E -= (E - e * sin(E) - M) / (1. - e * cos(E));
+          float xp = a * (cos(E) - e), yp = a * sqrt(1. - e * e) * sin(E);
+          float cw = cos(aAng.y), sw = sin(aAng.y), cO = cos(aAng.x), sO = sin(aAng.x), ci = cos(inc), si = sin(inc);
+          vec3 p = vec3((cw * cO - sw * sO * ci) * xp + (-sw * cO - cw * sO * ci) * yp,
+                        (cw * sO + sw * cO * ci) * xp + (-sw * sO + cw * cO * ci) * yp,
+                        sw * si * xp + cw * si * yp);
+          vec4 mv = modelViewMatrix * vec4(p.x, p.z, -p.y, 1.);
+          gl_Position = projectionMatrix * mv;
+          // Just launched: a short flash.
+          float fresh = up * (1. - smoothstep(0., .35, uYear - aLife.x));
+          int t = int(aType + .5);
+          vec3 c = t == 0 ? uCol[0] : t == 1 ? uCol[1] : t == 2 ? uCol[2] : uCol[3];
+          float near = clamp(3.2 / -mv.z, .6, 1.35);
+          gl_PointSize = (up > .5 ? (t == 2 ? 2.2 : 2.9) + fresh * 5. : 1.6) * near * uScale;
+          vC = up > .5 ? mix(c, vec3(1.), fresh * .7) : vec3(.42, .48, .58);
+          vA = up > .5 ? .95 : .22;
+        }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+          float core = smoothstep(.5, .0, d);
+          gl_FragColor = vec4(vC * (.55 + core * .9), vA * core); }`,
+    });
+    this.hist = new THREE.Points(g, this.histMat);
+    this.hist.frustumCulled = false;
+    this.hist.visible = false;
+    this.scene.add(this.hist);
+  }
+  // Year chosen and comparison year (years from 1957; null for none), and the time for motion (s).
+  setHistoryTime(year, compare, seconds) {
+    if (!this.histMat) return;
+    const u = this.histMat.uniforms;
+    u.uYear.value = year;
+    u.uGhost.value = compare == null ? 0 : 1;
+    u.uYearB.value = compare ?? 0;
+    u.uT.value = seconds;
+  }
+
   setColors(colors) {
     this.colAttr.array.set(colors);
     this.colAttr.needsUpdate = true;

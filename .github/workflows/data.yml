@@ -58,6 +58,9 @@ jobs:
           for f in meta objekter historikk oppskytinger jorda; do
             curl -fsS --retry 3 -o "docs/data/$f.json" "$LIVE/$f.json"
           done
+          for f in tidsmaskin.json tidsmaskin.bin; do
+            curl -fsS --retry 3 -o "docs/data/$f" "$LIVE/$f" || echo "::warning::$f er ikke ute ennå, bruker kopien i repoet."
+          done
 
       # Level 3: the exoplanets (the stars change only with a new Gaia release). If this fails,
       # the planets in the repository are published.
