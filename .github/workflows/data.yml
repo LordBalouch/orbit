@@ -76,6 +76,12 @@ jobs:
         continue-on-error: true
         run: python -m orbit.sol naer
 
+      # Level 1: the Earth as the satellites saw it yesterday. If this fails, the picture in the
+      # repository is published.
+      - name: Jorda i går
+        continue-on-error: true
+        run: python -m orbit.jordbilde
+
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
         run: python -m orbit.svarte_hull kollisjoner

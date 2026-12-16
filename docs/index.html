@@ -67,7 +67,7 @@
 
 <footer class="hud hud-bl">
   <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> lås mål · <kbd>F</kbd> følg · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid</span>
-  <span class="muted">Banedata <span id="data-date"></span> · <button type="button" id="open-about" class="link">Om dataene</button></span>
+  <span class="muted">Banedata <span id="data-date"></span><span id="earth-date"></span> · <button type="button" id="open-about" class="link">Om dataene</button></span>
   <span id="data-old" class="data-old" role="status" hidden></span>
 </footer>
 
@@ -90,12 +90,13 @@
       <li><b>Operatør, bilder og artikler:</b> Wikidata (CC0) og Wikipedia (CC BY-SA 4.0). Teksten hentes direkte fra Wikipedia når du låser et mål.</li>
       <li><b>Oppskytinger:</b> Launch Library 2 fra The Space Devs.</li>
       <li><b>Kystlinjer og Norges grense:</b> Natural Earth (fritt).</li>
+      <li><b>Jorda:</b> dagsiden er jorda slik satellitten NOAA-20 (eller Suomi NPP) så den i går, fra NASA GIBS, med skyene den dagen. Der bildet ikke har data, som i polarnatten, brukes NASAs Blue Marble. Bylysene er NASAs Black Marble fra 2016. Alt fra NASA, fritt.</li>
     </ul>
     <h3>Verdt å vite</h3>
     <ul>
       <li><b>Nøyaktighet:</b> banedataene hentes på nytt to ganger i døgnet. Posisjonene stemmer typisk innen noen kilometer når dataene er ferske, og blir dårligere jo eldre de er. Spoler du langt fram i tid, blir de mindre presise.</li>
       <li><b>Hva som mangler:</b> hemmelige satellitter er ikke med i den offentlige katalogen, og biter mindre enn omtrent 10 cm spores ikke.</li>
-      <li><b>Grafen over tid:</b> den bygger på hele katalogen, også objekter som har falt ned igjen. Kloden kan bare vise det som er i bane nå.</li>
+      <li><b>Grafen over tid og tidsmaskinen:</b> de bygger på hele katalogen, også objekter som har falt ned igjen. I tidsmaskinen er høyden og helningen til hver prikk fra katalogen, men hvor på banen den var, er tilfeldig.</li>
       <li><b>Fargene:</b> gruppene er satt ut fra navnet i katalogen (for eksempel STARLINK eller NAVSTAR), ikke for hånd per satellitt.</li>
       <li><b>Bakgrunnsstjernene</b> er pynt, ikke ekte posisjoner. Et ekte stjernekart er et senere nivå.</li>
     </ul>

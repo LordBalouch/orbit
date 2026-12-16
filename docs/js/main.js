@@ -835,6 +835,9 @@ async function main() {
   });
 
   // ---------- about ----------
+  fetch("data/jordbilde.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (j) $("#earth-date").textContent = ` · Jorda fra ${new Date(`${j.dato}T12:00:00Z`).toLocaleDateString("nb-NO", { day: "numeric", month: "short" })} (${j.satellitt})`;
+  }).catch(() => {});
   const fetched = new Date(meta.hentet);
   $("#data-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   // The data is refreshed twice a day. If it is days old, the refresh has stopped, and the

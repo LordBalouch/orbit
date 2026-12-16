@@ -64,6 +64,9 @@ async function main() {
   }
   const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
   scene.setSmallBodies(n, el, ep, colors, sizes);
+  const COMET_G = meta.grupper.indexOf("Kometer");
+  scene.setCometFlags(Float32Array.from(D.gruppe, (g) => (g === COMET_G ? 1 : 0)));
+  scene.enableFlare();
 
   // Markers: 0-7 the planets, 8.. the spacecraft.
   const NP = planets.length, NC = craft.length;
