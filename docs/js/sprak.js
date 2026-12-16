@@ -16,6 +16,8 @@ const KEY = "orbit-sprak";
 export const BUTTON = false;
 
 function pick() {
+  // Outside a browser (the tests run some modules in Node): Norwegian.
+  if (typeof location === "undefined") return "no";
   const q = new URLSearchParams(location.search).get("lang");
   if (q === "en" || q === "no") {
     try {
@@ -83,4 +85,4 @@ export function button() {
   tools.appendChild(b);
 }
 
-apply();
+if (typeof document !== "undefined") apply();

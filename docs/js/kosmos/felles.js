@@ -1,19 +1,21 @@
 /* ORBIT levels 5 and 6: what the two pages share, the same as the other levels do it: the side
    panel's pieces, the story from Wikipedia, the search box, the light's journey and the keys. */
 
+import { tr, EN, LOCALE } from "../sprak.js";
+
 export const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-export const nf = new Intl.NumberFormat("nb-NO");
-export const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-export const nfs = new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 3 });
+export const nf = new Intl.NumberFormat(LOCALE);
+export const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const nfs = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const same = (a, b) => a && b && a.kind === b.kind && a.k === b.k;
 
 export const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
 const short = (v) => String(v).replace(" millioner", " mill.").replace(" milliarder", " mrd.");
 export const cells = (rows) => `<div class="live">${rows.map(([k, v]) => `<div><span>${k}</span><b>${short(v)}</b></div>`).join("")}</div>`;
-export const buttons = (following, extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${following}" title="Kameraet følger målet (F)">${following ? "Kamera låst" : "Lås kamera"}</button>${extra}<button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
+export const buttons = (following, extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${following}" title="${tr("Kameraet følger målet (F)", "The camera follows the target (F)")}">${following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera")}</button>${extra}<button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Release")} <kbd>Esc</kbd></button></div>`;
 
 const wikiCache = new Map();
 function wiki(lang, title) {
@@ -28,21 +30,22 @@ function wiki(lang, title) {
    article about the right kind of thing. still() says whether the same target is still locked. */
 export async function story(tries, none, still, about = /galakse|galaxy|cluster|hop|supercluster|quasar|kvasar|universe|univers|radiation|stråling/i) {
   const box = $("#wiki");
+  if (EN) tries = tries.filter((t) => t[0] === "en").map(([l, t]) => [l, t]);
   for (const [lang, title, note] of tries) {
     if (!title) continue;
     const s = await wiki(lang, title);
     if (!still()) return;
     if (s && s.extract && s.type !== "disambiguation" && about.test(`${s.description || ""} ${s.extract}`)) {
       const img = s.thumbnail?.source;
-      box.innerHTML = `<div class="kicker">Historien${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
+      box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
         ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
         <p>${esc(s.extract.length > 700 ? s.extract.slice(0, 700).replace(/\s+\S*$/, "") + " …" : s.extract)}</p>
-        <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">Les hele artikkelen ↗</a>
-        <div class="note">Tekst fra Wikipedia, CC BY-SA 4.0.</div>`;
+        <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">${tr("Les hele artikkelen ↗", "Read the full article ↗")}</a>
+        <div class="note">${tr("Tekst fra Wikipedia, CC BY-SA 4.0.", "Text from Wikipedia, CC BY-SA 4.0.")}</div>`;
       return;
     }
   }
-  if (still()) box.innerHTML = `<div class="kicker">Historien</div><p class="muted">${esc(none)}</p>`;
+  if (still()) box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}</div><p class="muted">${esc(none)}</p>`;
 }
 
 /* The search box. entries: [{ sel, text (lowercase), label, sub }]; suggest: the labels to show
@@ -59,7 +62,7 @@ export function setupSearch(entries, suggest, goTo) {
     cursor = 0;
     results.innerHTML = hits.length
       ? hits.map((e, k) => `<li><button type="button" data-k="${k}" aria-selected="${k === cursor}"><span>${esc(e.label)}</span><small>${esc(e.sub)}</small></button></li>`).join("")
-      : `<li class="muted empty">Ingen treff.</li>`;
+      : `<li class="muted empty">${tr("Ingen treff.", "No match.")}</li>`;
   }
   const open = () => {
     search.hidden = false;
@@ -104,7 +107,8 @@ export function setupPanels(charts) {
 /* The light's journey: a clock in log10 of Gyr, from uMin to uMax (all light that has reached
    us). Buttons in #warp, the slider #year. */
 export function lightClock(uMin, uMax) {
-  const WARPS = [[0, "❚❚", "Pause (mellomrom)"], [0.25, "▶ Lysets reise", "Spill av lysets reise (2)"], [0.7, "▶▶", "Raskere (3)"]];
+  const WARPS = EN ? [[0, "❚❚", "Pause (space)"], [0.25, "▶ The light&#39;s journey", "Play the light&#39;s journey (2)"], [0.7, "▶▶", "Faster (3)"]]
+    : [[0, "❚❚", "Pause (mellomrom)"], [0.25, "▶ Lysets reise", "Spill av lysets reise (2)"], [0.7, "▶▶", "Raskere (3)"]];
   const c = { u: uMax, warp: 0, before: 0.25, perf: performance.now(), dragging: false };
   c.now = () => Math.min(uMax, c.u + ((performance.now() - c.perf) / 1000) * c.warp);
   c.set = (u) => {
@@ -122,7 +126,7 @@ export function lightClock(uMin, uMax) {
   c.toggle = () => c.setWarp(c.warp === 0 ? c.before || 0.25 : 0);
   c.key = (k) => c.setWarp(WARPS[k - 1][0]);
   $("#warp").innerHTML = WARPS.map(([w, label, title]) => `<button type="button" data-w="${w}" title="${title}">${label}</button>`).join("") +
-    `<button type="button" data-all title="Vis alt lys som har nådd oss (A)">ALT</button>`;
+    `<button type="button" data-all title="${tr("Vis alt lys som har nådd oss (A)", "Show all the light that has reached us (A)")}">${tr("ALT", "ALL")}</button>`;
   $("#warp").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
