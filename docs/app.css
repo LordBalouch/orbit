@@ -259,7 +259,9 @@ body[data-mode="historie"] .chart-box:not(.hist), body[data-mode="historie"] #ch
 .chart-box.wx { display: none; }
 body[data-mode="vaer"] .chart-box.wx { display: block; }
 body[data-mode="vaer"] .chart-box:not(.wx), body[data-mode="vaer"] #chips { display: none; }
-.wx-scale { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 0; padding: 6px 10px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+body[data-mode="vaer"] .legend { display: grid; grid-template-columns: 1fr 1fr; }
+.live .wide b { white-space: normal; line-height: 1.35; }
+.wx-scale { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 0; padding: 6px 10px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
 .wx-scale i { grid-column: 1 / -1; height: 7px; border-radius: 4px; opacity: 0.85; }
 .wx-scale span:last-child { text-align: right; }
 body[data-mode="historie"] .analysis { top: 200px; bottom: auto; }

@@ -60,6 +60,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   også. Panelet viser været der du er (Oslo, eller din posisjon), de varmeste, kaldeste,
   våteste og mest vindfulle stedene akkurat nå, og grafene temperatur etter breddegrad og neste
   døgn der du er. Rutenettet er 1,5 grader (rundt 170 km). Lenke: `#modus=vaer`.
+- **Nordlys og romvær.** I samme visning gløder nordlyset grønt 110 km over bakken, fra NOAAs
+  OVATION-modell for den neste timen. Panelet viser Kp-indeksen, solvinden, NOAAs skalaer for
+  storm og sjansen for nordlys der du er, og om det er mørkt nok. Grafen viser Kp de siste tre
+  døgnene og varselet. Alt hentes fra NOAA SWPC av nettleseren, hvert tiende minutt.
 
 | Tidsmaskinen i 1973 | Jorda i går, med ISS låst |
 | --- | --- |
@@ -459,6 +463,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda i går | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), VIIRS på NOAA-20 / Suomi NPP | NASA, fritt |
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
+| Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |

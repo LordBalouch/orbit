@@ -5,6 +5,7 @@ import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
 import * as T from "./tur.js";
+import { SpaceWeather, kpText, kpColor, sunHeight } from "./romvaer.js";
 import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
@@ -122,6 +123,8 @@ async function main() {
       if (!firstFrame) {
         firstFrame = true;
         document.body.classList.add("loaded");
+        // The weather panel says whether it is dark where you are: redraw once the Earth has turned.
+        setTimeout(() => weatherRefresh(true), 100);
         if (state.mode === "norge") {
           // A link straight to Norway: fly there once the Earth has turned to the right time.
           setTimeout(() => scene.flyTo(scene.earth.localToWorld(lonLat(14, 64)), 1.75, 2600), 60);
@@ -254,7 +257,9 @@ async function main() {
   $("#legend").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.traffic) {
+    if (b.dataset.aurora != null) {
+      space.toggle();
+    } else if (b.dataset.traffic) {
       traffic.toggle(b.dataset.traffic);
     } else if (b.dataset.wlayer) {
       weather.setLayer(weather.layer === b.dataset.wlayer ? "none" : b.dataset.wlayer);
@@ -304,6 +309,7 @@ async function main() {
     document.body.dataset.mode = mode;
     weather.setVisible(mode === "vaer");
     traffic.setVisible(mode === "norge");
+    space.setVisible(mode === "vaer");
     paint();
     apply();
     if (state.selected < 0) side();
@@ -393,6 +399,7 @@ async function main() {
     scene.showNorway(false);
     weather.setVisible(false);
     traffic.setVisible(false);
+    space.setVisible(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;
     $("#legend").innerHTML = TM_LABEL.slice(0, 3).map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`).join("");
@@ -570,12 +577,19 @@ async function main() {
   // ---------- the weather ----------
   const weather = new Weather(scene, { still: STILL });
   const traffic = new Traffic(scene);
+  const space = new SpaceWeather(scene);
+  let kpChart = null;
+  space.onUpdate(() => {
+    if (state.mode !== "vaer") return;
+    legend();
+    weatherRefresh(true);
+  });
   traffic.onUpdate(() => {
     if (state.mode !== "norge") return;
     legend();
     if (state.selected < 0) norwayPanel();
   });
-  let wcharts = null, wxError = null, wxDrawn = { t: 0, lat: null, lon: null };
+  let wcharts = null, wxError = null, wxDrawn = { t: 0, lat: null, lon: null, real: 0 };
   const wxWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const fmtLon = (v) => `${Math.abs(v)}° ${v >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
   async function enterWeather() {
@@ -589,7 +603,12 @@ async function main() {
     legend();
     if (!wcharts && weather.meta) {
       wcharts = new WeatherCharts($("#analysis"));
-      setTimeout(() => wcharts.resize(), 50);
+      kpChart = window.echarts.init($("#c-kp"), null, { renderer: "canvas" });
+      window.addEventListener("resize", () => kpChart.resize());
+      setTimeout(() => {
+        wcharts.resize();
+        kpChart.resize();
+      }, 50);
     }
     weatherRefresh(true);
   }
@@ -598,6 +617,7 @@ async function main() {
     return `<button type="button" class="lg" data-wlayer="temp" aria-pressed="${weather.layer === "temp"}"><i style="background:#f97316"></i>${tr("Temperatur", "Temperature")}</button>
       <button type="button" class="lg" data-wlayer="rain" aria-pressed="${weather.layer === "rain"}"><i style="background:#3b82f6"></i>${tr("Regn", "Rain")}</button>
       <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
+      <button type="button" class="lg" data-aurora aria-pressed="${space.show}"><i style="background:#34d399"></i>${tr("Nordlys", "Aurora")}${space.ovation ? `<span>Kp ${space.kpNow().last ? space.kpNow().last.kp.toFixed(1) : "–"}</span>` : ""}</button>
       ${weather.layer === "temp" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}`;
   }
   function weatherPanel() {
@@ -619,6 +639,7 @@ async function main() {
       <div class="kicker" style="margin-top:12px">${where}</div>
       <div class="live"><div><span>${tr("Temperatur", "Temperature")}</span><b>${fmtT(x.T)}</b></div><div><span>${tr("Vind", "Wind")}</span><b>${fmtWind(Math.hypot(x.u, x.v))} ${fromDir(x.u, x.v)}</b></div><div><span>${tr("Regn", "Rain")}</span><b>${fmtRain(x.rain)}</b></div></div>
       <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button><button type="button" class="btn" data-wx="here">${tr("Fly hit", "Fly here")}</button></div>
+      ${spaceSection()}
       <div class="kicker" style="margin-top:16px">${tr("Ytterpunktene på jorda nå", "The extremes on Earth now")}</div>
       <ul class="list">${ext.map(([k, name, v]) => `<li><button type="button" data-wx="${k}"><span>${name} · <b>${v}</b></span><small>${place(e[k])}</small></button></li>`).join("")}</ul>
       ${outside ? `<p class="note warn">${tr("Tiden du ser, er utenfor varselet. Været vises slik det er ved nærmeste ende.", "The time shown is outside the forecast. The weather is shown as at the nearest end.")}</p>` : ""}
@@ -626,15 +647,32 @@ async function main() {
       <p class="note">${tr(`Varselet går fra ${esc(wxWhen(t0))} til ${esc(wxWhen(t1))}, i steg på tre timer. Tidsknappene øverst spoler været også: med ×1000 går døgnet på halvannet minutt.`, `The forecast runs from ${esc(wxWhen(t0))} to ${esc(wxWhen(t1))}, in steps of three hours. The time buttons at the top run the weather too: at ×1000 the day passes in a minute and a half.`)}</p>
       <p class="note">${tr(`Strømmene er vinden 10 meter over bakken. De går ${nf.format(SPEEDUP)} ganger fortere enn lufta, så mønsteret synes, men retningen og forskjellene i fart er modellens. Rutenettet er 1,5 grader, rundt 170 km, så byger og vind i fjordene kommer ikke med. Satellittene er dempet.`, `The streams are the wind 10 metres above the ground. They move ${nf.format(SPEEDUP)} times faster than the air, so the pattern shows, but the direction and the differences in speed are the model's. The grid is 1.5 degrees, about 170 km, so showers and wind in the fjords are not in it. The satellites are dimmed.`)}</p>`;
   }
+  function spaceSection() {
+    const head = `<div class="kicker" style="margin-top:16px">${tr("Romvær og nordlys nå", "Space weather and aurora now")}</div>`;
+    if (!space.when) return `${head}<p class="muted">${tr("Henter fra NOAA …", "Fetching from NOAA …")}</p>`;
+    if (!space.ovation && !space.kp.length) return `${head}<p class="muted">${tr("Fikk ikke kontakt med NOAA.", "Could not reach NOAA.")}</p>`;
+    const o = state.observer, { last, max } = space.kpNow();
+    const over = space.at(o.lon, o.lat), north = space.nearPole(o.lon, o.lat);
+    const sun = sunHeight(scene, o.lon, o.lat), dark = sun < -6;
+    const chance = north == null ? "–" : north >= 30 ? tr("god", "good") : north >= 10 ? tr("mulig", "possible") : tr("liten", "low");
+    const g = space.scales?.G?.Scale, s = space.scales?.S?.Scale, r = space.scales?.R?.Scale;
+    return `${head}
+      <div class="live"><div><span>Kp</span><b style="color:${last ? kpColor(last.kp) : "inherit"}">${last ? `${last.kp.toFixed(1)} ${kpText(last.kp)}` : "–"}</b></div>
+        <div><span>${tr("Solvind", "Solar wind")}</span><b>${space.wind ? `${nf.format(space.wind.proton_speed)} km/s` : "–"}</b></div>
+        <div><span>Bz</span><b>${space.mag ? `${space.mag.bz_gsm > 0 ? "+" : ""}${space.mag.bz_gsm} nT` : "–"}</b></div>
+        <div class="wide"><span>${tr("Nordlys", "Aurora")} · ${o.navn === tr("deg", "you") ? tr("der du er", "where you are") : esc(o.navn)}</span><b>${tr(`Sjanse ${chance}`, `Chance ${chance}`)} · ${over ?? "–"} % ${tr("rett over", "overhead")}, ${north ?? "–"} % ${tr("mot polen", "towards the pole")} · ${dark ? tr("mørkt nå", "dark now") : tr("for lyst nå", "too light now")}</b></div></div>
+      <p class="note">${tr(`Høyeste Kp varslet neste døgn: ${max != null ? max.toFixed(1) : "–"}. NOAAs skalaer nå: geomagnetisk storm G${g ?? 0}, strålingsstorm S${s ?? 0}, radioforstyrrelser R${r ?? 0}. Nordlyset er NOAAs OVATION-modell for den neste timen: prosent sjanse for nordlys rett over. Nordlys høyt over et sted rundt 1 000 km mot polen kan ses lavt på himmelen derfra. Kp 5 eller mer er en geomagnetisk storm.`, `Highest Kp forecast for the next day: ${max != null ? max.toFixed(1) : "–"}. NOAA's scales now: geomagnetic storm G${g ?? 0}, radiation storm S${s ?? 0}, radio blackout R${r ?? 0}. The aurora is NOAA's OVATION model for the next hour: per cent chance of aurora overhead. Aurora high over a place some 1,000 km towards the pole can be seen low in the sky from there. Kp 5 or more is a geomagnetic storm.`)}</p>`;
+  }
   // The panel and the charts follow the clock: redrawn when the time on the page has moved
   // a quarter of an hour, or the place has changed.
   function weatherRefresh(force = false) {
     if (state.mode !== "vaer" || !weather.meta) return;
     const t = simNow(), o = state.observer;
-    if (!force && Math.abs(t - wxDrawn.t) < 900e3 && o.lat === wxDrawn.lat && o.lon === wxDrawn.lon) return;
-    wxDrawn = { t, lat: o.lat, lon: o.lon };
+    if (!force && Math.abs(t - wxDrawn.t) < 900e3 && Date.now() - wxDrawn.real < 60e3 && o.lat === wxDrawn.lat && o.lon === wxDrawn.lon) return;
+    wxDrawn = { t, lat: o.lat, lon: o.lon, real: Date.now() };
     if (state.selected < 0) weatherPanel();
     wcharts?.draw(weather, o, t);
+    if (kpChart && space.kp.length) space.drawKp(kpChart);
   }
   setInterval(() => weatherRefresh(), 1000);
   function weatherFly(kind) {
@@ -1005,6 +1043,7 @@ async function main() {
     setTimeout(() => {
       charts?.resize();
       wcharts?.resize();
+      kpChart?.resize();
     }, 50);
   });
 
@@ -1045,6 +1084,7 @@ async function main() {
     const t = simNow();
     weather.frame(t, prevFrame ? (now - prevFrame) / 1000 : 0, clock.warp !== 0);
     traffic.frame(Math.abs(t - Date.now()) < 60000);
+    space.frame(Math.abs(t - Date.now()) < 3 * 3600e3);
     prevFrame = now;
     if (last) {
       const dt = (t - last.t) / 1000;
@@ -1078,7 +1118,7 @@ async function main() {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
     go();
   }
-  window.__orbit = { scene, state, D, select, setMode, setWarp, weather, traffic };
+  window.__orbit = { scene, state, D, select, setMode, setWarp, weather, traffic, space };
 }
 
 main().catch((err) => {
