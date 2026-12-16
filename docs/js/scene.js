@@ -103,25 +103,53 @@ export class OrbitScene {
     this.scene.add(this.stars);
   }
 
+  /* The globe: the Earth as the satellites saw it yesterday (VIIRS, from NASA GIBS) on the day
+     side, NASA's Blue Marble where that picture has no data (the polar night), and the lights of
+     cities (Black Marble) on the night side, dimmed under the clouds. Sun glint on the sea, an
+     orange band at dusk and a blue rim. Until the pictures have loaded, the dark globe. */
   _globe() {
+    const load = (url) => {
+      const t = new THREE.TextureLoader().load(url, () => (this.earthMat.uniforms.uReady.value += 1));
+      t.minFilter = THREE.LinearFilter;
+      t.generateMipmaps = false;
+      return t;
+    };
     this.earthMat = new THREE.ShaderMaterial({
-      uniforms: { uSun: { value: this.sun } },
-      vertexShader: `varying vec3 vN; varying vec3 vW;
-        void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
+      uniforms: { uSun: { value: this.sun }, uDay: { value: load("img/jorda/dag.jpg") }, uSat: { value: load("img/jorda/i-gaar.jpg") },
+        uNight: { value: load("img/jorda/natt.jpg") }, uReady: { value: 0 } },
+      vertexShader: `varying vec3 vN; varying vec3 vW; varying vec3 vO;
+        void main(){ vO = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
           gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform vec3 uSun; varying vec3 vN; varying vec3 vW;
+      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady;
+        varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){
-          float d = dot(normalize(vN), uSun);
-          float day = smoothstep(-0.12, 0.18, d);
-          vec3 night = vec3(0.025, 0.045, 0.09);
-          vec3 lit = vec3(0.06, 0.13, 0.24) + vec3(0.03, 0.07, 0.11) * max(d, 0.);
-          vec3 c = mix(night, lit, day);
-          // the line between day and night, faint
-          c += vec3(0.08, 0.18, 0.3) * (1. - smoothstep(0., 0.06, abs(d))) * 0.5;
-          vec3 v = normalize(cameraPosition - vW);
-          float rim = pow(1. - max(dot(normalize(vN), v), 0.), 3.);
-          c += vec3(0.1, 0.32, 0.55) * rim * (0.3 + 0.7 * day);
-          gl_FragColor = vec4(pow(c, vec3(2.2)), 1.); // colours above are display (sRGB) values
+          vec3 n = normalize(vN), o = normalize(vO), v = normalize(cameraPosition - vW);
+          float d = dot(n, uSun);
+          float day = smoothstep(-0.1, 0.2, d);
+          float rim = pow(1. - max(dot(n, v), 0.), 3.);
+          if (uReady < 2.5) {
+            // the dark globe, while the pictures load
+            vec3 c = mix(vec3(0.025, 0.045, 0.09), vec3(0.06, 0.13, 0.24), day) + vec3(0.1, 0.32, 0.55) * rim * (0.3 + 0.7 * day);
+            gl_FragColor = vec4(pow(c, vec3(2.2)), 1.);
+            return;
+          }
+          // Longitude and latitude from the point on the sphere (same axes as lonLat()).
+          vec2 uv = vec2(atan(-o.z, o.x) / 6.2831853 + .5, asin(clamp(o.y, -1., 1.)) / 3.1415927 + .5);
+          vec3 ground = pow(texture2D(uDay, uv).rgb, vec3(2.2));
+          vec3 sat = pow(texture2D(uSat, uv).rgb, vec3(2.2));
+          float bright = dot(sat, vec3(.3, .5, .2));
+          float has = smoothstep(0.002, 0.012, bright);
+          vec3 surf = mix(ground, sat, has);
+          float cloud = has * smoothstep(0.18, 0.6, bright);
+          float sea = smoothstep(0.02, 0.0, ground.r + ground.g * .5 - ground.b * .6) * (1. - cloud);
+          vec3 h = normalize(uSun + v);
+          float glint = pow(max(dot(n, h), 0.), 400.) * sea * day;
+          vec3 lit = surf * (0.04 + 0.95 * max(d, 0.)) * 0.62;
+          vec3 lights = pow(texture2D(uNight, uv).rgb, vec3(2.2)) * vec3(1., .7, .38) * 1.6 * (1. - cloud * .85);
+          vec3 c = lit * day + lights * (1. - day) + vec3(1., .85, .6) * glint * .22;
+          c += vec3(.9, .32, .08) * .035 * (1. - smoothstep(0., .14, abs(d)));
+          c += vec3(.22, .5, 1.) * rim * (.08 + .5 * day) * .55;
+          gl_FragColor = vec4(c, 1.);
         }`,
     });
     this.globe = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), this.earthMat);
@@ -136,7 +164,7 @@ export class OrbitScene {
       for (let lat = -87; lat < 87; lat += 3) grid.push(lonLat(lon, lat, 1.001), lonLat(lon, lat + 3, 1.001));
     }
     const gg = new THREE.BufferGeometry().setFromPoints(grid);
-    this.earth.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.35 })));
+    this.earth.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.1 })));
   }
 
   setCoast(lines, norway) {
@@ -148,7 +176,7 @@ export class OrbitScene {
       return new THREE.BufferGeometry().setFromPoints(pts);
     };
     this.coast = new THREE.LineSegments(seg(lines, 1.0015),
-      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 }));
     this.earth.add(this.coast);
     this.norway = new THREE.LineSegments(seg(norway, 1.002),
       new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0 }));
@@ -229,6 +257,71 @@ export class OrbitScene {
       new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
     this.marker.visible = false;
     this.earth.add(this.marker);
+  }
+
+  /* The time machine: everything that has been in orbit, moved on the graphics card. Each point
+     carries its orbit (a in Earth radii, e, inclination, mean motion in rad/s), three angles
+     the catalogue does not give (node, perigee and where it was on the orbit, so they are
+     spread at random), when it went up and came down (years from 1957), and its type. Only
+     those up in the year chosen are drawn; with a comparison year, those up then but not now
+     are drawn faint. */
+  setHistory(n, orb, ang, life, type, colors) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute("aOrb", new THREE.BufferAttribute(orb, 4));
+    g.setAttribute("aAng", new THREE.BufferAttribute(ang, 3));
+    g.setAttribute("aLife", new THREE.BufferAttribute(life, 2));
+    g.setAttribute("aType", new THREE.BufferAttribute(type, 1));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
+    this.histMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uYear: { value: 69 }, uYearB: { value: 0 }, uGhost: { value: 0 }, uScale: { value: this.renderer.getPixelRatio() },
+        uCol: { value: colors.map((c) => new THREE.Vector3(...c)) } },
+      vertexShader: `attribute vec4 aOrb; attribute vec3 aAng; attribute vec2 aLife; attribute float aType;
+        uniform float uT; uniform float uYear; uniform float uYearB; uniform float uGhost; uniform float uScale; uniform vec3 uCol[4];
+        varying vec3 vC; varying float vA;
+        void main(){
+          float up = step(aLife.x, uYear) * step(uYear, aLife.y);
+          float upB = uGhost * step(aLife.x, uYearB) * step(uYearB, aLife.y) * (1. - up);
+          if (up + upB < .5) { gl_Position = vec4(2., 2., 2., 1.); return; }
+          float a = aOrb.x, e = aOrb.y, inc = aOrb.z;
+          float M = mod(aAng.z + aOrb.w * uT, 6.2831853);
+          float E = M + e * sin(M);
+          for (int k = 0; k < 8; k++) E -= (E - e * sin(E) - M) / (1. - e * cos(E));
+          float xp = a * (cos(E) - e), yp = a * sqrt(1. - e * e) * sin(E);
+          float cw = cos(aAng.y), sw = sin(aAng.y), cO = cos(aAng.x), sO = sin(aAng.x), ci = cos(inc), si = sin(inc);
+          vec3 p = vec3((cw * cO - sw * sO * ci) * xp + (-sw * cO - cw * sO * ci) * yp,
+                        (cw * sO + sw * cO * ci) * xp + (-sw * sO + cw * cO * ci) * yp,
+                        sw * si * xp + cw * si * yp);
+          vec4 mv = modelViewMatrix * vec4(p.x, p.z, -p.y, 1.);
+          gl_Position = projectionMatrix * mv;
+          // Just launched: a short flash.
+          float fresh = up * (1. - smoothstep(0., .35, uYear - aLife.x));
+          int t = int(aType + .5);
+          vec3 c = t == 0 ? uCol[0] : t == 1 ? uCol[1] : t == 2 ? uCol[2] : uCol[3];
+          float near = clamp(3.2 / -mv.z, .6, 1.35);
+          gl_PointSize = (up > .5 ? (t == 2 ? 2.2 : 2.9) + fresh * 5. : 1.6) * near * uScale;
+          vC = up > .5 ? mix(c, vec3(1.), fresh * .7) : vec3(.42, .48, .58);
+          vA = up > .5 ? .95 : .22;
+        }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+          float core = smoothstep(.5, .0, d);
+          gl_FragColor = vec4(vC * (.55 + core * .9), vA * core); }`,
+    });
+    this.hist = new THREE.Points(g, this.histMat);
+    this.hist.frustumCulled = false;
+    this.hist.visible = false;
+    this.scene.add(this.hist);
+  }
+  // Year chosen and comparison year (years from 1957; null for none), and the time for motion (s).
+  setHistoryTime(year, compare, seconds) {
+    if (!this.histMat) return;
+    const u = this.histMat.uniforms;
+    u.uYear.value = year;
+    u.uGhost.value = compare == null ? 0 : 1;
+    u.uYearB.value = compare ?? 0;
+    u.uT.value = seconds;
   }
 
   setColors(colors) {

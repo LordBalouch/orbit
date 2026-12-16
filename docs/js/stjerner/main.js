@@ -6,6 +6,7 @@ import { KMS_PC_YR, StarScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { HR, StarCharts } from "./charts.js";
 import * as W from "../warp.js";
+import * as T from "../tur.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -948,6 +949,15 @@ async function main() {
   // Links: #modus=planeter, #velg=Sirius | sys:TRAPPIST-1 | Sola.
   if (!STILL && !params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
   W.ready();
+  T.setup(3, {
+    home() {
+      if (state.sel) select(null);
+      if (state.mode !== "stjerner") setMode("stjerner", false);
+      scene.flyTo([0, 0, 0], MODE_VIEW.stjerner, 4200);
+    },
+    proxima: () => goTo(fromKey("Proxima Centauri")),
+    trappist: () => goTo(fromKey("sys:TRAPPIST-1")),
+  });
   const want = fromKey(params.get("velg"));
   if (params.get("svarte") === "1") setBh(true);
   if (want) goTo(want);

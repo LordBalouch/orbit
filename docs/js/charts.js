@@ -166,7 +166,14 @@ export class Charts {
         name, type: "line", stack: "a", symbol: "none", data: history.i_bane[name], smooth: false,
         lineStyle: { width: 1, color }, areaStyle: { color, opacity: 0.28 },
         markLine: k === 0 ? { silent: false, symbol: "none", tooltip: { trigger: "item", formatter: (p) => p.name }, lineStyle: { color: "rgba(251,113,133,0.55)", type: "dashed" }, data: lines } : undefined,
-      })),
+      })).concat([{ name: "år", type: "line", data: [], silent: true, markLine: { symbol: "none", silent: true, data: [] } }]),
     });
+  }
+  // The year shown by the time machine (null to clear), and the year it is compared with.
+  markYear(year, compare = null) {
+    const line = (y, color, name) => ({ xAxis: String(y), name, lineStyle: { color, type: "solid", width: 1.5 },
+      label: { show: true, formatter: name, color, fontSize: 10, fontFamily: MONO, position: "insideEndTop" } });
+    this.history.setOption({ series: [{}, {}, {}, {}, { markLine: { symbol: "none", silent: true,
+      data: year == null ? [] : [line(year, "#e2ecf7", String(year)), ...(compare != null ? [line(compare, "rgba(159,179,200,0.7)", String(compare))] : [])] } }] });
   }
 }

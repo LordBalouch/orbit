@@ -12,6 +12,8 @@ import html
 import json
 import math
 import re
+import sys
+from array import array
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -172,19 +174,22 @@ def read_wikidata(rows: list[dict]) -> dict[int, dict]:
     return out
 
 
+# The catalogue's orbit types for anything that has been in orbit round the Earth: still in orbit
+# (ORB), docked (DOC), fallen down (IMP, for "impact") and landed (LAN). Leaving out IMP and LAN
+# would leave out everything that has since come down, and the past would look emptier.
+WAS_IN_ORBIT = ("ORB", "DOC", "IMP", "LAN")
+TYPES = {"PAY": "Satellitter", "R/B": "Rakettrinn", "DEB": "Rusk", "UNK": "Ukjent"}
+
+
 def history(satcat: dict[int, dict], last_year: int) -> dict:
     """Objects in Earth orbit at the end of each year, by type, from the whole catalogue (also
     objects that have since fallen down); and payloads launched per year."""
-    types = {"PAY": "Satellitter", "R/B": "Rakettrinn", "DEB": "Rusk", "UNK": "Ukjent"}
+    types = TYPES
     years = list(range(1957, last_year + 1))
     alive = {t: [0] * len(years) for t in types.values()}
     launched = [0] * len(years)
     for r in satcat.values():
-        if (
-            r["ORBIT_CENTER"] != "EA"
-            or not r["LAUNCH_DATE"]
-            or r["ORBIT_TYPE"] not in ("ORB", "DOC")
-        ):
+        if r["ORBIT_CENTER"] != "EA" or not r["LAUNCH_DATE"] or r["ORBIT_TYPE"] not in WAS_IN_ORBIT:
             continue
         start = int(r["LAUNCH_DATE"][:4])
         end = int(r["DECAY_DATE"][:4]) if r["DECAY_DATE"] else None
@@ -196,6 +201,47 @@ def history(satcat: dict[int, dict], last_year: int) -> dict:
         if r["OBJECT_TYPE"] == "PAY" and start in years:
             launched[years.index(start)] += 1
     return {"år": years, "i_bane": alive, "satellitter_skutt_opp": launched}
+
+
+TM_START = date(1957, 1, 1)
+TM_TYPES = list(TYPES)  # PAY, R/B, DEB, UNK
+
+
+def time_machine(satcat: dict[int, dict]) -> tuple[bytes, dict]:
+    """Everything that has been in orbit round the Earth, for the time machine on level 1: when
+    it went up and came down (days from 1957), its inclination, apogee and perigee, and its type.
+
+    Columns, little-endian: launch and decay (uint16 days; 65535 = still up), inclination
+    (uint16, hundredths of a degree), apogee and perigee (uint16, units of 10 km), then type
+    (uint8, index in TM_TYPES). The orbit is the last one the catalogue has: for anything that
+    has come down, its final orbit, which may be lower than where it spent most of its time."""
+    rows = []
+    missing = 0
+    for _, r in sorted(satcat.items()):
+        if r["ORBIT_CENTER"] != "EA" or not r["LAUNCH_DATE"] or r["ORBIT_TYPE"] not in WAS_IN_ORBIT:
+            continue
+        try:
+            inc, apo, peri = float(r["INCLINATION"]), float(r["APOGEE"]), float(r["PERIGEE"])
+        except ValueError:
+            missing += 1
+            continue
+        up = (date.fromisoformat(r["LAUNCH_DATE"]) - TM_START).days
+        down = (date.fromisoformat(r["DECAY_DATE"]) - TM_START).days if r["DECAY_DATE"] else 65535
+        peri = max(peri, 100.0)  # a few catalogue orbits dip below the ground
+        apo = max(apo, peri)
+        rows.append((up, min(down, 65535), round(inc * 100), min(65535, round(apo / 10)), min(65535, round(peri / 10)),
+                     TM_TYPES.index(r["OBJECT_TYPE"]) if r["OBJECT_TYPE"] in TM_TYPES else 3))  # fmt: skip
+    n = len(rows)
+    cols = [array("H", [row[k] for row in rows]) for k in range(5)] + [
+        array("B", [row[5] for row in rows])
+    ]
+    if sys.byteorder != "little":
+        for c in cols:
+            c.byteswap()
+    data = b"".join(c.tobytes() for c in cols)
+    meta = {"n": n, "start": TM_START.isoformat(), "typer": [TYPES[t] for t in TM_TYPES], "uten_bane": missing,
+            "kolonner": ["opp", "ned", "helning", "apogeum", "perigeum", "type"]}  # fmt: skip
+    return data, meta
 
 
 def coastline(features: list[dict], step: float = 0.04) -> list[list[float]]:
@@ -316,6 +362,9 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
         else [],
         "jorda.json": earth,
     }
+    tm, tm_meta = time_machine(satcat)
+    (out / "tidsmaskin.bin").write_bytes(tm)
+    files["tidsmaskin.json"] = tm_meta
     for name, data in files.items():
         (out / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     sizes = {name: (out / name).stat().st_size for name in files}

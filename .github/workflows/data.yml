@@ -58,6 +58,9 @@ jobs:
           for f in meta objekter historikk oppskytinger jorda; do
             curl -fsS --retry 3 -o "docs/data/$f.json" "$LIVE/$f.json"
           done
+          for f in tidsmaskin.json tidsmaskin.bin; do
+            curl -fsS --retry 3 -o "docs/data/$f" "$LIVE/$f" || echo "::warning::$f er ikke ute ennå, bruker kopien i repoet."
+          done
 
       # Level 3: the exoplanets (the stars change only with a new Gaia release). If this fails,
       # the planets in the repository are published.
@@ -72,6 +75,12 @@ jobs:
       - name: Nær jorda
         continue-on-error: true
         run: python -m orbit.sol naer
+
+      # Level 1: the Earth as the satellites saw it yesterday. If this fails, the picture in the
+      # repository is published.
+      - name: Jorda i går
+        continue-on-error: true
+        run: python -m orbit.jordbilde
 
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true

@@ -1,3 +1,5 @@
+from array import array
+
 import pytest
 
 from orbit.build import (
@@ -9,6 +11,7 @@ from orbit.build import (
     read_codes,
     read_tle,
     read_wikidata,
+    time_machine,
 )
 
 # A real element set (Fengyun-1C, the satellite China shot down in 2007), from CelesTrak.
@@ -79,16 +82,37 @@ def test_history_counts_what_is_in_orbit_at_the_end_of_each_year():
         return {"OBJECT_TYPE": kind, "LAUNCH_DATE": launched, "DECAY_DATE": decayed,
                 "ORBIT_CENTER": center, "ORBIT_TYPE": orbit}  # fmt: skip
 
-    cat = {1: row("PAY", "1957-10-04", "1958-01-04"),  # Sputnik: up in 1957, down in 1958
+    # The catalogue marks what has come down as IMP (and crewed craft that landed as LAN).
+    cat = {1: row("PAY", "1957-10-04", "1958-01-04", orbit="IMP"),  # Sputnik: up in 1957, down in 1958
            2: row("DEB", "1958-03-17"),  # still up
            3: row("PAY", "1959-01-02", center="SU"),  # left Earth's orbit: not counted
-           4: row("R/B", "1957-11-03", "1957-12-01")}  # up and down within 1957  # fmt: skip
+           4: row("R/B", "1957-11-03", "1957-12-01", orbit="IMP"),  # up and down within 1957
+           5: row("R/B", "1958-05-15", "1960-12-03", orbit="IMP"),  # up for two years
+           6: row("PAY", "1959-08-07", "1959-08-08", orbit="LAN")}  # landed the next day  # fmt: skip
     h = history(cat, 1959)
     assert h["år"] == [1957, 1958, 1959]
     assert h["i_bane"]["Satellitter"] == [1, 0, 0]
     assert h["i_bane"]["Rusk"] == [0, 1, 1]
-    assert h["i_bane"]["Rakettrinn"] == [0, 0, 0]
-    assert h["satellitter_skutt_opp"] == [1, 0, 0]
+    assert h["i_bane"]["Rakettrinn"] == [0, 1, 1]
+    assert h["satellitter_skutt_opp"] == [1, 0, 1]
+
+
+def test_time_machine_has_what_came_down_too():
+    def row(kind, launched, decayed="", orbit="ORB", inc="65.1", apo="938", peri="214"):
+        return {"OBJECT_TYPE": kind, "LAUNCH_DATE": launched, "DECAY_DATE": decayed, "ORBIT_CENTER": "EA",
+                "ORBIT_TYPE": orbit, "INCLINATION": inc, "APOGEE": apo, "PERIGEE": peri}  # fmt: skip
+
+    cat = {1: row("R/B", "1957-10-04", "1957-12-01", "IMP"), 2: row("PAY", "1958-03-17", inc="34.25", apo="3832", peri="654"),
+           3: row("DEB", "1999-01-01", apo=""), 4: row("PAY", "1959-01-02", orbit="LAN", decayed="1959-01-05")}  # fmt: skip
+    data, meta = time_machine(cat)
+    assert meta["n"] == 3 and meta["uten_bane"] == 1
+    n = meta["n"]
+    cols = [array("H", data[k * 2 * n : (k + 1) * 2 * n]) for k in range(5)]
+    up, down, inc, apo, peri = cols
+    assert list(up) == [276, 440, 731]  # days from 1 January 1957
+    assert down[0] == 334 and down[1] == 65535  # Vanguard 1 is still up
+    assert inc[1] == 3425 and apo[1] == 383 and peri[1] == 65
+    assert list(data[10 * n :]) == [1, 0, 0]
 
 
 def test_wikidata_rows_for_the_same_satellite_are_merged_and_never_mixed_across_items():

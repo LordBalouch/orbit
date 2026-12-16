@@ -5,6 +5,7 @@ import { SolScene, lin } from "./scene.js";
 import { SolCharts } from "./charts.js";
 import * as K from "./kepler.js";
 import * as W from "../warp.js";
+import * as T from "../tur.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -64,6 +65,9 @@ async function main() {
   }
   const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
   scene.setSmallBodies(n, el, ep, colors, sizes);
+  const COMET_G = meta.grupper.indexOf("Kometer");
+  scene.setCometFlags(Float32Array.from(D.gruppe, (g) => (g === COMET_G ? 1 : 0)));
+  scene.enableFlare();
 
   // Markers: 0-7 the planets, 8.. the spacecraft.
   const NP = planets.length, NC = craft.length;
@@ -966,6 +970,19 @@ async function main() {
   if (["planeter", "sonder", "naer"].includes(params.get("modus"))) setMode(params.get("modus"), !params.get("velg"));
   else if (!STILL) scene.flyTo([0, 0, 0], MODE_VIEW.smaa, arrived ? 3800 : 2400);
   W.ready();
+  T.setup(2, {
+    home() {
+      if (state.sel) select(null);
+      if (state.mode !== "smaa") setMode("smaa", false);
+      scene.flyTo([0, 0, 0], MODE_VIEW.smaa, 3000);
+    },
+    saturn: () => goTo(fromKey("Saturn")),
+    apophis() {
+      const k = D.navn.findIndex((x) => x.endsWith(" Apophis"));
+      if (k >= 0) goTo({ kind: "small", k });
+    },
+    voyager: () => goTo(fromKey("-31")),
+  });
   const want = fromKey(params.get("velg"));
   if (want) goTo(want);
   window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets };

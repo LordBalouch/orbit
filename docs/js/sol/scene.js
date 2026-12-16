@@ -32,6 +32,28 @@ vec3 keplerPos(vec3 el1, vec3 el2, float dt){
   return vec3(p.x, p.z, -p.y);
 }`;
 
+// 3D simplex noise (Ashima Arts / Stefan Gustavson, MIT), for the Sun's surface and corona.
+const NOISE_GLSL = `
+vec3 m289(vec3 x){ return x - floor(x * (1. / 289.)) * 289.; } vec4 m289(vec4 x){ return x - floor(x * (1. / 289.)) * 289.; }
+vec4 perm(vec4 x){ return m289(((x * 34.) + 1.) * x); } vec4 tis(vec4 r){ return 1.79284291400159 - .85373472095314 * r; }
+float snoise(vec3 v){
+  const vec2 C = vec2(1. / 6., 1. / 3.); const vec4 D = vec4(0., .5, 1., 2.);
+  vec3 i = floor(v + dot(v, C.yyy)), x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz), l = 1. - g, i1 = min(g.xyz, l.zxy), i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx, x2 = x0 - i2 + C.yyy, x3 = x0 - D.yyy;
+  i = m289(i);
+  vec4 p = perm(perm(perm(i.z + vec4(0., i1.z, i2.z, 1.)) + i.y + vec4(0., i1.y, i2.y, 1.)) + i.x + vec4(0., i1.x, i2.x, 1.));
+  vec3 ns = .142857142857 * D.wyz - D.xzx;
+  vec4 j = p - 49. * floor(p * ns.z * ns.z), x_ = floor(j * ns.z), y_ = floor(j - 7. * x_);
+  vec4 x = x_ * ns.x + ns.yyyy, y = y_ * ns.x + ns.yyyy, h = 1. - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy), b1 = vec4(x.zw, y.zw), s0 = floor(b0) * 2. + 1., s1 = floor(b1) * 2. + 1., sh = -step(h, vec4(0.));
+  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy, a1 = b1.xzyw + s1.xzyw * sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x), p1 = vec3(a0.zw, h.y), p2 = vec3(a1.xy, h.z), p3 = vec3(a1.zw, h.w);
+  vec4 nm = tis(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3))); p0 *= nm.x; p1 *= nm.y; p2 *= nm.z; p3 *= nm.w;
+  vec4 m = max(.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.); m = m * m;
+  return 42. * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+}`;
+
 export class SolScene {
   constructor(canvas, { still = false } = {}) {
     this.still = still;
@@ -151,20 +173,48 @@ export class SolScene {
     g.setAttribute("aVis", this.smallVis);
     this.smallMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uT: { value: 0 }, uScale: { value: this.px }, uDim: { value: 1 } },
+      uniforms: { uT: { value: 0 }, uScale: { value: this.px }, uDim: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) } },
       vertexShader: `${KEPLER_GLSL}
         attribute vec3 aEl1; attribute vec3 aEl2; attribute float aEp; attribute vec3 aColor; attribute float aSize; attribute float aVis;
-        uniform float uT; uniform float uScale; uniform float uDim; varying vec3 vC; varying float vA;
+        #ifdef COMETS
+        attribute float aComet;
+        #endif
+        uniform float uT; uniform float uScale; uniform float uDim; uniform vec2 uRes; varying vec3 vC; varying float vA; varying vec3 vTail;
         void main(){
           vec3 p = keplerPos(aEl1, aEl2, uT - aEp);
           vec4 mv = modelViewMatrix * vec4(p, 1.);
           gl_Position = projectionMatrix * mv;
           float near = clamp(1.2 / sqrt(-mv.z), 0.75, 1.6);
           gl_PointSize = aSize * near * mix(0.6, 1., aVis) * uScale;
-          vC = aColor; vA = mix(0.05, 1., aVis) * uDim;
+          vC = aColor; vA = mix(0.05, 1., aVis) * uDim; vTail = vec3(0.);
+          #ifdef COMETS
+          float r = length(p);
+          if (aComet > .5 && r < 3. && aVis > .5) {
+            // The tail: straight away from the Sun, from nothing at 3 AU to about 0.3 AU close in.
+            float L = .3 * pow(clamp((3. - r) / 2.4, 0., 1.), 1.5);
+            vec4 t = projectionMatrix * (modelViewMatrix * vec4(p * (1. + L / r), 1.));
+            vec2 dpx = (t.xy / t.w - gl_Position.xy / gl_Position.w) * .5 * uRes;
+            float len = min(length(dpx), 240.);
+            if (len > 3. && t.w > 0.) {
+              gl_PointSize = max(gl_PointSize, 2. * len);
+              vTail = vec3(normalize(dpx) * vec2(1., -1.), gl_PointSize);
+            }
+          }
+          #endif
         }`,
-      fragmentShader: `varying vec3 vC; varying float vA;
-        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+      fragmentShader: `varying vec3 vC; varying float vA; varying vec3 vTail;
+        void main(){ vec2 q = gl_PointCoord - .5; float d = length(q);
+          if (vTail.z > .5) {
+            // Head at the middle, tail towards vTail.xy (point coordinates, y down), widening outwards.
+            vec2 dir = normalize(vTail.xy + 1e-6); float along = dot(q, dir), across = abs(q.x * dir.y - q.y * dir.x);
+            float w = 2.5 / vTail.z + .09 * along;
+            float tail = step(0., along) * smoothstep(.5, 0., along) * smoothstep(w, 0., across);
+            float head = smoothstep(4. / vTail.z, 0., d);
+            float a = max(tail * .22 * (1. - along * 1.6), head * .8);
+            if (a < .01) discard;
+            gl_FragColor = vec4(mix(vec3(.45, .7, 1.), vec3(.9, .95, 1.), head) * .8, a * vA); return;
+          }
+          if (d > .5) discard;
           float core = smoothstep(.5, .0, d);
           gl_FragColor = vec4(vC * (.5 + core * .9), vA * core); }`,
     });
@@ -406,12 +456,21 @@ export class SolScene {
           vec3 c = uColor * band * .38;
           gl_FragColor = vec4(c * (0.03 + day) + c * rim * 0.6 * smoothstep(-.2, .3, dot(n, l)), 1.); }`,
     });
-    const sunMat = new THREE.ShaderMaterial({
-      vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.);
-        vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float mu = max(dot(normalize(vN), vV), 0.);
-        gl_FragColor = vec4(pow(vec3(1., .78, .42), vec3(2.2)) * (0.9 + 1.6 * pow(mu, .5)), 1.); }`,
-    });
+    /* The Sun up close: boiling granules (drawn with noise, not a picture), darker towards the
+       edge as the real Sun is (limb darkening), and slowly changing. */
+    const sunMat = (this.sunMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = normalize(position); vN = normalize(normalMatrix * normal);
+        vec4 mv = modelViewMatrix * vec4(position, 1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP; ${NOISE_GLSL}
+        void main(){ float mu = max(dot(normalize(vN), vV), 0.);
+          float t = uTime * .02;
+          float gran = snoise(vP * 70. + t) * .6 + snoise(vP * 160. - t * 1.7) * .4;
+          float big = snoise(vP * 6. + t * .3);
+          float limb = .3 + .7 * pow(mu, .6);
+          vec3 c = mix(vec3(1., .5, .16), vec3(1., .93, .72), clamp(.55 + .35 * gran + .12 * big, 0., 1.));
+          gl_FragColor = vec4(pow(c, vec3(2.2)) * limb * (1.05 + .3 * gran), 1.); }`,
+    }));
     this.bodies = list.map((b) => {
       const g = new THREE.Group();
       const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.r, 64, 32), b.sun ? sunMat : lit(b.color, b.bands || 0));
@@ -434,6 +493,22 @@ export class SolScene {
       }
       g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), toThree(b.pole || [0, 0, 1]).normalize());
       g.userData.r = b.r;
+      if (b.sun) {
+        // The corona: the Sun's outer atmosphere, faint streamers out to a few solar radii (drawn).
+        const corona = new THREE.Mesh(new THREE.PlaneGeometry(b.r * 9, b.r * 9), (this.coronaMat = new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 } },
+          vertexShader: `varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+          fragmentShader: `uniform float uTime; varying vec2 vQ; ${NOISE_GLSL}
+            void main(){ float R = ${(b.r).toExponential(6)}; float r = length(vQ) / R; if (r < .98) discard;
+              float a = atan(vQ.y, vQ.x);
+              float streak = .55 + .45 * snoise(vec3(cos(a) * 3., sin(a) * 3., uTime * .01)) + .3 * snoise(vec3(cos(a) * 9., sin(a) * 9., uTime * .02));
+              float fall = pow(1. / r, 4.5) * (.6 + .8 * max(streak, 0.)) * smoothstep(4.4, 2.5, r);
+              gl_FragColor = vec4(pow(vec3(1., .82, .6), vec3(2.2)) * fall * .7, fall); }`,
+        })));
+        corona.renderOrder = 2;
+        this.corona = corona;
+        this.scene.add(corona);
+      }
       this.scene.add(g);
       return g;
     });
@@ -443,6 +518,44 @@ export class SolScene {
     if (!g) return;
     g.visible = !!p;
     if (p) toThree(p, g.position);
+    if (this.corona && g.children[0].material === this.sunMat) this.corona.position.copy(g.position);
+  }
+
+  /* A lens flare when the Sun is on screen: glowing rings along the line from the Sun through the
+     middle of the picture, as a camera lens makes them. Only level 2 turns it on. */
+  enableFlare() {
+    const box = document.createElement("div");
+    box.className = "flare";
+    box.setAttribute("aria-hidden", "true");
+    box.innerHTML = `<i class="burst"></i>${[0.35, 0.62, 0.9, 1.25, 1.6, 2.1].map((f, k) => `<i class="ghost g${k}" data-f="${f}"></i>`).join("")}`;
+    document.body.appendChild(box);
+    this.flare = { box, parts: [...box.children] };
+  }
+  _flare() {
+    const f = this.flare;
+    const v = (this._fv || (this._fv = new THREE.Vector3())).set(0, 0, 0).project(this.camera);
+    const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+    const sunPx = this.pixels([0, 0, 0], 0.00465);
+    // Strongest with the Sun near the edge of the picture; gone when its disc fills the screen.
+    const edge = Math.min(1, Math.hypot(v.x, v.y) * 1.3);
+    const a = on ? (0.25 + 0.75 * edge) * Math.max(0, Math.min(1, 1 - (sunPx - 40) / 200)) : 0;
+    f.box.style.opacity = a.toFixed(3);
+    if (a <= 0) return;
+    const x = (v.x * 0.5 + 0.5) * this.width, y = (-v.y * 0.5 + 0.5) * this.height, cx = this.width / 2, cy = this.height / 2;
+    for (const el of f.parts) {
+      const k = el.dataset.f ? Number(el.dataset.f) : 0;
+      el.style.transform = `translate(${x + (cx - x) * k}px, ${y + (cy - y) * k}px) translate(-50%, -50%)`;
+    }
+  }
+
+  /* Comet tails: flags (1 for a comet) for the small bodies. A comet within about 3 AU of the
+     Sun gets a tail pointing straight away from it, longer the closer it is (drawn: the
+     direction is right, the length only roughly; real comets also differ a lot in how active
+     they are). */
+  setCometFlags(flags) {
+    this.small.geometry.setAttribute("aComet", new THREE.BufferAttribute(flags, 1));
+    this.smallMat.defines = { COMETS: 1 };
+    this.smallMat.needsUpdate = true;
   }
   // How many CSS pixels a length r (AU) at point p (ecliptic) spans on screen.
   pixels(p, r) {
@@ -500,6 +613,21 @@ export class SolScene {
     }
     if (this.markerPos) this.markerPos.needsUpdate = true;
     this.controls.update();
+    if (this.sunMat) this.sunMat.uniforms.uTime.value = now / 1000;
+    if (this.smallMat) this.smallMat.uniforms.uRes.value.set(this.width * this.px, this.height * this.px);
+    if (this.corona) {
+      this.coronaMat.uniforms.uTime.value = now / 1000;
+      this.corona.quaternion.copy(this.camera.quaternion);
+    }
+    if (this.flare) this._flare();
+    if (this.sunMat) {
+      // Close to the Sun, less glow, so its surface can be seen rather than a white blaze.
+      const px = this.pixels([0, 0, 0], 0.00465);
+      const k = Math.max(0.12, Math.min(1, 1 - (px - 20) / 260));
+      this.bloomBase ??= this.bloom.strength;
+      this.bloom.strength = this.bloomBase * k;
+      this.sunPoint.material.uniforms.uScale.value = this.px * k;
+    }
     this.composer.render();
   }
 }

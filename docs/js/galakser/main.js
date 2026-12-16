@@ -7,6 +7,7 @@ import { GalaxyScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { GalaxyCharts } from "./charts.js";
 import * as W from "../warp.js";
+import * as T from "../tur.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -782,6 +783,18 @@ async function main() {
 
   if (!params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
   W.ready();
+  T.setup(4, {
+    home() {
+      if (state.sel) select(null);
+      if (state.mode !== "nabo") setMode("nabo", false);
+      scene.flyTo([0, 0, 0], MODE_VIEW.nabo, 4200);
+    },
+    andromeda: () => goTo(fromKey("Andromedagalaksen")),
+    store() {
+      if (state.sel) select(null);
+      setMode("store", true);
+    },
+  });
   const want = fromKey(params.get("velg"));
   if (params.get("svarte") === "1") setBh(true);
   if (want) goTo(want);
