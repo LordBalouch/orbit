@@ -69,6 +69,24 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   OVATION-modell for den neste timen. Panelet viser Kp-indeksen, solvinden, NOAAs skalaer for
   storm og sjansen for nordlys der du er, og om det er mørkt nok. Grafen viser Kp de siste tre
   døgnene og varselet. Alt hentes fra NOAA SWPC av nettleseren, hvert tiende minutt.
+- **Hva om? En kollisjon i bane.** Et utbrent rakettrinn (8,9 tonn) og en værsatellitt (1 tonn)
+  kolliderer over Trøndelag, i 550, 840 eller 1 200 km. Tidslinjen går fra ti sekunder til 200 år
+  etter, på logaritmisk skala. Du ser bitene:
+  - strekke seg ut til to ringer langs banene i løpet av et døgn;
+  - vris rundt jorda av J2 (jordas flattrykte form) til et skall i løpet av noen år;
+  - falle ned med luftmotstanden, de letteste først.
+
+  Panelet viser hvor mange som er igjen og hvor langt rundt jorda de har spredt seg. Grafen viser
+  hvor lenge bitene blir i de tre høydene. Lenke: `#modus=hvaom&hoyde=840`.
+
+  Modellen:
+  - antall biter over 10 cm, størrelse og fart fra NASAs standard bruddmodell (5 090 biter her);
+  - banene vris med J2;
+  - luftmotstanden regnes i en enkel eksponentiell atmosfære (Vallado), ganget med 2,3 så
+    modellen stemmer med kollisjonen i 2009: 726 av 2 382 biter igjen etter 17,85 år.
+
+  Det er en modell, ikke en hendelse, og bitene treffer ikke noe videre, så selve kaskaden er
+  ikke med. Fysikken ligger i `docs/js/kessler.js` og testes i `tests/test_hvaom.py`.
 
 | Tidsmaskinen i 1973 | Jorda i går, med ISS låst |
 | --- | --- |
