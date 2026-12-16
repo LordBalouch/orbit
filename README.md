@@ -1,6 +1,6 @@
 # ORBIT
 
-Rommet, i nettleseren, i fire nivåer fra jorda og utover:
+Rommet, i nettleseren, i seks nivåer fra jorda og ut til kanten av det observerbare universet:
 
 - **Nivå 1, Jorda:** alt som går i bane rundt jorda, i sanntid, rundt jorda slik satellittene
   så den i går. 15 767 aktive satellitter og 2 697 ruskbiter fra tre kjente hendelser. Klikk et
@@ -13,11 +13,16 @@ Rommet, i nettleseren, i fire nivåer fra jorda og utover:
   og alle 6 477 kjente eksoplaneter.
 - **Nivå 4, galaksene** (`galakser.html`): nabogalaksene og 43 507 galakser ut til rundt
   2 milliarder lysår.
+- **Nivå 5, hopene** (`hoper.html`): 6 689 galaksehoper og 601 superhoper, med Laniakea, vår
+  egen superhop, og Shapley-superhopen.
+- **Nivå 6, universet** (`universet.html`): hele det observerbare universet, 46 milliarder
+  lysår i alle retninger. 150 000 kvasarer, de fjerneste kjente galaksene og
+  bakgrunnsstrålingen ytterst.
 - **Svarte hull** (`svarte-hull.html`): det svarte hullet i sentrum av Melkeveien med de målte
   banene til 39 stjerner rundt det, lys som bøyes rundt skyggen, og 282 kollisjoner målt med
   gravitasjonsbølger, med lyden av signalet. Knappen «Svarte hull» viser dem også på nivå 3 og 4.
 
-**▶ Ta turen** øverst til høyre flyr deg gjennom alt, fra ISS til galaksehopene, med en kort
+**▶ Ta turen** øverst til høyre flyr deg gjennom alt, fra ISS til bakgrunnsstrålingen, med en kort
 tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
 (og inn igjen mot sola eller jorda). Menyen hopper på samme måte.
 
@@ -124,6 +129,43 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
 
+## Nivå 5: hopene
+
+![Shapley-superhopen låst: 24 hoper, 700 millioner lysår unna](docs/img/hoper-shapley.jpg)
+
+- **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
+  varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
+  bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
+  målt masse. Coma, Virgo, Perseus, Kulehopen, El Gordo og de andre kjente har navn og
+  Wikipedia-tekst.
+- **Superhopene:** 601 superhoper fra Main SuperCluster Catalogue, tegnet som linjer fra hver hop
+  til midten. Laniakea, vår egen superhop, er merket. Shapley-superhopen har 24 hoper.
+- **Galaksene fra nivå 4** ligger under som et svakt slør og blir tydeligere når du flyr inn.
+- **Grafene:** masse mot avstand, massefordelingen, lysets reisetid, kildene, og størrelse og
+  antall hoper i superhopene.
+- **Lenker:** `hoper.html#velg=Comahopen`, `#modus=superhoper`,
+  `#velg=super:Shapley-superhopen`.
+
+## Nivå 6: universet
+
+![Det observerbare universet: bakgrunnsstrålingen ytterst, kvasarene innenfor](docs/img/universet.jpg)
+
+- **Kanten:** universet er 13,8 milliarder år gammelt, men kanten av det vi kan se er 46
+  milliarder lysår unna, fordi rommet har utvidet seg mens lyset var på vei. Alle avstander er
+  der tingene er nå.
+- **Bakgrunnsstrålingen** ytterst, 45,3 milliarder lysår unna: lyset fra da universet var 372 000
+  år gammelt, kartlagt av WMAP.
+- **Kvasarene:** 150 000 av 750 369 fra Sloan Digital Sky Survey, med alle 657 bortenfor z = 5.
+  Den fjerneste i katalogen er på z = 7,02.
+- **Landemerker:** JADES-GS-z14-0 og GN-z11, blant de fjerneste galaksene som er målt,
+  kvasarene J0313−1806 og ULAS J1342+0928, og retningen til Hubble Ultra Deep Field.
+- **Lysets reise:** spol tiden, så ser du bare det lyset som har nådd oss fram til da, og hva
+  som skjedde i universet.
+- **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
+- **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
+  kvasarenes rødforskyvning og hvor på himmelen de er.
+- **Lenker:** `universet.html#velg=GN-z11`, `#velg=bakgrunnsstralingen`.
+
 Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale rett bort fra den.
 
 ![Sola på nært hold, med korona](docs/img/sola.jpg)
@@ -155,10 +197,11 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 
 ![Turen ved ISS](docs/img/turen.jpg)
 
-Én knapp, **▶ Ta turen**, og kameraet flyr selv gjennom 16 stopp på alle nivåene: jorda nå,
+Én knapp, **▶ Ta turen**, og kameraet flyr selv gjennom 22 stopp på alle nivåene: jorda nå,
 ISS, tidsmaskinen fra 1957, solsystemet, Saturn, Apophis, Voyager 1, stjernene, Proxima Centauri,
 TRAPPIST-1, Sagittarius A\* og lyset som bøyes rundt det, GW150914, nabogalaksene, Andromeda og
-de 43 507 galaksene. Mellom nivåene går den gjennom warp, alltid utover. Du kan pause, hoppe
+de 43 507 galaksene, galaksehopene, Comahopen, Shapley-superhopen, hele det observerbare
+universet, en av de fjerneste kvasarene og bakgrunnsstrålingen. Mellom nivåene går den gjennom warp, alltid utover. Du kan pause, hoppe
 videre eller avslutte (`Esc`).
 
 ## Lyd
@@ -190,9 +233,10 @@ make serve
 
 Åpne så http://127.0.0.1:8770 (nivå 1), http://127.0.0.1:8770/sol.html (nivå 2) eller
 http://127.0.0.1:8770/stjerner.html (nivå 3), http://127.0.0.1:8770/galakser.html (nivå 4)
-eller http://127.0.0.1:8770/svarte-hull.html.
+eller http://127.0.0.1:8770/svarte-hull.html. Nivå 5 og 6 er /hoper.html og /universet.html.
 `make data` laster ned kildene til nivå 1 og bygger filene siden leser. `make sol`,
-`make stjerner`, `make galakser` og `make svarte` gjør det samme for resten.
+`make stjerner`, `make galakser`, `make svarte` og `make kosmos` (nivå 5 og 6) gjør det samme
+for resten.
 Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
 siden ble lagd, og den publiserte siden har nyere data (se under).
 
@@ -271,6 +315,15 @@ Svarte hull, hentet 16. desember 2026:
 - 282 kollisjoner: 273 mellom to svarte hull, 7 mellom et svart hull og en nøytronstjerne, 2
   mellom to nøytronstjerner.
 
+Nivå 5 og 6, hentet 16. desember 2026:
+
+- 6 689 galaksehoper: 1 743 fra røntgen (MCXC), 543 bare fra Planck og 4 403 bare fra Abell.
+  2 286 har målt masse.
+- 601 superhoper med 5 426 Abell-hoper.
+- 750 369 kvasarer med rødforskyvning i SDSS DR16Q. 150 000 vises, og 657 er bortenfor z = 5.
+- Universet er 13,786 milliarder år gammelt. Kanten er 46,19 milliarder lysår unna, og
+  bakgrunnsstrålingen 45,27 milliarder lysår.
+
 ## Verdt å vite
 
 - **Nøyaktighet:** posisjonene stemmer typisk innen noen kilometer når banedataene er ferske
@@ -347,6 +400,20 @@ Nivå 4:
   store områder på himmelen, så de står ikke på kartet.
 - **Under tre solmasser** regnes som nøytronstjerner. De tegnes som glødende kuler, ikke som hull.
 
+Nivå 5 og 6:
+
+- **Avstandene** er regnet fra rødforskyvningen med Planck 2018 (Hubble-konstant 67,66, 31 %
+  materie, flatt univers). Nivå 4 bruker de rundere tallene 70 og 30 %, så galaksene ligger
+  noen prosent lenger ut på nivå 5 og 6. Testene sjekker at Python og siden regner likt
+  (`tests/test_kosmos.py`).
+- **Hopene langt ute** er bare de tyngste. Lette hoper er for svake å se så langt unna.
+- **Superhopene** er Abell-hoper som ligger tett. Linjene går fra hver hop til midten av
+  superhopen og er ikke tråder i rommet. Laniakea er merket ved midten, ikke tegnet.
+- **Kvasarene** er der Sloan så, mest på den nordlige himmelen bort fra Melkeveien. Hullene
+  mellom feltene er ikke tomt rom.
+- **Bakgrunnsstrålingen** er WMAPs kart lagt på en kule, med fargene skrudd opp. Variasjonene er
+  på noen hundretusendeler av en grad.
+
 ## Kilder og lisenser
 
 Koden er MIT-lisensiert (se `LICENSE`).
@@ -373,6 +440,12 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Svarte hull i Melkeveien | [BlackCAT](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/587/A61), Corral-Santana mfl. 2016; Gaia BH1–3 (Gaia DR3, El-Badry mfl. 2023, Gaia-samarbeidet 2024); Cygnus X-1 (Miller-Jones mfl. 2021) | Kreditert her |
 | Svarte hull i andre galakser | [van den Bosch 2016](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/831/134), via VizieR | Kreditert her |
 | Kollisjonene | [GWTC, LIGO, Virgo og KAGRA](https://gwosc.org/eventapi/html/GWTC/), via Gravitational Wave Open Science Center | CC BY 4.0 |
+| Galaksehoper fra røntgen (nivå 5) | [MCXC](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/534/A109), Piffaretti mfl. 2011, via VizieR | Kreditert her |
+| Galaksehoper fra Planck (nivå 5) | [PSZ2](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/594/A27), Planck-samarbeidet 2016, via VizieR | Kreditert her |
+| Abell-hoper og superhoper (nivå 5) | [Main SuperCluster Catalogue](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/445/4073), Chow-Martínez mfl. 2014, via VizieR | Kreditert her |
+| Kvasarene (nivå 6) | [SDSS DR16Q](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/289), Lyke mfl. 2020, via VizieR | Kreditert her |
+| Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
+| Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
@@ -383,7 +456,7 @@ three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere.
 
 ## Oppsettet
 
-Alle fire nivåene og siden om svarte hull har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i
+Alle seks nivåene og siden om svarte hull har samme oppsett: noe du kan låse, en mappe med fakta, tid du kan spole i
 og koblede grafer. Tiden er sanntid på jorda, år og tiår i solsystemet, hundre tusen år for
-stjernene og lysets reise for galaksene.
+stjernene og lysets reise for galaksene, hopene og universet.
 

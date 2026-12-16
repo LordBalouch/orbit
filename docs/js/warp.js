@@ -14,6 +14,11 @@ export const LEVELS = {
   3: { href: "stjerner.html", name: "Stjernene", title: "Nivå 3 · Stjernene" },
   4: { href: "galakser.html", name: "Galaksene", title: "Nivå 4 · Galaksene" },
   5: { href: "svarte-hull.html", name: "Svarte hull", title: "Svarte hull" },
+  // Levels 5 and 6 on the page; the keys are 6 and 7 so the order of the keys is the order of
+  // the zoom (the black hole at the centre of the Milky Way sits between the stars and the
+  // galaxies).
+  6: { href: "hoper.html", name: "Hopene", title: "Nivå 5 · Hopene" },
+  7: { href: "universet.html", name: "Universet", title: "Nivå 6 · Universet" },
 };
 import * as L from "./lyd.js";
 

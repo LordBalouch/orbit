@@ -738,6 +738,7 @@ async function main() {
   if (arrived && !STILL) scene.camera.position.setLength(arrived.dir === "out" ? 0.05 : 3000);
   W.setupNav(4);
   W.edges({ scene, level: 4, unit: 3.0856775814913673e22,
+    out: { to: 6, at: () => scene.camera.position.distanceTo(scene.controls.target) >= scene.controls.maxDistance * 0.95 },
     inn: { to: 3, at: () => scene.camera.position.length() <= 0.0004 } });
 
   // ---------- the frame ----------

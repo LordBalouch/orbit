@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -51,6 +51,15 @@ svarte-build:
 	$(PY) -m orbit.svarte_hull build
 
 svarte: svarte-fetch svarte-build
+
+# Levels 5 and 6, the clusters and the observable universe. The quasar catalogue is 43 MB.
+kosmos-fetch:
+	$(PY) -m orbit.kosmos fetch
+
+kosmos-build:
+	$(PY) -m orbit.kosmos build
+
+kosmos: kosmos-fetch kosmos-build
 
 # The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
 serve:

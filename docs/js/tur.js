@@ -29,10 +29,16 @@ export const STEPS = [
   [5, "merger", "To svarte hull som smeltet sammen for 1,3 milliarder år siden. Bølgene i rommet nådde jorda 14. september 2015.", 11],
   [4, "home", "Ut av Melkeveien. Nabogalaksene, hver med sin målte avstand.", 8],
   [4, "andromeda", "Andromedagalaksen, 2,5 millioner lysår unna. Lyset vi ser, dro omtrent da slekten Homo oppsto.", 9],
-  [4, "store", "43 507 galakser ut til 2 milliarder lysår: hoper, vegger og tomrom. Her slutter turen. Utforsk selv.", 12],
+  [4, "store", "43 507 galakser ut til 2 milliarder lysår: hoper, vegger og tomrom.", 10],
+  [6, "home", "Galaksehopene: tusenvis av galakser holdt sammen av tyngdekraften, i en sky av glovarm gass. Prikkene er større jo tyngre hopen er.", 9],
+  [6, "coma", "Comahopen, 330 millioner lysår unna. Her fant Fritz Zwicky i 1933 de første sporene av mørk materie.", 9],
+  [6, "shapley", "Shapley-superhopen: 24 hoper som trekker på hele nabolaget vårt, også på Melkeveien.", 10],
+  [7, "home", "Hele det observerbare universet, 46 milliarder lysår i alle retninger. Hver rosa prikk er en kvasar.", 10],
+  [7, "quasar", "En av de fjerneste kjente kvasarene. Lyset dro 680 millioner år etter Big Bang.", 9],
+  [7, "cmb", "Ytterst: bakgrunnsstrålingen, lyset fra da universet var 372 000 år gammelt. Lenger kan vi ikke se. Her slutter turen. Utforsk selv.", 13],
 ];
 // The order of the levels on the tour: outwards, so every jump is a zoom out.
-const ORDER = [1, 2, 3, 5, 4];
+const ORDER = [1, 2, 3, 5, 4, 6, 7];
 
 const read = () => {
   try {

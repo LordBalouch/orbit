@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var w=JSON.parse(sessionStorage.getItem("orbit-warp")||"null");if(w&&Date.now()-w.t<15000)document.documentElement.classList.add("warp-in")}catch(e){}</script>
+<title>ORBIT · det observerbare universet: 46 milliarder lysår i alle retninger</title>
+<meta name="description" content="Hele det observerbare universet i 3D i nettleseren: galaksene, hopene og 150 000 kvasarer i riktig avstand, og bakgrunnsstrålingen fra da universet var 372 000 år gammelt ytterst.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="js/kosmos/universet.js"></script>
+</head>
+<body data-mode="alt" class="level-sol level-galakser level-univers">
+<canvas id="gl" aria-label="Det observerbare universet. Dra for å rotere, rull for å zoome, klikk et landemerke eller en kvasar for å fly dit."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p>Laster universet …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 6 · Universet</small></div></div>
+  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html">4 Galaksene</a><a href="hoper.html">5 Hopene</a><a href="svarte-hull.html" class="bh">Svarte hull</a><a href="universet.html" aria-current="page">6 Universet</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Lysets reise"></div>
+  <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Lag">
+    <button type="button" data-layer="gal" aria-pressed="true">Galakser</button>
+    <button type="button" data-layer="hop" aria-pressed="true">Hoper</button>
+    <button type="button" data-layer="qso" aria-pressed="true">Kvasarer</button>
+    <button type="button" data-layer="cmb" aria-pressed="true">Bakgrunnsstrålingen</button>
+  </div>
+  <div class="shown">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse">
+  <div class="a-head"><div class="kicker">Analyse · dra i en graf for å velge kvasarer</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box"><h3>Avstand og tid <span>milliarder lysår til venstre, milliarder år til høyre</span></h3><div id="c-cosmo" class="chart tall"></div>
+    <p class="note">Blått: hvor langt unna det vi ser, er nå. Oransje: hvor lenge lyset har vært på vei. Lyset fra en kvasar på z = 7 har reist i 13 milliarder år, men kvasaren er nå 29 milliarder lysår unna, fordi rommet har utvidet seg mens lyset var på vei.</p></div>
+  <div class="chart-box"><h3>Hva vi ser, og hvor langt ut <span>antall per halve milliard år lyset har reist, logaritmisk</span></h3><div id="c-seen" class="chart"></div>
+    <p class="note">Langt ute ser vi bare kvasarene. Galaksene og hopene finnes der også, men er for svake for disse kartleggingene.</p></div>
+  <div class="chart-box"><h3>Kvasarenes rødforskyvning <span>dra for å velge</span></h3><div id="c-qz" class="chart"></div>
+    <p class="note">Flest kvasarer rundt z = 2, for 10 milliarder år siden. Da vokste de svarte hullene raskest.</p></div>
+  <div class="chart-box"><h3>Kvasarene på himmelen <span>galaktisk lengde og bredde</span></h3><div id="c-qsky" class="chart tall"></div>
+    <p class="note">Kvasarene er fra Sloan Digital Sky Survey, som kartla den nordlige himmelen bort fra Melkeveien. Derfor er de samlet i noen felt.</p></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys · <kbd>M</kbd> lyd</span>
+  <span class="muted">Data fra VizieR (CDS) og NASA/WMAP · <button type="button" id="open-about" class="link">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk">
+    <input type="search" placeholder="Søk etter landemerke, hop eller superhop, for eksempel GN-z11 eller Coma" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk">×</button>
+    <div class="kicker">Om dataene</div>
+    <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
+    <p>Alt vi kan se, i riktig avstand: <b id="about-g"></b> galakser, <b id="about-h2"></b> galaksehoper og <b id="about-q"></b> kvasarer, og bakgrunnsstrålingen ytterst.</p>
+    <h3>Kilder</h3>
+    <ul>
+      <li><b>Kvasarene:</b> SDSS DR16Q (Lyke mfl. 2020), 750 000 kvasarer med rødforskyvning. Et tilfeldig utvalg på 150 000 er med, og alle over z = 5.</li>
+      <li><b>Bakgrunnsstrålingen:</b> kartet fra WMAP etter ni år (NASA/WMAP Science Team, offentlig eiendom). Fargene viser forskjeller i temperatur på noen hundretusendeler av en grad: blått er kaldere, rødt varmere.</li>
+      <li><b>Galaksene og hopene:</b> 2MASS Redshift Survey, MCXC, Planck PSZ2 og Abell-katalogen, som på nivå 4 og 5.</li>
+      <li><b>Landemerkene:</b> posisjon og rødforskyvning fra artiklene der de ble målt. Kilden står ved hvert av dem.</li>
+      <li>Katalogene er hentet fra VizieR (CDS, Strasbourg). Teksten hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
+    </ul>
+    <h3>Verdt å vite</h3>
+    <ul>
+      <li><b>Avstandene</b> er der tingene er nå, i et flatt univers med Planck-verdiene fra 2018 (Hubble-konstant 67,7, 31 % materie, resten mørk energi). Da er universet 13,8 milliarder år gammelt, og kanten av det vi kan se, er 46 milliarder lysår unna.</li>
+      <li><b>Kanten</b> er så langt lys kan ha kommet fra siden Big Bang. Universet fortsetter nok utenfor, men det lyset har ikke nådd oss.</li>
+      <li><b>Bakgrunnsstrålingen</b> ble sendt ut 372 000 år etter Big Bang, da universet ble gjennomsiktig. Det som er der nå, er 45 milliarder lysår unna. Lenger bak kan vi ikke se med lys. Skallet viser kartet slik vi ser himmelen herfra, og fra utsiden ser du innsiden av den bakre halvdelen.</li>
+      <li><b>Hullene</b> i kvasarene og galaksene er ikke tomt rom. Kartleggingene har bare sett deler av himmelen, og Melkeveien skjuler det som er bak den.</li>
+      <li><b>Lysets reise:</b> tidslinja viser hvor langt lyset har kommet på den tiden du velger. Det som er utenfor kula, er dempet: lyset vi ser fra det i dag, dro tidligere.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
