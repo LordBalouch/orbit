@@ -263,6 +263,26 @@ Svarte hull er tegnet med hendelseshorisonten regnet ut fra massen (4GM/c²). St
 kjempestjerner og galakser er usikre, og det står på siden. Tegningene er enkle former, ikke
 bilder. Alt ligger i `docs/js/storrelser.js`, uten data fra jobben.
 
+## Teorier
+
+`teorier.html`, fanen etter Størrelser. Resten av ORBIT er data; her er de store idéene, hver på
+et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
+uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
+**illustrasjon**:
+
+- **Hvordan ender universet?** Friedmann-likningene regnet ut i nettleseren (RK4): ΛCDM med
+  Planck 2018 gir alder 13,8 milliarder år og varmedøden, mørk energi med w = −1,5 gir Big Rip om
+  22 milliarder år, og et tenkt univers med Ωm = 3 faller sammen etter 41. Utregnet.
+- **Hubble-spenningen:** H0 fra Planck 2018, DESI 2024, CCHP 2024 (JWST) og SH0ES 2022 med
+  ett standardavvik. Målt.
+- **Mørk materie eller MOND:** rotasjonskurven til en galakse med 6 × 10¹⁰ solmasser, med bare
+  synlig masse, med en halo av mørk materie og med MOND (a0 = 1,2 × 10⁻¹⁰ m/s²). Utregnet.
+- **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
+- **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt.
+
+Fysikken ligger i `docs/js/teorier/fysikk.js` og testes i `tests/test_teorier.py`, tegningene i
+`docs/js/teorier/main.js`. Lenke til et kort: `teorier.html#multivers`.
+
 ## Turen
 
 ![Turen ved ISS](docs/img/turen.jpg)
@@ -556,6 +576,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Kvasarene (nivå 6) | [SDSS DR16Q](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/289), Lyke mfl. 2020, via VizieR | Kreditert her |
 | Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
 | Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |
+| Hubble-konstanten (Teorier) | Planck-samarbeidet 2020 (2018-dataene), DESI-samarbeidet 2024, Freedman mfl. 2024 (CCHP), Riess mfl. 2022 (SH0ES) | Kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
