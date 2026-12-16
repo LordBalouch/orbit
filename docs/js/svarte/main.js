@@ -11,15 +11,16 @@ import { HoleCharts, STAR_COLORS, TYPE_COLORS, TYPE_NAMES } from "./charts.js";
 import * as F from "./fysikk.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import { tr, EN, LOCALE } from "../sprak.js";
 import * as L from "../lyd.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const nf = new Intl.NumberFormat("nb-NO");
-const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nfs = new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 3 });
-const nf2s = new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 2 });
+const nf = new Intl.NumberFormat(LOCALE);
+const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nfs = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
+const nf2s = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const AU_M = 1.495978707e11, AU_KM = 1.495978707e8, LY_PC = 3.261563777, C_KMS = 299792.458;
@@ -29,33 +30,40 @@ const PLUTO_AU = 39.5;
 const RINGS_AU = [PLUTO_AU, 100, 1000, 10000];
 const MODE_VIEW = { sentrum: 4200 };
 const WARPS = {
-  sentrum: [[0, "❚❚", "Pause (mellomrom)"], [1, "1 år/s", "Ett år per sekund (2)"], [5, "5 år/s", "Fem år per sekund (3)"], [25, "25 år/s", "Tjuefem år per sekund (4)"]],
-  kollisjoner: [[0, "❚❚", "Pause (mellomrom)"], [1, "▶ Sakte film", "Spill av (2)"], [4, "▶▶", "Fire ganger raskere (3)"]],
+  sentrum: EN ? [[0, "❚❚", "Pause (space)"], [1, "1 yr/s", "One year per second (2)"], [5, "5 yr/s", "Five years per second (3)"], [25, "25 yr/s", "Twenty-five years per second (4)"]]
+    : [[0, "❚❚", "Pause (mellomrom)"], [1, "1 år/s", "Ett år per sekund (2)"], [5, "5 år/s", "Fem år per sekund (3)"], [25, "25 år/s", "Tjuefem år per sekund (4)"]],
+  kollisjoner: EN ? [[0, "❚❚", "Pause (space)"], [1, "▶ Slow motion", "Play (2)"], [4, "▶▶", "Four times faster (3)"]]
+    : [[0, "❚❚", "Pause (mellomrom)"], [1, "▶ Sakte film", "Spill av (2)"], [4, "▶▶", "Fire ganger raskere (3)"]],
 };
 // The view from the merger: the inspiral from twice the innermost stable orbit, in INSPIRAL
 // seconds of slow motion, then the merged hole for AFTER seconds.
 const INSPIRAL = 9, AFTER = 3.5, A0 = 12;
 // Well-known mergers: name, why.
-const FAMOUS = [["GW150914", "den første som ble målt, 14. september 2015"], ["GW170817", "to nøytronstjerner, også sett i lys"],
+const FAMOUS = EN ? [["GW150914", "the first ever measured, 14 September 2015"], ["GW170817", "two neutron stars, also seen in light"],
+  ["GW190521", "a hole of 150 solar masses was born"], ["GW231123_135430", "the heaviest so far"], ["GW250114_082203", "the clearest signal so far"],
+  ["GW230529_181500", "a light hole or a heavy neutron star"]] : [["GW150914", "den første som ble målt, 14. september 2015"], ["GW170817", "to nøytronstjerner, også sett i lys"],
   ["GW190521", "et hull på 150 solmasser ble til"], ["GW231123_135430", "den tyngste hittil"], ["GW250114_082203", "det klareste signalet hittil"],
   ["GW230529_181500", "et lett hull eller en tung nøytronstjerne"]];
 const WIKI_EVENT = { GW150914: "First observation of gravitational waves", GW170817: "GW170817", GW190521: "GW190521", GW231123_135430: "GW231123", GW250114_082203: "GW250114" };
 // What was happening on Earth when the waves set out (million years ago).
-const EVENTS = [[0.3, "de første moderne menneskene levde"], [2.5, "slekten Homo oppsto"], [66, "dinosaurene døde ut"], [233, "de første dinosaurene levde"],
+const EVENTS = EN ? [[0.3, "the first modern humans lived"], [2.5, "the genus Homo appeared"], [66, "the dinosaurs died out"], [233, "the first dinosaurs lived"],
+  [470, "the first plants grew on land"], [539, "animal life took off in the Cambrian explosion"], [1000, "life on Earth was mostly single-celled"],
+  [2400, "oxygen began to fill the air"], [4570, "the Sun and Earth formed"]] : [[0.3, "de første moderne menneskene levde"], [2.5, "slekten Homo oppsto"], [66, "dinosaurene døde ut"], [233, "de første dinosaurene levde"],
   [470, "de første plantene vokste på land"], [539, "dyrelivet tok fart i den kambriske eksplosjonen"], [1000, "livet på jorda stort sett var encellet"],
   [2400, "oksygenet begynte å fylle lufta"], [4570, "sola og jorda ble dannet"]];
 
-const myrText = (myr) => (myr < 1000 ? `${nf.format(Math.round(myr))} millioner år` : `${nf1.format(myr / 1000)} milliarder år`);
+const myrText = (myr) => (myr < 1000 ? `${nf.format(Math.round(myr))} ${tr("millioner år", "million years")}` : `${nf1.format(myr / 1000)} ${tr("milliarder år", "billion years")}`);
 const eventAt = (myr) => {
   const [t, what] = EVENTS.reduce((a, b) => (Math.abs(Math.log(b[0] / myr)) < Math.abs(Math.log(a[0] / myr)) ? b : a));
-  if (Math.abs(myr - t) <= 0.15 * Math.max(myr, t)) return `omtrent da ${what}`;
-  return myr > t ? `${myrText(myr - t)} før ${what}` : `${myrText(t - myr)} etter at ${what}`;
+  if (Math.abs(myr - t) <= 0.15 * Math.max(myr, t)) return `${tr("omtrent da", "about when")} ${what}`;
+  return myr > t ? `${myrText(myr - t)} ${tr("før", "before")} ${what}` : `${myrText(t - myr)} ${tr("etter at", "after")} ${what}`;
 };
-const lyFromMpc = (mpc) => (mpc * LY_PC < 1000 ? `${nf.format(Math.round(mpc * LY_PC))} millioner lysår` : `${nf1.format((mpc * LY_PC) / 1000)} milliarder lysår`);
-const dateText = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" });
+const lyFromMpc = (mpc) => (mpc * LY_PC < 1000 ? `${nf.format(Math.round(mpc * LY_PC))} ${tr("millioner lysår", "million light years")}` : `${nf1.format((mpc * LY_PC) / 1000)} ${tr("milliarder lysår", "billion light years")}`);
+const SOLM = tr("solmasser", "solar masses"), YRS = tr("år", "years");
+const dateText = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" });
 const yearDate = (y) => {
   const yr = Math.floor(y), m = Math.floor((y - yr) * 12);
-  return `${["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"][m]} ${yr}`;
+  return `${(EN ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] : ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"])[m]} ${yr}`;
 };
 
 async function main() {
@@ -114,7 +122,7 @@ async function main() {
   }
   function warpButtons() {
     $("#warp").innerHTML = WARPS[state.mode].map(([w, label, title]) => `<button type="button" data-w="${w}" title="${title}">${label}</button>`).join("") +
-      (state.mode === "sentrum" ? `<button type="button" data-now title="Tilbake til i dag (N)">I DAG</button>` : `<button type="button" data-now title="Start på nytt (N)">START</button>`);
+      (state.mode === "sentrum" ? `<button type="button" data-now title="${tr("Tilbake til i dag (N)", "Back to today (N)")}">${tr("I DAG", "TODAY")}</button>` : `<button type="button" data-now title="${tr("Start på nytt (N)", "Start again (N)")}">START</button>`);
     const c = clk(), year = $("#year");
     year.min = c.min;
     year.max = c.max;
@@ -189,10 +197,10 @@ async function main() {
     scene.setPivot({ minDistance: s ? RS * 4 : 1 });
     warpButtons();
     if (s) {
-      $("#shown").innerHTML = `<b>${NS}</b> stjerner rundt Sagittarius A*`;
+      $("#shown").innerHTML = `<b>${NS}</b> ${tr("stjerner rundt", "stars round")} Sagittarius A*`;
       if (fly && !state.sel) scene.flyTo([0, 0, 0], MODE_VIEW.sentrum);
     } else {
-      $("#shown").innerHTML = `<b>${nf.format(NE)}</b> kollisjoner målt med gravitasjonsbølger`;
+      $("#shown").innerHTML = `<b>${nf.format(NE)}</b> ${tr("kollisjoner målt med gravitasjonsbølger", "mergers measured with gravitational waves")}`;
       if (state.sel) select(null);
       if (fly) scene.flyTo([0, 0, 0], M.a0 * 3.2);
     }
@@ -210,7 +218,7 @@ async function main() {
     if (state.mode === "sentrum") {
       const per = { tidlig: 0, sen: 0, "": 0 };
       for (const s of stars) per[s.type]++;
-      box.innerHTML = [["tidlig", "Unge, varme stjerner"], ["sen", "Eldre, kalde stjerner"], ["", "Ukjent type"]].filter(([t]) => per[t])
+      box.innerHTML = [["tidlig", tr("Unge, varme stjerner", "Young, hot stars")], ["sen", tr("Eldre, kalde stjerner", "Older, cool stars")], ["", tr("Ukjent type", "Unknown type")]].filter(([t]) => per[t])
         .map(([t, name]) => `<span class="lg"><i style="background:${STAR_COLORS[t]}"></i>${name}<span>${per[t]}</span></span>`).join("");
     } else {
       box.innerHTML = Object.keys(TYPE_NAMES).map((t) => `<span class="lg"><i style="background:${TYPE_COLORS[t]}"></i>${TYPE_NAMES[t]}<span>${meta.per_type[t]}</span></span>`).join("");
@@ -236,8 +244,8 @@ async function main() {
   };
   const holeLabel = { el: mkLabel("Sagittarius A*", "bh") };
   const starLabels = stars.map((s, k) => ({ k, el: mkLabel(s.navn, "planet") }));
-  const ringLabels = RINGS_AU.map((r) => ({ p: [0, -r, 0], el: mkLabel(r === PLUTO_AU ? "39,5 AU: Plutos avstand fra sola" : `${nf.format(r)} AU`, "dwarf") }));
-  const sunLabel = { el: mkLabel("→ mot sola og jorda, 27 000 lysår", "dwarf") };
+  const ringLabels = RINGS_AU.map((r) => ({ p: [0, -r, 0], el: mkLabel(r === PLUTO_AU ? tr("39,5 AU: Plutos avstand fra sola", "39.5 AU: Pluto's distance from the Sun") : `${nf.format(r)} AU`, "dwarf") }));
+  const sunLabel = { el: mkLabel(tr("→ mot sola og jorda, 27 000 lysår", "→ towards the Sun and Earth, 27,000 light years"), "dwarf") };
   const mLabels = [{ el: mkLabel("", "bh") }, { el: mkLabel("", "bh") }];
   const allLabels = [holeLabel, ...starLabels, ...ringLabels, sunLabel, ...mLabels];
   const sp = [0, 0, 0];
@@ -273,12 +281,12 @@ async function main() {
       put(sunLabel, [-Math.min(viewD * 0.7, 40000), 0, 0]);
     } else if (mm) {
       if (!mm.merged) {
-        mLabels[0].el.textContent = `${nfs.format(M.m1)} solmasser${M.m1 < 3 ? ", nøytronstjerne" : ""}`;
-        mLabels[1].el.textContent = `${nfs.format(M.m2)} solmasser${M.m2 < 3 ? ", nøytronstjerne" : ""}`;
+        mLabels[0].el.textContent = `${nfs.format(M.m1)} ${SOLM}${M.m1 < 3 ? tr(", nøytronstjerne", ", neutron star") : ""}`;
+        mLabels[1].el.textContent = `${nfs.format(M.m2)} ${SOLM}${M.m2 < 3 ? tr(", nøytronstjerne", ", neutron star") : ""}`;
         put(mLabels[0], P1, true);
         put(mLabels[1], P2, true);
       } else {
-        mLabels[0].el.textContent = E.type[M.k] === "BNS" ? "rester, usikkert hva" : `${nfs.format(M.mf)} solmasser`;
+        mLabels[0].el.textContent = E.type[M.k] === "BNS" ? tr("rester, usikkert hva", "remnant, uncertain what") : `${nfs.format(M.mf)} ${SOLM}`;
         put(mLabels[0], [0, 0, 0], true);
       }
     }
@@ -312,7 +320,7 @@ async function main() {
     state.following = on && !!state.sel;
     $$('[data-act="follow"]').forEach((b) => {
       b.setAttribute("aria-pressed", String(state.following));
-      b.textContent = state.following ? "Kamera låst" : "Lås kamera";
+      b.textContent = state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera");
     });
     scene.setPivot(state.following ? { minDistance: state.sel?.kind === "hole" ? RS * 4 : 0.5, follow: true } : { minDistance: RS * 4 });
   }
@@ -329,42 +337,43 @@ async function main() {
   const ABOUT = /svart hull|black hole|gravitasjonsbølge|gravitational|nøytronstjerne|neutron star|star|stjerne|Sagittarius/i;
   async function story(token, tries, none) {
     const box = $("#wiki");
+    if (EN) tries = tries.filter((t) => t[0] === "en").map(([l, t]) => [l, t]);
     for (const [lang, title, note] of tries) {
       if (!title) continue;
       const s = await wiki(lang, title);
       if (story.token !== token) return;
       if (s && s.extract && s.type !== "disambiguation" && ABOUT.test(`${s.description || ""} ${s.extract}`)) {
         const img = s.thumbnail?.source;
-        box.innerHTML = `<div class="kicker">Historien${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
+        box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
           ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
           <p>${esc(s.extract.length > 700 ? s.extract.slice(0, 700).replace(/\s+\S*$/, "") + " …" : s.extract)}</p>
-          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">Les hele artikkelen ↗</a>
-          <div class="note">Tekst fra Wikipedia, CC BY-SA 4.0.</div>`;
+          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">${tr("Les hele artikkelen ↗", "Read the full article ↗")}</a>
+          <div class="note">${tr("Tekst fra Wikipedia, CC BY-SA 4.0.", "Text from Wikipedia, CC BY-SA 4.0.")}</div>`;
         return;
       }
     }
-    box.innerHTML = `<div class="kicker">Historien</div><p class="muted">${esc(none)}</p>`;
+    box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}</div><p class="muted">${esc(none)}</p>`;
   }
   const tell = (tries, none) => story((story.token = {}), tries, none);
 
   const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
-  const buttons = (extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="Kameraet følger målet (F)">${state.following ? "Kamera låst" : "Lås kamera"}</button>${extra}<button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
+  const buttons = (extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="${tr("Kameraet følger målet (F)", "The camera follows the target (F)")}">${state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera")}</button>${extra}<button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Release")} <kbd>Esc</kbd></button></div>`;
   const liveBox = (cells) => `<div class="live" id="live">${cells.map((c) => `<div><span>${c}</span><b>–</b></div>`).join("")}</div>`;
-  const auText = (au) => (au < 1 ? `${nf.format(Math.round(au * AU_KM / 1e5) / 10)} millioner km` : `${nf.format(Math.round(au))} AU`);
+  const auText = (au) => (au < 1 ? `${nf.format(Math.round(au * AU_KM / 1e5) / 10)} ${tr("millioner km", "million km")}` : `${nf.format(Math.round(au))} AU`);
   const lightTime = (au) => {
     const min = au * LIGHT_MIN_PER_AU;
-    return min < 120 ? `${nf.format(Math.round(min))} lysminutter` : min < 2880 ? `${nf1.format(min / 60)} lystimer` : `${nf1.format(min / 1440)} lysdøgn`;
+    return min < 120 ? `${nf.format(Math.round(min))} ${tr("lysminutter", "light minutes")}` : min < 2880 ? `${nf1.format(min / 60)} ${tr("lystimer", "light hours")}` : `${nf1.format(min / 1440)} ${tr("lysdøgn", "light days")}`;
   };
   const rsKm = RS * AU_KM;
 
   function holeFacts() {
     return facts([
-      ["Masse", `${nf1.format(sgr.masse / 1e6)} millioner solmasser`],
-      ["Avstand", `${nf.format(Math.round((sgr.R0 * LY_PC) / 100) * 100)} lysår, i stjernebildet Skytten`],
-      ["Schwarzschild-radius", `${nf1.format(rsKm / 1e6)} millioner km <span class="muted">(${nf.format(Math.round(rsKm / 696000))} ganger solas radius)</span>`, true],
-      ["Skyggen", `${nf1.format((F.SHADOW * rsKm) / 1e6)} millioner km i radius, ${nf2s.format(F.SHADOW * RS)} AU`],
-      ["Avbildet", "Event Horizon Telescope, 2022"],
-      ["Kilde", "Gillessen mfl. 2017 (masse og avstand fra banene)"],
+      [tr("Masse", "Mass"), `${nf1.format(sgr.masse / 1e6)} ${tr("millioner", "million")} ${SOLM}`],
+      [tr("Avstand", "Distance"), `${nf.format(Math.round((sgr.R0 * LY_PC) / 100) * 100)} ${tr("lysår, i stjernebildet Skytten", "light years, in the constellation Sagittarius")}`],
+      ["Schwarzschild-radius", `${nf1.format(rsKm / 1e6)} ${tr("millioner km", "million km")} <span class="muted">(${nf.format(Math.round(rsKm / 696000))} ${tr("ganger solas radius", "times the Sun&#39;s radius")})</span>`, true],
+      [tr("Skyggen", "The shadow"), `${nf1.format((F.SHADOW * rsKm) / 1e6)} ${tr("millioner km i radius", "million km in radius")}, ${nf2s.format(F.SHADOW * RS)} AU`],
+      [tr("Avbildet", "Imaged"), tr("Event Horizon Telescope, 2022", "Event Horizon Telescope, 2022")],
+      [tr("Kilde", "Source"), tr("Gillessen mfl. 2017 (masse og avstand fra banene)", "Gillessen et al. 2017 (mass and distance from the orbits)")],
     ]);
   }
 
@@ -372,30 +381,30 @@ async function main() {
     panel.hidden = false;
     const year = valueOf(clocks.sentrum);
     if (sel.kind === "hole") {
-      panel.innerHTML = `<div class="kicker">Mål låst · Supermassivt svart hull</div><h2>Sagittarius A*</h2>
+      panel.innerHTML = `<div class="kicker">${tr("Mål låst · Supermassivt svart hull", "Target locked · Supermassive black hole")}</div><h2>Sagittarius A*</h2>
         ${buttons()}${holeFacts()}
-        <p class="muted">Ingen stjerne i banene kommer nær nok til å bli revet i stykker. Lys som passerer nærmere enn skyggen, kommer aldri ut igjen.</p>
+        <p class="muted">${tr("Ingen stjerne i banene kommer nær nok til å bli revet i stykker. Lys som passerer nærmere enn skyggen, kommer aldri ut igjen.", "No star in these orbits comes close enough to be torn apart. Light that passes closer than the shadow never comes out again.")}</p>
         <div id="wiki" class="wiki"></div>`;
-      tell([["no", "Sagittarius A*"], ["en", "Sagittarius A*", "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+      tell([["no", "Sagittarius A*"], ["en", "Sagittarius A*", "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
       return;
     }
     const s = stars[sel.k], next = F.nextPericentre(s, year);
-    panel.innerHTML = `<div class="kicker">Mål låst · Stjerne rundt Sagittarius A*</div><h2>${esc(s.navn)}</h2>
-      ${liveBox(["Fra hullet", "Fart", "Lyset til hullet"])}${buttons(`<button type="button" class="btn" data-act="hole">Hullet <kbd>H</kbd></button>`)}
+    panel.innerHTML = `<div class="kicker">${tr("Mål låst · Stjerne rundt", "Target locked · Star round")} Sagittarius A*</div><h2>${esc(s.navn)}</h2>
+      ${liveBox([tr("Fra hullet", "From the hole"), tr("Fart", "Speed"), tr("Lyset til hullet", "Light to the hole")])}${buttons(`<button type="button" class="btn" data-act="hole">${tr("Hullet", "The hole")} <kbd>H</kbd></button>`)}
       ${facts([
-        ["Rundt hullet på", `${nfs.format(s.P)} år`],
-        ["Nærmest", `${auText(s.rp)} <span class="muted">(${nf1.format(s.rp / PLUTO_AU)} ganger Plutos avstand fra sola)</span>`, true],
-        ["Lengst unna", auText(s.a * (1 + s.e))],
-        ["Toppfart", `${nf.format(Math.round(s.vmax))} km/s, ${nf1.format((s.vmax / C_KMS) * 100)} % av lysfarten`],
-        ["Nærmest neste gang", yearDate(next)],
-        ["Banen", `eksentrisitet ${nf.format(s.e)}, helning ${nf.format(Math.round(s.i))}°`],
-        s.type ? ["Type", s.type === "tidlig" ? "Ung, varm stjerne (B-type)" : "Eldre, kald stjerne"] : null,
-        s.K != null ? ["Lysstyrke", `${nf1.format(s.K)} i infrarødt (K)`] : null,
-        ["Kilde", "Gillessen mfl. 2017"],
+        [tr("Rundt hullet på", "Round the hole in"), `${nfs.format(s.P)} ${YRS}`],
+        [tr("Nærmest", "Closest"), `${auText(s.rp)} <span class="muted">(${nf1.format(s.rp / PLUTO_AU)} ${tr("ganger Plutos avstand fra sola", "times Pluto&#39;s distance from the Sun")})</span>`, true],
+        [tr("Lengst unna", "Furthest"), auText(s.a * (1 + s.e))],
+        [tr("Toppfart", "Top speed"), `${nf.format(Math.round(s.vmax))} km/s, ${nf1.format((s.vmax / C_KMS) * 100)} % ${tr("av lysfarten", "of the speed of light")}`],
+        [tr("Nærmest neste gang", "Closest next time"), yearDate(next)],
+        [tr("Banen", "The orbit"), `${tr("eksentrisitet", "eccentricity")} ${nf.format(s.e)}, ${tr("helning", "inclination")} ${nf.format(Math.round(s.i))}°`],
+        s.type ? ["Type", s.type === "tidlig" ? tr("Ung, varm stjerne (B-type)", "Young, hot star (B type)") : tr("Eldre, kald stjerne", "Older, cool star")] : null,
+        s.K != null ? [tr("Lysstyrke", "Brightness"), `${nf1.format(s.K)} ${tr("i infrarødt (K)", "in the infrared (K)")}`] : null,
+        [tr("Kilde", "Source"), tr("Gillessen mfl. 2017", "Gillessen et al. 2017")],
       ])}
       <div id="wiki" class="wiki"></div>`;
     tell(s.navn === "S2" ? [["en", "S2 (star)", "fra engelsk Wikipedia"]] : s.navn === "S4716" ? [["en", "S4716", "fra engelsk Wikipedia"]] : [],
-      s.navn === "S2" ? "Fant ingen artikkel." : "Ingen egen artikkel om denne stjernen. Den er en av stjernene som viser at det er et svart hull i sentrum.");
+      s.navn === "S2" ? tr("Fant ingen artikkel.", "No article found.") : tr("Ingen egen artikkel om denne stjernen. Den er en av stjernene som viser at det er et svart hull i sentrum.", "No article of its own about this star. It is one of the stars that show there is a black hole at the centre."));
   }
 
   // The merger panel: always shown in the collisions view.
@@ -403,29 +412,29 @@ async function main() {
     const k = state.ev, z = E.z[k], t = z != null ? F.lookbackMyr(z) : null;
     const rad = E.type[k] === "BBH" ? F.radiated(E.m1[k], E.m2[k], E.mf[k]) : null;
     panel.hidden = false;
-    panel.innerHTML = `<div class="kicker">Kollisjon · ${esc(TYPE_NAMES[E.type[k]])}</div><h2>${esc(E.navn[k])}</h2>
+    panel.innerHTML = `<div class="kicker">${tr("Kollisjon", "Merger")} · ${esc(TYPE_NAMES[E.type[k]])}</div><h2>${esc(E.navn[k])}</h2>
       <div class="sub mono">${dateText(E.dato[k])} · ${esc(E.katalog[k])}</div>
-      ${liveBox(["Avstand mellom", "Bølgene", "Fart rundt"])}
-      <div class="sound"><div class="kicker">Hør signalet</div>
-        <div class="row"><button type="button" class="btn primary" data-act="play" data-shift="1">▶ Ekte tone</button><button type="button" class="btn" data-act="play" data-shift="4">▶ To oktaver opp</button></div>
-        <canvas id="wave" aria-label="Bølgeformen"></canvas><div class="note" id="wave-note"></div></div>
+      ${liveBox([tr("Avstand mellom", "Separation"), tr("Bølgene", "The waves"), tr("Fart rundt", "Orbital speed")])}
+      <div class="sound"><div class="kicker">${tr("Hør signalet", "Hear the signal")}</div>
+        <div class="row"><button type="button" class="btn primary" data-act="play" data-shift="1">${tr("▶ Ekte tone", "▶ Real pitch")}</button><button type="button" class="btn" data-act="play" data-shift="4">${tr("▶ To oktaver opp", "▶ Two octaves up")}</button></div>
+        <canvas id="wave" aria-label="${tr("Bølgeformen", "The waveform")}"></canvas><div class="note" id="wave-note"></div></div>
       ${facts([
-        ["Massene", `${nfs.format(E.m1[k])} og ${nfs.format(E.m2[k])} solmasser`],
-        E.mf[k] && E.type[k] !== "BNS" ? ["Ble til", `${nfs.format(E.mf[k])} solmasser`] : null,
-        rad && rad.dm > 0 ? ["Ble til bølger", `${nf1.format(rad.dm)} solmasser, like mye energi som sola stråler ut på ${nf2s.format(rad.sunYears / 1e12)} billioner år`] : null,
-        E.type[k] !== "BBH" ? ["Nøytronstjerner", E.type[k] === "BNS" ? "Begge er nøytronstjerner. Hva som ble igjen, en tung nøytronstjerne eller et lite svart hull, er usikkert." : "Den letteste er en nøytronstjerne."] : null,
-        ["Avstand", lyFromMpc(E.d[k])],
-        t ? ["Bølgene reiste", `${myrText(t)}, ${eventAt(t)}`] : null,
-        ["Styrke", `signal/støy ${nf1.format(E.snr[k])}`],
-        ["Kilde", "LIGO, Virgo og KAGRA (GWOSC)"],
+        [tr("Massene", "The masses"), `${nfs.format(E.m1[k])} ${tr("og", "and")} ${nfs.format(E.m2[k])} ${SOLM}`],
+        E.mf[k] && E.type[k] !== "BNS" ? [tr("Ble til", "Became"), `${nfs.format(E.mf[k])} ${SOLM}`] : null,
+        rad && rad.dm > 0 ? [tr("Ble til bølger", "Became waves"), tr(`${nf1.format(rad.dm)} solmasser, like mye energi som sola stråler ut på ${nf2s.format(rad.sunYears / 1e12)} billioner år`, `${nf1.format(rad.dm)} solar masses, as much energy as the Sun gives off in ${nf2s.format(rad.sunYears / 1e12)} trillion years`)] : null,
+        E.type[k] !== "BBH" ? [tr("Nøytronstjerner", "Neutron stars"), E.type[k] === "BNS" ? tr("Begge er nøytronstjerner. Hva som ble igjen, en tung nøytronstjerne eller et lite svart hull, er usikkert.", "Both are neutron stars. What was left, a heavy neutron star or a small black hole, is uncertain.") : tr("Den letteste er en nøytronstjerne.", "The lighter one is a neutron star.")] : null,
+        [tr("Avstand", "Distance"), lyFromMpc(E.d[k])],
+        t ? [tr("Bølgene reiste", "The waves travelled"), `${myrText(t)}, ${eventAt(t)}`] : null,
+        [tr("Styrke", "Strength"), `${tr("signal/støy", "signal-to-noise")} ${nf1.format(E.snr[k])}`],
+        [tr("Kilde", "Source"), tr("LIGO, Virgo og KAGRA (GWOSC)", "LIGO, Virgo and KAGRA (GWOSC)")],
       ])}
-      <p class="note">Avstanden er fra hvor sterkt signalet var. Retningen er bare et stort område på himmelen, så kollisjonen står ikke på kartet.</p>
-      <div class="kicker" style="margin-top:12px">Kjente kollisjoner</div>
+      <p class="note">${tr("Avstanden er fra hvor sterkt signalet var. Retningen er bare et stort område på himmelen, så kollisjonen står ikke på kartet.", "The distance comes from how strong the signal was. The direction is only a large patch of sky, so the merger is not on the map.")}</p>
+      <div class="kicker" style="margin-top:12px">${tr("Kjente kollisjoner", "Famous mergers")}</div>
       <ul class="list">${FAMOUS.filter(([n]) => evIndex(n) >= 0).map(([n, why]) => `<li><button type="button" data-ev="${evIndex(n)}" aria-current="${evIndex(n) === k}"><span>${esc(n)}</span><small>${esc(why)}</small></button></li>`).join("")}</ul>
       <div id="wiki" class="wiki"></div>`;
     drawWave(k);
     const title = WIKI_EVENT[E.navn[k]];
-    tell(title ? [["en", title, "fra engelsk Wikipedia"]] : [], "Ingen egen artikkel om denne kollisjonen. Den er en av hundrevis som er målt siden 2015.");
+    tell(title ? [["en", title, "fra engelsk Wikipedia"]] : [], tr("Ingen egen artikkel om denne kollisjonen. Den er en av hundrevis som er målt siden 2015.", "No article of its own about this merger. It is one of hundreds measured since 2015."));
   }
 
   function side() {
@@ -433,12 +442,12 @@ async function main() {
     if (state.sel) return dossier(state.sel);
     panel.hidden = false;
     const order = stars.map((s, k) => k).sort((a, b) => stars[a].rp - stars[b].rp).slice(0, 10);
-    panel.innerHTML = `<div class="kicker">Sentrum av Melkeveien</div><h2>Sagittarius A*</h2>
-      <p class="muted">Et svart hull på fire millioner solmasser. Vi ser det ikke, men stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde. Det ga Nobelprisen i fysikk i 2020.</p>
-      <div class="row"><button type="button" class="btn primary" data-act="hole">Fly inn til hullet <kbd>H</kbd></button></div>
+    panel.innerHTML = `<div class="kicker">${tr("Sentrum av Melkeveien", "The centre of the Milky Way")}</div><h2>Sagittarius A*</h2>
+      <p class="muted">${tr("Et svart hull på fire millioner solmasser. Vi ser det ikke, men stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde. Det ga Nobelprisen i fysikk i 2020.", "A black hole of four million solar masses. We cannot see it, but the stars round it move in orbits that only such a heavy, small object can hold. It earned the Nobel Prize in Physics in 2020.")}</p>
+      <div class="row"><button type="button" class="btn primary" data-act="hole">${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button></div>
       ${holeFacts()}
-      <div class="kicker" style="margin-top:12px">Kommer nærmest</div>
-      <ul class="list">${order.map((k) => `<li><button type="button" data-pick="${k}"><span>${esc(stars[k].navn)}</span><small>${auText(stars[k].rp)} · ${nfs.format(stars[k].P)} år</small></button></li>`).join("")}</ul>`;
+      <div class="kicker" style="margin-top:12px">${tr("Kommer nærmest", "Come closest")}</div>
+      <ul class="list">${order.map((k) => `<li><button type="button" data-pick="${k}"><span>${esc(stars[k].navn)}</span><small>${auText(stars[k].rp)} · ${nfs.format(stars[k].P)} ${YRS}</small></button></li>`).join("")}</ul>`;
   }
   panel.addEventListener("click", (e) => {
     const pick = e.target.closest("[data-pick]");
@@ -461,12 +470,12 @@ async function main() {
     let cells = null;
     if (state.mode === "sentrum" && state.sel?.kind === "star") {
       const s = stars[state.sel.k], r = Math.hypot(...F.sStar(s, year, sp)), v = F.orbitSpeed(sgr.masse, s.a, r);
-      cells = [["Fra hullet", auText(r)], ["Fart", `${nf.format(Math.round(v))} km/s`], ["Lyset til hullet", lightTime(r)]];
+      cells = [[tr("Fra hullet", "From the hole"), auText(r)], [tr("Fart", "Speed"), `${nf.format(Math.round(v))} km/s`], [tr("Lyset til hullet", "Light to the hole"), lightTime(r)]];
     } else if (state.mode === "kollisjoner" && mm) {
-      if (mm.merged) cells = [["Avstand mellom", "smeltet sammen"], ["Bølgene", `${nf.format(Math.round(M.rd.f))} Hz, dør ut`], ["Fart rundt", "–"]];
+      if (mm.merged) cells = [[tr("Avstand mellom", "Separation"), tr("smeltet sammen", "merged")], [tr("Bølgene", "The waves"), `${nf.format(Math.round(M.rd.f))} Hz, ${tr("dør ut", "fading")}`], [tr("Fart rundt", "Orbital speed"), "–"]];
       else {
         const v = Math.PI * mm.f * mm.a;
-        cells = [["Avstand mellom", `${nf.format(Math.round(mm.a))} km`], ["Bølgene", `${nf.format(Math.round(mm.f))} Hz`], ["Fart rundt", `${nf.format(Math.round((v / C_KMS) * 100))} % av lysfarten`]];
+        cells = [[tr("Avstand mellom", "Separation"), `${nf.format(Math.round(mm.a))} km`], [tr("Bølgene", "The waves"), `${nf.format(Math.round(mm.f))} Hz`], [tr("Fart rundt", "Orbital speed"), `${nf.format(Math.round((v / C_KMS) * 100))} % ${tr("av lysfarten", "of the speed of light")}`]];
       }
     }
     if (cells) live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
@@ -498,7 +507,9 @@ async function main() {
       g.lineTo(x + 0.5, h / 2 - lo * h * 0.45);
     }
     g.stroke();
-    $("#wave-note").textContent = `${s.capped ? "De siste " : ""}${nf1.format(s.seconds)} sekunder, fra ${nf.format(Math.round(s.fStart))} til ${nf.format(Math.round(s.fEnd))} Hz, ` +
+    $("#wave-note").textContent = EN ? `${s.capped ? "The last " : ""}${nf1.format(s.seconds)} seconds, from ${nf.format(Math.round(s.fStart))} to ${nf.format(Math.round(s.fEnd))} Hz, ` +
+      (s.fRing ? `then the new hole rings at ${nf.format(Math.round(s.fRing))} Hz.` : "then it stops: neutron stars are torn apart, and the end is simplified here.")
+      : `${s.capped ? "De siste " : ""}${nf1.format(s.seconds)} sekunder, fra ${nf.format(Math.round(s.fStart))} til ${nf.format(Math.round(s.fEnd))} Hz, ` +
       (s.fRing ? `så ringer det nye hullet på ${nf.format(Math.round(s.fRing))} Hz.` : "så slutter det: nøytronstjerner blir revet i stykker, og slutten er forenklet her.");
   }
   function play(shift) {
@@ -551,15 +562,15 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    tip.innerHTML = sel.kind === "hole" ? `<b>Sagittarius A*</b><span>Svart hull, 4,3 millioner solmasser</span>`
-      : `<b>${esc(stars[sel.k].navn)}</b><span>Rundt på ${nfs.format(stars[sel.k].P)} år · nærmest ${auText(stars[sel.k].rp)}</span>`;
+    tip.innerHTML = sel.kind === "hole" ? `<b>Sagittarius A*</b><span>${tr("Svart hull, 4,3 millioner solmasser", "Black hole, 4.3 million solar masses")}</span>`
+      : `<b>${esc(stars[sel.k].navn)}</b><span>${tr("Rundt på", "Round in")} ${nfs.format(stars[sel.k].P)} ${YRS} · ${tr("nærmest", "closest")} ${auText(stars[sel.k].rp)}</span>`;
   }
 
   // ---------- search ----------
   const search = $("#search"), input = $("#search input"), results = $("#search ul");
-  const entries = [{ go: () => goHole(), text: "sagittarius a* sgr a* svart hull sentrum", label: "Sagittarius A*", sub: "Det svarte hullet i sentrum av Melkeveien" },
-    ...stars.map((s, k) => ({ go: () => goStar(k), text: s.navn.toLowerCase(), label: s.navn, sub: `Stjerne · rundt på ${nfs.format(s.P)} år` })),
-    ...E.navn.map((n, k) => ({ go: () => goEvent(k), text: `${n} ${E.dato[k]}`.toLowerCase(), label: n, sub: `${TYPE_NAMES[E.type[k]]} · ${nfs.format(E.m1[k])} + ${nfs.format(E.m2[k])} solmasser` }))];
+  const entries = [{ go: () => goHole(), text: "sagittarius a* sgr a* svart hull sentrum", label: "Sagittarius A*", sub: tr("Det svarte hullet i sentrum av Melkeveien", "The black hole at the centre of the Milky Way") },
+    ...stars.map((s, k) => ({ go: () => goStar(k), text: s.navn.toLowerCase(), label: s.navn, sub: `${tr("Stjerne · rundt på", "Star · round in")} ${nfs.format(s.P)} ${YRS}` })),
+    ...E.navn.map((n, k) => ({ go: () => goEvent(k), text: `${n} ${E.dato[k]}`.toLowerCase(), label: n, sub: `${TYPE_NAMES[E.type[k]]} · ${nfs.format(E.m1[k])} + ${nfs.format(E.m2[k])} ${SOLM}` }))];
   let hits = [], cursor = 0;
   function openSearch() {
     search.hidden = false;
@@ -575,7 +586,7 @@ async function main() {
     cursor = 0;
     results.innerHTML = hits.length
       ? hits.map((e, k) => `<li><button type="button" data-k="${k}" aria-selected="${k === cursor}"><span>${esc(e.label)}</span><small>${esc(e.sub)}</small></button></li>`).join("")
-      : `<li class="muted empty">Ingen treff blant de ${NS} stjernene og ${NE} kollisjonene.</li>`;
+      : tr(`<li class="muted empty">Ingen treff blant de ${NS} stjernene og ${NE} kollisjonene.</li>`, `<li class="muted empty">No match among the ${NS} stars and ${NE} mergers.</li>`);
   }
   input.addEventListener("input", () => find(input.value));
   input.addEventListener("keydown", (e) => {
@@ -753,14 +764,14 @@ async function main() {
     if (tick % 6 === 0) {
       if (state.mode === "sentrum") {
         clockEl.textContent = yearDate(v);
-        yearLabel.textContent = Math.abs(v - NOW) < 0.1 ? "i dag" : String(Math.floor(v));
-        statusEl.textContent = c.warp === 0 ? (Math.abs(v - NOW) < 0.1 ? "I DAG" : "PAUSE") : "SIMULERT";
+        yearLabel.textContent = Math.abs(v - NOW) < 0.1 ? tr("i dag", "today") : String(Math.floor(v));
+        statusEl.textContent = c.warp === 0 ? (Math.abs(v - NOW) < 0.1 ? tr("I DAG", "TODAY") : "PAUSE") : tr("SIMULERT", "SIMULATED");
         statusEl.dataset.state = c.warp === 0 ? (Math.abs(v - NOW) < 0.1 ? "live" : "pause") : "sim";
       } else {
         const ms = mm.tau * 1000;
-        clockEl.textContent = mm.merged ? (ms > -50 ? "SAMMENSMELTING" : `${nf1.format(-ms)} ms etter`) : `${nf.format(Math.round(ms))} ms før sammensmeltingen`;
-        yearLabel.textContent = `sakte film, ${nf.format(Math.round(M.slow * c.warp || M.slow))} ganger langsommere`;
-        statusEl.textContent = c.warp === 0 ? "PAUSE" : "SAKTE FILM";
+        clockEl.textContent = mm.merged ? (ms > -50 ? tr("SAMMENSMELTING", "MERGER") : `${nf1.format(-ms)} ms ${tr("etter", "after")}`) : `${nf.format(Math.round(ms))} ms ${tr("før sammensmeltingen", "before the merger")}`;
+        yearLabel.textContent = tr(`sakte film, ${nf.format(Math.round(M.slow * c.warp || M.slow))} ganger langsommere`, `slow motion, ${nf.format(Math.round(M.slow * c.warp || M.slow))} times slower`);
+        statusEl.textContent = c.warp === 0 ? "PAUSE" : tr("SAKTE FILM", "SLOW MOTION");
         statusEl.dataset.state = c.warp === 0 ? "pause" : "sim";
       }
       if (!dragging) year.value = v;
@@ -793,5 +804,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });
