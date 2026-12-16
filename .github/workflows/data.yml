@@ -13,6 +13,8 @@ on:
     - cron: "23 15 * * *"
   push:
     branches: [main]
+    # The session notes change often and are not part of the site's code.
+    paths-ignore: [docs/okter.md, CLAUDE.md]
   workflow_dispatch:
 
 permissions:
