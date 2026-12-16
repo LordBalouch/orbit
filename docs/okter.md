@@ -22,6 +22,12 @@ en **introduksjon** og en forklaring på **hvordan det fungerer**, og spurte om 
 **trafikk** (fly, tog, båt) kan kobles på. Claude la fram forslag med kilder (se under). Brukeren
 har ikke valgt ennå. Spør hva som skal først.
 
+**Besluttet 2026-12-16:** brukeren sa «alt er bra» til forslagene. Vi kjører steg for steg i
+den rekkefølgen, i små biter som pushes og publiseres hver for seg (i tilfelle økten faller ut).
+**Spill og quiz tas helt til slutt**, når produktet ellers er ferdig, og lages ut fra innholdet
+(brukerens idé: quiz, kanskje et romskip som skyter ned romvesener). Punkt 5 under er derfor
+flyttet til slutten.
+
 Forslagene, i Claudes anbefalte rekkefølge:
 
 1. **Introduksjon ved første besøk** og en side **«Slik virker ORBIT»** (bestilt av brukeren).
