@@ -13,7 +13,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   (`4fb4dab`). Siden er live på https://lordbalouch.github.io/orbit/ og har sju sider:
   1 Jorda · 2 Solsystemet · 3 Stjernene · 4 Galaksene · 5 Hopene · Svarte hull · 6 Universet.
   Den publiserte siden er sjekket i headless Chrome uten feil.
-- **Ingen kode under arbeid.** Grenen `universet` er merget.
+- **Steg 1 publisert 2026-12-16:** introduksjonen (`docs/js/intro.js`), et tips per nivå og
+  `om.html` «Slik virker ORBIT» på norsk og engelsk (PR #8). `docs/js/sprak.js` er grunnlaget
+  for engelsk: `data-en="…"` i HTML, `tr(no, en)` i JS, `?lang=en` for å teste.
+  `BUTTON = false` til alle nivåene er oversatt.
+- **Neste: engelsk på alle nivåene** (grenen `engelsk`), ett nivå om gangen, publisert hver for
+  seg med knappen skjult. Det kommer før vær og nordlys, så alt nytt skrives på begge språk fra
+  start i stedet for å oversettes etterpå.
 
 ## Neste steg
 
@@ -162,6 +168,9 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 - **Warp-animasjonen** hoppes over for roboter. For å teste den må CDP overstyre User-Agent og
   sette `navigator.webdriver` til false.
 - **Lokal server:** `make serve` på port 8770.
+- **Chrome 90 kan ikke `:has()` i CSS.** Bruk en klasse i stedet (se `html.doc-html`). Eldre
+  regler med `body:has(...)` virker bare i nyere nettlesere.
+- **Introduksjonen vises ikke for roboter** (headless Chrome). Test med `?intro` i adressen.
 
 ## Hvor øktene har kjørt
 
@@ -175,6 +184,10 @@ Neste økt skal startes fra `~/kode/orbit`.
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** introduksjon, tips per nivå og «Slik virker
+  ORBIT» publisert (PR #8). Brukeren valgte norsk og engelsk, at Claude publiserer hvert steg,
+  at fly og skip venter, at spill og quiz kommer til slutt, og ønsket en fane for teorier.
 
 - **2026-12-16 (Mac mini, `~/kode/orbit`, sen kveld):** publiserte nivå 5 Hopene og nivå 6
   Universet (PR #7): 6 689 hoper, 601 superhoper, 150 000 kvasarer, landemerker og
