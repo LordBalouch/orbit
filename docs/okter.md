@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (natt, etter PR #14)
+Sist oppdatert: 2026-12-16 (natt, etter PR #15)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -60,7 +60,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
   Bildet tas med `drawImage` i en animasjonsramme rett etter nivåets egen, så ingen trenger
   `preserveDrawingBuffer`. `captureStream` til video ga grått i stedet for svart.
-- **Neste: steg 7, «Hva om?»**: Kessler-kaskade på nivå 1, nedslag på nivå 2. Etter det kommer:
+- **Steg 7a publisert 2026-12-16: «Hva om?» på nivå 1** (PR #15). Visningen
+  `#modus=hvaom&hoyde=840`: et rakettrinn (8,9 t) og en satellitt (1 t) kolliderer over
+  Trøndelag. Tidslinjen er logaritmisk, fra 10 s til 200 år.
+  - Fysikken ligger i `docs/js/kessler.js` (ingen three, testes i Node):
+    - NASAs standard bruddmodell gir 5 090 biter;
+    - banene vris med J2;
+    - luftmotstanden regnes i Vallados eksponentielle atmosfære.
+  - Luftmotstanden er ganget med 2,3, kalibrert mot kollisjonen i 2009: 30 % igjen etter
+    17,85 år, mot 51 % uten faktoren.
+  - Tegningen ligger i `docs/js/hvaom.js`.
+  - Kaskaden selv (biter som treffer andre) er ikke med.
+- **Neste: steg 7b, nedslag på nivå 2** («Hva om en asteroide traff?»). Kanskje også en enkel
+  kaskadegraf for nivå 1 (to bestander, kollisjonsrate fra tettheten i katalogen). Etter det kommer:
   - størrelser side om side og oppdragshistorier (Artemis, JWST, Voyager);
   - teorifanen (multivers og lignende, merket som teori og illustrasjon);
   - spill og quiz til slutt;
@@ -240,7 +252,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#14 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del). |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#15 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -248,6 +260,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** «Hva om?» med kollisjon i bane publisert
+  (PR #15). 60 tester.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** «Del» publisert (PR #14): lenke, bilde og
   video fra alle nivåene. Sjekket live på alle sju sidene uten feil.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** «På himmelen i kveld» publisert (PR #13).
