@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (kveld)
+Sist oppdatert: 2026-12-16 (sen kveld)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,26 +9,20 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Publisert:** alt til og med PR #6, «Lyd i hele ORBIT, og to småfeil», merget 2026-12-16
-  (`e9e858c`). PR #5 (tidsmaskin, jorda og sola, guidet tur) ble merget samme dag. Siden er
-  live på https://lordbalouch.github.io/orbit/.
-- **Under arbeid:** to nye nivåer på grenen `universet` (se Neste steg).
+- **Publisert:** alt til og med PR #7, «Nivå 5 Hopene og nivå 6 Universet», merget 2026-12-16
+  (`4fb4dab`). Siden er live på https://lordbalouch.github.io/orbit/ og har sju sider:
+  1 Jorda · 2 Solsystemet · 3 Stjernene · 4 Galaksene · 5 Hopene · Svarte hull · 6 Universet.
+  Den publiserte siden er sjekket i headless Chrome uten feil.
+- **Ingen kode under arbeid.** Grenen `universet` er merget.
 
 ## Neste steg
 
-1. **Nivå 5 · Hopene og nivå 6 · Universet** (brukeren ba om dem 2026-12-16, «one go»):
-   - *Hopene* (`hoper.html`): galaksehoper med målt masse (MCXC, røntgen, 1 743 hoper, og
-     Planck PSZ2) og superhoper (MSCC, Chow-Martínez mfl. 2014, 601 superhoper av Abell-hoper).
-     Kjente superhoper navngis ut fra en kjent medlemshop (Shapley: A3558, Corona Borealis:
-     A2065, Herkules: A2151, Perseus–Fiskene: A0426, Coma: A1656, Horologium–Reticulum: A3266).
-   - *Universet* (`universet.html`): det observerbare universet, med galaksene, hopene og
-     kvasarene fra SDSS DR16Q (VII/289, utvalg) i riktig avstand, og bakgrunnsstrålingen som
-     et skall ytterst (WMAP 9 år, NASA, offentlig eiendom, Mollweide-bildet regnes om i
-     shaderen).
-   - Menyen blir 1–6 og så Svarte hull til slutt som tema. Zoomen går 4 → 5 → 6, og turen
-     forlenges ut til universet.
-   - VizieR-speilet `vizier.idia.ac.za` svarte 2026-12-16 da de andre ikke gjorde det.
-2. **LinkedIn-utkast** når brukeren er fornøyd. Turen er tenkt som opptaket til det.
+1. **Brukeren ser på og lytter:** nivå 5 og 6 i egen nettleser (Chrome 90), turen helt ut, og
+   lyden. Rett det brukeren finner.
+2. **LinkedIn-innlegget:** utkastet ble gitt i svaret 2026-12-16 (ikke lagret i repoet).
+   Brukeren redigerer og poster selv. Turen er tenkt som opptaket til innlegget.
+3. Mulige forbedringer, ikke bestilt: flere kjente hoper og superhoper med navn, et skjermbilde
+   av turen i README for nivå 5 og 6.
 
 ## Åpne spørsmål
 
@@ -66,8 +60,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   den på, og valget huskes i localStorage. Nettlesere starter ikke lyd før et klikk eller en
   tast på siden, så etter warp starter romlyden ved første klikk.
 - **Nivå 5 og 6, og menyen** (2026-12-16): brukeren ville ha hopene etter galaksene og før svarte
-  hull, og det observerbare universet til slutt. Svarte hull er et tema, ikke et nivå, så det
-  står sist i menyen, og zoomen går 1–6.
+  hull, og det observerbare universet til slutt. Menyen er derfor `4 Galaksene · 5 Hopene ·
+  Svarte hull · 6 Universet`. Svarte hull er et tema, ikke et nivå, og har ikke nummer. Zoomen
+  går 4 → 5 → 6 (i `warp.js` er nøklene 6 og 7, fordi 5 var brukt til svarte hull).
+- **Kosmologien på nivå 5 og 6 er Planck 2018** (H0 67,66, Ωm 0,3111, flatt). Nivå 4 beholder
+  70 og 0,3, fordi det er det vanlige kalkulatorer bruker og tallene der allerede er forklart.
+  Galaksene fra 2MRS regnes om på nivå 5 og 6. `orbit/kosmos.py` og `docs/js/kosmos/kosmologi.js`
+  regner likt, og `tests/test_kosmos.py` sjekker det.
+- **Kvasarene er et utvalg:** 150 000 av 750 369 i DR16Q, pluss alle bortenfor z = 5, 8 byte
+  hver (1,2 MB). Alle ville blitt 6 MB og et hvitt slør.
+- **Bakgrunnsstrålingen er WMAP, ikke Planck**, fordi WMAP-kartet er offentlig eiendom.
 - **Øktnotatet** (2026-12-16): denne filen og regelen i `CLAUDE.md` ble laget fordi en økt ble
   borte. Den var startet i feil mappe og var usynlig for `claude --resume` fra `~/kode/orbit`.
   Bare GitHub følger med overalt. Push som bare endrer `docs/okter.md` eller `CLAUDE.md`,
@@ -93,7 +95,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   Horizons.
 - **NASAs gamle bildeadresser** (eoimages) er døde. Bruk assets.science.nasa.gov eller
   Wikimedia Commons.
-- **VizieR** har speil som faller ut. Nedlastingen prøver dem etter tur.
+- **VizieR** har speil som faller ut. Nedlastingen prøver dem etter tur, `vizier.idia.ac.za`
+  først (cfa brukte fem minutter per forsøk 2026-12-16). DR16Q er 43 MB og ligger i
+  `data/raw/kosmos/`, som ikke er i git.
+- **MSCC-kolonnen `memCl` er kuttet** med «...». Medlemmene i superhopene tas derfor fra
+  Abell-tabellens MSCC-kolonne.
+- **Deploy-pages kan feile med «No artifacts named github-pages»** selv om opplastingen gikk.
+  Det er forbigående: `gh run rerun <id>` løste det 2026-12-16.
 - **Node-testene** sender skriptet på stdin, fordi Linux tillater maks 128 KB per argument.
 - **Skjermbilder:** headless `--screenshot` henger med ekte data. Start Chrome med
   `--remote-debugging-port` og bruk CDP `Page.captureScreenshot`.
@@ -106,13 +114,17 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, pushet `tur` som sikkerhetskopi. |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5, #6 og #7 (nivå 5 og 6). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-16 (Mac mini, `~/kode/orbit`, sen kveld):** publiserte nivå 5 Hopene og nivå 6
+  Universet (PR #7): 6 689 hoper, 601 superhoper, 150 000 kvasarer, landemerker og
+  bakgrunnsstrålingen. Turen har 22 stopp. 51 tester. LinkedIn-utkast gitt i svaret.
 
 - **2026-12-16 (Mac mini, `~/kode/orbit`, forts.):** publiserte `tur` (PR #5), lyd og to småfeil
   (PR #6: «år 2027» på nivå 3, navneklump på nivå 2). Startet nivå 5 og 6.

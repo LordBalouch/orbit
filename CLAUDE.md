@@ -32,7 +32,7 @@ Push som bare endrer `docs/okter.md` eller `CLAUDE.md`, starter ikke jobben «Fe
 
 ## Prosjektet kort
 
-- Rommet i nettleseren i fire nivåer pluss svarte hull, statiske sider i `docs/`, publisert
+- Rommet i nettleseren i seks nivåer pluss svarte hull, statiske sider i `docs/`, publisert
   med GitHub Pages fra `main`. Se `README.md` for alt om innhold, data og kilder.
 - Alt brukeren ser, skrives på norsk: siden, README, commit-meldinger og svar.
 - `make setup`, `make serve` (port 8770), `make data`. Tester: `pytest`. Lint: `ruff check .` og
