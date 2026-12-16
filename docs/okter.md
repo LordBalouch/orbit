@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (natt, etter PR #18)
+Sist oppdatert: 2026-12-17 (natt, etter PR #19)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -93,21 +93,22 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Siden er et 2D-lerret med id `gl`, så Del virker der også.
   - Den er nøkkel 8 i `warp.js`, og fanene utenfor zoomen er «temaer».
   - Koden ligger i `docs/js/storrelser.js`.
-- **Neste: steg 9, teorifanen** `teorier.html`. Plan: kort med en liten animasjon hver, et
-  merke for status (testet, alternativ, spekulativt) og «Illustrasjon, ikke data»:
-  - universets skjebne (a(t) fra Friedmann-likningene);
-  - Hubble-spenningen (ekte målinger);
-  - mørk materie mot MOND (rotasjonskurver);
-  - multiverset og evig inflasjon;
-  - mange verdener;
-  - ormehull (Flamms paraboloide);
-  - ekstra dimensjoner.
-
-  Mulig senere: en kaskadegraf på nivå 1, JWST og Artemis. Etter teorifanen kommer:
-  - størrelser side om side og oppdragshistorier (Artemis, JWST, Voyager);
-  - teorifanen (multivers og lignende, merket som teori og illustrasjon);
-  - spill og quiz til slutt;
-  - fly og skip når brukeren har konto for mellomtjener.
+- **Steg 9 publisert 2026-12-17: Teorier** (PR #19, merge `10594df`). Ny fane
+  `teorier.html` etter Størrelser i menyen på alle sidene. Dokumentside som `om.html`, med sju
+  kort. Hvert kort har en tegning på lerret, et merke for tegningen (målt, utregnet eller
+  illustrasjon) og et nivå for idéen (godt underbygd, uavklart, tolkning, spekulativt).
+  - Universets skjebne: Friedmann-likningene med RK4. ΛCDM gir 13,79 milliarder år og
+    varmedøden, w = −1,5 gir Big Rip om 22,4, og Ωm = 3 gir Big Crunch om ≈ 41.
+  - Hubble-spenningen: Planck, DESI, CCHP og SH0ES.
+  - Mørk materie mot MOND: rotasjonskurver; MOND flater ut på 176 km/s.
+  - Multiverset, mange verdener og skjulte dimensjoner er illustrasjoner. Ormehullet er
+    Flamms paraboloide speilet.
+  - Fysikken ligger i `docs/js/teorier/fysikk.js` (testes i `tests/test_teorier.py`),
+    tegningene i `docs/js/teorier/main.js`. Lenke til kort: `teorier.html#ormehull`.
+    `window.__theories` brukes til testing.
+- **Neste: steg 10, spill og quiz** (brukeren ville ha dem helt til slutt). Ingen plan er
+  avtalt; foreslå noe for brukeren før du bygger. Fly og skip venter til brukeren har konto for
+  en mellomtjener. Mulig senere: en kaskadegraf på nivå 1, JWST og Artemis.
 
 ## Neste steg
 
@@ -283,7 +284,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#18 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser). |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#19 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier). Arbeidsgrenen `teorier` er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
