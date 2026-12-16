@@ -10,6 +10,8 @@
    Browsers only start sound after a click or a key on the page. When the sound was on before,
    it starts again on the first click or key on the new page. */
 
+import { tr } from "./sprak.js";
+
 const KEY = "orbit-lyd";
 // The root of the drone on each level, in Hz: A1, G1, E1, D1, and C1 at the black hole.
 const ROOT = { 1: 55, 2: 49, 3: 41.2, 4: 36.7, 5: 32.7, 6: 30.9, 7: 27.5 };
@@ -202,7 +204,7 @@ function end() {
 function paint() {
   if (!button) return;
   button.setAttribute("aria-pressed", String(on));
-  button.innerHTML = `${on ? "♪ Lyd på" : "♪ Lyd av"} <kbd>M</kbd>`;
+  button.innerHTML = `${on ? tr("♪ Lyd på", "♪ Sound on") : tr("♪ Lyd av", "♪ Sound off")} <kbd>M</kbd>`;
 }
 
 export function toggle() {
@@ -225,7 +227,7 @@ export function setup(lvl) {
     button = document.createElement("button");
     button.type = "button";
     button.className = "btn sound-btn";
-    button.title = "Romlyd, laget i nettleseren (M)";
+    button.title = tr("Romlyd, laget i nettleseren (M)", "Space sound, made in the browser (M)");
     button.addEventListener("click", toggle);
     tools.appendChild(button);
     paint();

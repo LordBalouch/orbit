@@ -9,16 +9,16 @@
    years, so the jump in scale reads as one zoom. */
 
 export const LEVELS = {
-  1: { href: "./", name: "Jorda", title: "Nivå 1 · Jorda" },
-  2: { href: "sol.html", name: "Solsystemet", title: "Nivå 2 · Solsystemet" },
-  3: { href: "stjerner.html", name: "Stjernene", title: "Nivå 3 · Stjernene" },
-  4: { href: "galakser.html", name: "Galaksene", title: "Nivå 4 · Galaksene" },
-  5: { href: "svarte-hull.html", name: "Svarte hull", title: "Svarte hull" },
+  1: { href: "./", name: S.tr("Jorda", "Earth"), title: S.tr("Nivå 1 · Jorda", "Level 1 · Earth") },
+  2: { href: "sol.html", name: S.tr("Solsystemet", "The Solar System"), title: S.tr("Nivå 2 · Solsystemet", "Level 2 · The Solar System") },
+  3: { href: "stjerner.html", name: S.tr("Stjernene", "The Stars"), title: S.tr("Nivå 3 · Stjernene", "Level 3 · The Stars") },
+  4: { href: "galakser.html", name: S.tr("Galaksene", "The Galaxies"), title: S.tr("Nivå 4 · Galaksene", "Level 4 · The Galaxies") },
+  5: { href: "svarte-hull.html", name: S.tr("Svarte hull", "Black holes"), title: S.tr("Svarte hull", "Black holes") },
   // Levels 5 and 6 on the page; the keys are 6 and 7 so the order of the keys is the order of
   // the zoom (the black hole at the centre of the Milky Way sits between the stars and the
   // galaxies).
-  6: { href: "hoper.html", name: "Hopene", title: "Nivå 5 · Hopene" },
-  7: { href: "universet.html", name: "Universet", title: "Nivå 6 · Universet" },
+  6: { href: "hoper.html", name: S.tr("Hopene", "The Clusters"), title: S.tr("Nivå 5 · Hopene", "Level 5 · The Clusters") },
+  7: { href: "universet.html", name: S.tr("Universet", "The Universe"), title: S.tr("Nivå 6 · Universet", "Level 6 · The Universe") },
 };
 import * as L from "./lyd.js";
 import * as I from "./intro.js";
@@ -26,7 +26,7 @@ import * as S from "./sprak.js";
 
 const KEY = "orbit-warp";
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
-const nf = new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 2 });
+const nf = new Intl.NumberFormat(S.LOCALE, { maximumSignificantDigits: 2 });
 
 // ---------- the streaks ----------
 let fx = null;
@@ -149,7 +149,7 @@ export function go(to, from, hash = "", direction = null) {
   f.start();
   const gl = document.getElementById("gl");
   gl?.classList.add(dir === "in" ? "warp-leave-in" : "warp-leave-out");
-  titleCard(LEVELS[to]?.title || "", dir === "out" ? "zoomer ut" : "zoomer inn").classList.add("on");
+  titleCard(LEVELS[to]?.title || "", dir === "out" ? S.tr("zoomer ut", "zooming out") : S.tr("zoomer inn", "zooming in")).classList.add("on");
   tween(720, (e) => {
     f.alpha = e;
     f.speed = 0.3 + e * 2.8;
@@ -193,7 +193,7 @@ if (pending && !STILL) {
   f.flash = 0.9;
   f.start();
   L.whoosh(pending.dir, true);
-  titleCard(LEVELS[pending.to]?.title || "", "laster …").classList.add("on");
+  titleCard(LEVELS[pending.to]?.title || "", S.tr("laster …", "loading …")).classList.add("on");
   tween(500, (e) => (f.flash = 0.9 * (1 - e)));
   // If the page never says it is ready (an error), open it anyway.
   setTimeout(() => ready(), 15000);
@@ -226,7 +226,7 @@ export function ready() {
   root.classList.add("warp-reveal");
   root.classList.remove("warp-in");
   const card = document.getElementById("warp-title");
-  if (card) card.querySelector("span").textContent = arrived.dir === "out" ? "zoomer ut" : "zoomer inn";
+  if (card) card.querySelector("span").textContent = arrived.dir === "out" ? S.tr("zoomer ut", "zooming out") : S.tr("zoomer inn", "zooming in");
   requestAnimationFrame(() => requestAnimationFrame(() => gl?.classList.remove("warp-arrive-in", "warp-arrive-out")));
   const s0 = fx.speed;
   tween(1300, (e) => {
@@ -244,13 +244,13 @@ const LY_M = 9.4607304725808e15, AU_M = 1.495978707e11;
 export function lengthText(m) {
   const km = m / 1000;
   if (km < 1e6) return `${nf.format(km)} km`;
-  if (m < 0.5 * AU_M) return `${nf.format(km / 1e6)} millioner km`;
+  if (m < 0.5 * AU_M) return `${nf.format(km / 1e6)} ${S.tr("millioner", "million")} km`;
   if (m < 0.03 * LY_M) return `${nf.format(m / AU_M)} AU`;
   const ly = m / LY_M;
-  if (ly < 1000) return `${nf.format(ly)} lysår`;
-  if (ly < 1e6) return `${nf.format(ly / 1000)} tusen lysår`;
-  if (ly < 1e9) return `${nf.format(ly / 1e6)} millioner lysår`;
-  return `${nf.format(ly / 1e9)} milliarder lysår`;
+  if (ly < 1000) return `${nf.format(ly)} ${S.tr("lysår", "light years")}`;
+  if (ly < 1e6) return `${nf.format(ly / 1000)} ${S.tr("tusen lysår", "thousand light years")}`;
+  if (ly < 1e9) return `${nf.format(ly / 1e6)} ${S.tr("millioner lysår", "million light years")}`;
+  return `${nf.format(ly / 1e9)} ${S.tr("milliarder lysår", "billion light years")}`;
 }
 
 /* Watch the camera. opts: scene (with camera and controls), level, unit (metres per scene unit),
@@ -294,14 +294,15 @@ export function edges({ scene, level, unit, out = null, inn = null }) {
       side = s;
       box.hidden = false;
       box.dataset.dir = s.dir;
-      box.querySelector("span").textContent = s.dir === "out" ? "Rull videre ut" : "Rull videre inn";
+      box.querySelector("span").textContent = s.dir === "out" ? S.tr("Rull videre ut", "Keep scrolling out") : S.tr("Rull videre inn", "Keep scrolling in");
       box.querySelector("b").textContent = `→ ${LEVELS[s.to].title}`;
       box.querySelector("s").style.width = `${Math.min(100, (push / 700) * 100)}%`;
     } else box.hidden = true;
     if (++tick % 8 === 0) {
       const cam = scene.camera, d = cam.position.distanceTo(scene.controls.target);
       const w = 2 * d * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
-      label.textContent = `Skjermen er ${lengthText(w * (typeof unit === "function" ? unit() : unit))} bred`;
+      const len = lengthText(w * (typeof unit === "function" ? unit() : unit));
+      label.textContent = S.tr(`Skjermen er ${len} bred`, `The screen is ${len} wide`);
     }
     requestAnimationFrame(loop);
   };

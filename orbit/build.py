@@ -36,6 +36,7 @@ FAMILIES = [
 ]  # fmt: skip
 # The four colours on the globe. Index into GROUPS; everything else active is "Øvrige".
 GROUPS = ["Starlink", "Andre bredbåndssvermer", "Navigasjon", "Øvrige aktive"]
+GROUPS_EN = ["Starlink", "Other broadband swarms", "Navigation", "Other active"]
 GROUP_OF = {"Starlink": 0, "OneWeb": 1, "Kuiper": 1, "Qianfan": 1, "Guowang": 1,
             "GPS": 2, "GLONASS": 2, "Galileo": 2, "BeiDou": 2, "NavIC": 2, "QZSS": 2}  # fmt: skip
 
@@ -43,15 +44,27 @@ EVENTS = {
     "fengyun": {"navn": "Antisatellittest 2007", "dato": "2007-01-11", "fra": ["1999-025"],
                 "tekst": "Kina skjøt ned sin egen værsatellitt Fengyun-1C med et missil, omtrent "
                          "865 km over bakken. Det er den største enkelthendelsen som har laget "
-                         "rusk i bane."},
+                         "rusk i bane.",
+                "navn_en": "Anti-satellite test 2007",
+                "tekst_en": "China shot down its own weather satellite Fengyun-1C with a missile, about "
+                            "865 km above the ground. It is the largest single event to have made "
+                            "debris in orbit."},
     "kollisjon": {"navn": "Kollisjonen 2009", "dato": "2009-02-10", "fra": ["1993-036", "1997-051"],
                   "tekst": "Den amerikanske kommunikasjonssatellitten Iridium 33 og den nedlagte "
                            "russiske Kosmos 2251 traff hverandre omtrent 790 km over Sibir. Det var "
-                           "første gang to satellitter kolliderte ved et uhell."},
+                           "første gang to satellitter kolliderte ved et uhell.",
+                  "navn_en": "The 2009 collision",
+                  "tekst_en": "The American communications satellite Iridium 33 and the defunct "
+                              "Russian Kosmos 2251 hit each other about 790 km above Siberia. It was "
+                              "the first time two satellites collided by accident."},
     "kosmos1408": {"navn": "Antisatellittest 2021", "dato": "2021-11-15", "fra": ["1982-092"],
                    "tekst": "Russland skjøt ned sin egen nedlagte satellitt Kosmos 1408, omtrent "
                             "480 km over bakken. Banen var så lav at det meste av ruskene har "
-                            "falt ned igjen."},
+                            "falt ned igjen.",
+                   "navn_en": "Anti-satellite test 2021",
+                   "tekst_en": "Russia shot down its own defunct satellite Kosmos 1408, about "
+                               "480 km above the ground. The orbit was so low that most of the "
+                               "debris has fallen back down."},
 }  # fmt: skip
 EVENT_OF = {intdes: key for key, e in EVENTS.items() for intdes in e["fra"]}
 assert set(EVENT_OF) == set(DEBRIS)
@@ -68,6 +81,19 @@ OWNER_NO = {
     "TBD": "Ikke fastsatt ennå", "ROC": "Taiwan", "GREC": "Hellas", "ITSO": "Intelsat",
     "EUTE": "Eutelsat", "O3B": "O3b (SES)", "POL": "Polen", "MEX": "Mexico", "INDO": "Indonesia",
 }  # fmt: skip
+# The same owners in English, short, for the English page.
+OWNER_EN = {
+    "US": "USA", "PRC": "China", "CIS": "Soviet Union / Russia", "UK": "United Kingdom",
+    "FR": "France", "JPN": "Japan", "IND": "India", "ESA": "European Space Agency (ESA)",
+    "NOR": "Norway", "GER": "Germany", "IT": "Italy", "CA": "Canada", "SPN": "Spain",
+    "ISS": "International Space Station", "SKOR": "South Korea", "ISRA": "Israel",
+    "AUS": "Australia", "SWED": "Sweden", "FIN": "Finland", "DEN": "Denmark", "NETH": "Netherlands",
+    "BRAZ": "Brazil", "ARGN": "Argentina", "TURK": "Turkey", "UAE": "United Arab Emirates",
+    "SAUD": "Saudi Arabia", "SWTZ": "Switzerland", "LUXE": "Luxembourg", "LTU": "Lithuania",
+    "TBD": "Not yet decided", "ROC": "Taiwan", "GREC": "Greece", "ITSO": "Intelsat",
+    "EUTE": "Eutelsat", "O3B": "O3b (SES)", "POL": "Poland", "MEX": "Mexico", "INDO": "Indonesia",
+}  # fmt: skip
+assert set(OWNER_EN) == set(OWNER_NO)
 
 
 def read_tle(text: str) -> list[tuple[str, str, str]]:
@@ -344,9 +370,11 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
 
     fetched = datetime.fromtimestamp((raw / "active.tle").stat().st_mtime, UTC)
     meta = {"hentet": fetched.isoformat(timespec="minutes"), "antall": len(cols["norad"]),
-            "aktive": sum(1 for h in cols["hendelse"] if not h), "grupper": GROUPS,
+            "aktive": sum(1 for h in cols["hendelse"] if not h), "grupper": GROUPS, "grupper_en": GROUPS_EN,
             "familier": [f for f, _ in FAMILIES], "hendelser": events,
             "eiere": {k: v for k, v in owners.items() if k in used_owners},
+            # English for the owners that have a Norwegian name; the rest are CelesTrak's own.
+            "eiere_en": {k: v for k, v in OWNER_EN.items() if k in used_owners},
             "steder": {k: v for k, v in sites.items() if k in used_sites},
             "wiki": wiki_rows}  # fmt: skip
     earth = {"kyst": coastline(json.loads((raw / "coastline.geojson").read_text())["features"]),

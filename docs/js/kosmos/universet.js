@@ -10,12 +10,15 @@ import * as K from "./kosmologi.js";
 import * as U from "./felles.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import { tr, EN, cite } from "../sprak.js";
 
 const { $, $$, esc, nf, same } = U;
 const LEVEL = 7; // the key in warp.js; on the page it is "Nivå 6"
 const VIEW = 36000;
-const LAYERS = { gal: { name: "Galakser", color: "#94a3b8" }, hop: { name: "Galaksehoper", color: "#a78bfa" },
-  qso: { name: "Kvasarer", color: "#f472b6" }, cmb: { name: "Bakgrunnsstrålingen", color: "#38bdf8" } };
+const CMBW = tr("Bakgrunnsstrålingen", "The background radiation");
+const LOCKED = tr("Mål låst", "Target locked"), CLUSTER = tr("Galaksehop", "Galaxy cluster");
+const LAYERS = { gal: { name: tr("Galakser", "Galaxies"), color: "#94a3b8" }, hop: { name: tr("Galaksehoper", "Galaxy clusters"), color: "#a78bfa" },
+  qso: { name: tr("Kvasarer", "Quasars"), color: "#f472b6" }, cmb: { name: CMBW, color: "#38bdf8" } };
 const RINGS_GLY = [1, 5, 10, 20, 30, 40];
 // Quasar colours by redshift: near ones blue, far ones red.
 const QSTOPS = [[0, "#7dd3fc"], [1.5, "#a78bfa"], [2.5, "#f472b6"], [4, "#fb7185"], [6, "#ef4444"]];
@@ -26,7 +29,7 @@ function qColor(z) {
   const a = lin(c0), b = lin(c1);
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
-const zText = (z) => `z = ${z.toFixed(z < 1 ? 3 : 2).replace(".", ",")}`;
+const zText = (z) => `z = ${EN ? z.toFixed(z < 1 ? 3 : 2) : z.toFixed(z < 1 ? 3 : 2).replace(".", ",")}`;
 
 async function main() {
   if (U.STILL) document.body.classList.add("still");
@@ -116,10 +119,10 @@ async function main() {
     for (let i = 0; i < nQ; i++) shown += visQ[i] = pass(i, null) ? 1 : 0;
     scene.setGalaxyVisible("qso", visQ);
     const parts = [];
-    if (state.layers.gal) parts.push(`${nf.format(nB)} galakser`);
-    if (state.layers.hop) parts.push(`${nf.format(nC)} hoper`);
-    if (state.layers.qso) parts.push(`<b>${nf.format(shown)}</b> kvasarer`);
-    $("#shown").innerHTML = parts.join(", ") || "bare bakgrunnsstrålingen";
+    if (state.layers.gal) parts.push(`${nf.format(nB)} ${tr("galakser", "galaxies")}`);
+    if (state.layers.hop) parts.push(`${nf.format(nC)} ${tr("hoper", "clusters")}`);
+    if (state.layers.qso) parts.push(`<b>${nf.format(shown)}</b> ${tr("kvasarer", "quasars")}`);
+    $("#shown").innerHTML = parts.join(", ") || tr("bare bakgrunnsstrålingen", "only the background radiation");
     charts?.updateQuasars({ Q, pass, sky });
     chips();
   }
@@ -133,7 +136,7 @@ async function main() {
     scene.setGalaxyDim("hop", state.layers.hop ? 0.6 : 0);
     scene.setGalaxyDim("qso", state.layers.qso ? 0.16 : 0);
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(state.layers[b.dataset.layer])));
-    $("#legend").innerHTML = QSTOPS.map(([z, c], k) => `<span class="lg" aria-pressed="true"><i style="background:${c}"></i>${(k === QSTOPS.length - 1 ? `Kvasar, z over ${z}` : `Kvasar, z ${z}–${QSTOPS[k + 1][0]}`).replace(/\./g, ",")}</span>`).join("");
+    $("#legend").innerHTML = QSTOPS.map(([z, c], k) => `<span class="lg" aria-pressed="true"><i style="background:${c}"></i>${((t) => (EN ? t : t.replace(/\./g, ",")))(k === QSTOPS.length - 1 ? `${tr("Kvasar, z over", "Quasar, z above")} ${z}` : `${tr("Kvasar", "Quasar")}, z ${z}–${QSTOPS[k + 1][0]}`)}</span>`).join("");
     apply();
   }
   $("#mode").addEventListener("click", (e) => {
@@ -144,9 +147,12 @@ async function main() {
   });
   function chips() {
     const c = [];
-    if (state.qz) c.push(["qz", `Kvasarer med z ${state.qz[0].toFixed(2).replace(".", ",")}–${state.qz[1].toFixed(2).replace(".", ",")}`]);
-    if (state.qsky) c.push(["qsky", "Himmelutsnitt"]);
-    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="Fjern filteret">${esc(t)} <span aria-hidden="true">×</span></button>`).join("");
+    if (state.qz) {
+      const f = (v) => (EN ? v.toFixed(2) : v.toFixed(2).replace(".", ","));
+      c.push(["qz", `${tr("Kvasarer med", "Quasars with")} z ${f(state.qz[0])}–${f(state.qz[1])}`]);
+    }
+    if (state.qsky) c.push(["qsky", tr("Himmelutsnitt", "Sky selection")]);
+    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("");
   }
   $("#chips").addEventListener("click", (e) => {
     const b = e.target.closest("[data-clear]");
@@ -157,7 +163,9 @@ async function main() {
   });
 
   // ---------- names and labels ----------
-  const nameOf = (sel) => (sel.kind === "lm" ? marks[sel.k].navn : sel.kind === "deep" ? deep.navn : sel.kind === "cmb" ? "Bakgrunnsstrålingen" : sel.kind === "hop" ? C.navn[sel.k] || C.id[sel.k] : "Kvasar");
+  const rawName = (sel) => (sel.kind === "lm" ? marks[sel.k].navn : sel.kind === "deep" ? deep.navn : sel.kind === "cmb" ? "Bakgrunnsstrålingen" : sel.kind === "hop" ? C.navn[sel.k] || C.id[sel.k] : tr("Kvasar", "Quasar"));
+  // For display; rawName is the key in links.
+  const nameOf = (sel) => (sel.kind === "cmb" ? CMBW : sel.kind === "hop" ? (EN && C.en[sel.k]) || C.navn[sel.k] || C.id[sel.k] : sel.kind === "q" ? tr("Kvasar", "Quasar") : rawName(sel));
   function posOf(sel, out = [0, 0, 0]) {
     const p = sel.kind === "lm" ? marks[sel.k].p : sel.kind === "deep" ? deep.p : sel.kind === "cmb" ? cmbPoint : sel.kind === "hop" ? [C.x[sel.k], C.y[sel.k], C.z[sel.k]]
       : [Q.pos[sel.k * 3], Q.pos[sel.k * 3 + 1], Q.pos[sel.k * 3 + 2]];
@@ -168,15 +176,15 @@ async function main() {
   const cmbPoint = [0, 0, K.CMB];
   const L = U.labeller(scene);
   const lmLabels = marks.map((m, k) => ({ sel: { kind: "lm", k }, el: L.mk(m.navn, "sun") }));
-  const ringLabels = RINGS_GLY.map((v) => ({ p: [0, -(v * 1000) / K.MLY, 0], el: L.mk(`${nf.format(v)} milliarder lysår`, "dwarf") }));
+  const ringLabels = RINGS_GLY.map((v) => ({ p: [0, -(v * 1000) / K.MLY, 0], el: L.mk(`${nf.format(v)} ${v === 1 ? tr("milliard lysår", "billion light year") : tr("milliarder lysår", "billion light years")}`, "dwarf") }));
   const fixed = [
-    { p: [0, 0, 0], el: L.mk("Melkeveien", "sun") },
-    { p: [0, 0, K.CMB], el: L.mk("Bakgrunnsstrålingen, 45 milliarder lysår", "planet"), layer: "cmb" },
-    { p: [0, 0, -K.HORIZON], el: L.mk("Kanten av det observerbare universet, 46 milliarder lysår", "dwarf") },
+    { p: [0, 0, 0], el: L.mk(tr("Melkeveien", "Milky Way"), "sun") },
+    { p: [0, 0, K.CMB], el: L.mk(tr("Bakgrunnsstrålingen, 45 milliarder lysår", "The background radiation, 45 billion light years"), "planet"), layer: "cmb" },
+    { p: [0, 0, -K.HORIZON], el: L.mk(tr("Kanten av det observerbare universet, 46 milliarder lysår", "The edge of the observable universe, 46 billion light years"), "dwarf") },
   ];
   const famous = [];
   for (let i = 0; i < nC; i++) if (C.en[i]) famous.push(i);
-  const hopLabels = famous.map((i) => ({ sel: { kind: "hop", k: i }, el: L.mk(C.navn[i], "planet") }));
+  const hopLabels = famous.map((i) => ({ sel: { kind: "hop", k: i }, el: L.mk(nameOf({ kind: "hop", k: i }), "planet") }));
   const deepLabel = deep ? { sel: { kind: "deep", k: 0 }, el: L.mk(`→ ${deep.navn}`, "dwarf") } : null;
   const selLabel = { el: L.mk("", "planet") };
   function drawLabels() {
@@ -195,7 +203,7 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = $("#side");
-  const keyOf = (sel) => (sel.kind === "q" ? `kvasar:${sel.k}` : sel.kind === "cmb" ? "bakgrunnsstralingen" : nameOf(sel));
+  const keyOf = (sel) => (sel.kind === "q" ? `kvasar:${sel.k}` : sel.kind === "cmb" ? "bakgrunnsstralingen" : rawName(sel));
   function fromKey(key) {
     if (!key) return null;
     if (key === "bakgrunnsstralingen") return { kind: "cmb", k: 0 };
@@ -234,67 +242,68 @@ async function main() {
     state.following = on && !!state.sel && state.sel.kind !== "cmb";
     $$('[data-act="follow"]').forEach((b) => {
       b.setAttribute("aria-pressed", String(state.following));
-      b.textContent = state.following ? "Kamera låst" : "Lås kamera";
+      b.textContent = state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera");
     });
     scene.setPivot(state.following ? { minDistance: 1e-3, follow: true } : { minDistance: 1e-3 });
   }
-  const then = (t) => `Lyset vi ser, dro for ${K.gyrText(t)} siden, da universet var ${K.ageThen(t)} gammelt${K.historyAt(t) ? `, ${K.historyAt(t)}` : ""}.`;
+  const then = (t) => tr(`Lyset vi ser, dro for ${K.gyrText(t)} siden, da universet var ${K.ageThen(t)} gammelt${K.historyAt(t) ? `, ${K.historyAt(t)}` : ""}.`,
+    `The light we see set out ${K.gyrText(t)} ago, when the universe was ${K.ageThen(t)} old${K.historyAt(t) ? `, ${K.historyAt(t)}` : ""}.`);
   // How much bigger the universe has grown since the light left: 1 + z.
-  const grown = (z) => `${nf.format(Math.round((1 + z) * 10) / 10).replace(".", ",")} ganger`;
+  const grown = (z) => `${nf.format(Math.round((1 + z) * 10) / 10)} ${tr("ganger", "times")}`;
   function dossier(sel) {
     panel.hidden = false;
     const still = () => same(state.sel, sel);
     if (sel.kind === "cmb") {
       const t = K.lookback(K.Z_CMB);
-      panel.innerHTML = `<div class="kicker">Mål låst · Det eldste lyset</div><h2>Bakgrunnsstrålingen</h2>
-        ${U.cells([["Avstand nå", K.mpcText(K.CMB)], ["Lyset bruker", K.gyrText(t)], ["Sendt ut", "372 000 år etter Big Bang"]])}${U.buttons(state.following)}
-        <p class="muted">Lyset fra da universet var så tett og varmt at det lyste overalt. Da det ble gjennomsiktig, slapp lyset fri. Det har reist siden, og rommet har strukket det ${grown(K.Z_CMB)}, fra gult lys på 3 000 grader til mikrobølger på 2,7 grader over det absolutte nullpunkt.</p>
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Det eldste lyset", "The oldest light")}</div><h2>${CMBW}</h2>
+        ${U.cells([[tr("Avstand nå", "Distance now"), K.mpcText(K.CMB)], [tr("Lyset bruker", "Light takes"), K.gyrText(t)], [tr("Sendt ut", "Sent out"), tr("372 000 år etter Big Bang", "372,000 years after the Big Bang")]])}${U.buttons(state.following)}
+        <p class="muted">${EN ? `Light from when the universe was so dense and hot that it glowed everywhere. When it became transparent, the light was set free. It has travelled ever since, and space has stretched it ${grown(K.Z_CMB)}, from yellow light at 3,000 degrees to microwaves at 2.7 degrees above absolute zero.` : `Lyset fra da universet var så tett og varmt at det lyste overalt. Da det ble gjennomsiktig, slapp lyset fri. Det har reist siden, og rommet har strukket det ${grown(K.Z_CMB)}, fra gult lys på 3 000 grader til mikrobølger på 2,7 grader over det absolutte nullpunkt.`}</p>
         ${U.facts([
-          ["Rødforskyvning", `z = ${nf.format(K.Z_CMB).replace(/\s/g, " ")}`],
-          ["Flekkene", "Forskjeller i temperatur på noen hundretusendeler av en grad. Der det var litt tettere, vokste galaksene og hopene fram."],
-          ["Bak den", "Kan vi ikke se med lys. Bare tyngdebølger og nøytrinoer kommer gjennom."],
-          ["Kartet", "WMAP etter ni år (NASA/WMAP Science Team, 2012)"],
+          [tr("Rødforskyvning", "Redshift"), `z = ${nf.format(K.Z_CMB).replace(/\s/g, " ")}`],
+          [tr("Flekkene", "The spots"), tr("Forskjeller i temperatur på noen hundretusendeler av en grad. Der det var litt tettere, vokste galaksene og hopene fram.", "Differences in temperature of a few hundred-thousandths of a degree. Where it was a little denser, the galaxies and clusters grew.")],
+          [tr("Bak den", "Behind it"), tr("Kan vi ikke se med lys. Bare tyngdebølger og nøytrinoer kommer gjennom.", "We cannot see with light. Only gravitational waves and neutrinos get through.")],
+          [tr("Kartet", "The map"), tr("WMAP etter ni år (NASA/WMAP Science Team, 2012)", "WMAP after nine years (NASA/WMAP Science Team, 2012)")],
         ])}
         <div id="wiki" class="wiki"></div>`;
-      U.story([["no", "Den kosmiske bakgrunnsstrålingen"], ["en", "Cosmic microwave background", "fra engelsk Wikipedia"]], "Fant ingen artikkel.", still);
+      U.story([["no", "Den kosmiske bakgrunnsstrålingen"], ["en", "Cosmic microwave background", "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."), still);
       return;
     }
     if (sel.kind === "lm" || sel.kind === "deep") {
       const m = sel.kind === "lm" ? marks[sel.k] : deep;
-      panel.innerHTML = `<div class="kicker">Mål låst · Landemerke</div><h2>${esc(m.navn)}</h2>
-        ${m.rs ? U.cells([["Avstand nå", K.mpcText(m.d)], ["Lyset bruker", K.gyrText(m.t)], ["Rødforskyvning", zText(m.rs)]]) : ""}${U.buttons(state.following)}
-        <p class="muted">${esc(m.hva)}</p>
-        ${m.rs ? `<p class="muted">${esc(then(m.t))} Siden har universet blitt ${grown(m.rs)} så stort.</p>` : ""}
-        ${U.facts([["Kilde", m.kilde], ["Retning", `galaktisk lengde ${nf.format(Math.round(m.l))}°, bredde ${nf.format(Math.round(m.b))}°`]])}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Landemerke", "Landmark")}</div><h2>${esc(m.navn)}</h2>
+        ${m.rs ? U.cells([[tr("Avstand nå", "Distance now"), K.mpcText(m.d)], [tr("Lyset bruker", "Light takes"), K.gyrText(m.t)], [tr("Rødforskyvning", "Redshift"), zText(m.rs)]]) : ""}${U.buttons(state.following)}
+        <p class="muted">${esc((EN && m.hva_en) || m.hva)}</p>
+        ${m.rs ? `<p class="muted">${esc(then(m.t))} ${tr(`Siden har universet blitt ${grown(m.rs)} så stort.`, `Since then the universe has grown ${grown(m.rs)} bigger.`)}</p>` : ""}
+        ${U.facts([[tr("Kilde", "Source"), cite(m.kilde)], [tr("Retning", "Direction"), `${tr("galaktisk lengde", "galactic longitude")} ${nf.format(Math.round(m.l))}°, ${tr("bredde", "latitude")} ${nf.format(Math.round(m.b))}°`]])}
         <div id="wiki" class="wiki"></div>`;
-      U.story([["no", m.navn], ["en", m.navn, "fra engelsk Wikipedia"]], "Fant ingen artikkel.", still, /galaxy|galakse|quasar|kvasar|field|felt|hubble/i);
+      U.story([["no", m.navn], ["en", m.navn, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."), still, /galaxy|galakse|quasar|kvasar|field|felt|hubble/i);
       return;
     }
     if (sel.kind === "hop") {
       const i = sel.k, t = K.lookback(C.rs[i]);
-      panel.innerHTML = `<div class="kicker">Mål låst · Galaksehop</div><h2>${esc(nameOf(sel))}</h2>
-        ${U.cells([["Avstand nå", K.mpcText(Math.hypot(C.x[i], C.y[i], C.z[i]))], ["Lyset bruker", K.gyrText(t)], ["Rødforskyvning", zText(C.rs[i])]])}${U.buttons(state.following, `<button type="button" class="btn" data-act="hoper">Åpne på nivå 5</button>`)}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${CLUSTER}</div><h2>${esc(nameOf(sel))}</h2>
+        ${U.cells([[tr("Avstand nå", "Distance now"), K.mpcText(Math.hypot(C.x[i], C.y[i], C.z[i]))], [tr("Lyset bruker", "Light takes"), K.gyrText(t)], [tr("Rødforskyvning", "Redshift"), zText(C.rs[i])]])}${U.buttons(state.following, `<button type="button" class="btn" data-act="hoper">${tr("Åpne på nivå 5", "Open on level 5")}</button>`)}
         <p class="muted">${esc(then(t))}</p><div id="wiki" class="wiki"></div>`;
-      U.story(C.en[i] ? [["no", C.en[i]], ["en", C.en[i], "fra engelsk Wikipedia"]] : [], "Mer om hopen på nivå 5.", still);
+      U.story(C.en[i] ? [["no", C.en[i]], ["en", C.en[i], "fra engelsk Wikipedia"]] : [], tr("Mer om hopen på nivå 5.", "More about the cluster on level 5."), still);
       return;
     }
     const i = sel.k, z = Q.z[i], t = Q.t[i];
-    panel.innerHTML = `<div class="kicker">Mål låst · Kvasar</div><h2>Kvasar ved ${zText(z)}</h2>
-      ${U.cells([["Avstand nå", K.mpcText(Q.d[i])], ["Lyset bruker", K.gyrText(t)], ["Universet var", K.ageThen(t)]])}${U.buttons(state.following)}
-      <p class="muted">En kvasar er et supermassivt svart hull som sluker gass så fort at gassen rundt lyser sterkere enn alle stjernene i galaksen til sammen. Derfor ser vi dem lenger ut enn noe annet.</p>
-      <p class="muted">${esc(then(t))} Siden har universet blitt ${grown(z)} så stort, og lyset er strukket like mye.</p>
-      ${U.facts([["Retning", `galaktisk lengde ${nf.format(Math.round(Q.l[i]))}°, bredde ${nf.format(Math.round(Q.b[i]))}°`], ["Kilde", "SDSS DR16Q (Lyke mfl. 2020)"]])}`;
+    panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Kvasar", "Quasar")}</div><h2>${tr("Kvasar ved", "Quasar at")} ${zText(z)}</h2>
+      ${U.cells([[tr("Avstand nå", "Distance now"), K.mpcText(Q.d[i])], [tr("Lyset bruker", "Light takes"), K.gyrText(t)], [tr("Universet var", "The universe was"), K.ageThen(t)]])}${U.buttons(state.following)}
+      <p class="muted">${tr("En kvasar er et supermassivt svart hull som sluker gass så fort at gassen rundt lyser sterkere enn alle stjernene i galaksen til sammen. Derfor ser vi dem lenger ut enn noe annet.", "A quasar is a supermassive black hole swallowing gas so fast that the gas round it outshines all the stars in its galaxy together. That is why we see them further out than anything else.")}</p>
+      <p class="muted">${esc(then(t))} ${tr(`Siden har universet blitt ${grown(z)} så stort, og lyset er strukket like mye.`, `Since then the universe has grown ${grown(z)} bigger, and the light is stretched as much.`)}</p>
+      ${U.facts([[tr("Retning", "Direction"), `${tr("galaktisk lengde", "galactic longitude")} ${nf.format(Math.round(Q.l[i]))}°, ${tr("bredde", "latitude")} ${nf.format(Math.round(Q.b[i]))}°`], [tr("Kilde", "Source"), tr("SDSS DR16Q (Lyke mfl. 2020)", "SDSS DR16Q (Lyke et al. 2020)")]])}`;
   }
   function side() {
     if (state.sel) return;
     panel.hidden = false;
-    panel.innerHTML = `<div class="kicker">Det observerbare universet</div><h2>46 milliarder lysår i alle retninger</h2>
-      <p class="muted">Alt vi kan se, der det er nå. Universet er 13,8 milliarder år gammelt, men kanten er 46 milliarder lysår unna, fordi rommet har utvidet seg mens lyset var på vei.</p>
-      <p class="muted">Ytterst er bakgrunnsstrålingen, det eldste lyset. Innenfor den: kvasarene, så langt ut vi ser enkeltting med lys, og helt inne de nærmeste galaksene og hopene, en liten prikk i midten.</p>
+    panel.innerHTML = `<div class="kicker">${tr("Det observerbare universet", "The observable universe")}</div><h2>${tr("46 milliarder lysår i alle retninger", "46 billion light years in every direction")}</h2>
+      <p class="muted">${tr("Alt vi kan se, der det er nå. Universet er 13,8 milliarder år gammelt, men kanten er 46 milliarder lysår unna, fordi rommet har utvidet seg mens lyset var på vei.", "Everything we can see, where it is now. The universe is 13.8 billion years old, but the edge is 46 billion light years away, because space has expanded while the light was on its way.")}</p>
+      <p class="muted">${tr("Ytterst er bakgrunnsstrålingen, det eldste lyset. Innenfor den: kvasarene, så langt ut vi ser enkeltting med lys, og helt inne de nærmeste galaksene og hopene, en liten prikk i midten.", "Outermost is the background radiation, the oldest light. Inside it: the quasars, as far out as we can see single objects with light, and right in the middle the nearest galaxies and clusters, a small dot at the centre.")}</p>
       <div class="kicker" style="margin-top:12px">Landemerker</div>
       <ul class="list">${marks.map((m, k) => `<li><button type="button" data-pick="lm:${k}"><span>${esc(m.navn)}</span><small>${zText(m.rs)} · ${K.mpcText(m.d)}</small></button></li>`).join("")}
-        ${deep ? `<li><button type="button" data-pick="deep:0"><span>${esc(deep.navn)}</span><small>retning</small></button></li>` : ""}
-        <li><button type="button" data-pick="cmb:0"><span>Bakgrunnsstrålingen</span><small>${K.mpcText(K.CMB)}</small></button></li></ul>`;
+        ${deep ? `<li><button type="button" data-pick="deep:0"><span>${esc(deep.navn)}</span><small>${tr("retning", "direction")}</small></button></li>` : ""}
+        <li><button type="button" data-pick="cmb:0"><span>${CMBW}</span><small>${K.mpcText(K.CMB)}</small></button></li></ul>`;
   }
   panel.addEventListener("click", (e) => {
     const pick = e.target.closest("[data-pick]");
@@ -323,16 +332,16 @@ async function main() {
       return null;
     },
     tipOf: (sel) => (sel.kind === "lm" ? [marks[sel.k].navn, `${zText(marks[sel.k].rs)} · ${K.mpcText(marks[sel.k].d)}`]
-      : sel.kind === "hop" ? [nameOf(sel), `Galaksehop · ${zText(C.rs[sel.k])}`]
-        : ["Kvasar", `${zText(Q.z[sel.k])} · lyset har reist i ${K.gyrText(Q.t[sel.k])}`]),
+      : sel.kind === "hop" ? [nameOf(sel), `${CLUSTER} · ${zText(C.rs[sel.k])}`]
+        : [tr("Kvasar", "Quasar"), `${zText(Q.z[sel.k])} · ${tr("lyset har reist i", "light has travelled for")} ${K.gyrText(Q.t[sel.k])}`]),
   });
   const entries = [
-    ...marks.map((m, k) => ({ sel: { kind: "lm", k }, text: `${m.navn} ${m.hva}`.toLowerCase(), label: m.navn, sub: `${zText(m.rs)} · ${K.mpcText(m.d)}` })),
-    ...(deep ? [{ sel: { kind: "deep", k: 0 }, text: `${deep.navn} hubble`.toLowerCase(), label: deep.navn, sub: "Retning" }] : []),
-    { sel: { kind: "cmb", k: 0 }, text: "bakgrunnsstrålingen cmb kosmisk mikrobølge big bang", label: "Bakgrunnsstrålingen", sub: K.mpcText(K.CMB) },
-    ...famous.map((i) => ({ sel: { kind: "hop", k: i }, text: `${C.navn[i]} ${C.en[i]}`.toLowerCase(), label: C.navn[i], sub: `Galaksehop · ${zText(C.rs[i])}` })),
+    ...marks.map((m, k) => ({ sel: { kind: "lm", k }, text: `${m.navn} ${m.hva} ${m.hva_en || ""}`.toLowerCase(), label: m.navn, sub: `${zText(m.rs)} · ${K.mpcText(m.d)}` })),
+    ...(deep ? [{ sel: { kind: "deep", k: 0 }, text: `${deep.navn} hubble`.toLowerCase(), label: deep.navn, sub: tr("Retning", "Direction") }] : []),
+    { sel: { kind: "cmb", k: 0 }, text: "bakgrunnsstrålingen cmb kosmisk mikrobølge big bang cosmic microwave background radiation", label: CMBW, sub: K.mpcText(K.CMB) },
+    ...famous.map((i) => ({ sel: { kind: "hop", k: i }, text: `${C.navn[i]} ${C.en[i]}`.toLowerCase(), label: (EN && C.en[i]) || C.navn[i], sub: `${CLUSTER} · ${zText(C.rs[i])}` })),
   ];
-  const search = U.setupSearch(entries, [...marks.map((m) => m.navn), "Bakgrunnsstrålingen"], (sel) => select(sel, true));
+  const search = U.setupSearch(entries, [...marks.map((m) => m.navn), CMBW], (sel) => select(sel, true));
   U.setupKeys({
     search, clock,
     follow: () => state.sel && toggleFollow(),
@@ -361,7 +370,7 @@ async function main() {
       for (let i = 0; i < n; i++) h[Math.min(h.length - 1, Math.floor(ages[i] / 0.5))]++;
       return h;
     };
-    charts.seen(edges, [["Kvasarer", LAYERS.qso.color, count(Q.t, nQ)], ["Galaksehoper", LAYERS.hop.color, count(cAge, nC)], ["Galakser", LAYERS.gal.color, count(galAge, nB)]]);
+    charts.seen(edges, [[LAYERS.qso.name, LAYERS.qso.color, count(Q.t, nQ)], [LAYERS.hop.name, LAYERS.hop.color, count(cAge, nC)], [LAYERS.gal.name, LAYERS.gal.color, count(galAge, nB)]]);
   }
   layers();
   side();
@@ -399,13 +408,13 @@ async function main() {
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
       if (all) {
-        clockEl.textContent = "alt lys som har nådd oss";
-        yearLabel.textContent = "i dag";
+        clockEl.textContent = tr("alt lys som har nådd oss", "all the light that has reached us");
+        yearLabel.textContent = tr("i dag", "today");
       } else {
-        clockEl.textContent = `lys som har reist i ${K.gyrText(t)}`;
+        clockEl.textContent = `${tr("lys som har reist i", "light that has travelled for")} ${K.gyrText(t)}`;
         yearLabel.textContent = K.historyAt(t) || K.gyrText(t);
       }
-      statusEl.textContent = clock.warp > 0 ? "LYSET REISER" : all ? "I DAG" : "PAUSE";
+      statusEl.textContent = clock.warp > 0 ? tr("LYSET REISER", "LIGHT TRAVELLING") : all ? tr("I DAG", "TODAY") : "PAUSE";
       statusEl.dataset.state = clock.warp > 0 ? "sim" : all ? "live" : "pause";
       if (!clock.dragging) year.value = u;
     }
@@ -430,5 +439,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });

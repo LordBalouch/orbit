@@ -4,11 +4,14 @@
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
 import { binIn } from "../stjerner/charts.js";
+import { tr, LOCALE } from "../sprak.js";
 
 const echarts = window.echarts;
-const nf1 = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 2 });
+const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
+const GYR = tr("mrd. år", "billion years"), GLY = tr("mrd. lysår", "billion light years"), CL = tr("hoper", "clusters");
+const NOW_D = tr("Avstand nå", "Distance now"), TRAVEL = tr("Lyset har reist", "Light has travelled"), MARKS = tr("Landemerker", "Landmarks");
 const brushOpt = (type) => ({
   toolbox: { show: false },
   brush: { brushType: type, xAxisIndex: 0, yAxisIndex: type === "rect" ? 0 : undefined, throttleType: "debounce", throttleDelay: 120,
@@ -53,7 +56,7 @@ class Base {
       grid: { left, right: 56, top: 4, bottom: 4 },
       xAxis: { type: "value", show: false, max: (v) => v.max * 1.02 },
       yAxis: { type: "category", data: order.map((k) => groups[k].name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT, fontSize: 11 } },
-      tooltip: { trigger: "item", formatter: (p) => `${groups[p.data.k].name}: ${nf.format(p.value)} ${what}<br><span style="opacity:.7">Klikk for å vise bare disse</span>` },
+      tooltip: { trigger: "item", formatter: (p) => `${groups[p.data.k].name}: ${nf.format(p.value)} ${what}<br><span style="opacity:.7">${tr("Klikk for å vise bare disse", "Click to show only these")}</span>` },
       series: [{ type: "bar", barWidth: "62%", barMaxWidth: 16, cursor: "pointer",
         data: order.map((k) => ({ value: count[k], k, itemStyle: { color: groups[k].color, opacity: chosen == null || chosen === k ? 1 : 0.3, borderRadius: [0, 3, 3, 0] } })),
         label: { show: true, position: "right", color: "#cfe3f5", fontSize: 10, fontFamily: MONO, formatter: (p) => nf.format(p.value) } }],
@@ -88,9 +91,9 @@ export class HoperCharts extends Base {
     }
     this.c.mz.setOption({
       grid: { left: 46, right: 10, top: 10, bottom: 26 },
-      xAxis: axis({ type: "value", min: 0, max: 9, name: "lyset har reist, milliarder år", nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
+      xAxis: axis({ type: "value", min: 0, max: 9, name: tr("lyset har reist, milliarder år", "light has travelled, billion years"), nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
       yAxis: axis({ type: "log", min: 0.05, max: 30, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => nf2.format(v) } }),
-      tooltip: { trigger: "item", formatter: (p) => `${nf2.format(p.value[0])} mrd. år, ${nf2.format(p.value[1] * 100)} billioner solmasser` },
+      tooltip: { trigger: "item", formatter: (p) => `${nf2.format(p.value[0])} ${GYR}, ${nf2.format(p.value[1] * 100)} ${tr("billioner solmasser", "trillion solar masses")}` },
       series: [
         { name: "utenfor", type: "scatter", data: out, symbolSize: 3, itemStyle: { color: "rgba(120,140,170,0.25)" }, silent: true },
         ...groups.map((g, k) => ({ name: g.name, type: "scatter", data: pts[k], symbolSize: 3.5, itemStyle: { color: g.color, opacity: 0.8 } })),
@@ -98,26 +101,26 @@ export class HoperCharts extends Base {
     }, { replaceMerge: ["series"] });
     const hm = new Array(MASS_EDGES.length - 1).fill(0);
     for (let i = 0; i < n; i++) if (C.M[i] != null && pass(i, "mass")) hm[binIn(MASS_EDGES, C.M[i])]++;
-    this.hist(this.c.mass, MASS_EDGES, hm, "× 10¹⁴ solmasser", new Map([0.1, 1, 10].map((v) => [binIn(MASS_EDGES, v * 1.0001), v === 0.1 ? "10¹³" : v === 1 ? "10¹⁴" : "10¹⁵"])), "hoper", "#a78bfa");
+    this.hist(this.c.mass, MASS_EDGES, hm, tr("× 10¹⁴ solmasser", "× 10¹⁴ solar masses"), new Map([0.1, 1, 10].map((v) => [binIn(MASS_EDGES, v * 1.0001), v === 0.1 ? "10¹³" : v === 1 ? "10¹⁴" : "10¹⁵"])), CL, "#a78bfa");
     const ht = new Array(TIME5_EDGES.length - 1).fill(0);
     for (let i = 0; i < n; i++) if (pass(i, "time")) ht[binIn(TIME5_EDGES, C.t[i])]++;
-    this.hist(this.c.time, TIME5_EDGES, ht, "mrd. år", new Map([0, 2, 4, 6, 8].map((v) => [v * 4, String(v)])), "hoper");
+    this.hist(this.c.time, TIME5_EDGES, ht, GYR, new Map([0, 2, 4, 6, 8].map((v) => [v * 4, String(v)])), CL);
     const count = groups.map(() => 0);
     for (let i = 0; i < n; i++) if (pass(i, "kat")) count[C.kat[i]]++;
-    this.bars(this.c.kat, groups, count, kat, 128, "hoper");
+    this.bars(this.c.kat, groups, count, kat, 128, CL);
   }
   /* S: superclusters with n (members), t (Gyr), size (Mly). */
   updateSuper({ S, pass }) {
     const hr = new Array(RICH_EDGES.length - 1).fill(0);
     S.forEach((s, i) => pass(i, "srich") && hr[binIn(RICH_EDGES, s.n)]++);
-    this.hist(this.c.srich, RICH_EDGES, hr, "hoper", new Map([2, 10, 20, 30, 40].map((v) => [(v - 2) / 2, String(v)])), "superhoper", "#fde68a");
+    this.hist(this.c.srich, RICH_EDGES, hr, CL, new Map([2, 10, 20, 30, 40].map((v) => [(v - 2) / 2, String(v)])), tr("superhoper", "superclusters"), "#fde68a");
     const inn = [], out = [];
     S.forEach((s, i) => (pass(i, "ssize") ? inn : out).push([s.t, s.size, s.navn || `MSCC ${s.nr}`]));
     this.c.ssize.setOption({
       grid: { left: 46, right: 10, top: 10, bottom: 26 },
-      xAxis: axis({ type: "value", min: 0, max: 2.2, name: "lyset har reist, milliarder år", nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
-      yAxis: axis({ type: "value", min: 0, name: "mill. lysår", nameTextStyle: { color: TEXT, fontSize: 10 } }),
-      tooltip: { trigger: "item", formatter: (p) => `<b>${p.value[2]}</b><br>${nf.format(Math.round(p.value[1]))} millioner lysår på langs` },
+      xAxis: axis({ type: "value", min: 0, max: 2.2, name: tr("lyset har reist, milliarder år", "light has travelled, billion years"), nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
+      yAxis: axis({ type: "value", min: 0, name: tr("mill. lysår", "million light years"), nameTextStyle: { color: TEXT, fontSize: 10 } }),
+      tooltip: { trigger: "item", formatter: (p) => `<b>${p.value[2]}</b><br>${nf.format(Math.round(p.value[1]))} ${tr("millioner lysår på langs", "million light years long")}` },
       series: [
         { type: "scatter", data: out, symbolSize: 4, itemStyle: { color: "rgba(120,140,170,0.25)" }, silent: true },
         { type: "scatter", data: inn, symbolSize: 5, itemStyle: { color: "#fde68a", opacity: 0.85 } },
@@ -141,21 +144,21 @@ export class UniversCharts extends Base {
   cosmo(curve, marks, age, horizon) {
     this.c.cosmo.setOption({
       grid: { left: 40, right: 40, top: 34, bottom: 26 },
-      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 2, data: ["Avstand nå", "Lyset har reist"], textStyle: { color: TEXT, fontSize: 10 } },
-      xAxis: axis({ type: "log", min: 0.01, max: 1100, name: "rødforskyvning z", nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 },
+      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 2, data: [NOW_D, TRAVEL], textStyle: { color: TEXT, fontSize: 10 } },
+      xAxis: axis({ type: "log", min: 0.01, max: 1100, name: tr("rødforskyvning z", "redshift z"), nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 },
         axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => nf2.format(v) } }),
       yAxis: [axis({ type: "value", min: 0, max: 48, interval: 12 }),
         axis({ type: "value", min: 0, max: 14, interval: 3.5, splitLine: { show: false } })],
-      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Landemerker" ? `<b>${p.name}</b><br>z = ${nf2.format(p.value[0])}, nå ${nf1.format(p.value[1])} mrd. lysår unna`
-        : `z = ${nf2.format(p.value[0])}: ${p.seriesName.toLowerCase()} ${nf1.format(p.value[1])} ${p.seriesName === "Avstand nå" ? "mrd. lysår" : "mrd. år"}`) },
+      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === MARKS ? `<b>${p.name}</b><br>z = ${nf2.format(p.value[0])}, ${tr("nå", "now")} ${nf1.format(p.value[1])} ${tr("mrd. lysår unna", "billion light years away")}`
+        : `z = ${nf2.format(p.value[0])}: ${p.seriesName.toLowerCase()} ${nf1.format(p.value[1])} ${p.seriesName === NOW_D ? GLY : GYR}`) },
       series: [
-        { name: "Avstand nå", type: "line", data: curve.map((r) => [r[0], r[1]]), symbol: "none", lineStyle: { color: "#22d3ee", width: 2 },
-          markLine: { silent: true, symbol: "none", label: { color: TEXT, fontSize: 10, formatter: `kanten, ${nf1.format(horizon)} mrd. lysår`, position: "insideStartTop" },
+        { name: NOW_D, type: "line", data: curve.map((r) => [r[0], r[1]]), symbol: "none", lineStyle: { color: "#22d3ee", width: 2 },
+          markLine: { silent: true, symbol: "none", label: { color: TEXT, fontSize: 10, formatter: `${tr("kanten", "the edge")}, ${nf1.format(horizon)} ${GLY}`, position: "insideStartTop" },
             lineStyle: { color: "rgba(34,211,238,0.4)", type: "dashed" }, data: [{ yAxis: horizon }] } },
-        { name: "Lyset har reist", type: "line", yAxisIndex: 1, data: curve.map((r) => [r[0], r[2]]), symbol: "none", lineStyle: { color: "#f59e0b", width: 2 },
-          markLine: { silent: true, symbol: "none", label: { color: TEXT, fontSize: 10, formatter: `universets alder, ${nf1.format(age)} mrd. år`, position: "insideEndBottom" },
+        { name: TRAVEL, type: "line", yAxisIndex: 1, data: curve.map((r) => [r[0], r[2]]), symbol: "none", lineStyle: { color: "#f59e0b", width: 2 },
+          markLine: { silent: true, symbol: "none", label: { color: TEXT, fontSize: 10, formatter: `${tr("universets alder", "the age of the universe")}, ${nf1.format(age)} ${GYR}`, position: "insideEndBottom" },
             lineStyle: { color: "rgba(245,158,11,0.4)", type: "dashed" }, data: [{ yAxis: age }] } },
-        { name: "Landemerker", type: "scatter", data: marks.map((m) => ({ value: [m.z, m.d], name: m.navn })), symbolSize: 6, itemStyle: { color: "#fde68a" }, z: 5 },
+        { name: MARKS, type: "scatter", data: marks.map((m) => ({ value: [m.z, m.d], name: m.navn })), symbolSize: 6, itemStyle: { color: "#fde68a" }, z: 5 },
       ],
     }, { replaceMerge: ["series"] });
   }
@@ -163,7 +166,7 @@ export class UniversCharts extends Base {
   updateQuasars({ Q, pass, sky }) {
     const hz = new Array(QZ_EDGES.length - 1).fill(0);
     for (let i = 0; i < Q.n; i++) if (pass(i, "qz")) hz[binIn(QZ_EDGES, Q.z[i])]++;
-    this.hist(this.c.qz, QZ_EDGES, hz, "", new Map([0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v * 4, String(v)])), "kvasarer", "#f472b6");
+    this.hist(this.c.qz, QZ_EDGES, hz, "", new Map([0, 1, 2, 3, 4, 5, 6, 7].map((v) => [v * 4, String(v)])), tr("kvasarer", "quasars"), "#f472b6");
     const inn = [], out = [];
     for (const i of sky) (pass(i, "qsky") ? inn : out).push([Q.l[i], Q.b[i]]);
     this.c.qsky.setOption({
@@ -182,11 +185,11 @@ export class UniversCharts extends Base {
     this.c.seen.setOption({
       grid: { left: 40, right: 8, top: 22, bottom: 24 },
       legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: TEXT, fontSize: 10 } },
-      xAxis: axis({ type: "category", data: edges.slice(0, -1).map((e, k) => `${nf1.format(e)}–${nf1.format(edges[k + 1])} mrd. år`),
+      xAxis: axis({ type: "category", data: edges.slice(0, -1).map((e, k) => `${nf1.format(e)}–${nf1.format(edges[k + 1])} ${GYR}`),
         axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, interval: (k) => k % 4 === 0, formatter: (v, k) => String(edges[k]) } }),
       yAxis: axis({ type: "log", min: 1, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => (v >= 1000 ? `${v / 1000}k` : v) } }),
-      tooltip: tipAxis((ps) => `<b>Lyset har reist ${ps[0].axisValue}</b><br>${ps.map((p) => `${p.seriesName}: ${nf.format(p.value || 0)}`).join("<br>")}`),
-      series: series.map(([name, color, data]) => ({ name, type: "bar", data: data.map((v) => v || null), itemStyle: { color }, barGap: "-100%", barCategoryGap: "10%", z: name === "Kvasarer" ? 1 : 2 })),
+      tooltip: tipAxis((ps) => `<b>${TRAVEL} ${ps[0].axisValue}</b><br>${ps.map((p) => `${p.seriesName}: ${nf.format(p.value || 0)}`).join("<br>")}`),
+      series: series.map(([name, color, data]) => ({ name, type: "bar", data: data.map((v) => v || null), itemStyle: { color }, barGap: "-100%", barCategoryGap: "10%", z: name === tr("Kvasarer", "Quasars") ? 1 : 2 })),
     }, { replaceMerge: ["series"] });
   }
 }

@@ -4,9 +4,10 @@
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
 import { binIn } from "../stjerner/charts.js";
+import { tr, LOCALE } from "../sprak.js";
 
 const echarts = window.echarts;
-const nf1 = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
+const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const MLY = 3.261563777; // million light years per Mpc
 const HUBBLE = 70; // km/s per Mpc
 
@@ -71,7 +72,7 @@ export class GalaxyCharts {
       grid: { left, right: 56, top: 4, bottom: 4 },
       xAxis: { type: "value", show: false, max: (v) => v.max * 1.02 },
       yAxis: { type: "category", data: order.map((k) => groups[k].name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT, fontSize: 11 } },
-      tooltip: { trigger: "item", formatter: (p) => `${groups[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">Klikk for å vise bare disse</span>` },
+      tooltip: { trigger: "item", formatter: (p) => `${groups[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">${tr("Klikk for å vise bare disse", "Click to show only these")}</span>` },
       series: [{ type: "bar", barWidth: "62%", barMaxWidth: 16, cursor: "pointer",
         data: order.map((k) => ({ value: count[k], k, itemStyle: { color: groups[k].color, opacity: chosen == null || chosen === k ? 1 : 0.3, borderRadius: [0, 3, 3, 0] } })),
         label: { show: true, position: "right", color: "#cfe3f5", fontSize: 10, fontFamily: MONO, formatter: (p) => nf.format(p.value) } }],
@@ -83,7 +84,7 @@ export class GalaxyCharts {
       xAxis: axis({ type: "category", data: edges.slice(0, -1).map((e, k) => `${nf1.format(e)}–${nf1.format(edges[k + 1])} ${unit}`),
         axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, interval: (k) => tick.has(k), formatter: (v, k) => tick.get(k) ?? "" } }),
       yAxis: yCount(),
-      tooltip: tipAxis((ps) => `<b>${ps[0].axisValue}</b><br>${nf.format(ps[0].value)} galakser`),
+      tooltip: tipAxis((ps) => `<b>${ps[0].axisValue}</b><br>${nf.format(ps[0].value)} ${tr("galakser", "galaxies")}`),
       series: [{ type: "bar", data: counts, barCategoryGap: "8%", itemStyle: { color, borderRadius: [2, 2, 0, 0] } }],
     }, { replaceMerge: ["series"] });
   }
@@ -102,9 +103,9 @@ export class GalaxyCharts {
     }
     this.c.hubble.setOption({
       grid: { left: 46, right: 10, top: 10, bottom: 26 },
-      xAxis: axis({ type: "value", min: 0, max: 90, name: "avstand, millioner lysår", nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
+      xAxis: axis({ type: "value", min: 0, max: 90, name: tr("avstand, millioner lysår", "distance, million light years"), nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
       yAxis: axis({ type: "value", min: -400, max: 2000, interval: 400 }),
-      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Hubble" ? "Hubbles lov: 70 km/s per megaparsec" : `${nf1.format(p.value[0])} mill. lysår, ${nf.format(p.value[1])} km/s`) },
+      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Hubble" ? tr("Hubbles lov: 70 km/s per megaparsec", "Hubble&#39;s law: 70 km/s per megaparsec") : `${nf1.format(p.value[0])} ${tr("mill. lysår", "million light years")}, ${nf.format(p.value[1])} km/s`) },
       series: [
         { name: "utenfor", type: "scatter", data: out, symbolSize: 3.5, itemStyle: { color: "rgba(120,140,170,0.25)" }, silent: true },
         ...groups.map((g, k) => ({ name: g.name, type: "scatter", data: pts[k], symbolSize: 4, itemStyle: { color: g.color, opacity: 0.85 } })),
@@ -114,7 +115,7 @@ export class GalaxyCharts {
 
     const hd = new Array(NEAR_EDGES.length - 1).fill(0);
     for (let i = 0; i < N.length; i++) if (pass(i, "ndist")) hd[binIn(NEAR_EDGES, N[i].d * MLY)]++;
-    this._hist(this.c.ndist, NEAR_EDGES, hd, "mill. lysår", new Map([0, 10, 20, 30, 40, 50, 60, 70, 80].map((v) => [v / 2, String(v)])));
+    this._hist(this.c.ndist, NEAR_EDGES, hd, tr("mill. lysår", "million light years"), new Map([0, 10, 20, 30, 40, 50, 60, 70, 80].map((v) => [v / 2, String(v)])));
 
     const count = groups.map(() => 0);
     for (let i = 0; i < N.length; i++) if (pass(i, "ntype")) count[N[i].gruppe]++;
@@ -127,7 +128,7 @@ export class GalaxyCharts {
       hs[binIn(SIZE_EDGES, N[i].D * MLY)]++;
       known++;
     }
-    this._hist(this.c.size, SIZE_EDGES, hs, "tusen lysår", new Map([0.1, 1, 10, 100].map((v) => [binIn(SIZE_EDGES, v * 1.0001), nf1.format(v)])));
+    this._hist(this.c.size, SIZE_EDGES, hs, tr("tusen lysår", "thousand light years"), new Map([0.1, 1, 10, 100].map((v) => [binIn(SIZE_EDGES, v * 1.0001), nf1.format(v)])));
     return { known };
   }
 
@@ -153,7 +154,7 @@ export class GalaxyCharts {
 
     const hd = new Array(FAR_EDGES.length - 1).fill(0);
     for (let i = 0; i < n; i++) if (pass(i, "fdist")) hd[binIn(FAR_EDGES, F.t[i])]++;
-    this._hist(this.c.fdist, FAR_EDGES, hd, "mill. år", new Map([0, 500, 1000, 1500, 2000].map((v) => [v / 50, nf.format(v)])));
+    this._hist(this.c.fdist, FAR_EDGES, hd, tr("mill. år", "million years"), new Map([0, 500, 1000, 1500, 2000].map((v) => [v / 50, nf.format(v)])));
 
     const count = groups.map(() => 0);
     for (let i = 0; i < n; i++) if (pass(i, "ftype")) count[F.gruppe[i]]++;

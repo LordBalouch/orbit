@@ -11,11 +11,13 @@
 
 const KEY = "orbit-sprak";
 
-// Until every level has its English text, the button stays hidden and visitors get Norwegian
-// unless they ask for English with ?lang=en.
-export const BUTTON = false;
+// The switch is shown, and the browser's language decides for a first visit. Set to false to hide
+// the switch and give Norwegian unless ?lang=en asks for English.
+export const BUTTON = true;
 
 function pick() {
+  // Outside a browser (the tests run some modules in Node): Norwegian.
+  if (typeof location === "undefined") return "no";
   const q = new URLSearchParams(location.search).get("lang");
   if (q === "en" || q === "no") {
     try {
@@ -45,6 +47,10 @@ export const WIKI = EN ? "en" : "no";
 // One piece of text in both languages.
 export const tr = (no, en) => (EN ? en : no);
 
+// A source as the data writes it ("Miller-Jones mfl. 2021"), in the visitor's language.
+export const cite = (s) => (EN && s ? String(s).replace(/\bmfl\./g, "et al.").replace(/\bposisjon\b/g, "position")
+  .replace(/Gaia-samarbeidet/g, "Gaia Collaboration").replace(/\bog\b/g, "and") : s);
+
 const ATTRS = ["title", "placeholder", "aria-label", "content", "alt"];
 
 // Swap the Norwegian text in the page (or under root) for the English.
@@ -66,9 +72,9 @@ export function set(l) {
   location.href = u.href;
 }
 
-// The NO / EN switch, in the tools in the top right.
+// The NO / EN switch, in the tools in the top right (or the header of the about page).
 export function button() {
-  const tools = document.querySelector(".hud-tr .tools");
+  const tools = document.querySelector(".hud-tr .tools") || document.querySelector(".doc-head");
   if (!BUTTON || !tools || tools.querySelector(".lang-btn")) return;
   const b = document.createElement("button");
   b.type = "button";
@@ -79,4 +85,4 @@ export function button() {
   tools.appendChild(b);
 }
 
-apply();
+if (typeof document !== "undefined") apply();

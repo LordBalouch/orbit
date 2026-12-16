@@ -6,18 +6,29 @@ import { SolCharts } from "./charts.js";
 import * as K from "./kepler.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import { tr, EN, LOCALE } from "../sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const nf = new Intl.NumberFormat("nb-NO");
-const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nf3 = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 3 });
+const nf = new Intl.NumberFormat(LOCALE);
+const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf3 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const GROUP_COLORS = ["#fb7185", "#cbd5e1", "#f59e0b", "#a78bfa", "#22d3ee", "#fde047", "#64748b"];
-const GROUP_ONE = ["Jordnært objekt", "Asteroide i hovedbeltet", "Jupiter-trojaner", "Kentaur", "Objekt i Kuiperbeltet", "Komet", "Småplanet"];
+const GROUP_ONE = EN ? ["Near-Earth object", "Main-belt asteroid", "Jupiter trojan", "Centaur", "Kuiper belt object", "Comet", "Minor planet"]
+  : ["Jordnært objekt", "Asteroide i hovedbeltet", "Jupiter-trojaner", "Kentaur", "Objekt i Kuiperbeltet", "Komet", "Småplanet"];
+const GROUPS_EN = ["Near Earth", "Main belt", "Jupiter trojans", "Centaurs", "Kuiper belt", "Comets", "Other"];
+const CLASSES_EN = { APO: "Apollo (crosses Earth's orbit from outside)", ATE: "Aten (crosses Earth's orbit from inside)", AMO: "Amor (comes close to Earth's orbit)",
+  IEO: "Atira (entirely inside Earth's orbit)", MBA: "Main belt", IMB: "Inner main belt", OMB: "Outer main belt", MCA: "Mars-crosser", TJN: "Jupiter trojans",
+  CEN: "Centaur", TNO: "Beyond Neptune", PAA: "Parabolic orbit", HYA: "Hyperbolic orbit", AST: "Asteroid", JFc: "Jupiter-family comet", JFC: "Jupiter-family comet",
+  HTC: "Halley-type comet", ETc: "Encke-type comet", CTc: "Chiron-type comet", COM: "Comet", PAR: "Comet on a parabolic orbit", HYP: "Comet on a hyperbolic orbit" };
+// Planet and moon names are keys in the data (Norwegian); these are only for display.
+const NAME_EN = { Merkur: "Mercury", Jorda: "Earth", Neptun: "Neptune", Månen: "Moon", Ganymedes: "Ganymede", Kallisto: "Callisto" };
+const pName = (s) => (EN && NAME_EN[s]) || s;
+const LOCKED = tr("Mål låst", "Target locked");
 const GROUP_SIZE = [2.2, 1.9, 2.1, 2.6, 2.2, 2.6, 1.9];
 const PLANET_COLORS = { Merkur: "#c8c3bc", Venus: "#f2d49b", Jorda: "#5aa9ff", Mars: "#ff7a4f", Jupiter: "#e8c39e", Saturn: "#f4e2a1", Uranus: "#9fe3f0", Neptun: "#6d8bff" };
 const PLANET_SIZE = { Merkur: 7, Venus: 9, Jorda: 9, Mars: 8, Jupiter: 13, Saturn: 12, Uranus: 10, Neptun: 10 };
@@ -29,17 +40,21 @@ const T_MIN = K.msOf(2436115.5), T_MAX = K.msOf(2469807.5);
 const WARPS = [0, 1, 86400, 864000, 8640000];
 const MODE_VIEW = { smaa: 7.5, planeter: 62, sonder: 230, naer: 3.2 };
 // Near Earth: the three lists and their colours (same order as the side panel's tabs).
-const NEAR_LISTS = [["risiko", "Størst risiko", "#fb7185"], ["naermest", "Kommer nærmest", "#f59e0b"], ["neste", "De neste", "#22d3ee"]];
+const NEAR_LISTS = [["risiko", tr("Størst risiko", "Highest risk"), "#fb7185"], ["naermest", tr("Kommer nærmest", "Closest"), "#f59e0b"], ["neste", tr("De neste", "Coming up"), "#22d3ee"]];
 const MOON_COLORS = { Månen: "#c8c3bc", Io: "#e8d27a", Europa: "#e3d6bd", Titan: "#d9a441", Triton: "#cfd8dc", Charon: "#b9aa9a" };
 const LD_AU = 384400 / 149597870.7; // the Moon's mean distance, in AU
-const TORINO = ["0: ingen fare som er verdt å nevne", "1: normalt, et treff er svært usannsynlig", "2: verdt å følge med på, et treff er svært usannsynlig",
+const TORINO = EN ? ["0: no hazard", "1: normal, a collision is extremely unlikely", "2: meriting attention, a collision is very unlikely",
+  "3: meriting attention", "4: meriting attention", "5: threatening", "6: threatening", "7: threatening", "8: certain collision", "9: certain collision", "10: certain collision"]
+  : ["0: ingen fare som er verdt å nevne", "1: normalt, et treff er svært usannsynlig", "2: verdt å følge med på, et treff er svært usannsynlig",
   "3: verdt å følge med på", "4: verdt å følge med på", "5: truende", "6: truende", "7: truende", "8: sikkert treff", "9: sikkert treff", "10: sikkert treff"];
 
-const dateNo = (ms, opts = { day: "numeric", month: "long", year: "numeric" }) => new Date(ms).toLocaleDateString("nb-NO", { ...opts, timeZone: "UTC" });
+const dateNo = (ms, opts = { day: "numeric", month: "long", year: "numeric" }) => new Date(ms).toLocaleDateString(LOCALE, { ...opts, timeZone: "UTC" });
 const isoDate = (s) => (s ? dateNo(Date.parse(s + "T00:00:00Z")) : "–");
-const years = (y) => (y < 2 ? `${nf.format(Math.round(y * 365.25))} dager` : `${nf1.format(y)} år`);
-const signal = (s) => (s < 120 ? `${nf.format(Math.round(s))} s` : s < 7200 ? `${nf1.format(s / 60)} min` : `${nf1.format(s / 3600)} t`);
+const years = (y) => (y < 2 ? `${nf.format(Math.round(y * 365.25))} ${tr("dager", "days")}` : `${nf1.format(y)} ${tr("år", "years")}`);
+const signal = (s) => (s < 120 ? `${nf.format(Math.round(s))} s` : s < 7200 ? `${nf1.format(s / 60)} min` : `${nf1.format(s / 3600)} ${tr("t", "h")}`);
 const hex = (h) => lin(h);
+const cName = (c) => (EN ? c.navn : c.nb || c.navn);
+const FROM_SUN_NOW = tr("AU fra sola nå", "AU from the Sun now");
 
 async function load(name) {
   const r = await fetch(`data/sol/${name}.json`);
@@ -53,6 +68,7 @@ async function main() {
   const NM = moons.length, NO = near.objekter.length;
   const n = S.navn.length;
   const D = { ...S, n };
+  const GROUPS = EN ? GROUPS_EN : meta.grupper;
   // Read the link before anything rewrites the address.
   const params = new URLSearchParams(location.hash.slice(1));
 
@@ -220,7 +236,7 @@ async function main() {
     }
     return true;
   }
-  const series = meta.grupper.map((name, k) => ({ name, color: GROUP_COLORS[k] }));
+  const series = GROUPS.map((name, k) => ({ name, color: GROUP_COLORS[k] }));
 
   function paint() {
     for (let i = 0; i < n; i++) {
@@ -243,14 +259,14 @@ async function main() {
     }
     cacheAt = -1;
     scene.setSmallVisible(vis);
-    const total = state.mode === "smaa" ? `<b>${nf.format(shown)}</b> av ${nf.format(n)} småplaneter`
-      : state.mode === "planeter" ? `<b>8</b> planeter, <b>${NM}</b> måner og <b>5</b> dvergplaneter`
-      : state.mode === "naer" ? `<b>${NO}</b> objekter nær jorda` : `<b>${NC}</b> romsonder`;
+    const total = state.mode === "smaa" ? tr(`<b>${nf.format(shown)}</b> av ${nf.format(n)} småplaneter`, `<b>${nf.format(shown)}</b> of ${nf.format(n)} minor planets`)
+      : state.mode === "planeter" ? tr(`<b>8</b> planeter, <b>${NM}</b> måner og <b>5</b> dvergplaneter`, `<b>8</b> planets, <b>${NM}</b> moons and <b>5</b> dwarf planets`)
+      : state.mode === "naer" ? tr(`<b>${NO}</b> objekter nær jorda`, `<b>${NO}</b> near-Earth objects`) : tr(`<b>${NC}</b> romsonder`, `<b>${NC}</b> spacecraft`);
     $("#shown").innerHTML = total;
     legend();
     chips();
     const r = charts?.update({ series, pass, group: state.group, gaps: kirkwood });
-    if (r) $("#size-note").textContent = `km, bare de ${nf.format(r.measured)} med målt diameter`;
+    if (r) $("#size-note").textContent = tr(`km, bare de ${nf.format(r.measured)} med målt diameter`, `km, only the ${nf.format(r.measured)} with a measured diameter`);
   }
   let applyTimer = 0;
   const applySoon = () => {
@@ -263,11 +279,11 @@ async function main() {
     if (state.mode === "smaa") {
       box.innerHTML = series.map((s, k) => `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${s.color}"></i>${esc(s.name)}<span>${nf.format(meta.per_gruppe[k])}</span></button>`).join("");
     } else if (state.mode === "planeter") {
-      box.innerHTML = planets.map((p, k) => `<button type="button" class="lg" data-pick="planet:${k}"><i style="background:${PLANET_COLORS[p.navn]}"></i>${esc(p.navn)}<span>${nf1.format(p.el[0])} AU</span></button>`).join("");
+      box.innerHTML = planets.map((p, k) => `<button type="button" class="lg" data-pick="planet:${k}"><i style="background:${PLANET_COLORS[p.navn]}"></i>${esc(pName(p.navn))}<span>${nf1.format(p.el[0])} AU</span></button>`).join("");
     } else if (state.mode === "naer") {
       box.innerHTML = NEAR_LISTS.map(([key, name, color]) => `<div class="lg"><i style="background:${color}"></i>${name}<span>${near.lister[key].length}</span></div>`).join("");
     } else {
-      box.innerHTML = `<div class="lg"><i style="background:${CRAFT_COLOR}"></i>Fløyet bane<span>sterk</span></div><div class="lg"><i style="background:${CRAFT_COLOR};opacity:.35"></i>JPLs prognose<span>svak</span></div>`;
+      box.innerHTML = `<div class="lg"><i style="background:${CRAFT_COLOR}"></i>${tr("Fløyet bane", "Flown path")}<span>${tr("sterk", "bright")}</span></div><div class="lg"><i style="background:${CRAFT_COLOR};opacity:.35"></i>${tr("JPLs prognose", "JPL’s forecast")}<span>${tr("svak", "faint")}</span></div>`;
     }
   }
   $("#legend").addEventListener("click", (e) => {
@@ -285,12 +301,12 @@ async function main() {
 
   function chips() {
     const c = [];
-    if (state.a) c.push(["a", `Avstand ${nf2.format(state.a[0])}–${nf2.format(state.a[1])} AU`]);
-    if (state.box) c.push(["box", `${nf2.format(state.box.a[0])}–${nf2.format(state.box.a[1])} AU, helning ${Math.round(state.box.i[0])}–${Math.round(state.box.i[1])}°`]);
-    if (state.group != null) c.push(["group", `Gruppe: ${meta.grupper[state.group]}`]);
+    if (state.a) c.push(["a", `${tr("Avstand", "Distance")} ${nf2.format(state.a[0])}–${nf2.format(state.a[1])} AU`]);
+    if (state.box) c.push(["box", `${nf2.format(state.box.a[0])}–${nf2.format(state.box.a[1])} AU, ${tr("helning", "inclination")} ${Math.round(state.box.i[0])}–${Math.round(state.box.i[1])}°`]);
+    if (state.group != null) c.push(["group", `${tr("Gruppe", "Group")}: ${GROUPS[state.group]}`]);
     if (state.d) c.push(["d", `Diameter ${nf3.format(state.d[0])}–${nf3.format(state.d[1])} km`]);
-    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="Fjern filteret">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
-      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">Nullstill</button>` : "");
+    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
+      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Reset")}</button>` : "");
   }
   $("#chips").addEventListener("click", (e) => {
     const b = e.target.closest("[data-clear]");
@@ -325,8 +341,8 @@ async function main() {
   });
 
   // ---------- names and labels ----------
-  const nameOf = (sel) => sel.kind === "sun" ? "Sola" : sel.kind === "planet" ? planets[sel.k].navn : sel.kind === "craft" ? craft[sel.k].navn
-    : sel.kind === "moon" ? moons[sel.k].navn : sel.kind === "near" ? near.objekter[sel.k].navn : D.navn[sel.k];
+  const nameOf = (sel) => sel.kind === "sun" ? tr("Sola", "Sun") : sel.kind === "planet" ? pName(planets[sel.k].navn) : sel.kind === "craft" ? craft[sel.k].navn
+    : sel.kind === "moon" ? pName(moons[sel.k].navn) : sel.kind === "near" ? near.objekter[sel.k].navn : D.navn[sel.k];
   // A moon shows (marker, label, orbit) when its orbit is big enough on screen to tell it apart.
   const moonShown = new Uint8Array(NM);
   const dwarfs = [];
@@ -445,7 +461,7 @@ async function main() {
     state.following = on && !!state.sel;
     $$('[data-act="follow"]').forEach((b) => {
       b.setAttribute("aria-pressed", String(state.following));
-      b.textContent = state.following ? "Kamera låst" : "Lås kamera";
+      b.textContent = state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera");
     });
     // Following: the camera turns around the target and zooms towards it, down to just above
     // its surface. Free: it zooms towards the cursor, so any part of the system can be reached.
@@ -464,121 +480,122 @@ async function main() {
   }
   async function story(sel, tries, none) {
     const box = $("#wiki");
+    if (EN) tries = tries.filter((t) => t[0] === "en").map(([l, t]) => [l, t]);
     for (const [lang, title, note] of tries) {
       if (!title) continue;
       const s = await wiki(lang, title);
       if (!same(state.sel, sel) && !(state.sel?.kind === "sun" && sel.kind === "sun")) return;
       if (s && s.extract && s.type !== "disambiguation") {
         const img = s.thumbnail?.source;
-        box.innerHTML = `<div class="kicker">Historien${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
+        box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
           ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
           <p>${esc(s.extract.length > 700 ? s.extract.slice(0, 700).replace(/\s+\S*$/, "") + " …" : s.extract)}</p>
-          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">Les hele artikkelen ↗</a>
-          <div class="note">Tekst fra Wikipedia, CC BY-SA 4.0.</div>`;
+          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">${tr("Les hele artikkelen ↗", "Read the full article ↗")}</a>
+          <div class="note">${tr("Tekst fra Wikipedia, CC BY-SA 4.0.", "Text from Wikipedia, CC BY-SA 4.0.")}</div>`;
         return;
       }
     }
-    box.innerHTML = `<div class="kicker">Historien</div><p class="muted">${esc(none)}</p>`;
+    box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}</div><p class="muted">${esc(none)}</p>`;
   }
 
   const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
-  const buttons = `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="Kameraet følger målet (F)">${state.following ? "Kamera låst" : "Lås kamera"}</button><button type="button" class="btn" data-act="flyhere">Fly hit</button><button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
+  const buttons = `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="${tr("Kameraet følger målet (F)", "The camera follows the target (F)")}">${state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera")}</button><button type="button" class="btn" data-act="flyhere">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Release")} <kbd>Esc</kbd></button></div>`;
   const liveBox = (cells) => `<div class="live" id="live">${cells.map((c) => `<div><span>${c}</span><b>–</b></div>`).join("")}</div>`;
 
   function dossier(sel) {
     panel.hidden = false;
     if (sel.kind === "sun") {
       const s = meta.sola;
-      panel.innerHTML = `<div class="kicker">Mål låst · Stjerne</div><h2>Sola</h2>${liveBox(["Fra jorda", "Lyset bruker"])}${buttons}
-        ${facts([["Masse", `${nf.format(Math.round(s.masse / 5.97237e24))} × jorda`], ["Radius", `${nf.format(Math.round(s.radius / 1000))} km`], ["Kilde", "Wikidata"]])}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Stjerne", "Star")}</div><h2>${tr("Sola", "The Sun")}</h2>${liveBox([tr("Fra jorda", "From Earth"), tr("Lyset bruker", "Light takes")])}${buttons}
+        ${facts([[tr("Masse", "Mass"), `${nf.format(Math.round(s.masse / 5.97237e24))} × ${tr("jorda", "Earth")}`], ["Radius", `${nf.format(Math.round(s.radius / 1000))} km`], [tr("Kilde", "Source"), "Wikidata"]])}
         <div id="wiki" class="wiki"></div>`;
-      story(sel, [["no", s.no], ["en", s.en, "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+      story(sel, [["no", s.no], ["en", s.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "planet") {
       const p = planets[sel.k], e = K.planetElements(p.el, K.jdOf(simNow()));
       const earth = planets[earthK];
-      panel.innerHTML = `<div class="kicker">Mål låst · Planet</div><h2>${esc(p.navn)}</h2>
-        ${liveBox(["Fra sola", sel.k === earthK ? "Fart" : "Fra jorda", sel.k === earthK ? "Lyset fra sola" : "Signal fra jorda"])}${buttons}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · Planet</div><h2>${esc(pName(p.navn))}</h2>
+        ${liveBox([tr("Fra sola", "From the Sun"), sel.k === earthK ? tr("Fart", "Speed") : tr("Fra jorda", "From Earth"), sel.k === earthK ? tr("Lyset fra sola", "Sunlight takes") : tr("Signal fra jorda", "Signal from Earth")])}${buttons}
         ${facts([
-          ["Avstand fra sola", `${nf2.format(e.a * (1 - e.e))}–${nf2.format(e.a * (1 + e.e))} AU`],
-          ["Omløpstid", years(K.periodYears(e.a))],
-          ["Banehelning", `${nf2.format(e.i)}°`],
-          ["Eksentrisitet", nf3.format(e.e)],
-          p.masse ? ["Masse", p.navn === "Jorda" ? "5,97 × 10²⁴ kg" : `${nf2.format(p.masse / earth.masse)} × jorda`] : null,
-          p.radius ? ["Radius ved ekvator", `${nf.format(Math.round(p.radius / 1000))} km`] : null,
-          ["Banedata", "JPL, tabell 1 (1800–2050)"],
+          [tr("Avstand fra sola", "Distance from the Sun"), `${nf2.format(e.a * (1 - e.e))}–${nf2.format(e.a * (1 + e.e))} AU`],
+          [tr("Omløpstid", "Orbital period"), years(K.periodYears(e.a))],
+          [tr("Banehelning", "Inclination"), `${nf2.format(e.i)}°`],
+          [tr("Eksentrisitet", "Eccentricity"), nf3.format(e.e)],
+          p.masse ? [tr("Masse", "Mass"), p.navn === "Jorda" ? tr("5,97 × 10²⁴ kg", "5.97 × 10²⁴ kg") : `${nf2.format(p.masse / earth.masse)} × ${tr("jorda", "Earth")}`] : null,
+          p.radius ? [tr("Radius ved ekvator", "Equatorial radius"), `${nf.format(Math.round(p.radius / 1000))} km`] : null,
+          [tr("Banedata", "Orbit data"), tr("JPL, tabell 1 (1800–2050)", "JPL, table 1 (1800–2050)")],
         ])}
         <div id="wiki" class="wiki"></div>`;
-      story(sel, [["no", p.no], ["en", p.en, "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+      story(sel, [["no", p.no], ["en", p.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "craft") {
       const c = craft[sel.k];
       const off = c.start && Math.abs(Date.parse(c.start) - Date.parse(c.start_jpl)) > 5 * 864e5;
-      const launch = off ? `${isoDate(c.start_jpl)}<br><span class="muted">JPLs bane begynner da. Wikidata sier ${esc(isoDate(c.start))}.</span>` : isoDate(c.start || c.start_jpl);
-      panel.innerHTML = `<div class="kicker">Mål låst · Romsonde · <span class="mono">${esc(c.cospar)}</span></div><h2>${esc(c.nb || c.navn)}</h2>
-        ${liveBox(["Fra sola", "Fart", "Signal fra jorda"])}${buttons}
+      const launch = off ? `${isoDate(c.start_jpl)}<br><span class="muted">${tr("JPLs bane begynner da. Wikidata sier", "JPL&#39;s orbit starts then. Wikidata says")} ${esc(isoDate(c.start))}.</span>` : isoDate(c.start || c.start_jpl);
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Romsonde", "Spacecraft")} · <span class="mono">${esc(c.cospar)}</span></div><h2>${esc(cName(c))}</h2>
+        ${liveBox([tr("Fra sola", "From the Sun"), tr("Fart", "Speed"), tr("Signal fra jorda", "Signal from Earth")])}${buttons}
         ${facts([
-          ["Skutt opp", launch, true],
-          c.op ? ["Operatør", c.op] : null,
-          ["Bane fra JPL", `${dateNo(K.msOf(K.J2000 + c.t0), { month: "short", year: "numeric" })} – ${dateNo(K.msOf(K.J2000 + c.t1), { month: "short", year: "numeric" })}`],
-          K.msOf(K.J2000 + c.t1) > Date.now() ? ["Etter i dag", "JPLs prognose"] : ["JPL-banen slutter", dateNo(K.msOf(K.J2000 + c.t1))],
+          [tr("Skutt opp", "Launched"), launch, true],
+          c.op ? [tr("Operatør", "Operator"), c.op] : null,
+          [tr("Bane fra JPL", "Orbit from JPL"), `${dateNo(K.msOf(K.J2000 + c.t0), { month: "short", year: "numeric" })} – ${dateNo(K.msOf(K.J2000 + c.t1), { month: "short", year: "numeric" })}`],
+          K.msOf(K.J2000 + c.t1) > Date.now() ? [tr("Etter i dag", "After today"), tr("JPLs prognose", "JPL's forecast")] : [tr("JPL-banen slutter", "JPL orbit ends"), dateNo(K.msOf(K.J2000 + c.t1))],
         ])}
         <div id="wiki" class="wiki"></div>`;
-      story(sel, [["no", c.no], ["en", c.en, "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+      story(sel, [["no", c.no], ["en", c.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "moon") {
       const m = moons[sel.k];
-      panel.innerHTML = `<div class="kicker">Mål låst · Måne · rundt ${esc(m.forelder)}</div><h2>${esc(m.navn)}</h2>
-        ${liveBox(["Fra " + (m.forelder === "Jorda" ? "jorda" : m.forelder), "Fra jorda", "Fart rundt"])}${buttons}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Måne · rundt", "Moon · around")} ${esc(pName(m.forelder))}</div><h2>${esc(pName(m.navn))}</h2>
+        ${liveBox([m.forelder === "Jorda" ? tr("Fra jorda", "From Earth") : `${tr("Fra", "From")} ${pName(m.forelder)}`, tr("Fra jorda", "From Earth"), tr("Fart rundt", "Orbital speed")])}${buttons}
         ${facts([
-          ["Omløpstid", moonPeriod[sel.k] < 2 ? `${nf1.format(moonPeriod[sel.k] * 24)} timer` : `${nf2.format(moonPeriod[sel.k])} dager`],
-          ["Avstand", `omtrent ${nf.format(Math.round(m.a[0] / 100) * 100)} km`],
+          [tr("Omløpstid", "Orbital period"), moonPeriod[sel.k] < 2 ? `${nf1.format(moonPeriod[sel.k] * 24)} ${tr("timer", "hours")}` : `${nf2.format(moonPeriod[sel.k])} ${tr("dager", "days")}`],
+          [tr("Avstand", "Distance"), `${tr("omtrent", "about")} ${nf.format(Math.round(m.a[0] / 100) * 100)} km`],
           m.r ? ["Radius", `${nf.format(Math.round(m.r))} km`] : null,
-          ["Banedata", m.kode === 301 ? "Astronomical Almanac (månens bane)" : "JPL Horizons, fem ganger i året"],
+          [tr("Banedata", "Orbit data"), m.kode === 301 ? tr("Astronomical Almanac (månens bane)", "Astronomical Almanac (the Moon's orbit)") : tr("JPL Horizons, fem ganger i året", "JPL Horizons, five times a year")],
         ])}
         <div id="wiki" class="wiki"></div>`;
-      story(sel, [["no", m.no], ["en", m.en, "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+      story(sel, [["no", m.no], ["en", m.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "near") {
       const o = near.objekter[sel.k], r = o.risiko;
-      const size = o.d ? (o.d < 1 ? `${nf.format(Math.round(o.d * 1000))} m` : `${nf1.format(o.d)} km`) + ` <span class="muted">(målt eller anslått av NASA)</span>`
-        : o.d_omr ? `omtrent ${nf.format(Math.round(o.d_omr[0] * 1000))}–${nf.format(Math.round(o.d_omr[1] * 1000))} m <span class="muted">(fra lysstyrken: lys eller mørk overflate)</span>` : "ukjent";
-      const odds = r ? `1 av ${nf.format(Math.round(1 / r.ip))}` : null;
-      const passes = o.pass.map((a, j) => `<tr title="${nf1.format(a.v)} km/s i forhold til jorda"><td>${esc(dateNo(K.msOf(a.jd), { day: "numeric", month: "short", year: "numeric" }))}</td><td>${nf1.format(a.d / LD_AU)} × månen</td><td>${nf.format(Math.round(a.d * 149597870.7))} km</td>
-        <td>${K.msOf(a.jd) < T_MAX && K.msOf(a.jd) > T_MIN ? `<button type="button" class="btn small" data-act="passage" data-j="${j}">Se den</button>` : ""}</td></tr>`).join("");
-      panel.innerHTML = `<div class="kicker">Mål låst · Nær jorda${o.pha ? " · potensielt farlig" : ""}</div><h2>${esc(o.navn)}</h2>
-        ${liveBox(["Fra jorda", "Fra sola", "Fart"])}${buttons}
-        ${r ? `<div class="risk"><div class="kicker">Sjansen for treff, ifølge NASA</div>
-          <p><b>${odds}</b> til sammen, fordelt på ${nf.format(r.n)} mulige treff ${esc(r.aar)}.</p>
-          ${facts([["Torino-skalaen", esc(TORINO[r.ts] || r.ts), true], ["Palermo-skalaen", `${nf2.format(r.ps)} <span class="muted">(under −2: ingen grunn til bekymring; 0: like stor fare som bakgrunnen av ukjente objekter)</span>`, true],
-            r.v ? ["Fart ved treff", `${nf1.format(r.v)} km/s`] : null, ["Sist sett", esc(r.sist_sett)]])}
-          <p class="note">Tallene kommer fra NASAs overvåking (Sentry). De bygger på observasjonene så langt, og nesten alltid faller sjansen til null når banen blir bedre kjent.</p></div>` : ""}
-        ${o.pass.length ? `<div class="kicker" style="margin-top:12px">Nærpasseringer</div><table class="planets"><tbody>${passes}</tbody></table>
-          <p class="note">Avstander og datoer er NASAs (CAD). Siden tegner banen enklere, uten jordas dragning, så selve passeringen i bildet er omtrentlig.</p>` : ""}
-        ${facts([["Størrelse", size, true], o.H != null ? ["Absolutt størrelse", nf1.format(o.H)] : null,
-          ["Avstand fra sola", `${nf2.format(o.el[0] * (1 - o.el[1]))}–${nf2.format(o.el[0] * (1 + o.el[1]))} AU`], ["Omløpstid", years(K.periodYears(o.el[0]))]])}
+      const size = o.d ? (o.d < 1 ? `${nf.format(Math.round(o.d * 1000))} m` : `${nf1.format(o.d)} km`) + ` <span class="muted">${tr("(målt eller anslått av NASA)", "(measured or estimated by NASA)")}</span>`
+        : o.d_omr ? `${tr("omtrent", "about")} ${nf.format(Math.round(o.d_omr[0] * 1000))}–${nf.format(Math.round(o.d_omr[1] * 1000))} m <span class="muted">${tr("(fra lysstyrken: lys eller mørk overflate)", "(from its brightness: light or dark surface)")}</span>` : tr("ukjent", "unknown");
+      const odds = r ? `1 ${tr("av", "in")} ${nf.format(Math.round(1 / r.ip))}` : null;
+      const passes = o.pass.map((a, j) => `<tr title="${nf1.format(a.v)} km/s ${tr("i forhold til jorda", "relative to Earth")}"><td>${esc(dateNo(K.msOf(a.jd), { day: "numeric", month: "short", year: "numeric" }))}</td><td>${nf1.format(a.d / LD_AU)} × ${tr("månen", "the Moon")}</td><td>${nf.format(Math.round(a.d * 149597870.7))} km</td>
+        <td>${K.msOf(a.jd) < T_MAX && K.msOf(a.jd) > T_MIN ? `<button type="button" class="btn small" data-act="passage" data-j="${j}">${tr("Se den", "Watch it")}</button>` : ""}</td></tr>`).join("");
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Nær jorda", "Near Earth")}${o.pha ? tr(" · potensielt farlig", " · potentially hazardous") : ""}</div><h2>${esc(o.navn)}</h2>
+        ${liveBox([tr("Fra jorda", "From Earth"), tr("Fra sola", "From the Sun"), tr("Fart", "Speed")])}${buttons}
+        ${r ? `<div class="risk"><div class="kicker">${tr("Sjansen for treff, ifølge NASA", "Chance of impact, according to NASA")}</div>
+          <p>${tr(`<b>${odds}</b> til sammen, fordelt på ${nf.format(r.n)} mulige treff ${esc(r.aar)}.`, `<b>${odds}</b> in total, spread over ${nf.format(r.n)} possible impacts ${esc(r.aar)}.`)}</p>
+          ${facts([[tr("Torino-skalaen", "Torino scale"), esc(TORINO[r.ts] || r.ts), true], [tr("Palermo-skalaen", "Palermo scale"), `${nf2.format(r.ps)} <span class="muted">${tr("(under −2: ingen grunn til bekymring; 0: like stor fare som bakgrunnen av ukjente objekter)", "(below −2: no cause for concern; 0: as hazardous as the background of unknown objects)")}</span>`, true],
+            r.v ? [tr("Fart ved treff", "Impact speed"), `${nf1.format(r.v)} km/s`] : null, [tr("Sist sett", "Last seen"), esc(r.sist_sett)]])}
+          <p class="note">${tr("Tallene kommer fra NASAs overvåking (Sentry). De bygger på observasjonene så langt, og nesten alltid faller sjansen til null når banen blir bedre kjent.", "The numbers come from NASA&#39;s monitoring (Sentry). They rest on the observations so far, and almost always the chance drops to zero once the orbit is better known.")}</p></div>` : ""}
+        ${o.pass.length ? `<div class="kicker" style="margin-top:12px">${tr("Nærpasseringer", "Close approaches")}</div><table class="planets"><tbody>${passes}</tbody></table>
+          <p class="note">${tr("Avstander og datoer er NASAs (CAD). Siden tegner banen enklere, uten jordas dragning, så selve passeringen i bildet er omtrentlig.", "Distances and dates are NASA&#39;s (CAD). The page draws the orbit more simply, without Earth&#39;s pull, so the approach in the picture is approximate.")}</p>` : ""}
+        ${facts([[tr("Størrelse", "Size"), size, true], o.H != null ? [tr("Absolutt størrelse", "Absolute magnitude"), nf1.format(o.H)] : null,
+          [tr("Avstand fra sola", "Distance from the Sun"), `${nf2.format(o.el[0] * (1 - o.el[1]))}–${nf2.format(o.el[0] * (1 + o.el[1]))} AU`], [tr("Omløpstid", "Orbital period"), years(K.periodYears(o.el[0]))]])}
         <div id="wiki" class="wiki"></div>`;
       const named = /^\d+ [A-Za-z]/.test(o.navn);
       story(sel, named ? [["no", o.navn], ["no", o.navn.replace(/^\d+ /, "")], ["en", o.navn.replace(" ", "_"), "fra engelsk Wikipedia"]] : [],
-        named ? "Ingen artikkel om denne." : "Den har ikke noe navn ennå, bare en betegnelse, og ingen artikkel.");
+        named ? tr("Ingen artikkel om denne.", "No article about this one.") : tr("Den har ikke noe navn ennå, bare en betegnelse, og ingen artikkel.", "It has no name yet, only a designation, and no article."));
     } else {
       const i = sel.k, a = D.a[i], e = D.e[i];
-      const kind = meta.klasser[D.klasse[i]] || D.klasse[i];
+      const kind = (EN ? CLASSES_EN : meta.klasser)[D.klasse[i]] || D.klasse[i];
       const epoch = K.msOf(K.J2000 + D.ep[i]);
-      panel.innerHTML = `<div class="kicker">Mål låst · ${D.dverg[i] ? "Dvergplanet" : esc(GROUP_ONE[D.gruppe[i]])}</div><h2>${esc(D.navn[i])}</h2>
-        ${liveBox(["Fra sola", "Fra jorda", "Fart"])}${buttons}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${D.dverg[i] ? tr("Dvergplanet", "Dwarf planet") : esc(GROUP_ONE[D.gruppe[i]])}</div><h2>${esc(D.navn[i])}</h2>
+        ${liveBox([tr("Fra sola", "From the Sun"), tr("Fra jorda", "From Earth"), tr("Fart", "Speed")])}${buttons}
         ${facts([
           ["Type", kind],
-          ["Avstand fra sola", `${nf2.format(a * (1 - e))}–${nf2.format(a * (1 + e))} AU`],
-          ["Omløpstid", years(K.periodYears(a))],
-          ["Banehelning", `${nf2.format(D.i[i])}°`],
-          ["Eksentrisitet", nf3.format(e)],
+          [tr("Avstand fra sola", "Distance from the Sun"), `${nf2.format(a * (1 - e))}–${nf2.format(a * (1 + e))} AU`],
+          [tr("Omløpstid", "Orbital period"), years(K.periodYears(a))],
+          [tr("Banehelning", "Inclination"), `${nf2.format(D.i[i])}°`],
+          [tr("Eksentrisitet", "Eccentricity"), nf3.format(e)],
           D.d[i] != null ? ["Diameter", `${nf1.format(D.d[i])} km`] : null,
-          D.alb[i] != null ? ["Albedo", `${nf2.format(D.alb[i])} <span class="muted">(andel lys den kaster tilbake)</span>`, true] : null,
-          D.H[i] != null ? ["Absolutt størrelse", `${nf1.format(D.H[i])} <span class="muted">(lavere er større og lysere)</span>`, true] : null,
-          D.pha[i] ? ["Potensielt farlig", `Ja <span class="muted">(kan komme nærmere jordbanen enn 7,5 mill. km og er stor nok til å gjøre skade; det betyr ikke at den er på vei hit)</span>`, true] : null,
-          ["Banen gjelder fra", `${dateNo(epoch)}<br><span class="muted">Lenger fra denne datoen er posisjonen mer omtrentlig.</span>`, true],
+          D.alb[i] != null ? ["Albedo", `${nf2.format(D.alb[i])} <span class="muted">${tr("(andel lys den kaster tilbake)", "(share of light it reflects)")}</span>`, true] : null,
+          D.H[i] != null ? [tr("Absolutt størrelse", "Absolute magnitude"), `${nf1.format(D.H[i])} <span class="muted">${tr("(lavere er større og lysere)", "(lower is bigger and brighter)")}</span>`, true] : null,
+          D.pha[i] ? [tr("Potensielt farlig", "Potentially hazardous"), tr(`Ja <span class="muted">(kan komme nærmere jordbanen enn 7,5 mill. km og er stor nok til å gjøre skade; det betyr ikke at den er på vei hit)</span>`, `Yes <span class="muted">(can come closer to Earth&#39;s orbit than 7.5 million km and is big enough to do damage; it does not mean it is heading here)</span>`), true] : null,
+          [tr("Banen gjelder fra", "Orbit valid from"), `${dateNo(epoch)}<br><span class="muted">${tr("Lenger fra denne datoen er posisjonen mer omtrentlig.", "Further from this date the position is more approximate.")}</span>`, true],
         ])}
         <div id="wiki" class="wiki"></div>`;
       const t = D.wiki[i];
       story(sel, t ? [["no", t.replace("_", " ")], ["en", t, "fra engelsk Wikipedia"]] : [],
-        t ? "Ingen artikkel om denne." : "Den har ikke noe navn ennå, bare en betegnelse, og ingen artikkel.");
+        t ? tr("Ingen artikkel om denne.", "No article about this one.") : tr("Den har ikke noe navn ennå, bare en betegnelse, og ingen artikkel.", "It has no name yet, only a designation, and no article."));
     }
   }
 
@@ -588,7 +605,7 @@ async function main() {
     if (!live || !sel) return;
     const p = posOf(sel, jd, [0, 0, 0]);
     if (!p) {
-      live.innerHTML = `<div class="wide"><span>Ingen banedata</span><b>${jd < K.J2000 + (craft[sel.k]?.t0 ?? 0) ? "før oppskytingen" : "etter at JPL-banen slutter"}</b></div>`;
+      live.innerHTML = `<div class="wide"><span>${tr("Ingen banedata", "No orbit data")}</span><b>${jd < K.J2000 + (craft[sel.k]?.t0 ?? 0) ? tr("før oppskytingen", "before launch") : tr("etter at JPL-banen slutter", "after the JPL orbit ends")}</b></div>`;
       return;
     }
     const e = planetAt(earthK, jd);
@@ -596,10 +613,10 @@ async function main() {
     const a = posOf(sel, jd - 0.5), b = posOf(sel, jd + 0.5);
     const speed = a && b ? (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * AU_KM) / 86400 : null;
     const cells = [];
-    if (sel.kind === "sun") cells.push(["Fra jorda", `${nf3.format(fromEarth)} AU`], ["Lyset bruker", signal(fromEarth * LIGHT_S_PER_AU)]);
-    else if (sel.kind === "planet" && sel.k === earthK) cells.push(["Fra sola", `${nf3.format(fromSun)} AU`], ["Fart", `${nf1.format(speed)} km/s`], ["Lyset fra sola", signal(fromSun * LIGHT_S_PER_AU)]);
-    else if (sel.kind === "planet") cells.push(["Fra sola", `${nf2.format(fromSun)} AU`], ["Fra jorda", `${nf2.format(fromEarth)} AU`], ["Signal fra jorda", signal(fromEarth * LIGHT_S_PER_AU)]);
-    else if (sel.kind === "craft") cells.push(["Fra sola", `${nf2.format(fromSun)} AU`], ["Fart", speed != null ? `${nf1.format(speed)} km/s` : "–"], ["Signal fra jorda", signal(fromEarth * LIGHT_S_PER_AU)]);
+    if (sel.kind === "sun") cells.push([tr("Fra jorda", "From Earth"), `${nf3.format(fromEarth)} AU`], [tr("Lyset bruker", "Light takes"), signal(fromEarth * LIGHT_S_PER_AU)]);
+    else if (sel.kind === "planet" && sel.k === earthK) cells.push([tr("Fra sola", "From the Sun"), `${nf3.format(fromSun)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`], [tr("Lyset fra sola", "Sunlight takes"), signal(fromSun * LIGHT_S_PER_AU)]);
+    else if (sel.kind === "planet") cells.push([tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fra jorda", "From Earth"), `${nf2.format(fromEarth)} AU`], [tr("Signal fra jorda", "Signal from Earth"), signal(fromEarth * LIGHT_S_PER_AU)]);
+    else if (sel.kind === "craft") cells.push([tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fart", "Speed"), speed != null ? `${nf1.format(speed)} km/s` : "–"], [tr("Signal fra jorda", "Signal from Earth"), signal(fromEarth * LIGHT_S_PER_AU)]);
     else if (sel.kind === "moon") {
       const pp = moonAt(sel.k, jd, [0, 0, 0]);
       const par = [0, 0, 0];
@@ -607,10 +624,10 @@ async function main() {
       const fromParent = Math.hypot(pp[0] - par[0], pp[1] - par[1], pp[2] - par[2]) * AU_KM;
       const a2 = K.moonPosition(moons[sel.k], jd - 0.01), b2 = K.moonPosition(moons[sel.k], jd + 0.01);
       const vrel = (Math.hypot(b2[0] - a2[0], b2[1] - a2[1], b2[2] - a2[2]) * AU_KM) / 1728;
-      cells.push([moons[sel.k].forelder === "Jorda" ? "Fra jorda" : `Fra ${moons[sel.k].forelder}`, `${nf.format(Math.round(fromParent))} km`],
-        ["Fra jorda", moons[sel.k].forelder === "Jorda" ? `${nf1.format(fromParent / 299792.458)} lyssekunder` : `${nf2.format(fromEarth)} AU`], ["Fart rundt", `${nf2.format(vrel)} km/s`]);
-    } else if (sel.kind === "near") cells.push(["Fra jorda", fromEarth < 0.05 ? `${nf1.format(fromEarth / LD_AU)} × månen` : `${nf2.format(fromEarth)} AU`], ["Fra sola", `${nf2.format(fromSun)} AU`], ["Fart", `${nf1.format(speed)} km/s`]);
-    else cells.push(["Fra sola", `${nf2.format(fromSun)} AU`], ["Fra jorda", `${nf2.format(fromEarth)} AU`], ["Fart", `${nf1.format(speed)} km/s`]);
+      cells.push([moons[sel.k].forelder === "Jorda" ? tr("Fra jorda", "From Earth") : `${tr("Fra", "From")} ${pName(moons[sel.k].forelder)}`, `${nf.format(Math.round(fromParent))} km`],
+        [tr("Fra jorda", "From Earth"), moons[sel.k].forelder === "Jorda" ? `${nf1.format(fromParent / 299792.458)} ${tr("lyssekunder", "light seconds")}` : `${nf2.format(fromEarth)} AU`], [tr("Fart rundt", "Orbital speed"), `${nf2.format(vrel)} km/s`]);
+    } else if (sel.kind === "near") cells.push([tr("Fra jorda", "From Earth"), fromEarth < 0.05 ? `${nf1.format(fromEarth / LD_AU)} × ${tr("månen", "the Moon")}` : `${nf2.format(fromEarth)} AU`], [tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`]);
+    else cells.push([tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fra jorda", "From Earth"), `${nf2.format(fromEarth)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`]);
     live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
   }
 
@@ -621,37 +638,39 @@ async function main() {
     if (state.mode === "planeter") {
       panel.hidden = false;
       const dw = dwarfs.map((i) => [i, Math.hypot(...smallAt(i, jd))]);
-      panel.innerHTML = `<div class="kicker">Planetene</div><h2>Åtte planeter og fem dvergplaneter</h2>
-        <p class="muted">Avstandene er ekte. Planetene er tegnet som lysende punkter, for i riktig størrelse ville de vært usynlige herfra.</p>
-        <ul class="list">${planets.map((p, k) => `<li><button type="button" data-pick="planet:${k}"><span>${esc(p.navn)}</span><small>${nf2.format(Math.hypot(...planetAt(k, jd)))} AU fra sola nå</small></button></li>`).join("")}</ul>
-        <div class="kicker" style="margin-top:16px">Dvergplaneter</div>
-        <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.navn[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} AU fra sola nå</small></button></li>`).join("")}</ul>`;
+      panel.innerHTML = `<div class="kicker">${tr("Planetene", "The planets")}</div><h2>${tr("Åtte planeter og fem dvergplaneter", "Eight planets and five dwarf planets")}</h2>
+        <p class="muted">${tr("Avstandene er ekte. Planetene er tegnet som lysende punkter, for i riktig størrelse ville de vært usynlige herfra.", "The distances are real. The planets are drawn as glowing points, because at true size they would be invisible from here.")}</p>
+        <ul class="list">${planets.map((p, k) => `<li><button type="button" data-pick="planet:${k}"><span>${esc(pName(p.navn))}</span><small>${nf2.format(Math.hypot(...planetAt(k, jd)))} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
+        <div class="kicker" style="margin-top:16px">${tr("Dvergplaneter", "Dwarf planets")}</div>
+        <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.navn[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>`;
     } else if (state.mode === "sonder") {
       panel.hidden = false;
       const order = craft.map((c, k) => k).sort((a, b) => craft[a].t0 - craft[b].t0);
-      panel.innerHTML = `<div class="kicker">Romsondene</div><h2>16 romsonder og banene de faktisk fløy</h2>
-        <p class="muted">Sterk linje er banen så langt, svak er resten: JPLs prognose eller banen før datoen du ser på. Dra i tidslinjen for å se dem skytes opp.</p>
+      panel.innerHTML = `<div class="kicker">${tr("Romsondene", "The spacecraft")}</div><h2>${tr("16 romsonder og banene de faktisk fløy", "16 spacecraft and the paths they actually flew")}</h2>
+        <p class="muted">${tr("Sterk linje er banen så langt, svak er resten: JPLs prognose eller banen før datoen du ser på. Dra i tidslinjen for å se dem skytes opp.", "The bright line is the path so far, the faint one the rest: JPL&#39;s forecast, or the path before the date you are looking at. Drag the timeline to watch them launch.")}</p>
         <ul class="list">${order.map((k) => {
           const c = craft[k], p = craftAt(k, jd);
-          const where = p ? `${nf1.format(Math.hypot(...p))} AU fra sola` : jd < K.J2000 + c.t0 ? "ikke skutt opp ennå" : `JPL-banen slutter ${new Date(K.msOf(K.J2000 + c.t1)).getUTCFullYear()}`;
-          return `<li><button type="button" data-pick="craft:${k}"><span>${esc(c.nb || c.navn)}</span><small>${new Date(K.msOf(K.J2000 + c.t0)).getUTCFullYear()} · ${where}</small></button></li>`;
+          const where = p ? `${nf1.format(Math.hypot(...p))} ${tr("AU fra sola", "AU from the Sun")}` : jd < K.J2000 + c.t0 ? tr("ikke skutt opp ennå", "not launched yet") : `${tr("JPL-banen slutter", "JPL orbit ends")} ${new Date(K.msOf(K.J2000 + c.t1)).getUTCFullYear()}`;
+          return `<li><button type="button" data-pick="craft:${k}"><span>${esc(cName(c))}</span><small>${new Date(K.msOf(K.J2000 + c.t0)).getUTCFullYear()} · ${where}</small></button></li>`;
         }).join("")}</ul>`;
     } else if (state.mode === "naer") {
       panel.hidden = false;
       const tab = state.nearTab || "risiko";
       const row = ({ k, p: pj }) => {
         const o = near.objekter[k], r = o.risiko, a = pj != null ? o.pass[pj] : null;
-        const sub = tab === "risiko" ? `1 av ${nf.format(Math.round(1 / r.ip))} · ${esc(r.aar)}` : `${esc(a.cd.slice(0, 11))} · ${nf1.format(a.d / LD_AU)} × månens avstand`;
+        const sub = tab === "risiko" ? `1 ${tr("av", "in")} ${nf.format(Math.round(1 / r.ip))} · ${esc(r.aar)}` : `${esc(a.cd.slice(0, 11))} · ${nf1.format(a.d / LD_AU)} × ${tr("månens avstand", "the Moon&#39;s distance")}`;
         return `<li><button type="button" data-pick="near:${k}"><span>${esc(o.navn)}</span><small>${sub}</small></button></li>`;
       };
-      const intro = { risiko: "NASAs liste over kjente objekter som ikke kan utelukkes å treffe jorda de neste hundre årene. Sjansene er små, og de fleste forsvinner fra lista med flere observasjoner.",
+      const intro = EN ? { risiko: "NASA's list of known objects that cannot be ruled out to hit Earth over the next hundred years. The chances are small, and most drop off the list with more observations.",
+        naermest: "The closest approaches over the next hundred years, by objects of about 50 metres or more.",
+        neste: "The next approaches within 19 times the Moon's distance, whatever the size. Many are only a few metres and were found recently." }[tab] : { risiko: "NASAs liste over kjente objekter som ikke kan utelukkes å treffe jorda de neste hundre årene. Sjansene er små, og de fleste forsvinner fra lista med flere observasjoner.",
         naermest: "De nærmeste passeringene de neste hundre årene, av objekter på omtrent 50 meter eller mer.",
         neste: "De neste passeringene innenfor 19 ganger månens avstand, uansett størrelse. Mange er bare noen meter og ble funnet nylig." }[tab];
-      panel.innerHTML = `<div class="kicker">Nær jorda · NASA JPL</div><h2>Asteroider og kometer som kommer nær</h2>
+      panel.innerHTML = `<div class="kicker">${tr("Nær jorda", "Near Earth")} · NASA JPL</div><h2>${tr("Asteroider og kometer som kommer nær", "Asteroids and comets that come close")}</h2>
         <div class="seg tabs" role="tablist">${NEAR_LISTS.map(([key, name]) => `<button type="button" data-tab="${key}" aria-pressed="${key === tab}">${name}</button>`).join("")}</div>
         <p class="muted">${intro}</p>
         <ul class="list">${near.lister[tab].map(row).join("")}</ul>
-        <p class="note">Oppdatert ${dateNo(Date.parse(near.hentet))}. Klikk for å fly dit og følge den.</p>`;
+        <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.hentet))}. ${tr("Klikk for å fly dit og følge den.", "Click to fly there and follow it.")}</p>`;
     } else {
       panel.hidden = true;
     }
@@ -748,8 +767,8 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    const what = sel.kind === "sun" ? "Stjerne" : sel.kind === "planet" ? "Planet" : sel.kind === "moon" ? `Måne rundt ${moons[sel.k].forelder}`
-      : sel.kind === "near" ? (near.objekter[sel.k].risiko ? `På NASAs risikoliste · 1 av ${nf.format(Math.round(1 / near.objekter[sel.k].risiko.ip))}` : "Kommer nær jorda") : sel.kind === "craft" ? `Romsonde, skutt opp ${new Date(K.msOf(K.J2000 + craft[sel.k].t0)).getUTCFullYear()}` : `${D.dverg[sel.k] ? "Dvergplanet" : meta.grupper[D.gruppe[sel.k]]} · ${nf2.format(D.a[sel.k])} AU${D.d[sel.k] != null ? ` · ${nf1.format(D.d[sel.k])} km` : ""}`;
+    const what = sel.kind === "sun" ? tr("Stjerne", "Star") : sel.kind === "planet" ? "Planet" : sel.kind === "moon" ? `${tr("Måne rundt", "Moon around")} ${pName(moons[sel.k].forelder)}`
+      : sel.kind === "near" ? (near.objekter[sel.k].risiko ? `${tr("På NASAs risikoliste · 1 av", "On NASA's risk list · 1 in")} ${nf.format(Math.round(1 / near.objekter[sel.k].risiko.ip))}` : tr("Kommer nær jorda", "Comes close to Earth")) : sel.kind === "craft" ? `${tr("Romsonde, skutt opp", "Spacecraft, launched")} ${new Date(K.msOf(K.J2000 + craft[sel.k].t0)).getUTCFullYear()}` : `${D.dverg[sel.k] ? tr("Dvergplanet", "Dwarf planet") : GROUPS[D.gruppe[sel.k]]} · ${nf2.format(D.a[sel.k])} AU${D.d[sel.k] != null ? ` · ${nf1.format(D.d[sel.k])} km` : ""}`;
     tip.innerHTML = `<b>${esc(nameOf(sel))}</b><span>${esc(what)}</span>`;
   }
 
@@ -757,12 +776,12 @@ async function main() {
   const search = $("#search"), input = $("#search input"), results = $("#search ul");
   const everything = [{ kind: "sun" }, ...planets.map((p, k) => ({ kind: "planet", k })), ...moons.map((m, k) => ({ kind: "moon", k })),
     ...craft.map((c, k) => ({ kind: "craft", k })), ...near.objekter.map((o, k) => ({ kind: "near", k }))];
-  const bigLabels = everything.map((s) => `${nameOf(s)} ${s.kind === "craft" ? craft[s.k].nb || "" : ""}`.toLowerCase());
+  const bigLabels = everything.map((s) => `${nameOf(s)} ${s.kind === "craft" ? craft[s.k].nb || "" : ""} ${s.kind === "planet" || s.kind === "moon" ? (s.kind === "planet" ? planets : moons)[s.k].navn : ""}`.toLowerCase());
   const smallLabels = D.navn.map((s) => s.toLowerCase());
   const number = D.nr.map((d) => (/^\d+[PI]?(-[A-Z]+)?$/.test(d) ? parseInt(d, 10) : Infinity));
   let hits = [], cursor = 0;
-  const describe = (s) => s.kind === "sun" ? "Stjerne" : s.kind === "planet" ? "Planet" : s.kind === "moon" ? `Måne rundt ${moons[s.k].forelder}`
-    : s.kind === "near" ? "Nær jorda" : s.kind === "craft" ? `Romsonde · ${craft[s.k].cospar}` : `${D.dverg[s.k] ? "Dvergplanet" : meta.grupper[D.gruppe[s.k]]} · ${nf2.format(D.a[s.k])} AU`;
+  const describe = (s) => s.kind === "sun" ? tr("Stjerne", "Star") : s.kind === "planet" ? "Planet" : s.kind === "moon" ? `${tr("Måne rundt", "Moon around")} ${pName(moons[s.k].forelder)}`
+    : s.kind === "near" ? tr("Nær jorda", "Near Earth") : s.kind === "craft" ? `${tr("Romsonde", "Spacecraft")} · ${craft[s.k].cospar}` : `${D.dverg[s.k] ? tr("Dvergplanet", "Dwarf planet") : GROUPS[D.gruppe[s.k]]} · ${nf2.format(D.a[s.k])} AU`;
   function openSearch() {
     search.hidden = false;
     input.value = "";
@@ -791,7 +810,7 @@ async function main() {
     cursor = 0;
     results.innerHTML = hits.length
       ? hits.map((s, k) => `<li><button type="button" data-k="${k}" aria-selected="${k === cursor}"><span>${esc(nameOf(s))}</span><small>${esc(describe(s))}</small></button></li>`).join("")
-      : `<li class="muted empty">Ingen treff blant de ${nf.format(n)} småplanetene, planetene og sondene.</li>`;
+      : tr(`<li class="muted empty">Ingen treff blant de ${nf.format(n)} småplanetene, planetene og sondene.</li>`, `<li class="muted empty">No match among the ${nf.format(n)} minor planets, the planets and the spacecraft.</li>`);
   }
   input.addEventListener("input", () => find(input.value));
   input.addEventListener("keydown", (e) => {
@@ -876,7 +895,7 @@ async function main() {
   });
 
   // ---------- about ----------
-  $("#data-date").textContent = new Date(meta.hentet).toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" });
+  $("#data-date").textContent = new Date(meta.hentet).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
   $("#about-count").textContent = nf.format(n);
   $("#about-known").textContent = nf.format(meta.kjente);
 
@@ -965,7 +984,7 @@ async function main() {
       if (!dragging) year.value = yearOf(ms).toFixed(2);
       yearLabel.textContent = dateNo(ms, { day: "numeric", month: "short", year: "numeric" });
       const live = clock.warp === 1 && Math.abs(ms - Date.now()) < 5000;
-      statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : clock.warp === 1 ? "SANNTID" : "SIMULERT";
+      statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : clock.warp === 1 ? tr("SANNTID", "REAL TIME") : tr("SIMULERT", "SIMULATED");
       statusEl.dataset.state = clock.warp === 0 ? "pause" : live ? "live" : "sim";
     }
     requestAnimationFrame(frame);
@@ -997,5 +1016,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });

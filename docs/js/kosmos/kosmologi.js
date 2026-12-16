@@ -5,6 +5,8 @@
    Distances are comoving: where an object is now. Its light left when it was much closer, and
    has travelled for the lookback time. */
 
+import { tr, EN, LOCALE } from "../sprak.js";
+
 export const C_KMS = 299792.458;
 export const H0 = 67.66;
 export const OM = 0.3111;
@@ -58,27 +60,37 @@ export const comovingAtLookback = (t) => lookup(T, t, D); // how far light reach
 export const lookbackAtComoving = (d) => lookup(D, d, T);
 export const CMB = comoving(Z_CMB);
 
-// Words for times and distances, in Norwegian.
-const nf = new Intl.NumberFormat("nb-NO");
-const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Words for times and distances, in the visitor's language.
+const nf = new Intl.NumberFormat(LOCALE);
+const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function gyrText(t) {
-  if (t >= 1) return `${(t >= 10 ? nf1 : nf2).format(t)} milliarder år`;
-  if (t >= 0.001) return `${nf.format(Math.round(t * 1000))} millioner år`;
-  return `${nf.format(Math.round(t * 1e6 / 1000) * 1000)} år`;
+  if (t >= 1) return `${(t >= 10 ? nf1 : nf2).format(t)} ${tr("milliarder år", "billion years")}`;
+  if (t >= 0.001) return `${nf.format(Math.round(t * 1000))} ${tr("millioner år", "million years")}`;
+  return `${nf.format(Math.round(t * 1e6 / 1000) * 1000)} ${tr("år", "years")}`;
 }
 export function mpcText(d) {
   const mly = d * MLY;
-  if (mly >= 1000) return `${(mly >= 10000 ? nf1 : nf2).format(mly / 1000)} milliarder lysår`;
-  if (mly >= 10) return `${nf.format(Math.round(mly))} millioner lysår`;
-  return `${nf1.format(mly)} millioner lysår`;
+  if (mly >= 1000) return `${(mly >= 10000 ? nf1 : nf2).format(mly / 1000)} ${tr("milliarder lysår", "billion light years")}`;
+  if (mly >= 10) return `${nf.format(Math.round(mly))} ${tr("millioner lysår", "million light years")}`;
+  return `${nf1.format(mly)} ${tr("millioner lysår", "million light years")}`;
 }
 // The universe's age when light left (Gyr), in words.
 export const ageThen = (t) => gyrText(Math.max(0, AGE - t));
 
 /* What was happening in the universe, and on Earth, so many Gyr ago. Cosmic times are
    approximate; the Earth's are from geology. */
-export const HISTORY = [
+export const HISTORY = EN ? [
+  [AGE, "the universe began, in the Big Bang"],
+  [AGE - 0.000372, "the background radiation was sent out, as the universe became transparent"],
+  [AGE - 0.2, "the first stars lit up"],
+  [AGE - 1, "light from the first galaxies had cleared the fog of hydrogen"],
+  [10, "star formation in the universe was at its peak"],
+  [4.6, "the Sun and Earth formed"],
+  [3.7, "the first life on Earth lived"],
+  [0.54, "animal life took off in the Cambrian explosion"],
+  [0.066, "the dinosaurs died out"],
+] : [
   [AGE, "universet begynte, i Big Bang"],
   [AGE - 0.000372, "bakgrunnsstrålingen ble sendt ut, da universet ble gjennomsiktig"],
   [AGE - 0.2, "de første stjernene tentes"],
@@ -100,6 +112,6 @@ export function historyAt(t) {
   }
   if (!best || t < 0.01) return null;
   const [when, what] = best;
-  if (Math.abs(when - t) <= 0.1 * Math.max(when, t)) return `omtrent da ${what}`;
-  return when > t ? `${gyrText(when - t)} etter at ${what}` : `${gyrText(t - when)} før ${what}`;
+  if (Math.abs(when - t) <= 0.1 * Math.max(when, t)) return `${tr("omtrent da", "about when")} ${what}`;
+  return when > t ? `${gyrText(when - t)} ${tr("etter at", "after")} ${what}` : `${gyrText(t - when)} ${tr("før", "before")} ${what}`;
 }

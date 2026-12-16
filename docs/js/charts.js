@@ -3,7 +3,9 @@
    in a chart sets a filter; the globe and the other charts follow. */
 
 const echarts = window.echarts;
-export const nf = new Intl.NumberFormat("nb-NO");
+import { tr, LOCALE } from "./sprak.js";
+
+export const nf = new Intl.NumberFormat(LOCALE);
 export const TEXT = "#9fb3c8", LINE = "rgba(148,180,220,0.14)", MONO = "JetBrains Mono, ui-monospace, monospace";
 
 // Height bins: even steps on a log scale, 150 km to 50 000 km.
@@ -143,7 +145,7 @@ export class Charts {
       xAxis: { type: "value", show: false, max: (v) => v.max * 1.02 },
       yAxis: { type: "category", data: top.map(([c]) => c), axisLine: { show: false }, axisTick: { show: false },
         axisLabel: { color: TEXT, fontSize: 11, width: 104, overflow: "truncate", formatter: (c) => ownerNames[c] || c } },
-      tooltip: { trigger: "item", formatter: (p) => `${ownerNames[p.data.code] || p.data.code}: ${nf.format(p.value)}<br><span style="opacity:.7">Klikk for å vise bare disse</span>` },
+      tooltip: { trigger: "item", formatter: (p) => `${ownerNames[p.data.code] || p.data.code}: ${nf.format(p.value)}<br><span style="opacity:.7">${tr("Klikk for å vise bare disse", "Click to show only these")}</span>` },
       series: [{ type: "bar", barWidth: "62%", barMaxWidth: 16, cursor: "pointer",
         data: top.map(([c, v]) => ({ value: v, code: c, itemStyle: { color: !owner || owner === c ? "#22d3ee" : "rgba(34,211,238,0.25)", borderRadius: [0, 3, 3, 0] } })),
         label: { show: true, position: "right", color: "#cfe3f5", fontSize: 10, fontFamily: MONO, formatter: (p) => nf.format(p.value) } }],
@@ -151,7 +153,7 @@ export class Charts {
   }
 
   drawHistory(history, events) {
-    const types = [["Satellitter", "#22d3ee"], ["Rakettrinn", "#f59e0b"], ["Rusk", "#fb7185"], ["Ukjent", "#64748b"]];
+    const types = [["Satellitter", "#22d3ee", tr("Satellitter", "Satellites")], ["Rakettrinn", "#f59e0b", tr("Rakettrinn", "Rocket bodies")], ["Rusk", "#fb7185", tr("Rusk", "Debris")], ["Ukjent", "#64748b", tr("Ukjent", "Unknown")]];
     const years = history.år;
     // The events lie two years apart, so their names would collide on the chart: the lines carry
     // only the year, and the caption under the chart names them.
@@ -161,9 +163,9 @@ export class Charts {
       grid: { left: 40, right: 10, top: 14, bottom: 24 },
       xAxis: axis({ type: "category", data: years.map(String), boundaryGap: false, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, interval: (k, v) => Number(v) % 10 === 0 } }),
       yAxis: axis({ type: "value", splitNumber: 3, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => (v >= 1000 ? `${v / 1000}k` : v) } }),
-      tooltip: { trigger: "axis", formatter: (ps) => `<b>Ved utgangen av ${ps[0].axisValue}</b><br>` + ps.map((p) => `${p.marker}${p.seriesName}: ${nf.format(p.value)}`).join("<br>") },
-      series: types.map(([name, color], k) => ({
-        name, type: "line", stack: "a", symbol: "none", data: history.i_bane[name], smooth: false,
+      tooltip: { trigger: "axis", formatter: (ps) => `<b>${tr("Ved utgangen av", "At the end of")} ${ps[0].axisValue}</b><br>` + ps.map((p) => `${p.marker}${p.seriesName}: ${nf.format(p.value)}`).join("<br>") },
+      series: types.map(([key, color, name], k) => ({
+        name, type: "line", stack: "a", symbol: "none", data: history.i_bane[key], smooth: false,
         lineStyle: { width: 1, color }, areaStyle: { color, opacity: 0.28 },
         markLine: k === 0 ? { silent: false, symbol: "none", tooltip: { trigger: "item", formatter: (p) => p.name }, lineStyle: { color: "rgba(251,113,133,0.55)", type: "dashed" }, data: lines } : undefined,
       })).concat([{ name: "år", type: "line", data: [], silent: true, markLine: { symbol: "none", silent: true, data: [] } }]),

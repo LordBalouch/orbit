@@ -213,9 +213,20 @@ av ORBIT-logoen. Første besøk på hvert nivå gir i stedet ett kort tips neder
 `?intro` i adressen viser den hver gang.
 
 `om.html` («Slik virker ORBIT») forklarer nivåene, styringen, kildene, hvordan alt regnes ut,
-hva som er ekte og hva som er pynt, og teknologien. Den er på norsk og engelsk
-(`om.html?lang=en`). Resten av siden får engelsk etter hvert. `docs/js/sprak.js` velger språk
-og bytter tekstene.
+hva som er ekte og hva som er pynt, og teknologien.
+
+## Norsk og engelsk
+
+Hele ORBIT finnes på norsk og engelsk: alle nivåene, turen, introduksjonen, grafene og
+«Slik virker ORBIT». Knappen **NO · EN** øverst til høyre bytter, og valget huskes. Første
+besøk får norsk hvis nettleseren er på norsk (nb, nn eller no), ellers engelsk. `?lang=en` eller
+`?lang=no` i adressen velger språk direkte. Fortellingen fra Wikipedia hentes fra den
+engelske eller norske utgaven, etter språket.
+
+Teksten står i begge språk side om side: HTML-en har den norske teksten og `data-en="…"` (og
+`data-en-title`, `data-en-aria-label` og så videre) med den engelske, og JavaScript bruker
+`tr("norsk", "English")`. `docs/js/sprak.js` velger språk og bytter tekstene. Lenker med
+`#velg=` bruker fortsatt de norske navnene, så gamle lenker virker på begge språk.
 
 ## Lyd
 

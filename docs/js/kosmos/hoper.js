@@ -9,16 +9,21 @@ import * as K from "./kosmologi.js";
 import * as U from "./felles.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import { tr, EN } from "../sprak.js";
 
 const { $, $$, esc, nf, nf1, nfs, same } = U;
 const LEVEL = 6; // the key in warp.js; on the page it is "Nivå 5"
-const KATS = [{ name: "Røntgen (MCXC)", one: "Galaksehop funnet i røntgen", color: "#a78bfa" },
-  { name: "Planck (PSZ2)", one: "Galaksehop funnet av Planck", color: "#22d3ee" },
-  { name: "Abell (optisk)", one: "Abell-hop", color: "#94a3b8" }];
+const KATS = [{ name: tr("Røntgen (MCXC)", "X-ray (MCXC)"), one: tr("Galaksehop funnet i røntgen", "Galaxy cluster found in X-rays"), color: "#a78bfa" },
+  { name: "Planck (PSZ2)", one: tr("Galaksehop funnet av Planck", "Galaxy cluster found by Planck"), color: "#22d3ee" },
+  { name: tr("Abell (optisk)", "Abell (optical)"), one: tr("Abell-hop", "Abell cluster"), color: "#94a3b8" }];
+const LOCKED = tr("Mål låst", "Target locked");
+const SUPERW = tr("Superhop", "Supercluster"), CLW = tr("hoper", "clusters");
 const MODE_VIEW = { hoper: 2600, superhoper: 900 };
 const RINGS_MLY = [100, 300, 1000, 3000, 10000];
 const SUPER_COLOR = "#fde68a";
-const mass = (m) => `${nfs.format(m * 100)} billioner solmasser`;
+const mass = (m) => `${nfs.format(m * 100)} ${TRILL}`;
+const TRILL = tr("billioner solmasser", "trillion solar masses");
+const comma = (s) => (EN ? s : s.replace(".", ","));
 // R500 from M500: the radius inside which the mean density is 500 times the critical density
 // (taken at today's value, which is close enough for a drawing).
 const RHO_C = 1.27e11; // solar masses per Mpc^3 for H0 = 67.7
@@ -118,14 +123,14 @@ async function main() {
       let shown = 0;
       for (let i = 0; i < n; i++) shown += vis[i] = pass(i, null) ? 1 : 0;
       scene.setGalaxyVisible("hop", vis);
-      $("#shown").innerHTML = `<b>${nf.format(shown)}</b> av ${nf.format(n)} galaksehoper`;
+      $("#shown").innerHTML = `<b>${nf.format(shown)}</b> ${tr("av", "of")} ${nf.format(n)} ${tr("galaksehoper", "galaxy clusters")}`;
       charts?.updateClusters({ C, n, pass, groups: KATS, kat: state.kat });
     } else {
       let shown = 0;
       for (let j = 0; j < NS; j++) shown += visS[j] = passS(j, null) ? 1 : 0;
       for (let j = 0; j < NS; j++) mSizes[1 + j] = visS[j] ? Math.min(14, 4 + S[j].n * 0.35) : 0;
       scene.setMarkerSizes(mSizes);
-      $("#shown").innerHTML = `<b>${nf.format(shown)}</b> av ${nf.format(NS)} superhoper`;
+      $("#shown").innerHTML = `<b>${nf.format(shown)}</b> ${tr("av", "of")} ${nf.format(NS)} ${tr("superhoper", "superclusters")}`;
       charts?.updateSuper({ S, pass: passS });
     }
     legend();
@@ -138,7 +143,7 @@ async function main() {
   };
   function legend() {
     if (state.mode !== "hoper") {
-      $("#legend").innerHTML = `<button type="button" class="lg" aria-pressed="true"><i style="background:${SUPER_COLOR}"></i>Superhoper<span>${nf.format(NS)}</span></button>`;
+      $("#legend").innerHTML = `<button type="button" class="lg" aria-pressed="true"><i style="background:${SUPER_COLOR}"></i>${tr("Superhoper", "Superclusters")}<span>${nf.format(NS)}</span></button>`;
       return;
     }
     $("#legend").innerHTML = KATS.map((g, k) => `<button type="button" class="lg" data-type="${k}" aria-pressed="${state.kat == null || state.kat === k}"><i style="background:${g.color}"></i>${esc(g.name)}<span>${nf.format(meta.per_kat[k])}</span></button>`).join("");
@@ -154,16 +159,16 @@ async function main() {
   function chips() {
     const c = [], r2 = (a) => `${nf1.format(a[0])}–${nf1.format(a[1])}`;
     if (state.mode === "hoper") {
-      if (state.mz) c.push(["mz", "Utsnitt av masse og avstand"]);
-      if (state.mass) c.push(["mass", `Masse ${nfs.format(state.mass[0] * 100)}–${nfs.format(state.mass[1] * 100)} billioner solmasser`]);
-      if (state.time) c.push(["time", `Lyset brukte ${r2(state.time)} mrd. år`]);
+      if (state.mz) c.push(["mz", tr("Utsnitt av masse og avstand", "Selection of mass and distance")]);
+      if (state.mass) c.push(["mass", `${tr("Masse", "Mass")} ${nfs.format(state.mass[0] * 100)}–${nfs.format(state.mass[1] * 100)} ${TRILL}`]);
+      if (state.time) c.push(["time", `${tr("Lyset brukte", "Light took")} ${r2(state.time)} ${tr("mrd. år", "billion years")}`]);
       if (state.kat != null) c.push(["kat", KATS[state.kat].name]);
     } else {
       if (state.srich) c.push(["srich", `${nf.format(state.srich[0])}–${nf.format(state.srich[1])} hoper`]);
-      if (state.ssize) c.push(["ssize", "Utsnitt av størrelse og avstand"]);
+      if (state.ssize) c.push(["ssize", tr("Utsnitt av størrelse og avstand", "Selection of size and distance")]);
     }
-    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="Fjern filteret">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
-      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">Nullstill</button>` : "");
+    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
+      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Reset")}</button>` : "");
   }
   function clearFilters(keys) {
     for (const k of keys) {
@@ -206,7 +211,10 @@ async function main() {
   });
 
   // ---------- names and labels ----------
-  const nameOf = (sel) => (sel.kind === "super" ? S[sel.k].navn || `Superhop MSCC ${S[sel.k].nr}` : C.navn[sel.k] || C.id[sel.k]);
+  // Display names: the data's names are Norwegian and are the keys in links.
+  const hName = (i) => (EN && C.en[i] ? C.en[i] : C.navn[i]);
+  const sName = (j) => (EN && S[j].en ? S[j].en : S[j].navn);
+  const nameOf = (sel) => (sel.kind === "super" ? sName(sel.k) || `${SUPERW} MSCC ${S[sel.k].nr}` : hName(sel.k) || C.id[sel.k]);
   function posOf(sel, out = [0, 0, 0]) {
     if (sel.kind === "super") {
       const c = S[sel.k].c;
@@ -222,12 +230,12 @@ async function main() {
   const heavy = [];
   for (let i = 0; i < n; i++) if (!C.en[i] && C.M[i] != null && C.navn[i]) heavy.push(i);
   heavy.sort((a, b) => C.M[b] - C.M[a]);
-  const hopLabels = [...famous, ...heavy.slice(0, 60)].map((i) => ({ sel: { kind: "hop", k: i }, el: L.mk(C.navn[i], famous.includes(i) ? "sun" : "planet") }));
+  const hopLabels = [...famous, ...heavy.slice(0, 60)].map((i) => ({ sel: { kind: "hop", k: i }, el: L.mk(hName(i), famous.includes(i) ? "sun" : "planet") }));
   const superOrder = S.map((s, j) => j).sort((a, b) => !!S[b].navn - !!S[a].navn || S[b].n - S[a].n);
-  const superLabels = superOrder.slice(0, 40).map((j) => ({ sel: { kind: "super", k: j }, el: L.mk(S[j].navn || `MSCC ${S[j].nr}`, S[j].navn ? "sun" : "planet") }));
-  const ringLabels = RINGS_MLY.map((v) => ({ p: [0, -v / K.MLY, 0], el: L.mk(v < 1000 ? `${nf.format(v)} millioner lysår` : `${nf.format(v / 1000)} milliarder lysår`, "dwarf") }));
-  const home = { el: L.mk("Melkeveien", "sun") };
-  const lani = { el: L.mk("Laniakea, vår superhop", "dwarf") };
+  const superLabels = superOrder.slice(0, 40).map((j) => ({ sel: { kind: "super", k: j }, el: L.mk(sName(j) || `MSCC ${S[j].nr}`, S[j].navn ? "sun" : "planet") }));
+  const ringLabels = RINGS_MLY.map((v) => ({ p: [0, -v / K.MLY, 0], el: L.mk(v < 1000 ? `${nf.format(v)} ${tr("millioner lysår", "million light years")}` : `${nf.format(v / 1000)} ${tr("milliarder lysår", "billion light years")}`, "dwarf") }));
+  const home = { el: L.mk(tr("Melkeveien", "Milky Way"), "sun") };
+  const lani = { el: L.mk(tr("Laniakea, vår superhop", "Laniakea, our supercluster"), "dwarf") };
   const selLabel = { el: L.mk("", "planet") };
   function drawLabels() {
     L.begin([...hopLabels, ...superLabels, ...ringLabels, home, lani, selLabel]);
@@ -288,13 +296,14 @@ async function main() {
     state.following = on && !!state.sel;
     $$('[data-act="follow"]').forEach((b) => {
       b.setAttribute("aria-pressed", String(state.following));
-      b.textContent = state.following ? "Kamera låst" : "Lås kamera";
+      b.textContent = state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera");
     });
     scene.setPivot(state.following ? { minDistance: 1e-3, follow: true } : { minDistance: 1e-3 });
   }
   const lightNote = (t) => {
     const e = K.historyAt(t);
-    return `Lyset vi ser fra den nå, dro for ${K.gyrText(t)} siden, da universet var ${K.ageThen(t)} gammelt${e ? `, ${e}` : ""}.`;
+    return tr(`Lyset vi ser fra den nå, dro for ${K.gyrText(t)} siden, da universet var ${K.ageThen(t)} gammelt${e ? `, ${e}` : ""}.`,
+      `The light we see from it now set out ${K.gyrText(t)} ago, when the universe was ${K.ageThen(t)} old${e ? `, ${e}` : ""}.`);
   };
   function dossier(sel) {
     panel.hidden = false;
@@ -303,54 +312,55 @@ async function main() {
       const s = S[sel.k];
       const members = s.hoper.map((a) => byAco.get(a.slice(0, 5))).filter((i) => i != null);
       const named = members.filter((i) => C.navn[i]).slice(0, 14);
-      panel.innerHTML = `<div class="kicker">Mål låst · Superhop</div><h2>${esc(nameOf(sel))}</h2>
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${SUPERW}</div><h2>${esc(nameOf(sel))}</h2>
         ${s.navn ? `<div class="sub mono">MSCC ${s.nr}</div>` : ""}
-        ${U.cells([["Avstand", K.mpcText(s.d)], ["Hoper", nf.format(s.n)], ["Lengde", `${nf.format(Math.round(s.size))} millioner lysår`]])}${U.buttons(state.following)}
+        ${U.cells([[tr("Avstand", "Distance"), K.mpcText(s.d)], [tr("Hoper", "Clusters"), nf.format(s.n)], [tr("Lengde", "Length"), `${nf.format(Math.round(s.size))} ${tr("millioner lysår", "million light years")}`]])}${U.buttons(state.following)}
         <p class="muted">${esc(lightNote(s.t))}</p>
         ${U.facts([
-          ["Rødforskyvning", `z = ${s.rs.toFixed(3).replace(".", ",")}`],
-          ["Lengde", `${nf.format(Math.round(s.size))} millioner lysår mellom de to hopene som er lengst fra hverandre`],
-          ["Kilde", "Main SuperCluster Catalogue (Chow-Martínez mfl. 2014)"],
+          [tr("Rødforskyvning", "Redshift"), `z = ${comma(s.rs.toFixed(3))}`],
+          [tr("Lengde", "Length"), tr(`${nf.format(Math.round(s.size))} millioner lysår mellom de to hopene som er lengst fra hverandre`, `${nf.format(Math.round(s.size))} million light years between the two clusters furthest apart`)],
+          [tr("Kilde", "Source"), tr("Main SuperCluster Catalogue (Chow-Martínez mfl. 2014)", "Main SuperCluster Catalogue (Chow-Martínez et al. 2014)")],
         ])}
-        ${named.length ? `<div class="kicker" style="margin-top:12px">Hoper i den</div><ul class="list">${named.map((i) => `<li><button type="button" data-pick="hop:${i}"><span>${esc(C.navn[i])}</span><small>${C.M[i] != null ? mass(C.M[i]) : "Abell"}</small></button></li>`).join("")}</ul>` : ""}
+        ${named.length ? `<div class="kicker" style="margin-top:12px">${tr("Hoper i den", "Clusters in it")}</div><ul class="list">${named.map((i) => `<li><button type="button" data-pick="hop:${i}"><span>${esc(hName(i))}</span><small>${C.M[i] != null ? mass(C.M[i]) : "Abell"}</small></button></li>`).join("")}</ul>` : ""}
         <div id="wiki" class="wiki"></div>`;
-      U.story(s.en ? [["no", s.en], ["en", s.en, "fra engelsk Wikipedia"]] : [], s.navn ? "Fant ingen artikkel." : "Denne superhopen har ikke noe eget navn, bare et nummer i katalogen.", still);
+      U.story(s.en ? [["no", s.en], ["en", s.en, "fra engelsk Wikipedia"]] : [], s.navn ? tr("Fant ingen artikkel.", "No article found.") : tr("Denne superhopen har ikke noe eget navn, bare et nummer i katalogen.", "This supercluster has no name of its own, only a catalogue number."), still);
       return;
     }
     const i = sel.k, t = C.t[i], m = C.M[i], sj = C.aco[i] ? superOf.get(C.aco[i]) : undefined;
-    const how = ["Massen er regnet fra hvor sterkt den varme gassen lyser i røntgen.", "Massen er regnet fra skyggen hopen kaster i bakgrunnsstrålingen.", "Funnet ved å telle galakser på fotografier. Massen er ikke målt."][C.kat[i]];
-    panel.innerHTML = `<div class="kicker">Mål låst · ${esc(KATS[C.kat[i]].one)}</div><h2>${esc(nameOf(sel))}</h2>
+    const how = (EN ? ["The mass is computed from how brightly the hot gas shines in X-rays.", "The mass is computed from the shadow the cluster casts in the background radiation.", "Found by counting galaxies on photographs. The mass is not measured."]
+      : ["Massen er regnet fra hvor sterkt den varme gassen lyser i røntgen.", "Massen er regnet fra skyggen hopen kaster i bakgrunnsstrålingen.", "Funnet ved å telle galakser på fotografier. Massen er ikke målt."])[C.kat[i]];
+    panel.innerHTML = `<div class="kicker">${LOCKED} · ${esc(KATS[C.kat[i]].one)}</div><h2>${esc(nameOf(sel))}</h2>
       ${C.navn[i] ? `<div class="sub mono">${esc(C.id[i])}</div>` : ""}
-      ${U.cells([["Avstand", K.mpcText(C.d[i])], ["Lyset bruker", K.gyrText(t)], ["Solmasser", m != null ? `${nfs.format(m * 100)} bill.` : "–"]])}${U.buttons(state.following, sj != null ? `<button type="button" class="btn" data-act="super">Superhopen</button>` : "")}
+      ${U.cells([[tr("Avstand", "Distance"), K.mpcText(C.d[i])], [tr("Lyset bruker", "Light takes"), K.gyrText(t)], [tr("Solmasser", "Solar masses"), m != null ? `${nfs.format(m * 100)} ${tr("bill.", "trillion")}` : "–"]])}${U.buttons(state.following, sj != null ? `<button type="button" class="btn" data-act="super">${tr("Superhopen", "The supercluster")}</button>` : "")}
       <p class="muted">${esc(lightNote(t))}</p>
       ${U.facts([
-        m != null ? ["Masse", `${mass(m)} <span class="muted">(${nf.format(Math.round((m * 1e14) / 1.2e12))} ganger Melkeveien med mørk materie)</span>`, true] : null,
-        ["Rødforskyvning", `z = ${C.rs[i].toFixed(4).replace(".", ",")}`],
-        ["Hvordan", how],
-        sj != null ? ["Superhop", S[sj].navn || `MSCC ${S[sj].nr}`] : null,
-        ["Kilde", ["MCXC (Piffaretti mfl. 2011)", "Planck PSZ2 (2016)", "Abell-katalogen, via MSCC (2014)"][C.kat[i]]],
+        m != null ? [tr("Masse", "Mass"), `${mass(m)} <span class="muted">(${nf.format(Math.round((m * 1e14) / 1.2e12))} ${tr("ganger Melkeveien med mørk materie", "times the Milky Way with its dark matter")})</span>`, true] : null,
+        [tr("Rødforskyvning", "Redshift"), `z = ${comma(C.rs[i].toFixed(4))}`],
+        [tr("Hvordan", "How"), how],
+        sj != null ? [tr("Superhop", "Supercluster"), sName(sj) || `MSCC ${S[sj].nr}`] : null,
+        [tr("Kilde", "Source"), [tr("MCXC (Piffaretti mfl. 2011)", "MCXC (Piffaretti et al. 2011)"), "Planck PSZ2 (2016)", tr("Abell-katalogen, via MSCC (2014)", "The Abell catalogue, via MSCC (2014)")][C.kat[i]]],
       ])}
       <div id="wiki" class="wiki"></div>`;
     const aco = C.aco[i];
     U.story(C.en[i] ? [["no", C.en[i]], ["en", C.en[i], "fra engelsk Wikipedia"]] : aco ? [["en", `Abell ${Number(aco.slice(1))}`, "fra engelsk Wikipedia"]] : [],
-      "Ingen artikkel om denne hopen.", still);
+      tr("Ingen artikkel om denne hopen.", "No article about this cluster."), still);
   }
   function side() {
     if (state.sel) return;
     panel.hidden = false;
     if (state.mode === "hoper") {
       const list = famous.slice().sort((a, b) => C.d[a] - C.d[b]);
-      panel.innerHTML = `<div class="kicker">Galaksehopene</div><h2>${nf.format(n)} hoper ut til ${nf1.format((Math.max(...C.d) * K.MLY) / 1000)} milliarder lysår</h2>
-        <p class="muted">En galaksehop er hundrevis eller tusenvis av galakser som holdes sammen av tyngdekraften, i en sky av glovarm gass. Det meste av massen er mørk materie. Størrelsen på prikkene følger massen.</p>
-        <div class="kicker" style="margin-top:12px">Kjente hoper</div>
-        <ul class="list">${list.map((i) => `<li><button type="button" data-pick="hop:${i}"><span>${esc(C.navn[i])}</span><small>${K.mpcText(C.d[i])}</small></button></li>`).join("")}</ul>`;
+      panel.innerHTML = `<div class="kicker">${tr("Galaksehopene", "The galaxy clusters")}</div><h2>${nf.format(n)} ${tr("hoper ut til", "clusters out to")} ${nf1.format((Math.max(...C.d) * K.MLY) / 1000)} ${tr("milliarder lysår", "billion light years")}</h2>
+        <p class="muted">${tr("En galaksehop er hundrevis eller tusenvis av galakser som holdes sammen av tyngdekraften, i en sky av glovarm gass. Det meste av massen er mørk materie. Størrelsen på prikkene følger massen.", "A galaxy cluster is hundreds or thousands of galaxies held together by gravity, in a cloud of searing hot gas. Most of the mass is dark matter. The size of the dots follows the mass.")}</p>
+        <div class="kicker" style="margin-top:12px">${tr("Kjente hoper", "Well-known clusters")}</div>
+        <ul class="list">${list.map((i) => `<li><button type="button" data-pick="hop:${i}"><span>${esc(hName(i))}</span><small>${K.mpcText(C.d[i])}</small></button></li>`).join("")}</ul>`;
     } else {
       const list = S.map((s, j) => j).filter((j) => S[j].navn).sort((a, b) => S[a].d - S[b].d);
-      panel.innerHTML = `<div class="kicker">Superhopene</div><h2>${nf.format(NS)} superhoper ut til 2 milliarder lysår</h2>
-        <p class="muted">Hopene samler seg i superhoper, de største strukturene i universet. De er ikke bundet sammen: universet utvider seg raskere enn tyngdekraften rekker å trekke dem sammen. Linjene går fra hver hop inn til midten av superhopen sin.</p>
-        <p class="muted">Vi bor i <b>Laniakea</b>, en superhop på 520 millioner lysår med 100 000 galakser. Grensen er funnet fra hvordan galaksene beveger seg, og den er ikke i katalogen her.</p>
-        <div class="kicker" style="margin-top:12px">Navngitte superhoper</div>
-        <ul class="list">${list.map((j) => `<li><button type="button" data-pick="super:${j}"><span>${esc(S[j].navn)}</span><small>${nf.format(S[j].n)} hoper · ${K.mpcText(S[j].d)}</small></button></li>`).join("")}</ul>`;
+      panel.innerHTML = `<div class="kicker">${tr("Superhopene", "The superclusters")}</div><h2>${nf.format(NS)} ${tr("superhoper ut til 2 milliarder lysår", "superclusters out to 2 billion light years")}</h2>
+        <p class="muted">${tr("Hopene samler seg i superhoper, de største strukturene i universet. De er ikke bundet sammen: universet utvider seg raskere enn tyngdekraften rekker å trekke dem sammen. Linjene går fra hver hop inn til midten av superhopen sin.", "Clusters gather in superclusters, the largest structures in the universe. They are not bound: the universe expands faster than gravity can pull them together. The lines run from each cluster in to the middle of its supercluster.")}</p>
+        <p class="muted">${tr("Vi bor i <b>Laniakea</b>, en superhop på 520 millioner lysår med 100 000 galakser. Grensen er funnet fra hvordan galaksene beveger seg, og den er ikke i katalogen her.", "We live in <b>Laniakea</b>, a supercluster 520 million light years across with 100,000 galaxies. Its border is found from how the galaxies move, and it is not in the catalogue here.")}</p>
+        <div class="kicker" style="margin-top:12px">${tr("Navngitte superhoper", "Named superclusters")}</div>
+        <ul class="list">${list.map((j) => `<li><button type="button" data-pick="super:${j}"><span>${esc(sName(j))}</span><small>${nf.format(S[j].n)} ${CLW} · ${K.mpcText(S[j].d)}</small></button></li>`).join("")}</ul>`;
     }
   }
   panel.addEventListener("click", (e) => {
@@ -391,17 +401,18 @@ async function main() {
       const s = scene.nearest(x, y, n, (i, out) => (vis[i] ? (posOf({ kind: "hop", k: i }, out), true) : false), radius + 2);
       return s.k >= 0 ? { kind: "hop", k: s.k } : null;
     },
-    tipOf: (sel) => (sel.kind === "super" ? [nameOf(sel), `Superhop · ${nf.format(S[sel.k].n)} hoper · ${K.mpcText(S[sel.k].d)}`]
+    tipOf: (sel) => (sel.kind === "super" ? [nameOf(sel), `${SUPERW} · ${nf.format(S[sel.k].n)} ${CLW} · ${K.mpcText(S[sel.k].d)}`]
       : [nameOf(sel), `${C.M[sel.k] != null ? mass(C.M[sel.k]) + " · " : ""}${K.mpcText(C.d[sel.k])}`]),
   });
   const entries = [];
   for (let i = 0; i < n; i++) {
-    entries.push({ sel: { kind: "hop", k: i }, text: `${C.navn[i]} ${C.id[i]} ${C.en[i]} ${C.aco[i]}`.toLowerCase(), label: C.navn[i] || C.id[i],
+    entries.push({ sel: { kind: "hop", k: i }, text: `${C.navn[i]} ${C.id[i]} ${C.en[i]} ${C.aco[i]}`.toLowerCase(), label: hName(i) || C.id[i],
       sub: `${KATS[C.kat[i]].one} · ${K.mpcText(C.d[i])}` });
   }
-  S.forEach((s, j) => entries.push({ sel: { kind: "super", k: j }, text: `superhop supercluster ${s.navn} ${s.en} mscc ${s.nr}`.toLowerCase(), label: s.navn || `Superhop MSCC ${s.nr}`,
-    sub: `Superhop · ${nf.format(s.n)} hoper · ${K.mpcText(s.d)}` }));
-  const search = U.setupSearch(entries, ["Comahopen", "Virgohopen", "Perseushopen", "Kulehopen", "Abell 1689", "Shapley-superhopen", "Herkules-superhopen"], goTo);
+  S.forEach((s, j) => entries.push({ sel: { kind: "super", k: j }, text: `superhop supercluster ${s.navn} ${s.en} mscc ${s.nr}`.toLowerCase(), label: sName(j) || `${SUPERW} MSCC ${s.nr}`,
+    sub: `${SUPERW} · ${nf.format(s.n)} ${CLW} · ${K.mpcText(s.d)}` }));
+  const search = U.setupSearch(entries, (EN ? ["Coma Cluster", "Virgo Cluster", "Perseus Cluster", "Bullet Cluster", "Abell 1689", "Shapley Supercluster", "Hercules Supercluster"]
+    : ["Comahopen", "Virgohopen", "Perseushopen", "Kulehopen", "Abell 1689", "Shapley-superhopen", "Herkules-superhopen"]), goTo);
   U.setupKeys({
     search, clock,
     follow: () => state.sel && toggleFollow(),
@@ -454,13 +465,13 @@ async function main() {
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
       if (all) {
-        clockEl.textContent = "alt lys som har nådd oss";
-        yearLabel.textContent = "i dag";
+        clockEl.textContent = tr("alt lys som har nådd oss", "all the light that has reached us");
+        yearLabel.textContent = tr("i dag", "today");
       } else {
-        clockEl.textContent = `lys som har reist i ${K.gyrText(t)}`;
+        clockEl.textContent = `${tr("lys som har reist i", "light that has travelled for")} ${K.gyrText(t)}`;
         yearLabel.textContent = K.historyAt(t) || K.gyrText(t);
       }
-      statusEl.textContent = clock.warp > 0 ? "LYSET REISER" : all ? "I DAG" : "PAUSE";
+      statusEl.textContent = clock.warp > 0 ? tr("LYSET REISER", "LIGHT TRAVELLING") : all ? tr("I DAG", "TODAY") : "PAUSE";
       statusEl.dataset.state = clock.warp > 0 ? "sim" : all ? "live" : "pause";
       if (!clock.dragging) year.value = u;
     }
@@ -486,5 +497,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });

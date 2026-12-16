@@ -5,12 +5,13 @@ import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
 import * as T from "./tur.js";
+import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const nf = new Intl.NumberFormat("nb-NO");
-const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf = new Intl.NumberFormat(LOCALE);
+const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const GROUP_COLORS = ["#22d3ee", "#a78bfa", "#f59e0b", "#cbd5e1"];
@@ -18,8 +19,10 @@ const EVENTS = ["fengyun", "kollisjon", "kosmos1408"];
 const EVENT_COLORS = { fengyun: "#fb7185", kollisjon: "#f59e0b", kosmos1408: "#a78bfa" };
 const DIM = "#475569";
 const NOR_COLOR = "#fbbf24";
-const TYPE_NO = { PAY: "Satellitt", "R/B": "Rakettrinn", DEB: "Rusk", UNK: "Ukjent" };
-const ORBIT_NO = { LEO: "Lav jordbane (LEO)", MEO: "Middels jordbane (MEO)", GEO: "Geostasjonær bane (GEO)", HEO: "Svært avlang bane (HEO)" };
+const TYPE_NO = EN ? { PAY: "Satellite", "R/B": "Rocket body", DEB: "Debris", UNK: "Unknown" } : { PAY: "Satellitt", "R/B": "Rakettrinn", DEB: "Rusk", UNK: "Ukjent" };
+const ORBIT_NO = EN
+  ? { LEO: "Low Earth orbit (LEO)", MEO: "Medium Earth orbit (MEO)", GEO: "Geostationary orbit (GEO)", HEO: "Highly elliptical orbit (HEO)" }
+  : { LEO: "Lav jordbane (LEO)", MEO: "Middels jordbane (MEO)", GEO: "Geostasjonær bane (GEO)", HEO: "Svært avlang bane (HEO)" };
 // The article about a whole constellation, for members without their own.
 const FAMILY_WIKI = {
   Starlink: "Starlink", OneWeb: "OneWeb", Kuiper: "Project_Kuiper", Qianfan: "Qianfan", Guowang: "Guowang",
@@ -34,10 +37,10 @@ const WARPS = [0, 1, 10, 100, 1000];
 
 // Colours for the point shader, as linear values (the last pass turns them back into display colours).
 const hex = (h) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
-const dateNo = (iso) => (iso ? new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "–");
-const timeNo = (ms) => new Date(ms).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
-const dayTimeNo = (ms) => new Date(ms).toLocaleString("nb-NO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const period = (min) => (min >= 90 ? `${Math.floor(min / 60)} t ${Math.round(min % 60)} min` : `${nf1.format(min)} min`);
+const dateNo = (iso) => (iso ? new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "–");
+const timeNo = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+const dayTimeNo = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const period = (min) => (min >= 90 ? `${Math.floor(min / 60)} ${tr("t", "h")} ${Math.round(min % 60)} min` : `${nf1.format(min)} min`);
 
 async function load(name) {
   const r = await fetch(`data/${name}.json`);
@@ -50,6 +53,15 @@ async function main() {
   const [meta, obj, history, launchSnap, earth] = await Promise.all(
     ["meta", "objekter", "historikk", "oppskytinger", "jorda"].map(load),
   );
+  // English names from the data, where it has them (older data does not).
+  if (EN) {
+    if (meta.grupper_en) meta.grupper = meta.grupper_en;
+    for (const e of Object.values(meta.hendelser)) {
+      e.navn = e.navn_en || e.navn;
+      e.tekst = e.tekst_en || e.tekst;
+    }
+    Object.assign(meta.eiere, meta.eiere_en || {});
+  }
   const n = obj.norad.length;
   const D = { ...obj, n, history, year: obj.start.map((s) => (s ? Number(s.slice(0, 4)) : 0)) };
   const active = [];
@@ -116,7 +128,7 @@ async function main() {
             if (state.mode !== "aktive") setMode("aktive");
             select(-1);
             scene.flyTo(new THREE.Vector3(), 4.3, 2400);
-            return `Jorda akkurat nå, med ${nf.format(meta.aktive)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`;
+            return tr(`Jorda akkurat nå, med ${nf.format(meta.aktive)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`, `The Earth right now, with ${nf.format(meta.aktive)} active satellites in orbit round it. The clouds are as the satellites saw them yesterday.`);
           },
           iss() {
             const i = D.norad.indexOf(25544);
@@ -196,7 +208,7 @@ async function main() {
     }
     scene.setVisible(vis);
     const total = state.mode === "rusk" ? n - active.length : state.mode === "norge" ? active.filter((i) => D.eier[i] === "NOR").length : active.length;
-    $("#shown").innerHTML = `<b>${nf.format(shown)}</b> av ${nf.format(total)}`;
+    $("#shown").innerHTML = `<b>${nf.format(shown)}</b> ${tr("av", "of")} ${nf.format(total)}`;
     legend();
     chips();
     charts?.update({ ...seriesSpec(), pass, owner: state.owner, ownerNames: meta.eiere });
@@ -221,7 +233,7 @@ async function main() {
       }).join("");
     } else if (state.mode === "norge") {
       const nor = active.filter((i) => D.eier[i] === "NOR").length;
-      box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>Norskeide<span>${nf.format(nor)}</span></div>`;
+      box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide", "Norwegian-owned")}<span>${nf.format(nor)}</span></div>`;
     } else {
       const count = [0, 0, 0, 0];
       for (const i of active) count[D.gruppe[i]]++;
@@ -243,12 +255,12 @@ async function main() {
 
   function chips() {
     const c = [];
-    if (state.alt) c.push(["alt", `Høyde ${nf.format(Math.round(state.alt[0]))}–${nf.format(Math.round(state.alt[1]))} km`]);
-    if (state.box) c.push(["box", `Helning ${Math.round(state.box.incl[0])}–${Math.round(state.box.incl[1])}°, høyde ${nf.format(Math.round(state.box.alt[0]))}–${nf.format(Math.round(state.box.alt[1]))} km`]);
-    if (state.owner) c.push(["owner", `Eier: ${meta.eiere[state.owner] || state.owner}`]);
-    if (state.years) c.push(["years", `Skutt opp ${state.years[0]}–${state.years[1]}`]);
-    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="Fjern filteret">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
-      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">Nullstill</button>` : "");
+    if (state.alt) c.push(["alt", `${tr("Høyde", "Height")} ${nf.format(Math.round(state.alt[0]))}–${nf.format(Math.round(state.alt[1]))} km`]);
+    if (state.box) c.push(["box", `${tr("Helning", "Inclination")} ${Math.round(state.box.incl[0])}–${Math.round(state.box.incl[1])}°, ${tr("høyde", "height")} ${nf.format(Math.round(state.box.alt[0]))}–${nf.format(Math.round(state.box.alt[1]))} km`]);
+    if (state.owner) c.push(["owner", `${tr("Eier", "Owner")}: ${meta.eiere[state.owner] || state.owner}`]);
+    if (state.years) c.push(["years", `${tr("Skutt opp", "Launched")} ${state.years[0]}–${state.years[1]}`]);
+    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
+      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Clear all")}</button>` : "");
     $("#years-note").hidden = !state.years;
   }
   $("#chips").addEventListener("click", (e) => {
@@ -297,13 +309,22 @@ async function main() {
      crowded, not in where each one was. */
   const TM_COLORS = ["#22d3ee", "#f59e0b", "#fb7185", "#64748b"];
   const TM_ONE = ["Satellitter", "Rakettrinn", "Rusk", "Ukjent"];
-  const MILESTONES = [[1957, "Sputnik 1, den første satellitten, 4. oktober."], [1958, "Vanguard 1. Den er fortsatt i bane, den eldste satellitten der oppe."],
-    [1961, "Jurij Gagarin, det første mennesket i rommet."], [1963, "Syncom 2, den første satellitten som går rundt like fort som jorda snurrer."],
-    [1965, "Early Bird, den første kommersielle kommunikasjonssatellitten i geostasjonær bane."], [1969, "Apollo 11 lander på månen."],
-    [1973, "Skylab, USAs første romstasjon."], [1978, "Den første GPS-satellitten."], [1986, "Romstasjonen Mir begynner å bygges."],
-    [1990, "Hubble-teleskopet."], [1998, "Den første delen av den internasjonale romstasjonen."],
-    [2007, "Kina skyter ned sin egen værsatellitt Fengyun-1C: over 3 000 sporede biter rusk."], [2009, "Iridium 33 og Kosmos 2251 kolliderer."],
-    [2019, "De første Starlink-satellittene."], [2021, "Russland skyter ned Kosmos 1408."]];
+  const TM_LABEL = EN ? ["Satellites", "Rocket bodies", "Debris", "Unknown"] : TM_ONE;
+  const MILESTONES = EN
+    ? [[1957, "Sputnik 1, the first satellite, 4 October."], [1958, "Vanguard 1. It is still in orbit, the oldest satellite up there."],
+      [1961, "Yuri Gagarin, the first person in space."], [1963, "Syncom 2, the first satellite to go round as fast as the Earth turns."],
+      [1965, "Early Bird, the first commercial communications satellite in geostationary orbit."], [1969, "Apollo 11 lands on the Moon."],
+      [1973, "Skylab, the first American space station."], [1978, "The first GPS satellite."], [1986, "Building of the Mir space station begins."],
+      [1990, "The Hubble telescope."], [1998, "The first part of the International Space Station."],
+      [2007, "China shoots down its own weather satellite Fengyun-1C: over 3,000 tracked pieces of debris."], [2009, "Iridium 33 and Kosmos 2251 collide."],
+      [2019, "The first Starlink satellites."], [2021, "Russia shoots down Kosmos 1408."]]
+    : [[1957, "Sputnik 1, den første satellitten, 4. oktober."], [1958, "Vanguard 1. Den er fortsatt i bane, den eldste satellitten der oppe."],
+      [1961, "Jurij Gagarin, det første mennesket i rommet."], [1963, "Syncom 2, den første satellitten som går rundt like fort som jorda snurrer."],
+      [1965, "Early Bird, den første kommersielle kommunikasjonssatellitten i geostasjonær bane."], [1969, "Apollo 11 lander på månen."],
+      [1973, "Skylab, USAs første romstasjon."], [1978, "Den første GPS-satellitten."], [1986, "Romstasjonen Mir begynner å bygges."],
+      [1990, "Hubble-teleskopet."], [1998, "Den første delen av den internasjonale romstasjonen."],
+      [2007, "Kina skyter ned sin egen værsatellitt Fengyun-1C: over 3 000 sporede biter rusk."], [2009, "Iridium 33 og Kosmos 2251 kolliderer."],
+      [2019, "De første Starlink-satellittene."], [2021, "Russland skyter ned Kosmos 1408."]];
   const tm = { loaded: null, year: new Date().getUTCFullYear(), compare: null, playing: false, counts: null, prevMode: "aktive" };
   const tmNow = () => new Date().getUTCFullYear();
   // The year chosen means the end of that year, like the chart.
@@ -350,7 +371,7 @@ async function main() {
     scene.showNorway(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;
-    $("#legend").innerHTML = TM_ONE.slice(0, 3).map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`).join("");
+    $("#legend").innerHTML = TM_LABEL.slice(0, 3).map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`).join("");
     historyPanel(true);
     await loadHistory();
     if (state.mode !== "historie") return;
@@ -383,21 +404,21 @@ async function main() {
     const max = Math.max(...now, 1);
     const ms = MILESTONES.filter(([my]) => my <= y).pop();
     const cmp = tm.compare != null ? countsOf(tm.compare).reduce((a, b) => a + b, 0) : null;
-    panel.innerHTML = `<div class="tm"><div class="kicker">Tidsmaskin · alt i bane rundt jorda</div>
+    panel.innerHTML = `<div class="tm"><div class="kicker">${tr("Tidsmaskin · alt i bane rundt jorda", "Time machine · everything in orbit round the Earth")}</div>
       <div class="tm-year">${y}</div>
-      <div class="tm-sub">${loading ? "Laster hele katalogen …" : `${nf.format(total)} sporede objekter i bane ved utgangen av året${y < tmNow() ? `, mot ${nf.format(totalNow)} nå` : ""}`}</div>
-      <input type="range" id="tm-year" min="1957" max="${tmNow()}" step="1" value="${y}" aria-label="År">
+      <div class="tm-sub">${loading ? tr("Laster hele katalogen …", "Loading the whole catalogue …") : tr(`${nf.format(total)} sporede objekter i bane ved utgangen av året${y < tmNow() ? `, mot ${nf.format(totalNow)} nå` : ""}`, `${nf.format(total)} tracked objects in orbit at the end of the year${y < tmNow() ? `, against ${nf.format(totalNow)} now` : ""}`)}</div>
+      <input type="range" id="tm-year" min="1957" max="${tmNow()}" step="1" value="${y}" aria-label="${tr("År", "Year")}">
       <div class="ticks"><span>1957</span><span>1975</span><span>1990</span><span>2007</span><span>${tmNow()}</span></div>
       <div class="row">
-        <button type="button" class="btn primary" data-tm="play">${tm.playing ? "❚❚ Pause" : "▶ Spill av fra 1957"}</button>
+        <button type="button" class="btn primary" data-tm="play">${tm.playing ? "❚❚ Pause" : tr("▶ Spill av fra 1957", "▶ Play from 1957")}</button>
         <button type="button" class="btn" data-tm="1973">1973</button><button type="button" class="btn" data-tm="2000">2000</button>
-        <button type="button" class="btn" data-tm="now">I dag</button>
+        <button type="button" class="btn" data-tm="now">${tr("I dag", "Today")}</button>
       </div>
-      <div class="row"><button type="button" class="btn${tm.compare != null ? " primary" : ""}" data-tm="compare" aria-pressed="${tm.compare != null}">${tm.compare != null ? `Sammenligner med ${tm.compare}` : `Sammenlign med ${y === tmNow() ? 1973 : tmNow()}`}</button></div>
-      ${tm.compare != null ? `<p class="note">Grått: det som var i bane i ${tm.compare}, men ikke i ${y}${cmp != null ? ` (${nf.format(cmp)} i ${tm.compare})` : ""}.</p>` : ""}
-      <div class="counts">${c.map((v, k) => (k < 3 || v ? `<div><span>${TM_ONE[k]}</span><i style="width:${Math.max(0.5, (v / max) * 100)}%;background:${TM_COLORS[k]}"></i><b>${nf.format(v)}</b></div>` : "")).join("")}</div>
+      <div class="row"><button type="button" class="btn${tm.compare != null ? " primary" : ""}" data-tm="compare" aria-pressed="${tm.compare != null}">${tm.compare != null ? `${tr("Sammenligner med", "Comparing with")} ${tm.compare}` : `${tr("Sammenlign med", "Compare with")} ${y === tmNow() ? 1973 : tmNow()}`}</button></div>
+      ${tm.compare != null ? `<p class="note">${tr(`Grått: det som var i bane i ${tm.compare}, men ikke i ${y}`, `Grey: what was in orbit in ${tm.compare} but not in ${y}`)}${cmp != null ? ` (${nf.format(cmp)} ${tr("i", "in")} ${tm.compare})` : ""}.</p>` : ""}
+      <div class="counts">${c.map((v, k) => (k < 3 || v ? `<div><span>${TM_LABEL[k]}</span><i style="width:${Math.max(0.5, (v / max) * 100)}%;background:${TM_COLORS[k]}"></i><b>${nf.format(v)}</b></div>` : "")).join("")}</div>
       ${ms ? `<div class="then"><time>${ms[0]}</time>${esc(ms[1])}</div>` : ""}
-      <p class="note">Tallene er hele katalogen, også det som har falt ned siden. Høyden og helningen til hver prikk er fra katalogen, men hvor på banen den var, vet vi ikke, så det er spredt tilfeldig. For det som har falt ned, er banen den siste før det falt, så noe vises lavere enn det gikk det meste av tiden. Små biter under omtrent 10 cm er aldri sporet.</p></div>`;
+      <p class="note">${tr("Tallene er hele katalogen, også det som har falt ned siden. Høyden og helningen til hver prikk er fra katalogen, men hvor på banen den var, vet vi ikke, så det er spredt tilfeldig. For det som har falt ned, er banen den siste før det falt, så noe vises lavere enn det gikk det meste av tiden. Små biter under omtrent 10 cm er aldri sporet.", "The numbers are the whole catalogue, including what has since fallen down. The height and inclination of each dot come from the catalogue, but where on its orbit it was, we do not know, so that is spread at random. For what has fallen down, the orbit is the last one before it fell, so some show lower than they flew most of the time. Small pieces under about 10 cm have never been tracked.")}</p></div>`;
   }
   $("#side").addEventListener("input", (e) => {
     if (e.target.id === "tm-year") {
@@ -454,17 +475,17 @@ async function main() {
 
   function eventsPanel() {
     panel.hidden = false;
-    panel.innerHTML = `<div class="kicker">Rusk i bane</div><h2>Tre hendelser som fylte banene med rusk</h2>
-      <p class="muted">Bitene vises i fargen til hendelsen. Aktive satellitter er dempet. Klikk en hendelse for å vise bare den.</p>
+    panel.innerHTML = `<div class="kicker">${tr("Rusk i bane", "Debris in orbit")}</div><h2>${tr("Tre hendelser som fylte banene med rusk", "Three events that filled the orbits with debris")}</h2>
+      <p class="muted">${tr("Bitene vises i fargen til hendelsen. Aktive satellitter er dempet. Klikk en hendelse for å vise bare den.", "The pieces show in the colour of their event. Active satellites are dimmed. Click an event to show only that one.")}</p>
       ${EVENTS.map((k) => {
         const e = meta.hendelser[k];
         return `<button type="button" class="event${state.event === k ? " on" : ""}" data-event="${k}">
           <span class="ev-head"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<time>${dateNo(e.dato)}</time></span>
           <span class="ev-text">${esc(e.tekst)}</span>
-          <span class="ev-stats"><span><b>${nf.format(e.i_katalogen)}</b> i katalogen</span><span><b>${nf.format(e.i_bane)}</b> fortsatt i bane</span><span><b>${nf.format(e.vist)}</b> med banedata her</span></span>
+          <span class="ev-stats"><span><b>${nf.format(e.i_katalogen)}</b> ${tr("i katalogen", "in the catalogue")}</span><span><b>${nf.format(e.i_bane)}</b> ${tr("fortsatt i bane", "still in orbit")}</span><span><b>${nf.format(e.vist)}</b> ${tr("med banedata her", "with orbital data here")}</span></span>
         </button>`;
       }).join("")}
-      <p class="note">«I katalogen» er alle bitene som er sporet fra hendelsen. «Med banedata her» er dem CelesTrak publiserer ferske banedata for nå, og det er dem kloden viser. Noen biter som fortsatt regnes som i bane, mangler det. Små biter under omtrent 10 cm spores ikke og er ikke med.</p>`;
+      <p class="note">${tr("«I katalogen» er alle bitene som er sporet fra hendelsen. «Med banedata her» er dem CelesTrak publiserer ferske banedata for nå, og det er dem kloden viser. Noen biter som fortsatt regnes som i bane, mangler det. Små biter under omtrent 10 cm spores ikke og er ikke med.", "«In the catalogue» is every piece tracked from the event. «With orbital data here» is those CelesTrak publishes fresh orbital data for now, and those are what the globe shows. Some pieces still counted as in orbit lack it. Small pieces under about 10 cm are not tracked and are not included.")}</p>`;
   }
   panel.addEventListener("click", (e) => {
     const ev = e.target.closest("button.event");
@@ -485,13 +506,13 @@ async function main() {
     panel.hidden = false;
     const nor = active.filter((i) => D.eier[i] === "NOR").sort((a, b) => D.navn[a].localeCompare(D.navn[b]));
     const over = overheadList.slice(0, 10);
-    panel.innerHTML = `<div class="kicker">Norge i rommet</div><h2>${nf.format(nor.length)} aktive satellitter eid fra Norge</h2>
+    panel.innerHTML = `<div class="kicker">${tr("Norge i rommet", "Norway in space")}</div><h2>${tr(`${nf.format(nor.length)} aktive satellitter eid fra Norge`, `${nf.format(nor.length)} active satellites owned from Norway`)}</h2>
       <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${nf.format(D.hoyde[i])} km</small></button></li>`).join("")}</ul>
-      <div class="kicker" style="margin-top:18px">Over ${esc(state.observer.navn)} nå</div>
-      <h3>${overheadList.length ? `${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten` : "Regner ut …"}</h3>
-      <ul class="list">${over.map(([i, el]) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${el}° over horisonten</small></button></li>`).join("")}</ul>
-      <div class="row"><button type="button" class="btn" data-act="locate">Bruk min posisjon</button></div>
-      <p class="note">Posisjonen brukes bare i nettleseren din og sendes ingen steder.</p>`;
+      <div class="kicker" style="margin-top:18px">${tr(`Over ${esc(state.observer.navn)} nå`, `Over ${esc(state.observer.navn)} now`)}</div>
+      <h3>${overheadList.length ? tr(`${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten`, `${nf.format(overheadList.length)} active objects are more than 10° above the horizon`) : tr("Regner ut …", "Working it out …")}</h3>
+      <ul class="list">${over.map(([i, el]) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${el}° ${tr("over horisonten", "above the horizon")}</small></button></li>`).join("")}</ul>
+      <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button></div>
+      <p class="note">${tr("Posisjonen brukes bare i nettleseren din og sendes ingen steder.", "Your location is used only in your browser and is sent nowhere.")}</p>`;
   }
   let overheadTimer = 0;
   function overheadLoop() {
@@ -507,7 +528,7 @@ async function main() {
   const actions = {
     locate() {
       navigator.geolocation?.getCurrentPosition((p) => {
-        state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, navn: "deg" };
+        state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, navn: tr("deg", "you") };
         scene.setMarker(state.observer.lon, state.observer.lat);
         overheadLoop();
       });
@@ -521,7 +542,7 @@ async function main() {
 
   const nice = (i) => {
     const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
-    return w?.nb || w?.en || D.navn[i];
+    return (EN ? w?.en : w?.nb || w?.en) || D.navn[i];
   };
 
   // ---------- locking a target ----------
@@ -599,33 +620,33 @@ async function main() {
   function dossier(i) {
     panel.hidden = false;
     const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
-    const owner = meta.eiere[D.eier[i]] || D.eier[i] || "Ukjent";
+    const owner = meta.eiere[D.eier[i]] || D.eier[i] || tr("Ukjent", "Unknown");
     const site = meta.steder[D.sted[i]] || D.sted[i];
     const years = D.start[i] ? (Date.now() - Date.parse(D.start[i])) / (365.25 * 864e5) : null;
     const ev = D.hendelse[i] ? meta.hendelser[D.hendelse[i]] : null;
     const rows = [
       ["Type", TYPE_NO[D.type[i]] || D.type[i]],
-      ["Eier", `${owner}${D.eier[i] ? ` <span class="code">${esc(D.eier[i])}</span>` : ""}`, true],
-      w?.op ? ["Operatør", w.op] : null,
-      D.familie[i] ? ["Familie", D.familie[i]] : null,
-      ["Skutt opp", D.start[i] ? `${dateNo(D.start[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}` : "Ukjent", true],
-      years != null ? ["I bane i", `${nf.format(Math.floor(years))} år`] : null,
-      ["Bane", ORBIT_NO[D.bane[i]]],
-      ["Høyde", `${nf.format(D.perigeum[i])}–${nf.format(D.apogeum[i])} km`],
-      ["Helning", `${nf1.format(D.helning[i])}°`],
-      ["Omløpstid", period(D.periode[i])],
-      D.rcs[i] != null ? ["Radartverrsnitt", `${nf1.format(D.rcs[i])} m²`] : null,
-      ["Banedata fra", new Date(D.epoke[i] * 1000).toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"],
+      [tr("Eier", "Owner"), `${owner}${D.eier[i] ? ` <span class="code">${esc(D.eier[i])}</span>` : ""}`, true],
+      w?.op ? [tr("Operatør", "Operator"), w.op] : null,
+      D.familie[i] ? [tr("Familie", "Family"), EN && D.familie[i] === "Romstasjoner" ? "Space stations" : D.familie[i]] : null,
+      [tr("Skutt opp", "Launched"), D.start[i] ? `${dateNo(D.start[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}` : tr("Ukjent", "Unknown"), true],
+      years != null ? [tr("I bane i", "In orbit for"), `${nf.format(Math.floor(years))} ${tr("år", "years")}`] : null,
+      [tr("Bane", "Orbit"), ORBIT_NO[D.bane[i]]],
+      [tr("Høyde", "Height"), `${nf.format(D.perigeum[i])}–${nf.format(D.apogeum[i])} km`],
+      [tr("Helning", "Inclination"), `${nf1.format(D.helning[i])}°`],
+      [tr("Omløpstid", "Period"), period(D.periode[i])],
+      D.rcs[i] != null ? [tr("Radartverrsnitt", "Radar cross-section"), `${nf1.format(D.rcs[i])} m²`] : null,
+      [tr("Banedata fra", "Orbital data from"), new Date(D.epoke[i] * 1000).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"],
     ].filter(Boolean);
-    panel.innerHTML = `<div class="kicker">Mål låst · <span class="mono">NORAD ${D.norad[i]}</span>${D.cospar[i] ? ` · <span class="mono">${esc(D.cospar[i])}</span>` : ""}</div>
+    panel.innerHTML = `<div class="kicker">${tr("Mål låst", "Target locked")} · <span class="mono">NORAD ${D.norad[i]}</span>${D.cospar[i] ? ` · <span class="mono">${esc(D.cospar[i])}</span>` : ""}</div>
       <h2>${esc(nice(i))}</h2>
       ${nice(i) !== D.navn[i] ? `<div class="muted mono small">${esc(D.navn[i])}</div>` : ""}
-      <div class="live" id="live"><div><span>Høyde nå</span><b>–</b></div><div><span>Fart</span><b>–</b></div><div><span>Over</span><b>–</b></div></div>
-      <div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">Følg <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">Fly hit</button><button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>
+      <div class="live" id="live"><div><span>${tr("Høyde nå", "Height now")}</span><b>–</b></div><div><span>${tr("Fart", "Speed")}</span><b>–</b></div><div><span>${tr("Over", "Over")}</span><b>–</b></div></div>
+      <div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">${tr("Følg", "Follow")} <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Let go")} <kbd>Esc</kbd></button></div>
       <dl class="facts">${rows.map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>
-      <div class="kicker" style="margin-top:14px">Neste passeringer over ${esc(state.observer.navn)}</div>
-      <div id="passes" class="passes muted">Regner ut …</div>
-      ${ev ? `<div class="kicker" style="margin-top:14px">Hendelsen</div><p class="ev-text">${esc(ev.tekst)}</p>` : ""}
+      <div class="kicker" style="margin-top:14px">${tr("Neste passeringer over", "Next passes over")} ${esc(state.observer.navn)}</div>
+      <div id="passes" class="passes muted">${tr("Regner ut …", "Working it out …")}</div>
+      ${ev ? `<div class="kicker" style="margin-top:14px">${tr("Hendelsen", "The event")}</div><p class="ev-text">${esc(ev.tekst)}</p>` : ""}
       <div id="wiki" class="wiki"></div>`;
     story(i, w, ev);
   }
@@ -633,39 +654,39 @@ async function main() {
   async function story(i, w, ev) {
     const box = $("#wiki");
     const tries = [];
-    if (w?.no) tries.push(["no", w.no, ""]);
-    if (w?.enw) tries.push(["en", w.enw, "fra engelsk Wikipedia"]);
-    if (D.familie[i] && FAMILY_WIKI[D.familie[i]]) tries.push(["en", FAMILY_WIKI[D.familie[i]], `om ${D.familie[i]}-familien, fra engelsk Wikipedia`]);
-    if (ev) tries.push(["en", EVENT_WIKI[D.hendelse[i]], "om hendelsen, fra engelsk Wikipedia"]);
+    if (w?.no && WIKI === "no") tries.push(["no", w.no, ""]);
+    if (w?.enw) tries.push(["en", w.enw, tr("fra engelsk Wikipedia", "")]);
+    if (D.familie[i] && FAMILY_WIKI[D.familie[i]]) tries.push(["en", FAMILY_WIKI[D.familie[i]], tr(`om ${D.familie[i]}-familien, fra engelsk Wikipedia`, `about the ${D.familie[i]} family`)]);
+    if (ev) tries.push(["en", EVENT_WIKI[D.hendelse[i]], tr("om hendelsen, fra engelsk Wikipedia", "about the event")]);
     for (const [lang, title, note] of tries) {
       const s = await wiki(lang, title);
       if (state.selected !== i) return;
       if (s && s.extract) {
         const img = s.thumbnail?.source;
-        box.innerHTML = `<div class="kicker">Historien${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
+        box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
           ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
           <p>${esc(s.extract.length > 700 ? s.extract.slice(0, 700).replace(/\s+\S*$/, "") + " …" : s.extract)}</p>
-          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">Les hele artikkelen ↗</a>
-          <div class="note">Tekst fra Wikipedia, CC BY-SA 4.0.</div>`;
+          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">${tr("Les hele artikkelen ↗", "Read the whole article ↗")}</a>
+          <div class="note">${tr("Tekst fra Wikipedia, CC BY-SA 4.0.", "Text from Wikipedia, CC BY-SA 4.0.")}</div>`;
         return;
       }
     }
-    box.innerHTML = `<div class="kicker">Historien</div><p class="muted">Ingen Wikipedia-artikkel om dette objektet. Det gjelder de fleste: katalogen har tusenvis av satellitter, rakettrinn og biter uten egen artikkel.</p>`;
+    box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}</div><p class="muted">${tr("Ingen Wikipedia-artikkel om dette objektet. Det gjelder de fleste: katalogen har tusenvis av satellitter, rakettrinn og biter uten egen artikkel.", "No Wikipedia article about this object. That goes for most: the catalogue has thousands of satellites, rocket bodies and pieces without an article of their own.")}</p>`;
   }
 
   function dossierLive() {
     const live = $("#live");
     if (live && liveInfo) {
-      const ns = liveInfo.lat >= 0 ? "N" : "S", ew = liveInfo.lon >= 0 ? "Ø" : "V";
-      live.innerHTML = `<div><span>Høyde nå</span><b>${nf.format(Math.round(liveInfo.hoyde))} km</b></div>
-        <div><span>Fart</span><b>${nf1.format(liveInfo.fart)} km/s</b></div>
+      const ns = liveInfo.lat >= 0 ? "N" : "S", ew = liveInfo.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
+      live.innerHTML = `<div><span>${tr("Høyde nå", "Height now")}</span><b>${nf.format(Math.round(liveInfo.hoyde))} km</b></div>
+        <div><span>${tr("Fart", "Speed")}</span><b>${nf1.format(liveInfo.fart)} km/s</b></div>
         <div><span>Over</span><b>${nf1.format(Math.abs(liveInfo.lat))}° ${ns} ${nf1.format(Math.abs(liveInfo.lon))}° ${ew}</b></div>`;
     }
     const box = $("#passes");
     if (box && passList) {
       box.innerHTML = passList.length
-        ? `<ul>${passList.map((p) => `<li><b>${dayTimeNo(p.opp)}</b>–${timeNo(p.ned)} · høyest ${Math.round(p.maks)}°</li>`).join("")}</ul><div class="note">Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.</div>`
-        : "Ingen passering over 10° de neste to døgnene.";
+        ? `<ul>${passList.map((p) => `<li><b>${dayTimeNo(p.opp)}</b>–${timeNo(p.ned)} · ${tr("høyest", "highest")} ${Math.round(p.maks)}°</li>`).join("")}</ul><div class="note">${tr("Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.", "More than 10° above the horizon, worked out from the orbital data. Times are in your time zone and follow the simulated time.")}</div>`
+        : tr("Ingen passering over 10° de neste to døgnene.", "No pass above 10° in the next two days.");
     }
   }
 
@@ -729,7 +750,7 @@ async function main() {
     cursor = 0;
     results.innerHTML = hits.length
       ? hits.map((i, k) => `<li><button type="button" data-i="${i}" aria-selected="${k === cursor}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(meta.eiere[D.eier[i]] || D.eier[i])} · NORAD ${D.norad[i]}</small></button></li>`).join("")
-      : `<li class="muted empty">Ingen treff.</li>`;
+      : `<li class="muted empty">${tr("Ingen treff.", "No matches.")}</li>`;
   }
   input.addEventListener("input", () => find(input.value));
   input.addEventListener("keydown", (e) => {
@@ -793,13 +814,13 @@ async function main() {
     if (!l) return;
     select(-1);
     panel.hidden = false;
-    const when = new Date(l.tid).toLocaleString("nb-NO", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-    panel.innerHTML = `<div class="kicker">Neste oppskyting</div><h2>${esc(l.oppdrag || l.navn)}</h2>
+    const when = new Date(l.tid).toLocaleString(LOCALE, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    panel.innerHTML = `<div class="kicker">${tr("Neste oppskyting", "Next launch")}</div><h2>${esc(l.oppdrag || l.navn)}</h2>
       ${l.bilde ? `<img class="hero" src="${esc(l.bilde)}" alt="" loading="lazy">` : ""}
-      <dl class="facts"><dt>Når</dt><dd>${esc(when)}</dd><dt>Rakett</dt><dd>${esc(l.rakett || "–")}</dd><dt>Hvem</dt><dd>${esc(l.hvem || "–")}</dd>
-      <dt>Fra</dt><dd>${esc(l.sted || "")}<br><span class="muted">${esc(l.omrade || "")}</span></dd>${l.bane ? `<dt>Til</dt><dd>${esc(l.bane)}</dd>` : ""}<dt>Status</dt><dd>${esc(l.status || "–")}</dd></dl>
+      <dl class="facts"><dt>${tr("Når", "When")}</dt><dd>${esc(when)}</dd><dt>${tr("Rakett", "Rocket")}</dt><dd>${esc(l.rakett || "–")}</dd><dt>${tr("Hvem", "Who")}</dt><dd>${esc(l.hvem || "–")}</dd>
+      <dt>${tr("Fra", "From")}</dt><dd>${esc(l.sted || "")}<br><span class="muted">${esc(l.omrade || "")}</span></dd>${l.bane ? `<dt>${tr("Til", "To")}</dt><dd>${esc(l.bane)}</dd>` : ""}<dt>Status</dt><dd>${esc(l.status || "–")}</dd></dl>
       ${l.om ? `<p>${esc(l.om)}</p>` : ""}
-      <div class="note">Fra Launch Library 2 (The Space Devs). Tidspunktet kan flytte seg.</div>`;
+      <div class="note">${tr("Fra Launch Library 2 (The Space Devs). Tidspunktet kan flytte seg.", "From Launch Library 2 (The Space Devs). The time may change.")}</div>`;
     if (isFinite(l.lat) && isFinite(l.lon)) {
       scene.setMarker(l.lon, l.lat, 0xfb7185);
       scene.flyTo(scene.earth.localToWorld(lonLat(l.lon, l.lat)), 1.8);
@@ -857,19 +878,19 @@ async function main() {
 
   // ---------- about ----------
   fetch("data/jordbilde.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
-    if (j) $("#earth-date").textContent = ` · Jorda fra ${new Date(`${j.dato}T12:00:00Z`).toLocaleDateString("nb-NO", { day: "numeric", month: "short" })} (${j.satellitt})`;
+    if (j) $("#earth-date").textContent = ` · ${tr("Jorda fra", "The Earth from")} ${new Date(`${j.dato}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })} (${j.satellitt})`;
   }).catch(() => {});
   const fetched = new Date(meta.hentet);
-  $("#data-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#data-date").textContent = fetched.toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   // The data is refreshed twice a day. If it is days old, the refresh has stopped, and the
   // positions drift: say so instead of showing them as if they were exact.
   const ageDays = (Date.now() - fetched.getTime()) / 86400000;
   if (ageDays >= 3) {
     const old = $("#data-old");
     old.hidden = false;
-    old.textContent = `Banedataene er ${Math.floor(ageDays)} dager gamle, så posisjonene kan være merkbart feil.`;
+    old.textContent = tr(`Banedataene er ${Math.floor(ageDays)} dager gamle, så posisjonene kan være merkbart feil.`, `The orbital data is ${Math.floor(ageDays)} days old, so the positions may be noticeably off.`);
   }
-  $("#about-date").textContent = fetched.toLocaleString("nb-NO", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  $("#about-date").textContent = fetched.toLocaleString(LOCALE, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
   $("#about-count").textContent = nf.format(meta.antall);
   $("#about-active").textContent = nf.format(meta.aktive);
 
@@ -907,7 +928,7 @@ async function main() {
     const d = new Date(t);
     clockEl.textContent = d.toISOString().replace("T", " ").slice(0, 19) + " UTC";
     const live = clock.warp === 1 && Math.abs(t - Date.now()) < 3000;
-    statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : `SIMULERT ×${nf.format(clock.warp)}`;
+    statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : `${tr("SIMULERT", "SIMULATED")} ×${nf.format(clock.warp)}`;
     statusEl.dataset.state = clock.warp === 0 ? "pause" : live ? "live" : "sim";
     requestAnimationFrame(frame);
   }
@@ -927,5 +948,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });
