@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (natt, etter PR #12)
+Sist oppdatert: 2026-12-16 (natt, etter PR #14)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -43,16 +43,28 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
   Kode i `docs/js/romvaer.js`. SWPC har åpen CORS. Solvindfilene i `json/rtsw/` er 2–3 MB, så
   vi bruker `products/summary/*`. `products/solar-wind/*` finnes ikke lenger (404).
-- **Neste: steg 5, «Over deg i kveld»**: synlige ISS-passeringer (opplyst satellitt over mørk
-  himmel), planeter og Starlink-tog der du er. Bygger på passeringene på nivå 1 (`worker.js`).
-  Etter det kommer:
-  - nordlys og romvær (SWPC);
-  - «Over deg i kveld»;
-  - del og opptak;
-  - «Hva om?»;
-  - størrelser og oppdragshistorier;
-  - teorifanen;
-  - spill og quiz til slutt.
+- **Steg 5 publisert 2026-12-16: «På himmelen i kveld»** (PR #13, merge `3d86f98`). Øverst i
+  Norge-panelet, for der du er:
+  - når det er mørkt (sola under −6°);
+  - planetene og månen over 10° i mørket;
+  - synlige passeringer av ISS, Tiangong, Hubble, de 25 største og nye Starlink-tog.
+
+  En passering teller når satellitten er over 10°, i sollys (sylinderskygge) og sola under −6°
+  hos deg. Kode i `docs/js/ikveld.js` og `visible` i `worker.js`. Sjekket for Oslo: Saturn om
+  kvelden, Jupiter og Mars senere, Venus om morgenen.
+- **Steg 6 publisert 2026-12-16: Del** (PR #14). Knappen **Del** øverst til høyre på alle sju
+  sidene (`docs/js/del.js`, kalt fra `setupNav` i `warp.js`):
+  - kopierer lenken;
+  - lagrer PNG av 3D-bildet med en tekstlinje nederst;
+  - tar opp opptil 60 s WebM.
+
+  Bildet tas med `drawImage` i en animasjonsramme rett etter nivåets egen, så ingen trenger
+  `preserveDrawingBuffer`. `captureStream` til video ga grått i stedet for svart.
+- **Neste: steg 7, «Hva om?»**: Kessler-kaskade på nivå 1, nedslag på nivå 2. Etter det kommer:
+  - størrelser side om side og oppdragshistorier (Artemis, JWST, Voyager);
+  - teorifanen (multivers og lignende, merket som teori og illustrasjon);
+  - spill og quiz til slutt;
+  - fly og skip når brukeren har konto for mellomtjener.
 
 ## Neste steg
 
@@ -228,7 +240,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#12 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys). |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#14 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -236,6 +248,9 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** «Del» publisert (PR #14): lenke, bilde og
+  video fra alle nivåene. Sjekket live på alle sju sidene uten feil.
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** «På himmelen i kveld» publisert (PR #13).
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** nordlys og romvær publisert (PR #12).
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** tog og ferjer fra Entur publisert (PR #11).
   Deployen feilet med «No artifacts», og `gh run rerun` løste det.
