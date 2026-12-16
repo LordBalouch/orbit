@@ -19,6 +19,8 @@ export const LEVELS = {
   // galaxies).
   6: { href: "hoper.html", name: S.tr("Hopene", "The Clusters"), title: S.tr("Nivå 5 · Hopene", "Level 5 · The Clusters") },
   7: { href: "universet.html", name: S.tr("Universet", "The Universe"), title: S.tr("Nivå 6 · Universet", "Level 6 · The Universe") },
+  // Themes beside the zoom.
+  8: { href: "storrelser.html", name: S.tr("Størrelser", "Sizes"), title: S.tr("Størrelser", "Sizes") },
 };
 import * as L from "./lyd.js";
 import * as I from "./intro.js";
