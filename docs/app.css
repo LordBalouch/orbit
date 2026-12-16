@@ -143,6 +143,9 @@ body.no-analysis .analysis { display: none; }
 .list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .list button { width: 100%; display: flex; justify-content: space-between; gap: 10px; border: 0; background: transparent; padding: 5px 6px; border-radius: 6px; cursor: pointer; text-align: left; }
 .list button:hover { background: rgba(255, 255, 255, 0.05); }
+.list.stack button, .list.stack .li { flex-direction: column; align-items: flex-start; gap: 1px; }
+.list.stack small { white-space: normal; }
+.list .li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 6px; }
 .list small { color: var(--text-3); font-family: var(--mono); font-size: 10.5px; white-space: nowrap; }
 
 /* target reticle and tooltip */

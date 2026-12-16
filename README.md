@@ -40,6 +40,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Se rusk.** Bitene fra Kinas antisatellittest i 2007, kollisjonen mellom Iridium 33 og
   Kosmos 2251 i 2009, og Russlands test i 2021, hver i sin farge. Tallene viser hvor mange biter
   som ble sporet og hvor mange som fortsatt er i bane.
+- **På himmelen i kveld.** Øverst i Norge-visningen: når det blir mørkt der du er, hvilke
+  planeter og når månen er over horisonten i natt, høyest og i hvilken retning, og hvilke
+  satellitter du kan se med øynene. En satellitt er synlig når den er over 10°, i sollys, og
+  himmelen din er mørk. Romstasjonene, Hubble, de største satellittene og ferske Starlink-tog
+  er med. Planetene regnes ut fra de samme JPL-elementene som nivå 2.
 - **Norge.** De 19 aktive norskeide satellittene, og hvor mange objekter som er over horisonten
   der du er akkurat nå. Bruker du din egen posisjon, blir den i nettleseren. Togene og ferjene i
   Norge vises live fra Entur, hentet hvert 20. sekund, med linje, retning og forsinkelse når du

@@ -97,6 +97,55 @@ function passes(i, t, lat, lon) {
   return out;
 }
 
+// The Sun's direction in the equatorial frame (low precision, a fraction of a degree), unit vector.
+function sunEci(ms) {
+  const n = ms / 86400000 + 2440587.5 - 2451545;
+  const L = (280.46 + 0.9856474 * n) * DEG, g = (357.528 + 0.9856003 * n) * DEG;
+  const lam = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * DEG, eps = (23.439 - 0.0000004 * n) * DEG;
+  return { x: Math.cos(lam), y: Math.cos(eps) * Math.sin(lam), z: Math.sin(eps) * Math.sin(lam) };
+}
+
+/* Passes the observer can see in the next `hours`: the object more than 10 degrees up, lit by
+   the Sun (outside the Earth's shadow, taken as a cylinder), and the observer's sky dark (the
+   Sun more than 6 degrees below the horizon). For each pass, the visible part: when it starts
+   and ends, the highest point, and the directions it comes from and goes to. */
+function visible(ids, t, lat, lon, hours) {
+  const obs = observer(lat, lon), out = [], step = 20000, RE = 6371;
+  const obsEcf = satellite.geodeticToEcf(obs);
+  for (const i of ids) {
+    if (!recs[i]) continue;
+    let cur = null;
+    for (let s = t; s < t + hours * 3600e3; s += step) {
+      const jd = jdOf(s);
+      const r = pv(i, jd);
+      if (!r) break;
+      const gmst = satellite.gstime(jd);
+      const a = satellite.ecfToLookAngles(obs, satellite.eciToEcf(r.position, gmst));
+      let ok = a.elevation > 10 * DEG;
+      if (ok) {
+        const S = sunEci(s), p = r.position;
+        const d = p.x * S.x + p.y * S.y + p.z * S.z;
+        const lit = d > 0 || Math.hypot(p.x - d * S.x, p.y - d * S.y, p.z - d * S.z) > RE;
+        const o = satellite.ecfToEci(obsEcf, gmst), on = Math.hypot(o.x, o.y, o.z);
+        const sunEl = Math.asin((o.x * S.x + o.y * S.y + o.z * S.z) / on) / DEG;
+        ok = lit && sunEl < -6;
+      }
+      if (ok) {
+        const el = a.elevation / DEG, az = a.azimuth / DEG;
+        if (!cur) cur = { i, fra: s, fraAz: az, maks: el, maksAz: az, maksTid: s };
+        if (el > cur.maks) Object.assign(cur, { maks: el, maksAz: az, maksTid: s });
+        cur.til = s;
+        cur.tilAz = az;
+      } else if (cur) {
+        out.push(cur);
+        cur = null;
+      }
+    }
+    if (cur) out.push(cur);
+  }
+  return out.filter((p) => p.til - p.fra >= 40000).sort((a, b) => a.fra - b.fra);
+}
+
 // Where object i is now: height over the ground, speed, and the point under it.
 function now(i, t) {
   const jd = jdOf(t);
@@ -129,6 +178,8 @@ onmessage = (e) => {
     postMessage({ type: "overhead", t: m.t, list: overhead(m.t, m.lat, m.lon, m.only) });
   } else if (m.type === "passes") {
     postMessage({ type: "passes", i: m.i, list: passes(m.i, m.t, m.lat, m.lon) });
+  } else if (m.type === "visible") {
+    postMessage({ type: "visible", list: visible(m.ids, m.t, m.lat, m.lon, m.hours) });
   } else if (m.type === "now") {
     postMessage({ type: "now", i: m.i, info: now(m.i, m.t) });
   }
