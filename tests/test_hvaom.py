@@ -1,0 +1,75 @@
+"""«Hva om?» on level 1: the collision model in docs/js/kessler.js, run in Node."""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+YEAR = 365.25 * 86400
+
+
+def run(body: str):
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    url = (ROOT / "docs" / "js" / "kessler.js").as_uri()
+    code = f"import * as K from {json.dumps(url)};{body}"
+    out = subprocess.run(
+        ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True
+    )
+    return json.loads(out.stdout)
+
+
+def test_the_breakup_model_and_the_orbits():
+    n, n2, radii, speed = run(
+        "const f = K.collide({h: 840, lat: 63, ra: 30,"
+        " parents: [{mass: 8900, inc: 71}, {mass: 1000, inc: 98.7}]});"
+        "const out = new Float32Array(f.n * 3); K.positions(f, 0, out);"
+        "const r = []; for (let k = 0; k < f.n; k++) if (out[k*3] === out[k*3])"
+        " r.push(Math.hypot(out[k*3], out[k*3+1], out[k*3+2]));"
+        "console.log(JSON.stringify([f.n, K.pieces(9900), [Math.min(...r), Math.max(...r)],"
+        " f.speed]))"
+    )
+    # 0.1 · 9900^0.75 · 0.1^-1.71, the standard breakup model for pieces over 10 cm.
+    assert n == n2 == pytest.approx(5090, abs=5)
+    # At the moment of the collision every piece is at the same place.
+    assert radii[0] == pytest.approx(radii[1], abs=1e-5)
+    assert radii[0] == pytest.approx(1 + 840 / 6378.137, abs=1e-5)
+    # Two orbits at 71° and 98.7° meet at several km/s.
+    assert 5 < speed < 11
+
+
+def test_lifetimes_grow_with_height():
+    lives = run("console.log(JSON.stringify([400, 550, 840, 1200].map((h) => K.lifetime(h, 0.1))))")
+    years = [x / YEAR for x in lives]
+    assert years == sorted(years)
+    assert years[0] < 0.5
+    assert 0.1 < years[1] < 2
+    assert 5 < years[2] < 40
+    assert years[3] > 100
+
+
+def test_calibrated_against_the_2009_collision():
+    # Iridium 33 and Kosmos 2251, about 790 km: 726 of 2,382 catalogued pieces still up
+    # after 17.85 years.
+    left = run(
+        "const f = K.collide({h: 790, lat: 72, ra: 30,"
+        " parents: [{mass: 560, inc: 86.4}, {mass: 900, inc: 74}]});"
+        "const r = K.remaining(f, [0, 17.85 * 365.25 * 86400]);"
+        "console.log(JSON.stringify(r[1] / r[0]))"
+    )
+    assert left == pytest.approx(726 / 2382, abs=0.04)
+
+
+def test_j2_spreads_the_cloud_round_the_earth():
+    spread = run(
+        "const f = K.collide({h: 840, lat: 63, ra: 30,"
+        " parents: [{mass: 8900, inc: 71}, {mass: 1000, inc: 98.7}]});"
+        "const y = 365.25 * 86400;"
+        "console.log(JSON.stringify([0, y / 12, 3 * y].map((t) => K.spread(f, t, 0))))"
+    )
+    assert spread[0] < 10
+    assert spread[0] < spread[1] < spread[2]
+    assert spread[2] > 200
