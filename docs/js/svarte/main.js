@@ -173,7 +173,7 @@ async function main() {
     mode === "sentrum" ? h.delete("modus") : h.set("modus", mode);
     if (mode === "kollisjoner") h.set("velg", E.navn[state.ev]);
     else if (state.sel?.kind !== "star") h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     const s = mode === "sentrum";
@@ -293,7 +293,7 @@ async function main() {
     state.sel = sel;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", sel.kind === "hole" ? "Sgr A*" : stars[sel.k].navn) : h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $("#reticle").hidden = !sel;
     if (sel?.kind === "star") {
       state.star = sel.k;

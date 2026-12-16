@@ -321,7 +321,7 @@ async function main() {
     state.mode = mode;
     const h = new URLSearchParams(location.hash.slice(1));
     mode === "stjerner" ? h.delete("modus") : h.set("modus", mode);
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     scene.setStarDim(mode === "stjerner" ? 1 : 0.3);
@@ -455,7 +455,7 @@ async function main() {
     state.sel = sel;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $("#reticle").hidden = !sel;
     markSelected();
     if (!sel) return side();

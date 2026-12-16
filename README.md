@@ -204,6 +204,19 @@ de 43 507 galaksene, galaksehopene, Comahopen, Shapley-superhopen, hele det obse
 universet, en av de fjerneste kvasarene og bakgrunnsstrålingen. Mellom nivåene går den gjennom warp, alltid utover. Du kan pause, hoppe
 videre eller avslutte (`Esc`).
 
+## Introduksjon og «Slik virker ORBIT»
+
+Første gang noen åpner ORBIT, på hvilket nivå som helst, kommer fire korte kort: hva ORBIT er,
+hvordan nivåene henger sammen, hvordan du styrer, og hvor du vil begynne (turen eller på egen
+hånd). Introduksjonen kan hoppes over, vises bare én gang og kommer tilbake med `?` ved siden
+av ORBIT-logoen. Første besøk på hvert nivå gir i stedet ett kort tips nederst.
+`?intro` i adressen viser den hver gang.
+
+`om.html` («Slik virker ORBIT») forklarer nivåene, styringen, kildene, hvordan alt regnes ut,
+hva som er ekte og hva som er pynt, og teknologien. Den er på norsk og engelsk
+(`om.html?lang=en`). Resten av siden får engelsk etter hvert. `docs/js/sprak.js` velger språk
+og bytter tekstene.
+
 ## Lyd
 
 **♪ Lyd** øverst til høyre (eller `M`) slår på romlyd: en lav, langsom tone som er dypere jo

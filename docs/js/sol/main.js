@@ -307,7 +307,7 @@ async function main() {
     state.mode = mode;
     const h = new URLSearchParams(location.hash.slice(1));
     mode === "smaa" ? h.delete("modus") : h.set("modus", mode);
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     scene.setSmallDim(mode === "smaa" ? 1 : mode === "naer" ? 0.16 : 0.32);
@@ -408,7 +408,7 @@ async function main() {
     state.sel = sel;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname);
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $("#reticle").hidden = !sel;
     scene.highlightOrbit(sel?.kind === "planet" ? sel.k : -1);
     craft.forEach((c, k) => scene.setTrajectoryStyle(k, { dim: sel?.kind === "craft" && sel.k === k ? 2.2 : state.mode === "sonder" ? 1 : 0, color: sel?.kind === "craft" && sel.k === k ? "#fde68a" : CRAFT_COLOR }));
