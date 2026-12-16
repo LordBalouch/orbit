@@ -5,6 +5,7 @@ import { OrbitScene, lonLat } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
 import * as T from "./tur.js";
+import { Tonight, candidates, compass, planetName } from "./ikveld.js";
 import { SpaceWeather, kpText, kpColor, sunHeight } from "./romvaer.js";
 import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
@@ -540,12 +541,63 @@ async function main() {
     if (act) actions[act.dataset.act]?.();
   });
 
+  // ---------- in the sky tonight ----------
+  const night = { sky: null, passes: null, key: "", when: 0, tonight: null };
+  async function tonightLoad(force = false) {
+    if (state.mode !== "norge" || !ready) return;
+    const o = state.observer, t = simNow(), key = `${o.lat},${o.lon}`;
+    if (!force && key === night.key && Math.abs(t - night.when) < 10 * 60e3) return;
+    night.key = key;
+    night.when = t;
+    try {
+      if (!night.tonight) night.tonight = new Tonight(await fetch("data/sol/planeter.json").then((r) => r.json()));
+      night.sky = night.tonight.sky(t, o.lat, o.lon);
+    } catch (err) {
+      night.sky = null;
+    }
+    const c = (night.cand ||= candidates(D, active));
+    pending.visible = (m) => {
+      night.passes = m.list;
+      if (state.mode === "norge" && state.selected < 0) norwayPanel();
+    };
+    worker.postMessage({ type: "visible", ids: c.ids, t, lat: o.lat, lon: o.lon, hours: 24 });
+  }
+  setInterval(() => tonightLoad(), 60e3);
+  function tonightSection() {
+    const o = state.observer, s = night.sky;
+    const where = o.navn === tr("deg", "you") ? tr("der du er", "where you are") : tr(`i ${esc(o.navn)}`, `in ${esc(o.navn)}`);
+    const head = `<div class="kicker">${tr(`På himmelen i kveld, ${where}`, `In the sky tonight, ${where}`)}</div>`;
+    if (!s) return `${head}<p class="muted">${tr("Regner ut …", "Working it out …")}</p>`;
+    if (!s.night) return `${head}<p class="muted">${tr("Det blir ikke mørkt det neste døgnet (midnattssol eller lyse netter).", "It does not get dark in the next day (midnight sun or light nights).")}</p>`;
+    const today = new Date(simNow()).toDateString();
+    const hm = (ms) => (new Date(ms).toDateString() === today ? timeNo(ms) : `${new Date(ms).toLocaleDateString(LOCALE, { weekday: "short" })} ${timeNo(ms)}`);
+    // "now–08:23" when it is up already, "until 22:30" when it is about to go.
+    const span = (a, b) => (a - simNow() < 11 * 60e3 ? (b - a < 11 * 60e3 ? `${tr("til", "until")} ${hm(b + 10 * 60e3)}` : `${tr("nå", "now")}–${hm(b)}`) : `${hm(a)}–${hm(b)}`);
+    const way = (a, b) => (compass(a) === compass(b) ? `${tr("i", "in the")} ${compass(a)}` : `${tr("fra", "from")} ${compass(a)} ${tr("mot", "to")} ${compass(b)}`);
+    const rows = [];
+    for (const p of s.planets) rows.push(`<li><div class="li"><span>${esc(planetName(p.name))}</span><small>${span(p.from, p.to)} · ${tr("høyest", "highest")} ${Math.round(p.alt)}° ${tr("i", "in the")} ${compass(p.az)}</small></div></li>`);
+    if (s.moon) rows.push(`<li><div class="li"><span>${tr("Månen", "The Moon")}</span><small>${tr(`${Math.round(s.moon.lit * 100)} % opplyst`, `${Math.round(s.moon.lit * 100)}% lit`)} · ${span(s.moon.from, s.moon.to)}</small></div></li>`);
+    const passes = (night.passes || []).filter((p) => p.fra < s.night[1] + 3600e3 && p.maks >= 20 && p.til - p.fra >= 60e3).slice(0, 10);
+    const sat = passes.map((p) => {
+      const tr0 = night.cand.trains.get(p.i);
+      const name = tr0 ? tr(`Starlink-tog (${tr0.n} satellitter)`, `Starlink train (${tr0.n} satellites)`) : nice(p.i);
+      return `<li><button type="button" data-pick="${p.i}"><span>${esc(name)}</span><small>${hm(p.fra)}–${timeNo(p.til)} · ${way(p.fraAz, p.tilAz)}, ${tr("høyest", "highest")} ${Math.round(p.maks)}°</small></button></li>`;
+    });
+    const darkNow = s.night[0] - simNow() < 11 * 60e3;
+    return `${head}<h3>${darkNow ? tr(`Mørkt nå, til ${hm(s.night[1])}`, `Dark now, until ${hm(s.night[1])}`) : tr(`Mørkt fra ${hm(s.night[0])} til ${hm(s.night[1])}`, `Dark from ${hm(s.night[0])} to ${hm(s.night[1])}`)}</h3>
+      <ul class="list">${rows.join("")}</ul>
+      <div class="muted small" style="margin-top:10px">${tr("Satellitter du kan se med øynene", "Satellites you can see with your eyes")}</div>
+      <ul class="list stack">${night.passes == null ? `<li><div class="li"><span class="muted">${tr("Regner ut …", "Working it out …")}</span></div></li>` : sat.join("") || `<li><div class="li"><span class="muted">${tr("Ingen synlige passeringer i natt.", "No visible passes tonight.")}</span></div></li>`}</ul>
+      <p class="note">${tr("Planetene og månen er med når de er mer enn 10° over horisonten mens det er mørkt (sola mer enn 6° under). En satellitt er synlig når den er over 10°, i sollys, og himmelen din er mørk: den lyser fordi sola treffer den høyt der oppe. Romstasjonene, Hubble, de største satellittene og ferske Starlink-tog er med. Lysstyrken er ikke regnet ut.", "The planets and the Moon are listed when they are more than 10° above the horizon while it is dark (the Sun more than 6° below). A satellite is visible when it is above 10°, in sunlight, and your sky is dark: it shines because the Sun reaches it high up there. The space stations, Hubble, the largest satellites and fresh Starlink trains are included. The brightness is not worked out.")}</p>`;
+  }
+
   let overheadList = [];
   function norwayPanel() {
     panel.hidden = false;
     const nor = active.filter((i) => D.eier[i] === "NOR").sort((a, b) => D.navn[a].localeCompare(D.navn[b]));
     const over = overheadList.slice(0, 10);
-    panel.innerHTML = `<div class="kicker">${tr("Norge i rommet", "Norway in space")}</div><h2>${tr(`${nf.format(nor.length)} aktive satellitter eid fra Norge`, `${nf.format(nor.length)} active satellites owned from Norway`)}</h2>
+    tonightLoad();
+    panel.innerHTML = `${tonightSection()}<div class="kicker" style="margin-top:18px">${tr("Norge i rommet", "Norway in space")}</div><h2>${tr(`${nf.format(nor.length)} aktive satellitter eid fra Norge`, `${nf.format(nor.length)} active satellites owned from Norway`)}</h2>
       <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${nf.format(D.hoyde[i])} km</small></button></li>`).join("")}</ul>
       <div class="kicker" style="margin-top:18px">${tr(`Over ${esc(state.observer.navn)} nå`, `Over ${esc(state.observer.navn)} now`)}</div>
       <h3>${overheadList.length ? tr(`${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten`, `${nf.format(overheadList.length)} active objects are more than 10° above the horizon`) : tr("Regner ut …", "Working it out …")}</h3>
@@ -689,6 +741,7 @@ async function main() {
         scene.setMarker(state.observer.lon, state.observer.lat);
         overheadLoop();
         if (state.mode === "vaer") weatherRefresh(true);
+        if (state.mode === "norge") tonightLoad(true);
       });
     },
     follow() { toggleFollow(); },
