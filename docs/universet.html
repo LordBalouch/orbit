@@ -25,7 +25,7 @@
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small>Nivå 6 · Universet</small></div></div>
-  <nav class="levels" aria-label="Nivå"><a href="./">1 Jorda</a><a href="sol.html">2 Solsystemet</a><a href="stjerner.html">3 Stjernene</a><a href="galakser.html">4 Galaksene</a><a href="hoper.html">5 Hopene</a><a href="svarte-hull.html" class="bh">Svarte hull</a><a href="universet.html" aria-current="page">6 Universet</a></nav>
+  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" aria-current="page" data-en="6 Universe">6 Universet</a></nav>
   <div class="clockline"><span id="status" class="status" data-state="live">I DAG</span><span id="clock" class="mono"></span></div>
   <div id="warp" class="seg" role="group" aria-label="Lysets reise"></div>
   <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist"><span id="year-label" class="mono"></span></div>
@@ -41,8 +41,8 @@
   <div class="shown">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
   <div class="tools">
-    <button type="button" id="open-search" class="btn">Søk <kbd>⌘K</kbd></button>
-    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true">Analyse</button>
+    <button type="button" id="open-search" class="btn" data-en="Search <kbd>⌘K</kbd>">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true" data-en="Analysis">Analyse</button>
   </div>
 </div>
 
@@ -62,11 +62,11 @@
 
 <footer class="hud hud-bl">
   <span><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys · <kbd>M</kbd> lyd</span>
-  <span class="muted">Data fra VizieR (CDS) og NASA/WMAP · <button type="button" id="open-about" class="link">Om dataene</button></span>
+  <span class="muted">Data fra VizieR (CDS) og NASA/WMAP · <button type="button" id="open-about" class="link" data-en="About the data">Om dataene</button></span>
 </footer>
 
 <div id="search" class="overlay" hidden>
-  <div class="dialog search-box" role="dialog" aria-label="Søk">
+  <div class="dialog search-box" role="dialog" aria-label="Søk" data-en-aria-label="Search">
     <input type="search" placeholder="Søk etter landemerke, hop eller superhop, for eksempel GN-z11 eller Coma" autocomplete="off" spellcheck="false">
     <ul></ul>
   </div>
@@ -74,8 +74,8 @@
 
 <div id="about" class="overlay" hidden>
   <div class="dialog about" role="dialog" aria-labelledby="about-h">
-    <button type="button" class="close" data-close aria-label="Lukk">×</button>
-    <div class="kicker">Om dataene</div>
+    <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">×</button>
+    <div class="kicker" data-en="About the data">Om dataene</div>
     <h2 id="about-h">Hva du ser, og hvor det kommer fra</h2>
     <p>Alt vi kan se, i riktig avstand: <b id="about-g"></b> galakser, <b id="about-h2"></b> galaksehoper og <b id="about-q"></b> kvasarer, og bakgrunnsstrålingen ytterst.</p>
     <h3>Kilder</h3>
