@@ -21,6 +21,8 @@ export const LEVELS = {
   7: { href: "universet.html", name: "Universet", title: "Nivå 6 · Universet" },
 };
 import * as L from "./lyd.js";
+import * as I from "./intro.js";
+import * as S from "./sprak.js";
 
 const KEY = "orbit-warp";
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -158,6 +160,8 @@ export function go(to, from, hash = "", direction = null) {
 // The level menu warps too.
 export function setupNav(level) {
   L.setup(level);
+  I.setup(level, { warped: !!pending && pending.to === level });
+  S.button();
   document.querySelectorAll(".levels a").forEach((a) => {
     const to = Number(Object.keys(LEVELS).find((k) => a.getAttribute("href") === LEVELS[k].href || (k === "1" && a.getAttribute("href") === "index.html")));
     if (!to || to === level) return;
