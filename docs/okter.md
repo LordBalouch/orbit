@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-16 (natt, etter PR #10)
+Sist oppdatert: 2026-12-16 (natt, etter PR #11)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -30,10 +30,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `orbit/vaer.py` henter GFS fra PacIOOS ERDDAP (CSV, bare standardbiblioteket). Det er 1,5°,
   hver tredje time i 24 timer, 1 MB. Det er et eget steg i «Ferske data», og det virket i CI.
   Kode i `docs/js/vaer.js`.
-- **Neste: steg 3d, togene fra Entur** på en ny gren. Det gjelder Norge-visningen eller en egen
-  visning: tog (og kanskje ferjer) som prikker. Entur Vehicle Positions bruker GraphQL og
-  header `ET-Client-Name` (bruk en generisk verdi som `orbit-web`, ikke navn eller e-post).
-  Sjekk CORS. Deretter kommer:
+- **Steg 3d publisert 2026-12-16: tog og ferjer** (PR #11, merge `2081491`). Norge-visningen
+  viser tog (grønne) og ferjer (blå) fra Entur. Nettleseren henter dem hvert 20. sekund med
+  `ET-Client-Name: orbit-web`, og CORS er åpent. Hover gir linje, forsinkelse og operatør.
+  Panelet viser de mest forsinkede togene. Kode i `docs/js/trafikk.js`. Entur sin modus heter
+  `FERRY`, ikke `WATER`. Busser er utelatt, for det er tusenvis.
+- **Neste: steg 4, nordlys og romvær** (NOAA SWPC: Kp-indeks og nordlysovalen, gratis JSON,
+  sjekk CORS). Etter det kommer:
   - nordlys og romvær (SWPC);
   - «Over deg i kveld»;
   - del og opptak;
@@ -216,7 +219,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#10 (nivå 5 og 6, intro, engelsk, vær). |
+| 2026-12-16 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#11 (nivå 5 og 6, intro, engelsk, vær, tog). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -224,6 +227,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** tog og ferjer fra Entur publisert (PR #11).
+  Deployen feilet med «No artifacts», og `gh run rerun` løste det.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** været på nivå 1 publisert (PR #10). 56 tester.
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** engelsk på alle sider og språkknappen
   publisert (PR #9). Hele turen (22 steg) testet på engelsk. Neste er vær og tog.
