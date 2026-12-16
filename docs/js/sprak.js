@@ -45,6 +45,10 @@ export const WIKI = EN ? "en" : "no";
 // One piece of text in both languages.
 export const tr = (no, en) => (EN ? en : no);
 
+// A source as the data writes it ("Miller-Jones mfl. 2021"), in the visitor's language.
+export const cite = (s) => (EN && s ? String(s).replace(/\bmfl\./g, "et al.").replace(/\bposisjon\b/g, "position")
+  .replace(/Gaia-samarbeidet/g, "Gaia Collaboration").replace(/\bog\b/g, "and") : s);
+
 const ATTRS = ["title", "placeholder", "aria-label", "content", "alt"];
 
 // Swap the Norwegian text in the page (or under root) for the English.

@@ -3,9 +3,10 @@
    chart filters the scene and the other charts. */
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
+import { tr, EN, LOCALE } from "../sprak.js";
 
 const echarts = window.echarts;
-const nf1 = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
+const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const LY_PER_PC = 3.261563777;
 
 const logBins = (lo, hi, n) => Array.from({ length: n + 1 }, (_, k) => Math.exp(Math.log(lo) + ((Math.log(hi) - Math.log(lo)) * k) / n));
@@ -28,6 +29,8 @@ export const R_EDGES = logBins(0.3, 30, 60);
 // Colour-magnitude diagram cells.
 export const HR = { c0: -0.6, c1: 4.6, nc: 104, m0: -2, m1: 20, nm: 88 };
 const SUN = { c: 0.82, mg: 4.67 };
+const STARS = tr("stjerner", "stars");
+const sName = (s) => (EN && { Merkur: "Mercury", Jorda: "Earth", Neptun: "Neptune" }[s]) || s;
 // Solar-system planets for scale in the mass-period chart (days, Earth masses).
 const SOLAR = [["Merkur", 88, 0.055], ["Venus", 224.7, 0.815], ["Jorda", 365.25, 1], ["Mars", 687, 0.107],
   ["Jupiter", 4333, 317.8], ["Saturn", 10759, 95.2], ["Uranus", 30687, 14.5], ["Neptun", 60190, 17.1]];
@@ -108,15 +111,15 @@ export class StarCharts {
     const sym = [Math.max(2, ((box.width - 46) / HR.nc) * 1.02), Math.max(2, ((box.height - 34) / HR.nm) * 1.02)];
     this.c.hr.setOption({
       grid: { left: 36, right: 8, top: 8, bottom: 26 },
-      xAxis: axis({ type: "value", min: HR.c0, max: HR.c1, interval: 1, name: "farge (BP−RP)", nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
+      xAxis: axis({ type: "value", min: HR.c0, max: HR.c1, interval: 1, name: tr("farge (BP−RP)", "colour (BP−RP)"), nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
       yAxis: axis({ type: "value", min: HR.m0, max: HR.m1, inverse: true, interval: 4, splitLine: { show: false } }),
       visualMap: { show: false, seriesIndex: 1, type: "continuous", min: 1, max: 400, inRange: { color: ["#164e63", "#0e7490", "#22d3ee", "#a5f3fc", "#ecfeff"] } },
-      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Sola" ? "Sola" : `${nf.format(p.value[2])} stjerner<br><span style="opacity:.7">farge ${nf1.format(p.value[0])}, lysstyrke ${nf1.format(p.value[1])}</span>`) },
+      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Sola" ? tr("Sola", "The Sun") : `${nf.format(p.value[2])} ${STARS}<br><span style="opacity:.7">${tr("farge", "colour")} ${nf1.format(p.value[0])}, ${tr("lysstyrke", "magnitude")} ${nf1.format(p.value[1])}</span>`) },
       series: [
         { name: "andre", type: "scatter", data: cells(off), symbol: "rect", symbolSize: sym, itemStyle: { color: "rgba(120,140,170,0.22)" }, silent: true },
         { name: "valgt", type: "scatter", data: cells(on), symbol: "rect", symbolSize: sym },
         { name: "Sola", type: "scatter", data: [[SUN.c, SUN.mg]], symbolSize: 9, symbol: "circle", itemStyle: { color: "transparent", borderColor: "#fde68a", borderWidth: 1.5 },
-          label: { show: true, formatter: "Sola", position: "right", color: "#fde68a", fontSize: 10, fontFamily: MONO } },
+          label: { show: true, formatter: tr("Sola", "Sun"), position: "right", color: "#fde68a", fontSize: 10, fontFamily: MONO } },
       ],
     }, { replaceMerge: ["series"] });
 
@@ -125,10 +128,10 @@ export class StarCharts {
     for (let i = 0; i < n; i++) if (S.inSample[i] && pass(i, "dist")) hd[binIn(DIST_EDGES, S.d[i] * LY_PER_PC)]++;
     this.c.dist.setOption({
       grid: { left: 40, right: 8, top: 8, bottom: 24 },
-      xAxis: axis({ type: "category", data: DIST_EDGES.slice(0, -1).map((e) => `${e}–${e + 10} lysår`),
+      xAxis: axis({ type: "category", data: DIST_EDGES.slice(0, -1).map((e) => `${e}–${e + 10} ${tr("lysår", "light years")}`),
         axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, interval: 4, formatter: (v, k) => String(DIST_EDGES[k]) } }),
       yAxis: yCount(),
-      tooltip: tipAxis((ps) => `<b>${ps[0].axisValue}</b><br>${nf.format(ps[0].value)} stjerner`),
+      tooltip: tipAxis((ps) => `<b>${ps[0].axisValue}</b><br>${nf.format(ps[0].value)} ${STARS}`),
       series: [{ type: "bar", data: hd, barCategoryGap: "8%", itemStyle: { color: "#22d3ee", borderRadius: [2, 2, 0, 0] } }],
     }, { replaceMerge: ["series"] });
 
@@ -140,7 +143,7 @@ export class StarCharts {
       grid: { left: 104, right: 56, top: 4, bottom: 4 },
       xAxis: { type: "value", show: false, max: (v) => v.max * 1.02 },
       yAxis: { type: "category", data: order.map((k) => types[k].name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT, fontSize: 11 } },
-      tooltip: { trigger: "item", formatter: (p) => `${types[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">Klikk for å vise bare disse</span>` },
+      tooltip: { trigger: "item", formatter: (p) => `${types[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">${tr("Klikk for å vise bare disse", "Click to show only these")}</span>` },
       series: [{ type: "bar", barWidth: "62%", barMaxWidth: 14, cursor: "pointer",
         data: order.map((k) => ({ value: count[k], k, itemStyle: { color: types[k].color, opacity: type == null || type === k ? 1 : 0.3, borderRadius: [0, 3, 3, 0] } })),
         label: { show: true, position: "right", color: "#cfe3f5", fontSize: 10, fontFamily: MONO, formatter: (p) => nf.format(p.value) } }],
@@ -159,7 +162,7 @@ export class StarCharts {
       xAxis: axis({ type: "category", data: SPEED_EDGES.slice(0, -1).map((e) => `${e}–${e + 10} km/s`),
         axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, interval: 4, formatter: (v, k) => String(SPEED_EDGES[k]) } }),
       yAxis: axis({ type: "log", min: 1, logBase: 10, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => (v >= 1000 ? `${v / 1000}k` : v) } }),
-      tooltip: tipAxis((ps) => `<b>${ps[0].axisValue}</b><br>${nf.format(ps[0].value || 0)} stjerner`),
+      tooltip: tipAxis((ps) => `<b>${ps[0].axisValue}</b><br>${nf.format(ps[0].value || 0)} ${STARS}`),
       series: [{ type: "bar", data: hs.map((v) => v || null), barCategoryGap: "8%", itemStyle: { color: "#22d3ee", borderRadius: [2, 2, 0, 0] } }],
     }, { replaceMerge: ["series"] });
     return { known };
@@ -193,15 +196,15 @@ export class StarCharts {
     this.c.mp.setOption({
       grid: { left: 40, right: 20, top: 8, bottom: 26 },
       xAxis: axis({ type: "log", logBase: 10, min: 0.1, max: 1e6, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: short }, splitLine: { show: false },
-        name: "omløpstid, dager", nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
+        name: tr("omløpstid, dager", "period, days"), nameLocation: "middle", nameGap: 18, nameTextStyle: { color: TEXT, fontSize: 10 } }),
       yAxis: axis({ type: "log", logBase: 10, min: 0.01, max: 1e5, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: short } }),
-      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Solsystemet" ? `${p.data.name}` : `${nf1.format(p.value[1])} × jorda, ${nf1.format(p.value[0])} dager`) },
+      tooltip: { trigger: "item", formatter: (p) => (p.seriesName === "Solsystemet" ? sName(p.data.name) : tr(`${nf1.format(p.value[1])} × jorda, ${nf1.format(p.value[0])} dager`, `${nf1.format(p.value[1])} × Earth, ${nf1.format(p.value[0])} days`)) },
       series: [
         { name: "utenfor", type: "scatter", data: out, symbolSize: 3, itemStyle: { color: "rgba(120,140,170,0.25)" }, silent: true },
         ...methods.map((m, k) => ({ name: m.name, type: "scatter", data: pts[k], symbolSize: 3.4, itemStyle: { color: m.color, opacity: 0.8 } })),
         { name: "Solsystemet", type: "scatter", data: SOLAR.map(([name, p, m]) => ({ name, value: [p, m], label: { show: LABELLED.has(name) } })), symbolSize: 7,
           itemStyle: { color: "transparent", borderColor: "#e2ecf7", borderWidth: 1.2 },
-          label: { show: true, position: "right", formatter: (p) => p.data.name, color: "#e2ecf7", fontSize: 9.5, fontFamily: MONO } },
+          label: { show: true, position: "right", formatter: (p) => sName(p.data.name), color: "#e2ecf7", fontSize: 9.5, fontFamily: MONO } },
       ],
     }, { replaceMerge: ["series"] });
 
@@ -213,7 +216,7 @@ export class StarCharts {
       grid: { left: 118, right: 52, top: 4, bottom: 4 },
       xAxis: { type: "value", show: false, max: (v) => v.max * 1.02 },
       yAxis: { type: "category", data: order.map((k) => methods[k].name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT, fontSize: 11 } },
-      tooltip: { trigger: "item", formatter: (p) => `${methods[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">Klikk for å vise bare disse</span>` },
+      tooltip: { trigger: "item", formatter: (p) => `${methods[p.data.k].name}: ${nf.format(p.value)}<br><span style="opacity:.7">${tr("Klikk for å vise bare disse", "Click to show only these")}</span>` },
       series: [{ type: "bar", barWidth: "62%", barMaxWidth: 16, cursor: "pointer",
         data: order.map((k) => ({ value: count[k], k, itemStyle: { color: methods[k].color, opacity: method == null || method === k ? 1 : 0.3, borderRadius: [0, 3, 3, 0] } })),
         label: { show: true, position: "right", color: "#cfe3f5", fontSize: 10, fontFamily: MONO, formatter: (p) => nf.format(p.value) } }],

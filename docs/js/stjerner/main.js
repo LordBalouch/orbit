@@ -7,14 +7,15 @@ import { lin } from "../sol/scene.js";
 import { HR, StarCharts } from "./charts.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import { tr, cite, EN, LOCALE } from "../sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const nf = new Intl.NumberFormat("nb-NO");
-const nf1 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nfs = new Intl.NumberFormat("nb-NO", { maximumSignificantDigits: 3 });
+const nf = new Intl.NumberFormat(LOCALE);
+const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nfs = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const LY = 3.261563777; // light years per parsec
@@ -25,11 +26,17 @@ const SPAN = 100000; // the stars' clock runs a hundred thousand years each way
 const SUN = { mg: 4.67, c: 0.82 };
 const MODE_VIEW = { stjerner: 260, planeter: 5200 };
 const WARPS = {
-  stjerner: [[0, "❚❚", "Pause (mellomrom)"], [100, "100 år/s", "Hundre år per sekund (2)"], [1000, "1 000 år/s", "Tusen år per sekund (3)"], [10000, "10 000 år/s", "Ti tusen år per sekund (4)"]],
-  planeter: [[0, "❚❚", "Pause (mellomrom)"], [1, "1 år/s", "Ett år per sekund (2)"], [3, "3 år/s", "Tre år per sekund (3)"]],
+  stjerner: EN ? [[0, "❚❚", "Pause (space)"], [100, "100 yr/s", "A hundred years per second (2)"], [1000, "1,000 yr/s", "A thousand years per second (3)"], [10000, "10,000 yr/s", "Ten thousand years per second (4)"]]
+    : [[0, "❚❚", "Pause (mellomrom)"], [100, "100 år/s", "Hundre år per sekund (2)"], [1000, "1 000 år/s", "Tusen år per sekund (3)"], [10000, "10 000 år/s", "Ti tusen år per sekund (4)"]],
+  planeter: EN ? [[0, "❚❚", "Pause (space)"], [1, "1 yr/s", "One year per second (2)"], [3, "3 yr/s", "Three years per second (3)"]]
+    : [[0, "❚❚", "Pause (mellomrom)"], [1, "1 år/s", "Ett år per sekund (2)"], [3, "3 år/s", "Tre år per sekund (3)"]],
 };
 const METHOD_COLORS = ["#22d3ee", "#f59e0b", "#a78bfa", "#fb7185", "#64748b"];
-const TYPE_ONE = ["Varm blå stjerne", "Hvit stjerne (A)", "Gulhvit stjerne (F)", "Gul stjerne (G), som sola", "Oransje dverg (K)", "Rød dverg (M)", "Kjempe", "Hvit dverg"];
+const TYPE_ONE = EN ? ["Hot blue star", "White star (A)", "Yellow-white star (F)", "Yellow star (G), like the Sun", "Orange dwarf (K)", "Red dwarf (M)", "Giant", "White dwarf"]
+  : ["Varm blå stjerne", "Hvit stjerne (A)", "Gulhvit stjerne (F)", "Gul stjerne (G), som sola", "Oransje dverg (K)", "Rød dverg (M)", "Kjempe", "Hvit dverg"];
+const TYPES_EN = ["B and hotter", "A", "F", "G (like the Sun)", "K", "M and cooler", "Giants", "White dwarfs"];
+const METHODS_EN = ["Transit", "Radial velocity", "Microlensing", "Direct imaging", "Other"];
+const LYW = tr("lysår", "light years");
 const TYPE_COLORS = ["#9bb2ff", "#cad7ff", "#f8f7ff", "#fff1d6", "#ffcc8f", "#ff9a50", "#ffb46b", "#b9d3ff"];
 // Star colours by BP-RP (after Mitchell Charity's blackbody colours of stars).
 const COLOR_STOPS = [[-0.4, "#9bb2ff"], [-0.1, "#aabfff"], [0, "#cad7ff"], [0.37, "#f8f7ff"], [0.73, "#fff4ea"], [0.98, "#ffe5c6"],
@@ -38,10 +45,14 @@ const COLOR_STOPS = [[-0.4, "#9bb2ff"], [-0.1, "#aabfff"], [0, "#cad7ff"], [0.37
 // The calendar year y falls in: 2026.96 is still 2026. Year 0 is 1 BC (astronomical years).
 const yearText = (y) => {
   const yr = Math.floor(y);
-  return yr >= 1 ? `år ${yr > 9999 ? nf.format(yr) : yr}` : `${nf.format(1 - yr)} f.Kr.`;
+  return yr >= 1 ? `${tr("år", "year")} ${yr > 9999 ? nf.format(yr) : yr}` : `${nf.format(1 - yr)} ${tr("f.Kr.", "BC")}`;
 };
-const lyText = (pc) => (pc * LY < 10 ? `${nf2.format(pc * LY)} lysår` : `${nf.format(Math.round(pc * LY))} lysår`);
+const lyText = (pc) => (pc * LY < 10 ? `${nf2.format(pc * LY)} ${LYW}` : `${nf.format(Math.round(pc * LY))} ${LYW}`);
 const hex = (h) => lin(h);
+// "in 3 000 years" or "3 000 years ago"
+const inYears = (dy) => (dy > 0 ? tr(`om ${nf.format(Math.round(dy))} år`, `in ${nf.format(Math.round(dy))} years`) : tr(`for ${nf.format(Math.round(-dy))} år siden`, `${nf.format(Math.round(-dy))} years ago`));
+const LOCKED = tr("Mål låst", "Target locked");
+const PLW = tr("planeter", "planets");
 
 function starColor(c) {
   let k = 0;
@@ -99,8 +110,9 @@ async function main() {
   for (let i = 0; i < P.n; i++) planetsOf[P.sys[i]].push(i);
   const sysOfStar = new Map();
   Y.stjerne.forEach((s, k) => s >= 0 && sysOfStar.set(s, k));
-  const methods = exo.metoder.map((name, k) => ({ name, color: METHOD_COLORS[k] }));
-  const types = meta.typer.map((name, k) => ({ name, color: TYPE_COLORS[k] }));
+  const methods = (EN ? METHODS_EN : exo.metoder).map((name, k) => ({ name, color: METHOD_COLORS[k] }));
+  const TYPER = EN ? TYPES_EN : meta.typer;
+  const types = TYPER.map((name, k) => ({ name, color: TYPE_COLORS[k] }));
 
   // ---------- scene ----------
   const scene = new StarScene($("#gl"), { still: STILL });
@@ -153,7 +165,7 @@ async function main() {
   };
   function warpButtons() {
     $("#warp").innerHTML = WARPS[state.mode].map(([w, label, title]) => `<button type="button" data-w="${w}" title="${title}">${label}</button>`).join("") +
-      `<button type="button" data-now title="Tilbake til i dag (N)">I DAG</button>`;
+      `<button type="button" data-now title="${tr("Tilbake til i dag (N)", "Back to today (N)")}">${tr("I DAG", "TODAY")}</button>`;
     const c = clk(), year = $("#year");
     year.min = c.min;
     year.max = c.max;
@@ -231,9 +243,9 @@ async function main() {
       scene.setStarVisible(vis);
       scene.setStarFloor(starFiltered() ? 0.45 : 0.05);
       for (let k = 0; k < nsys; k++) mSizes[M0 + k] = 0;
-      $("#shown").innerHTML = `<b>${nf.format(shown)}</b> av ${nf.format(meta.i_utvalget)} stjerner`;
+      $("#shown").innerHTML = `<b>${nf.format(shown)}</b> ${tr("av", "of")} ${nf.format(meta.i_utvalget)} ${tr("stjerner", "stars")}`;
       const r = charts?.updateStars({ S, pass: passStar, types, type: state.type });
-      if (r) $("#speed-note").textContent = `km/s i forhold til sola, bare de ${nf.format(r.known)} med kjent fart i alle retninger`;
+      if (r) $("#speed-note").textContent = tr(`km/s i forhold til sola, bare de ${nf.format(r.known)} med kjent fart i alle retninger`, `km/s relative to the Sun, only the ${nf.format(r.known)} with known speed in every direction`);
     } else {
       sysVis.fill(0);
       let planets = 0;
@@ -247,9 +259,9 @@ async function main() {
         mSizes[M0 + k] = sysVis[k] && Y.x[k] != null ? 5.5 : 0;
         systems += sysVis[k];
       }
-      $("#shown").innerHTML = `<b>${nf.format(planets)}</b> planeter i ${nf.format(systems)} systemer`;
+      $("#shown").innerHTML = tr(`<b>${nf.format(planets)}</b> planeter i ${nf.format(systems)} systemer`, `<b>${nf.format(planets)}</b> planets in ${nf.format(systems)} systems`);
       const r = charts?.updatePlanets({ P, pass: passPlanet, methods, method: state.method, until: planetYear(), yearMax: YEAR_NOW });
-      if (r) $("#radius-note").textContent = `× jorda, bare de ${nf.format(r.measured)} med målt radius`;
+      if (r) $("#radius-note").textContent = tr(`× jorda, bare de ${nf.format(r.measured)} med målt radius`, `× Earth, only the ${nf.format(r.measured)} with a measured radius`);
       lastPlanetYear = Math.floor(planetYear());
     }
     markSelected();
@@ -285,22 +297,23 @@ async function main() {
     apply();
   });
 
+  const EARTHX = tr(" × jorda", " × Earth");
   const range = (a, b, unit, f = nf) => `${f.format(a)}–${f.format(b)}${unit}`;
   function chips() {
     const c = [];
     if (state.mode === "stjerner") {
-      if (state.dist) c.push(["dist", `Avstand ${range(state.dist[0], state.dist[1], " lysår")}`]);
-      if (state.hr) c.push(["hr", `Farge ${range(state.hr.c[0], state.hr.c[1], "", nf1)}, lysstyrke ${range(Math.min(...state.hr.mg), Math.max(...state.hr.mg), "", nf1)}`]);
-      if (state.type != null) c.push(["type", `Type: ${meta.typer[state.type]}`]);
-      if (state.speed) c.push(["speed", `Fart ${range(state.speed[0], state.speed[1], " km/s")}`]);
+      if (state.dist) c.push(["dist", `${tr("Avstand", "Distance")} ${range(state.dist[0], state.dist[1], ` ${LYW}`)}`]);
+      if (state.hr) c.push(["hr", `${tr("Farge", "Colour")} ${range(state.hr.c[0], state.hr.c[1], "", nf1)}, ${tr("lysstyrke", "magnitude")} ${range(Math.min(...state.hr.mg), Math.max(...state.hr.mg), "", nf1)}`]);
+      if (state.type != null) c.push(["type", `Type: ${TYPER[state.type]}`]);
+      if (state.speed) c.push(["speed", `${tr("Fart", "Speed")} ${range(state.speed[0], state.speed[1], " km/s")}`]);
     } else {
-      if (state.years) c.push(["years", `Funnet ${Math.round(state.years[0])}–${Math.round(state.years[1])}`]);
-      if (state.mp) c.push(["mp", `Omløpstid ${range(state.mp.p[0], state.mp.p[1], " d", nfs)}, masse ${range(state.mp.m[0], state.mp.m[1], " × jorda", nfs)}`]);
-      if (state.method != null) c.push(["method", `Metode: ${methods[state.method].name}`]);
-      if (state.radius) c.push(["radius", `Radius ${range(state.radius[0], state.radius[1], " × jorda", nf1)}`]);
+      if (state.years) c.push(["years", `${tr("Funnet", "Found")} ${Math.round(state.years[0])}–${Math.round(state.years[1])}`]);
+      if (state.mp) c.push(["mp", `${tr("Omløpstid", "Period")} ${range(state.mp.p[0], state.mp.p[1], " d", nfs)}, ${tr("masse", "mass")} ${range(state.mp.m[0], state.mp.m[1], EARTHX, nfs)}`]);
+      if (state.method != null) c.push(["method", `${tr("Metode", "Method")}: ${methods[state.method].name}`]);
+      if (state.radius) c.push(["radius", `Radius ${range(state.radius[0], state.radius[1], EARTHX, nf1)}`]);
     }
-    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="Fjern filteret">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
-      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">Nullstill</button>` : "");
+    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
+      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Reset")}</button>` : "");
   }
   const FILTERS = { stjerner: ["dist", "hr", "type", "speed"], planeter: ["years", "mp", "method", "radius"] };
   function clearFilters(keys) {
@@ -342,8 +355,8 @@ async function main() {
   // ---------- names and labels ----------
   const sysName = (k) => Y.iau[k] ? `${Y.iau[k]} (${Y.navn[k]})` : Y.navn[k];
   const starName = (i) => nameOfStar.get(i)?.name || (sysOfStar.has(i) ? Y.navn[sysOfStar.get(i)] : null);
-  const nameOf = (sel) => sel.kind === "sun" ? "Sola" : sel.kind === "bh" ? BH[sel.k].navn : sel.kind === "sys" ? (Y.iau[sel.k] || Y.navn[sel.k])
-    : starName(sel.k) || (ids ? idText(sel.k) : "Stjerne");
+  const nameOf = (sel) => sel.kind === "sun" ? tr("Sola", "Sun") : sel.kind === "bh" ? BH[sel.k].navn : sel.kind === "sys" ? (Y.iau[sel.k] || Y.navn[sel.k])
+    : starName(sel.k) || (ids ? idText(sel.k) : tr("Stjerne", "Star"));
   let ids = null;
   const idText = (i) => {
     const id = ids[i];
@@ -362,13 +375,13 @@ async function main() {
     labelBox.appendChild(el);
     return el;
   };
-  const sunLabel = { sel: { kind: "sun" }, el: mkLabel("Sola", "sun") };
+  const sunLabel = { sel: { kind: "sun" }, el: mkLabel(tr("Sola", "Sun"), "sun") };
   const starLabels = named.map(([i, name]) => ({ sel: { kind: "star", k: i }, el: mkLabel(name, "planet") }));
   const sysLabels = [];
   for (let k = 0; k < nsys; k++) if (Y.iau[k] || Y.d[k] < 15) sysLabels.push({ sel: { kind: "sys", k }, el: mkLabel(Y.iau[k] || Y.navn[k], "craft") });
   const selLabel = { sel: null, el: mkLabel("", "planet") };
-  const ringLabels = RINGS_LY.map((ly) => ({ p: [0, -ly / LY, 0], el: mkLabel(ly === 326 ? "326 lysår, utvalgets kant" : `${nf.format(ly)} lysår`, "dwarf") }));
-  const centreLabel = { el: mkLabel("→ mot sentrum av Melkeveien, 26 000 lysår", "dwarf") };
+  const ringLabels = RINGS_LY.map((ly) => ({ p: [0, -ly / LY, 0], el: mkLabel(ly === 326 ? tr("326 lysår, utvalgets kant", "326 light years, the edge of the sample") : `${nf.format(ly)} ${LYW}`, "dwarf") }));
+  const centreLabel = { el: mkLabel(tr("→ mot sentrum av Melkeveien, 26 000 lysår", "→ towards the centre of the Milky Way, 26,000 light years"), "dwarf") };
   const bhLabels = BH.map((b, k) => ({ sel: { kind: "bh", k }, el: mkLabel(b.navn, "bh") }));
   const allLabels = [sunLabel, ...starLabels, ...sysLabels, selLabel, ...ringLabels, centreLabel, ...bhLabels];
   const same = (a, b) => a && b && a.kind === b.kind && a.k === b.k;
@@ -419,10 +432,10 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = $("#side");
-  const keyOf = (sel) => (sel.kind === "sun" ? "Sola" : sel.kind === "bh" ? `bh:${BH[sel.k].navn}` : sel.kind === "sys" ? `sys:${Y.navn[sel.k]}` : starName(sel.k) ? starName(sel.k) : `stjerne:${sel.k}`);
+  const keyOf = (sel) => (sel.kind === "sun" ? tr("Sola", "Sun") : sel.kind === "bh" ? `bh:${BH[sel.k].navn}` : sel.kind === "sys" ? `sys:${Y.navn[sel.k]}` : starName(sel.k) ? starName(sel.k) : `stjerne:${sel.k}`);
   function fromKey(key) {
     if (!key) return null;
-    if (key === "Sola") return { kind: "sun" };
+    if (key === tr("Sola", "Sun")) return { kind: "sun" };
     if (key.startsWith("bh:")) {
       const k = BH.findIndex((b) => b.navn === key.slice(3));
       return k >= 0 ? { kind: "bh", k } : null;
@@ -472,7 +485,7 @@ async function main() {
     state.following = on && !!state.sel;
     $$('[data-act="follow"]').forEach((b) => {
       b.setAttribute("aria-pressed", String(state.following));
-      b.textContent = state.following ? "Kamera låst" : "Lås kamera";
+      b.textContent = state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera");
     });
     scene.setPivot(state.following ? { minDistance: 0.002, follow: true } : { minDistance: 0.002 });
   }
@@ -491,28 +504,30 @@ async function main() {
   const ABOUT = /stjerne|stjernebilde|dvergstjerne|planet|\bstar\b|stellar|binary|dwarf|giant|exoplanet|system/i;
   async function story(sel, tries, none) {
     const box = $("#wiki");
+    if (EN) tries = tries.filter((t) => t[0] === "en").map(([l, t]) => [l, t]);
     for (const [lang, title, note] of tries) {
       if (!title) continue;
       const s = await wiki(lang, title);
       if (!same(state.sel, sel) && !(state.sel?.kind === "sun" && sel.kind === "sun")) return;
       if (s && s.extract && s.type !== "disambiguation" && ABOUT.test(`${s.description || ""} ${s.extract}`)) {
         const img = s.thumbnail?.source;
-        box.innerHTML = `<div class="kicker">Historien${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
+        box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}${note ? ` <span class="muted">· ${esc(note)}</span>` : ""}</div>
           ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
           <p>${esc(s.extract.length > 700 ? s.extract.slice(0, 700).replace(/\s+\S*$/, "") + " …" : s.extract)}</p>
-          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">Les hele artikkelen ↗</a>
-          <div class="note">Tekst fra Wikipedia, CC BY-SA 4.0.</div>`;
+          <a href="${esc(s.content_urls?.desktop?.page)}" target="_blank" rel="noopener">${tr("Les hele artikkelen ↗", "Read the full article ↗")}</a>
+          <div class="note">${tr("Tekst fra Wikipedia, CC BY-SA 4.0.", "Text from Wikipedia, CC BY-SA 4.0.")}</div>`;
         return;
       }
     }
-    box.innerHTML = `<div class="kicker">Historien</div><p class="muted">${esc(none)}</p>`;
+    box.innerHTML = `<div class="kicker">${tr("Historien", "The story")}</div><p class="muted">${esc(none)}</p>`;
   }
 
   const facts = (rows) => `<dl class="facts">${rows.filter(Boolean).map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
-  const buttons = (extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="Kameraet følger målet (F)">${state.following ? "Kamera låst" : "Lås kamera"}</button>${extra}<button type="button" class="btn ghost" data-act="release">Slipp <kbd>Esc</kbd></button></div>`;
+  const buttons = (extra = "") => `<div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}" title="${tr("Kameraet følger målet (F)", "The camera follows the target (F)")}">${state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera")}</button>${extra}<button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Release")} <kbd>Esc</kbd></button></div>`;
   const liveBox = (cells) => `<div class="live" id="live">${cells.map((c) => `<div><span>${c}</span><b>–</b></div>`).join("")}</div>`;
+  const SUNW = tr("sola", "the Sun");
   const lum = (m) => Math.pow(10, -0.4 * (m - SUN.mg));
-  const lumText = (x) => (x >= 10 ? `${nf.format(Math.round(x))} × sola` : x >= 0.01 ? `${nfs.format(x)} × sola` : `1/${nf.format(Math.round(1 / x))} av sola`);
+  const lumText = (x) => (x >= 10 ? `${nf.format(Math.round(x))} × ${SUNW}` : x >= 0.01 ? `${nfs.format(x)} × ${SUNW}` : `1/${nf.format(Math.round(1 / x))} ${tr("av sola", "of the Sun")}`);
 
   // Closest approach to the Sun, with straight-line motion (good for a few hundred thousand years).
   function closest(i) {
@@ -523,8 +538,12 @@ async function main() {
     return { year: EPOCH + t, d: Math.hypot(p[0] + v[0] * t, p[1] + v[1] * t, p[2] + v[2] * t) };
   }
 
-  const BH_KIND = { sovende: "Sovende svart hull", røntgen: "Svart hull i en røntgendobbeltstjerne", supermassivt: "Supermassivt svart hull" };
-  const BH_NOTE = {
+  const BH_KIND = EN ? { sovende: "Dormant black hole", røntgen: "Black hole in an X-ray binary", supermassivt: "Supermassive black hole" } : { sovende: "Sovende svart hull", røntgen: "Svart hull i en røntgendobbeltstjerne", supermassivt: "Supermassivt svart hull" };
+  const BH_NOTE = EN ? {
+    sovende: "No gas falls in, so the hole is completely dark. Gaia found it because the companion star wobbles back and forth round something invisible and heavy.",
+    røntgen: "The hole tears gas off a companion star. The gas gets so hot before it falls in that it shines in X-rays. BlackCAT has both confirmed black holes and candidates.",
+    supermassivt: "The centre of the Milky Way. The stars round it move in orbits that only such a heavy, small object can hold.",
+  } : {
     sovende: "Ingen gass faller inn, så hullet er helt mørkt. Gaia fant det fordi følgestjernen vugger fram og tilbake rundt noe usynlig og tungt.",
     røntgen: "Hullet river gass av en følgestjerne. Gassen blir så varm før den faller inn at den lyser i røntgen. BlackCAT har både bekreftede svarte hull og kandidater.",
     supermassivt: "Sentrum av Melkeveien. Stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde.",
@@ -533,26 +552,26 @@ async function main() {
     panel.hidden = false;
     if (sel.kind === "bh") {
       const b = BH[sel.k];
-      panel.innerHTML = `<div class="kicker">Mål låst · ${esc(BH_KIND[b.slag])}</div><h2>${esc(b.navn)}</h2>
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${esc(BH_KIND[b.slag])}</div><h2>${esc(b.navn)}</h2>
         ${b.katalog ? `<div class="sub mono">${esc(b.katalog)}</div>` : ""}
-        ${buttons(b.slag === "supermassivt" ? `<button type="button" class="btn bh" data-act="bhpage">Åpne svarte hull</button>` : "")}
+        ${buttons(b.slag === "supermassivt" ? `<button type="button" class="btn bh" data-act="bhpage">${tr("Åpne svarte hull", "Open black holes")}</button>` : "")}
         ${facts([
-          ["Avstand", `${b.omtrent ? "omtrent " : ""}${lyText(b.d)}`],
-          ["Masse", b.masse ? `${b.masse >= 1e6 ? `${nf1.format(b.masse / 1e6)} millioner` : nfs.format(b.masse)} solmasser` : `<span class="muted">ikke i katalogen</span>`, true],
-          ["Kilde", b.kilde],
+          [tr("Avstand", "Distance"), `${b.omtrent ? tr("omtrent ", "about ") : ""}${lyText(b.d)}`],
+          [tr("Masse", "Mass"), b.masse ? `${b.masse >= 1e6 ? `${nf1.format(b.masse / 1e6)} ${tr("millioner", "million")}` : nfs.format(b.masse)} ${tr("solmasser", "solar masses")}` : `<span class="muted">${tr("ikke i katalogen", "not in the catalogue")}</span>`, true],
+          [tr("Kilde", "Source"), cite(b.kilde)],
         ])}
         <p class="muted">${esc(BH_NOTE[b.slag])}</p>
-        ${b.slag === "supermassivt" ? `<p class="muted">Stjernene rundt det og lyset som bøyes, ser du på siden om svarte hull.</p>` : ""}
+        ${b.slag === "supermassivt" ? `<p class="muted">${tr("Stjernene rundt det og lyset som bøyes, ser du på siden om svarte hull.", "The stars round it and the bending light are on the black holes page.")}</p>` : ""}
         <div id="wiki" class="wiki"></div>`;
-      story(sel, b.wiki ? [["no", b.wiki], ["en", b.wiki, "fra engelsk Wikipedia"]] : [], "Ingen egen artikkel om dette svarte hullet.");
+      story(sel, b.wiki ? [["no", b.wiki], ["en", b.wiki, "fra engelsk Wikipedia"]] : [], tr("Ingen egen artikkel om dette svarte hullet.", "No article of its own about this black hole."));
       return;
     }
     if (sel.kind === "sun") {
-      panel.innerHTML = `<div class="kicker">Mål låst · Stjerne · Gul dverg (G2)</div><h2>Sola</h2>${buttons()}
-        ${facts([["Temperatur", "5 772 K"], ["Farge (BP−RP)", "0,82"], ["Absolutt størrelse (G)", "4,67"], ["Alder", "4,6 milliarder år"],
-          ["Fart rundt Melkeveien", "omtrent 230 km/s, mot høyre i bildet"]])}
-        <p class="muted">Alle avstander og farter på dette nivået er målt fra sola.</p><div id="wiki" class="wiki"></div>`;
-      story(sel, [["no", "Solen"], ["en", "Sun", "fra engelsk Wikipedia"]], "Fant ingen artikkel.");
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Stjerne · Gul dverg (G2)", "Star · Yellow dwarf (G2)")}</div><h2>${tr("Sola", "The Sun")}</h2>${buttons()}
+        ${facts([[tr("Temperatur", "Temperature"), tr("5 772 K", "5,772 K")], [tr("Farge (BP−RP)", "Colour (BP−RP)"), tr("0,82", "0.82")], [tr("Absolutt størrelse (G)", "Absolute magnitude (G)"), tr("4,67", "4.67")], [tr("Alder", "Age"), tr("4,6 milliarder år", "4.6 billion years")],
+          [tr("Fart rundt Melkeveien", "Speed round the Milky Way"), tr("omtrent 230 km/s, mot høyre i bildet", "about 230 km/s, towards the right of the picture")]])}
+        <p class="muted">${tr("Alle avstander og farter på dette nivået er målt fra sola.", "Every distance and speed on this level is measured from the Sun.")}</p><div id="wiki" class="wiki"></div>`;
+      story(sel, [["no", "Solen"], ["en", "Sun", "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
       return;
     }
     if (sel.kind === "star") {
@@ -563,50 +582,50 @@ async function main() {
       await loadIds();
       if (!same(state.sel, sel)) return;
       const title = nm?.name || (sys != null ? Y.navn[sys] : idText(i));
-      panel.innerHTML = `<div class="kicker">Mål låst · ${esc(TYPE_ONE[S.type[i]])}</div><h2>${esc(title)}</h2>
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${esc(TYPE_ONE[S.type[i]])}</div><h2>${esc(title)}</h2>
         ${nm ? `<div class="sub mono">${esc(nm.short)} · ${esc(idText(i))}</div>` : sys != null && title !== idText(i) ? `<div class="sub mono">${esc(idText(i))}</div>` : ""}
-        ${liveBox(["Avstand", "Sett herfra", "Fart"])}${buttons(sys != null ? `<button type="button" class="btn" data-act="system" data-k="${sys}">Planetene (${planetsOf[sys].length})</button>` : "")}
+        ${liveBox([tr("Avstand", "Distance"), tr("Sett herfra", "Seen from here"), tr("Fart", "Speed")])}${buttons(sys != null ? `<button type="button" class="btn" data-act="system" data-k="${sys}">${tr("Planetene", "The planets")} (${planetsOf[sys].length})</button>` : "")}
         ${facts([
-          ["Type", `${meta.typer[S.type[i]]} <span class="muted">(anslått fra farge og lysstyrke)</span>`, true],
-          ["Temperatur", `${temp.sure ? "" : "grovt "}omtrent ${nf.format(Math.round(temp.t / 100) * 100)} K <span class="muted">(fra fargen)</span>`, true],
-          ["Lysstyrke", `${lumText(lum(m))} <span class="muted">(i Gaias G-bånd)</span>`, true],
-          ["Absolutt størrelse (G)", nf2.format(m)],
-          ["Farge (BP−RP)", nf2.format(c)],
-          cl && rv ? ["Nærmest sola", `${lyText(cl.d)} ${cl.year > NOW ? `om ${nf.format(Math.round(cl.year - NOW))} år` : `for ${nf.format(Math.round(NOW - cl.year))} år siden`} <span class="muted">(rett linje)</span>`, true] : null,
-          !rv ? ["Bevegelse", `<span class="muted">Bare farten på tvers av synslinja er målt, ikke farten mot eller fra oss.</span>`, true] : null,
-          ["Kilde", hip ? `Hipparcos <span class="muted">(Gaia måler ikke så klare stjerner; farge og lysstyrke er omregnet)</span>` : "ESA Gaia DR3", true],
-          f & F.utenfor ? ["Utvalget", `<span class="muted">Lenger unna enn 100 parsec. Med fordi den har et offisielt navn, men ikke med i grafene.</span>`, true] : null,
+          ["Type", `${TYPER[S.type[i]]} <span class="muted">${tr("(anslått fra farge og lysstyrke)", "(estimated from colour and brightness)")}</span>`, true],
+          [tr("Temperatur", "Temperature"), EN ? `${temp.sure ? "about" : "roughly"} ${nf.format(Math.round(temp.t / 100) * 100)} K <span class="muted">(from the colour)</span>` : `${temp.sure ? "" : "grovt "}omtrent ${nf.format(Math.round(temp.t / 100) * 100)} K <span class="muted">(fra fargen)</span>`, true],
+          [tr("Lysstyrke", "Luminosity"), `${lumText(lum(m))} <span class="muted">${tr("(i Gaias G-bånd)", "(in Gaia&#39;s G band)")}</span>`, true],
+          [tr("Absolutt størrelse (G)", "Absolute magnitude (G)"), nf2.format(m)],
+          [tr("Farge (BP−RP)", "Colour (BP−RP)"), nf2.format(c)],
+          cl && rv ? [tr("Nærmest sola", "Closest to the Sun"), `${lyText(cl.d)} ${inYears(cl.year - NOW)} <span class="muted">${tr("(rett linje)", "(straight line)")}</span>`, true] : null,
+          !rv ? [tr("Bevegelse", "Motion"), `<span class="muted">${tr("Bare farten på tvers av synslinja er målt, ikke farten mot eller fra oss.", "Only the speed across the line of sight is measured, not the speed towards or away from us.")}</span>`, true] : null,
+          [tr("Kilde", "Source"), hip ? `Hipparcos <span class="muted">${tr("(Gaia måler ikke så klare stjerner; farge og lysstyrke er omregnet)", "(Gaia does not measure stars this bright; colour and brightness are converted)")}</span>` : "ESA Gaia DR3", true],
+          f & F.utenfor ? [tr("Utvalget", "Sample"), `<span class="muted">${tr("Lenger unna enn 100 parsec. Med fordi den har et offisielt navn, men ikke med i grafene.", "Further away than 100 parsecs. Included because it has an official name, but not in the charts.")}</span>`, true] : null,
         ])}
         <div id="wiki" class="wiki"></div>`;
       const t = nm?.name || (sys != null ? Y.navn[sys] : null);
       story(sel, t ? [["no", t], ["en", `${t} (star)`, "fra engelsk Wikipedia"], ["en", t, "fra engelsk Wikipedia"]] : [],
-        t ? "Ingen artikkel om denne." : "Den har ikke noe navn, bare et nummer i katalogen, og ingen artikkel.");
+        t ? tr("Ingen artikkel om denne.", "No article about this one.") : tr("Den har ikke noe navn, bare et nummer i katalogen, og ingen artikkel.", "It has no name, only a catalogue number, and no article."));
       return;
     }
     const k = sel.k, pl = planetsOf[k].slice().sort((a, b) => (P.per[a] ?? 1e9) - (P.per[b] ?? 1e9));
     const star = Y.stjerne[k];
-    panel.innerHTML = `<div class="kicker">Mål låst · Planetsystem · ${pl.length} ${pl.length === 1 ? "planet" : "planeter"}</div><h2>${esc(Y.iau[k] || Y.navn[k])}</h2>
+    panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Planetsystem", "Planetary system")} · ${pl.length} ${pl.length === 1 ? "planet" : PLW}</div><h2>${esc(Y.iau[k] || Y.navn[k])}</h2>
       ${Y.iau[k] ? `<div class="sub mono">${esc(Y.navn[k])}</div>` : ""}
-      ${liveBox(["Avstand", "Første funn", "Stjernen"])}${buttons(star >= 0 ? `<button type="button" class="btn" data-act="star" data-k="${star}">Stjernen</button>` : "")}
+      ${liveBox([tr("Avstand", "Distance"), tr("Første funn", "First found"), tr("Stjernen", "The star")])}${buttons(star >= 0 ? `<button type="button" class="btn" data-act="star" data-k="${star}">${tr("Stjernen", "The star")}</button>` : "")}
       ${systemDiagram(k, pl)}
-      <table class="planets"><thead><tr><th>Planet</th><th>Funnet</th><th>Omløp</th><th>Radius</th><th>Masse</th></tr></thead><tbody>
+      <table class="planets"><thead><tr>${tr("<th>Planet</th><th>Funnet</th><th>Omløp</th><th>Radius</th><th>Masse</th>", "<th>Planet</th><th>Found</th><th>Period</th><th>Radius</th><th>Mass</th>")}</tr></thead><tbody>
       ${pl.map((i) => `<tr><td><i style="background:${METHOD_COLORS[P.metode[i]]}"></i>${esc(P.navn[i].replace(Y.navn[k], "").trim() || P.navn[i])}</td><td>${P.aar[i]}</td>
-        <td>${P.per[i] != null ? (P.per[i] < 1000 ? `${nfs.format(P.per[i])} d` : `${nfs.format(P.per[i] / 365.25)} år`) : "–"}</td>
+        <td>${P.per[i] != null ? (P.per[i] < 1000 ? `${nfs.format(P.per[i])} d` : `${nfs.format(P.per[i] / 365.25)} ${tr("år", "yr")}`) : "–"}</td>
         <td>${P.r[i] != null ? nfs.format(P.r[i]) : "–"}</td><td>${P.m[i] != null ? `${P.minst[i] ? "≥ " : ""}${nfs.format(P.m[i])}` : "–"}</td></tr>`).join("")}
       </tbody></table>
-      <p class="note">Radius og masse i forhold til jorda, bare der de er målt. «≥» er minstemasse: metoden ser ikke hvor skrått banen ligger.</p>
+      <p class="note">${tr("Radius og masse i forhold til jorda, bare der de er målt. «≥» er minstemasse: metoden ser ikke hvor skrått banen ligger.", "Radius and mass relative to Earth, only where measured. “≥” is a minimum mass: the method cannot see how tilted the orbit is.")}</p>
       ${facts([
-        Y.spek[k] ? ["Spektraltype", Y.spek[k]] : null,
-        Y.teff[k] ? ["Temperatur", `${nf.format(Math.round(Y.teff[k]))} K`] : null,
-        Y.rad[k] ? ["Radius", `${nfs.format(Y.rad[k])} × sola`] : null,
-        Y.masse[k] ? ["Masse", `${nfs.format(Y.masse[k])} × sola`] : null,
-        Y.hz[k] ? ["Beboelig sone", `${nfs.format(Y.hz[k][0])}–${nfs.format(Y.hz[k][1])} AU <span class="muted">(omtrentlig: der vann kan være flytende)</span>`, true] : null,
-        Y.stjerner[k] > 1 ? ["Stjerner i systemet", String(Y.stjerner[k])] : null,
-        ["Funnet med", [...new Set(pl.map((i) => methods[P.metode[i]].name))].join(", ")],
-        ["Kilde", "NASA Exoplanet Archive"],
+        Y.spek[k] ? [tr("Spektraltype", "Spectral type"), Y.spek[k]] : null,
+        Y.teff[k] ? [tr("Temperatur", "Temperature"), `${nf.format(Math.round(Y.teff[k]))} K`] : null,
+        Y.rad[k] ? ["Radius", `${nfs.format(Y.rad[k])} × ${SUNW}`] : null,
+        Y.masse[k] ? [tr("Masse", "Mass"), `${nfs.format(Y.masse[k])} × ${SUNW}`] : null,
+        Y.hz[k] ? [tr("Beboelig sone", "Habitable zone"), `${nfs.format(Y.hz[k][0])}–${nfs.format(Y.hz[k][1])} AU <span class="muted">${tr("(omtrentlig: der vann kan være flytende)", "(approximate: where water can be liquid)")}</span>`, true] : null,
+        Y.stjerner[k] > 1 ? [tr("Stjerner i systemet", "Stars in the system"), String(Y.stjerner[k])] : null,
+        [tr("Funnet med", "Found by"), [...new Set(pl.map((i) => methods[P.metode[i]].name))].join(", ")],
+        [tr("Kilde", "Source"), "NASA Exoplanet Archive"],
       ])}
       <div id="wiki" class="wiki"></div>`;
-    story(sel, [["no", Y.iau[k]], ["en", Y.iau[k] ? `${Y.iau[k]} (star)` : null, "fra engelsk Wikipedia"], ["en", Y.navn[k], "fra engelsk Wikipedia"]], "Ingen artikkel om dette systemet.");
+    story(sel, [["no", Y.iau[k]], ["en", Y.iau[k] ? `${Y.iau[k]} (star)` : null, "fra engelsk Wikipedia"], ["en", Y.navn[k], "fra engelsk Wikipedia"]], tr("Ingen artikkel om dette systemet.", "No article about this system."));
   }
 
   /* The system seen from above: orbits as circles (their tilt and shape are left out), the
@@ -624,7 +643,7 @@ async function main() {
     const sq = outer / inner > 30;
     const R = 88, sc = (x) => (sq ? Math.sqrt(x / outer) : x / outer) * R;
     const rings = (r, cls) => `<circle cx="100" cy="100" r="${sc(r).toFixed(1)}" class="${cls}"/>`;
-    let svg = `<svg class="system" viewBox="0 0 200 200" role="img" aria-label="Banene i systemet sett ovenfra">`;
+    let svg = `<svg class="system" viewBox="0 0 200 200" role="img" aria-label="${tr("Banene i systemet sett ovenfra", "The orbits in the system seen from above")}">`;
     if (hz) svg += `<circle cx="100" cy="100" r="${((sc(hz[0]) + sc(Math.min(hz[1], outer))) / 2).toFixed(1)}" class="hz" stroke-width="${Math.max(1, sc(Math.min(hz[1], outer)) - sc(hz[0])).toFixed(1)}"/>`;
     if (outer > 1 && inner < 1 * 8) svg += rings(1, "earth");
     svg += `<circle cx="100" cy="100" r="3" class="star" style="fill:${Y.teff[k] ? `rgb(${starColor(1.5 - (Y.teff[k] - 3000) / 3000).map((v) => Math.round(Math.pow(v, 1 / 2.2) * 255)).join(",")})` : "#fff1d6"}"/>`;
@@ -635,7 +654,7 @@ async function main() {
       svg += rings(a[j], "orbit") + `<circle cx="${(100 + r * Math.cos(ang)).toFixed(1)}" cy="${(100 + r * Math.sin(ang)).toFixed(1)}" r="${size.toFixed(1)}" style="fill:${METHOD_COLORS[P.metode[i]]}"/>`;
     });
     svg += `</svg>`;
-    return `<figure class="system-fig">${svg}<figcaption>Sett ovenfra${sq ? ", kvadratrotskala" : ""}. Grønt: beboelig sone. Stiplet: jordas bane. Hvor planetene er i banene sine, er ikke kjent.</figcaption></figure>`;
+    return `<figure class="system-fig">${svg}<figcaption>${EN ? `Seen from above${sq ? ", square-root scale" : ""}. Green: habitable zone. Dashed: Earth&#39;s orbit. Where the planets are on their orbits is not known.` : `Sett ovenfra${sq ? ", kvadratrotskala" : ""}. Grønt: beboelig sone. Stiplet: jordas bane. Hvor planetene er i banene sine, er ikke kjent.`}</figcaption></figure>`;
   }
 
   function dossierLive() {
@@ -646,12 +665,12 @@ async function main() {
       const i = sel.k, p = starAt(i, [0, 0, 0]), d = Math.hypot(...p);
       const app = mg[i] + 5 * Math.log10(d) - 5;
       const v = Math.hypot(vel[i * 3], vel[i * 3 + 1], vel[i * 3 + 2]);
-      cells.push(["Avstand", lyText(d)], [app < 6 ? "Synlig for øyet" : "Sett herfra", `størrelse ${nf1.format(app)}`],
-        ["Fart", flags[i] & F.rv ? `${nf1.format(v)} km/s` : `≥ ${nf1.format(v)} km/s`]);
+      cells.push([tr("Avstand", "Distance"), lyText(d)], [app < 6 ? tr("Synlig for øyet", "Visible to the eye") : tr("Sett herfra", "Seen from here"), `${tr("størrelse", "magnitude")} ${nf1.format(app)}`],
+        [tr("Fart", "Speed"), flags[i] & F.rv ? `${nf1.format(v)} km/s` : `≥ ${nf1.format(v)} km/s`]);
     } else {
       const k = sel.k;
-      cells.push(["Avstand", Y.d[k] != null ? lyText(Y.d[k]) : "ukjent"], ["Første funn", String(Y.aar[k])],
-        ["Stjernen", Y.teff[k] ? `${nf.format(Math.round(Y.teff[k]))} K` : "–"]);
+      cells.push([tr("Avstand", "Distance"), Y.d[k] != null ? lyText(Y.d[k]) : tr("ukjent", "unknown")], [tr("Første funn", "First found"), String(Y.aar[k])],
+        [tr("Stjernen", "The star"), Y.teff[k] ? `${nf.format(Math.round(Y.teff[k]))} K` : "–"]);
     }
     live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
   }
@@ -663,17 +682,17 @@ async function main() {
     if (state.mode === "stjerner") {
       const near = [];
       for (let i = 0; i < n && near.length < 12; i++) near.push(i);
-      panel.innerHTML = `<div class="kicker">Nabolaget</div><h2>${nf.format(meta.i_utvalget)} stjerner innenfor 326 lysår</h2>
-        <p class="muted">Hver prikk er en ekte stjerne, målt av romteleskopet Gaia. Fargen er stjernens egen. Spol tiden for å se dem bevege seg.</p>
-        <div class="kicker" style="margin-top:12px">De nærmeste</div>
+      panel.innerHTML = `<div class="kicker">${tr("Nabolaget", "The neighbourhood")}</div><h2>${nf.format(meta.i_utvalget)} ${tr("stjerner innenfor 326 lysår", "stars within 326 light years")}</h2>
+        <p class="muted">${tr("Hver prikk er en ekte stjerne, målt av romteleskopet Gaia. Fargen er stjernens egen. Spol tiden for å se dem bevege seg.", "Every dot is a real star, measured by the Gaia space telescope. The colour is the star&#39;s own. Run time to watch them move.")}</p>
+        <div class="kicker" style="margin-top:12px">${tr("De nærmeste", "The nearest")}</div>
         <ul class="list">${near.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${esc(starName(i) || (ids ? idText(i) : "…"))}</span><small>${lyText(S.d[i])}</small></button></li>`).join("")}</ul>`;
       if (!ids) loadIds().then(() => !state.sel && state.mode === "stjerner" && side());
     } else {
       const order = Array.from({ length: nsys }, (_, k) => k).filter((k) => Y.d[k] != null).sort((a, b) => Y.d[a] - Y.d[b]).slice(0, 12);
-      panel.innerHTML = `<div class="kicker">Eksoplanetene</div><h2>${nf.format(P.n)} kjente planeter rundt andre stjerner</h2>
-        <p class="muted">Hvert punkt er en stjerne med planeter, farget etter metoden den første ble funnet med. Spill av funnene fra 1989 til i dag.</p>
-        <div class="kicker" style="margin-top:12px">De nærmeste systemene</div>
-        <ul class="list">${order.map((k) => `<li><button type="button" data-pick="sys:${k}"><span>${esc(Y.iau[k] || Y.navn[k])}</span><small>${lyText(Y.d[k])} · ${planetsOf[k].length} ${planetsOf[k].length === 1 ? "planet" : "planeter"}</small></button></li>`).join("")}</ul>`;
+      panel.innerHTML = `<div class="kicker">${tr("Eksoplanetene", "The exoplanets")}</div><h2>${nf.format(P.n)} ${tr("kjente planeter rundt andre stjerner", "known planets round other stars")}</h2>
+        <p class="muted">${tr("Hvert punkt er en stjerne med planeter, farget etter metoden den første ble funnet med. Spill av funnene fra 1989 til i dag.", "Every point is a star with planets, coloured by the method the first was found with. Play the discoveries from 1989 to today.")}</p>
+        <div class="kicker" style="margin-top:12px">${tr("De nærmeste systemene", "The nearest systems")}</div>
+        <ul class="list">${order.map((k) => `<li><button type="button" data-pick="sys:${k}"><span>${esc(Y.iau[k] || Y.navn[k])}</span><small>${lyText(Y.d[k])} · ${planetsOf[k].length} ${planetsOf[k].length === 1 ? "planet" : PLW}</small></button></li>`).join("")}</ul>`;
     }
   }
   panel.addEventListener("click", (e) => {
@@ -751,19 +770,19 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    const what = sel.kind === "sun" ? "Vår egen stjerne" : sel.kind === "bh" ? `${BH_KIND[BH[sel.k].slag]} · ${lyText(BH[sel.k].d)}` : sel.kind === "sys"
-      ? `${planetsOf[sel.k].length} ${planetsOf[sel.k].length === 1 ? "planet" : "planeter"} · ${Y.d[sel.k] != null ? lyText(Y.d[sel.k]) : ""}`
+    const what = sel.kind === "sun" ? tr("Vår egen stjerne", "Our own star") : sel.kind === "bh" ? `${BH_KIND[BH[sel.k].slag]} · ${lyText(BH[sel.k].d)}` : sel.kind === "sys"
+      ? `${planetsOf[sel.k].length} ${planetsOf[sel.k].length === 1 ? "planet" : PLW} · ${Y.d[sel.k] != null ? lyText(Y.d[sel.k]) : ""}`
       : `${TYPE_ONE[S.type[sel.k]]} · ${lyText(Math.hypot(...starAt(sel.k, tmp)))}`;
-    tip.innerHTML = `<b>${esc(sel.kind === "star" && !starName(sel.k) ? "Stjerne uten navn" : nameOf(sel))}</b><span>${esc(what)}</span>`;
+    tip.innerHTML = `<b>${esc(sel.kind === "star" && !starName(sel.k) ? tr("Stjerne uten navn", "Unnamed star") : nameOf(sel))}</b><span>${esc(what)}</span>`;
   }
 
   // ---------- search ----------
   const search = $("#search"), input = $("#search input"), results = $("#search ul");
-  const entries = [{ sel: { kind: "sun" }, text: "sola solen sun", label: "Sola", sub: "Vår egen stjerne" }];
+  const entries = [{ sel: { kind: "sun" }, text: "sola solen sun", label: tr("Sola", "Sun"), sub: tr("Vår egen stjerne", "Our own star") }];
   for (const [i, name, short] of named) entries.push({ sel: { kind: "star", k: i }, text: `${name} ${short}`.toLowerCase(), label: name, sub: `${short} · ${lyText(S.d[i])}` });
-  for (let k = 0; k < nsys; k++) entries.push({ sel: { kind: "sys", k }, text: `${Y.navn[k]} ${Y.iau[k] || ""}`.toLowerCase(), label: sysName(k), sub: `Planetsystem · ${planetsOf[k].length} ${planetsOf[k].length === 1 ? "planet" : "planeter"}${Y.d[k] != null ? ` · ${lyText(Y.d[k])}` : ""}` });
+  for (let k = 0; k < nsys; k++) entries.push({ sel: { kind: "sys", k }, text: `${Y.navn[k]} ${Y.iau[k] || ""}`.toLowerCase(), label: sysName(k), sub: `${tr("Planetsystem", "Planetary system")} · ${planetsOf[k].length} ${planetsOf[k].length === 1 ? "planet" : PLW}${Y.d[k] != null ? ` · ${lyText(Y.d[k])}` : ""}` });
   BH.forEach((b, k) => entries.push({ sel: { kind: "bh", k }, text: `${b.navn} ${b.katalog || ""} svart hull black hole`.toLowerCase(), label: b.navn, sub: `${BH_KIND[b.slag]} · ${lyText(b.d)}` }));
-  const planetEntries = P.navn.map((name, i) => ({ sel: { kind: "sys", k: P.sys[i] }, text: name.toLowerCase(), label: name, sub: `Planet · funnet ${P.aar[i]}` }));
+  const planetEntries = P.navn.map((name, i) => ({ sel: { kind: "sys", k: P.sys[i] }, text: name.toLowerCase(), label: name, sub: `Planet · ${tr("funnet", "found")} ${P.aar[i]}` }));
   let hits = [], cursor = 0;
   function openSearch() {
     search.hidden = false;
@@ -786,7 +805,7 @@ async function main() {
     cursor = 0;
     results.innerHTML = hits.length
       ? hits.map((e, k) => `<li><button type="button" data-k="${k}" aria-selected="${k === cursor}"><span>${esc(e.label)}</span><small>${esc(e.sub)}</small></button></li>`).join("")
-      : `<li class="muted empty">Ingen treff blant de ${nf.format(named.length)} navngitte stjernene og ${nf.format(P.n)} planetene.</li>`;
+      : tr(`<li class="muted empty">Ingen treff blant de ${nf.format(named.length)} navngitte stjernene og ${nf.format(P.n)} planetene.</li>`, `<li class="muted empty">No match among the ${nf.format(named.length)} named stars and ${nf.format(P.n)} planets.</li>`);
   }
   input.addEventListener("input", () => find(input.value));
   input.addEventListener("keydown", (e) => {
@@ -882,7 +901,7 @@ async function main() {
   });
 
   // ---------- about ----------
-  $("#data-date").textContent = new Date(meta.hentet).toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" });
+  $("#data-date").textContent = new Date(meta.hentet).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
   for (const [id, v] of [["about-stars", meta.i_utvalget], ["about-hip", meta.fra_hipparcos], ["about-far", meta.utenfor], ["about-named", meta.navngitte],
     ["about-rv", meta.med_rv], ["about-planets", meta.planeter], ["about-systems", meta.systemer]]) $(`#${id}`).textContent = nf.format(v);
 
@@ -934,14 +953,14 @@ async function main() {
       const sy = starYear();
       if (state.mode === "stjerner") {
         clockEl.textContent = yearText(sy);
-        yearLabel.textContent = Math.abs(sy - NOW) < 1 ? "i dag" : sy > NOW ? `om ${nf.format(Math.round(sy - NOW))} år` : `for ${nf.format(Math.round(NOW - sy))} år siden`;
-        statusEl.textContent = c.warp === 0 ? (Math.abs(sy - NOW) < 1 ? "I DAG" : "PAUSE") : "SIMULERT";
+        yearLabel.textContent = Math.abs(sy - NOW) < 1 ? tr("i dag", "today") : inYears(sy - NOW);
+        statusEl.textContent = c.warp === 0 ? (Math.abs(sy - NOW) < 1 ? tr("I DAG", "TODAY") : "PAUSE") : tr("SIMULERT", "SIMULATED");
         statusEl.dataset.state = c.warp === 0 ? (Math.abs(sy - NOW) < 1 ? "live" : "pause") : "sim";
       } else {
         const py = Math.floor(planetYear());
-        clockEl.textContent = `funnet til og med ${py}`;
+        clockEl.textContent = `${tr("funnet til og med", "found up to")} ${py}`;
         yearLabel.textContent = String(py);
-        statusEl.textContent = c.warp === 0 ? (py >= YEAR_NOW ? "I DAG" : "PAUSE") : "SPILLER";
+        statusEl.textContent = c.warp === 0 ? (py >= YEAR_NOW ? tr("I DAG", "TODAY") : "PAUSE") : tr("SPILLER", "PLAYING");
         statusEl.dataset.state = c.warp === 0 ? (py >= YEAR_NOW ? "live" : "pause") : "sim";
       }
       if (!dragging) year.value = v;
@@ -970,5 +989,5 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>Kunne ikke laste dataene: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });
