@@ -245,6 +245,19 @@ Teksten står i begge språk side om side: HTML-en har den norske teksten og `da
 `tr("norsk", "English")`. `docs/js/sprak.js` velger språk og bytter tekstene. Lenker med
 `#velg=` bruker fortsatt de norske navnene, så gamle lenker virker på begge språk.
 
+## Del
+
+**Del** øverst til høyre, på alle nivåene, har tre valg:
+
+- **Kopier lenke til visningen.** Lenken åpner samme nivå, visning og mål.
+- **Lagre bilde.** En PNG av 3D-bildet i full oppløsning, med en tynn linje nederst: ORBIT,
+  nivået, tidspunktet og adressen.
+- **Ta opp video.** Opptil 60 sekunder WebM (opptil 1920 piksler bred) med samme linje nederst.
+  Knappen viser tiden og blir til **Stopp**.
+
+Bildet og videoen lages i nettleseren og lastes ned. Ingenting sendes noe sted. Panelene er
+ikke med, bare 3D-bildet.
+
 ## Lyd
 
 **♪ Lyd** øverst til høyre (eller `M`) slår på romlyd: en lav, langsom tone som er dypere jo
