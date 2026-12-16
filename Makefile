@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build vaer serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -60,6 +60,10 @@ kosmos-build:
 	$(PY) -m orbit.kosmos build
 
 kosmos: kosmos-fetch kosmos-build
+
+# Level 1: wind, temperature and rain over the Earth from GFS, for the next day.
+vaer:
+	$(PY) -m orbit.vaer
 
 # The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
 serve:

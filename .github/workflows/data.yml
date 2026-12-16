@@ -82,6 +82,12 @@ jobs:
         continue-on-error: true
         run: python -m orbit.jordbilde
 
+      # Level 1: the weather for the next day (GFS). If this fails, the weather in the repository
+      # is published, and the page says how old it is.
+      - name: Været
+        continue-on-error: true
+        run: python -m orbit.vaer
+
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
         run: python -m orbit.svarte_hull kollisjoner
