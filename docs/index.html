@@ -14,7 +14,7 @@
 <script src="vendor/echarts.min.js"></script>
 <script type="module" src="js/main.js"></script>
 </head>
-<body data-mode="aktive">
+<body data-mode="aktive" class="level-jorda">
 <canvas id="gl" aria-label="Jordkloden med satellittene. Dra for å rotere, rull for å zoome, klikk et punkt for å låse det." data-en-aria-label="The globe with the satellites. Drag to rotate, scroll to zoom, click a dot to lock it."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading orbital data and working out positions …">Laster banedata og regner ut posisjoner …</p></div>
@@ -41,6 +41,7 @@
     <button type="button" data-mode="aktive" aria-pressed="true" data-en="Active">Aktive</button>
     <button type="button" data-mode="rusk" aria-pressed="false" data-en="Debris">Rusk</button>
     <button type="button" data-mode="norge" aria-pressed="false" data-en="Norway">Norge</button>
+    <button type="button" data-mode="vaer" aria-pressed="false" data-en="Weather">Vær</button>
     <button type="button" data-mode="historie" aria-pressed="false" data-en="Time machine">Tidsmaskin</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
@@ -58,6 +59,9 @@
   <div class="chart-box"><h3 data-en="Height above the ground &lt;span&gt;km, logarithmic&lt;/span&gt;">Høyde over bakken <span>km, logaritmisk</span></h3><div id="c-height" class="chart"></div></div>
   <div class="chart-box"><h3 data-en="Inclination and height &lt;span&gt;each dot is an object&lt;/span&gt;">Banehelning og høyde <span>hver prikk er et objekt</span></h3><div id="c-scatter" class="chart tall"></div></div>
   <div class="chart-box"><h3 data-en="Owners &lt;span&gt;click to select&lt;/span&gt;">Eiere <span>klikk for å velge</span></h3><div id="c-owners" class="chart"></div></div>
+  <div class="chart-box wx"><h3 data-en="Temperature by latitude &lt;span&gt;coldest, average and warmest round the Earth now&lt;/span&gt;">Temperatur etter breddegrad <span>kaldest, snitt og varmest rundt jorda nå</span></h3><div id="c-wlat" class="chart"></div>
+    <p class="note" data-en="Dashed: where you are. The pole with winter is far colder than the one with summer, and the coldest is over land.">Stiplet: der du er. Polen som har vinter, er langt kaldere enn den som har sommer, og det kaldeste er over land.</p></div>
+  <div class="chart-box wx"><h3 data-en="The next day where you are &lt;span&gt;from the model&lt;/span&gt;">Neste døgn der du er <span>fra modellen</span></h3><div id="c-where" class="chart tall"></div></div>
   <div class="chart-box hist"><h3 data-en="Objects in orbit, 1957 to today &lt;span&gt;the whole catalogue&lt;/span&gt;">Objekter i bane, 1957 til i dag <span>hele katalogen</span></h3><div id="c-history" class="chart"></div>
     <p class="note" data-en="&lt;span class=&quot;dash&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt; Dashed: the anti-satellite test 2007, the collision 2009 and the anti-satellite test 2021."><span class="dash" aria-hidden="true"></span> Stiplet: antisatellittesten 2007, kollisjonen 2009 og antisatellittesten 2021.</p>
     <p id="years-note" class="note" hidden data-en="The globe shows only objects in orbit today that were launched in the chosen years. It is not the sky as it looked then.">Kloden viser bare objekter som er i bane i dag og ble skutt opp i de valgte årene. Det er ikke himmelen slik den så ut da.</p></div>
@@ -89,6 +93,7 @@
       <li data-en="&lt;b&gt;Orbital data and catalogue:&lt;/b&gt; CelesTrak (celestrak.org), built on the US Space Force&#x27;s public catalogue. Owner, launch date and site, type and radar cross-section come from the catalogue."><b>Banedata og katalog:</b> CelesTrak (celestrak.org), som bygger på det amerikanske romforsvarets offentlige katalog. Eier, oppskytingsdato og -sted, type og radartverrsnitt kommer fra katalogen.</li>
       <li data-en="&lt;b&gt;Operator, pictures and articles:&lt;/b&gt; Wikidata (CC0) and Wikipedia (CC BY-SA 4.0). The text is fetched straight from Wikipedia when you lock a target."><b>Operatør, bilder og artikler:</b> Wikidata (CC0) og Wikipedia (CC BY-SA 4.0). Teksten hentes direkte fra Wikipedia når du låser et mål.</li>
       <li data-en="&lt;b&gt;Launches:&lt;/b&gt; Launch Library 2 from The Space Devs."><b>Oppskytinger:</b> Launch Library 2 fra The Space Devs.</li>
+      <li data-en="&lt;b&gt;The weather:&lt;/b&gt; the weather model GFS from NOAA, fetched twice a day from ERDDAP at PacIOOS (University of Hawaii), every three hours for the next day, on a 1.5 degree grid. Free to use and share."><b>Været:</b> værmodellen GFS fra NOAA, hentet to ganger i døgnet fra ERDDAP hos PacIOOS (University of Hawaii), hver tredje time det neste døgnet, i et rutenett på 1,5 grader. Fritt å bruke og dele.</li>
       <li data-en="&lt;b&gt;Coastlines and the border of Norway:&lt;/b&gt; Natural Earth (free)."><b>Kystlinjer og Norges grense:</b> Natural Earth (fritt).</li>
       <li data-en="&lt;b&gt;The Earth:&lt;/b&gt; the day side is the Earth as the satellite NOAA-20 (or Suomi NPP) saw it yesterday, from NASA GIBS, with that day&#x27;s clouds. Where the picture has no data, as in the polar night, NASA&#x27;s Blue Marble is used. The city lights are NASA&#x27;s Black Marble from 2016. All from NASA, free."><b>Jorda:</b> dagsiden er jorda slik satellitten NOAA-20 (eller Suomi NPP) så den i går, fra NASA GIBS, med skyene den dagen. Der bildet ikke har data, som i polarnatten, brukes NASAs Blue Marble. Bylysene er NASAs Black Marble fra 2016. Alt fra NASA, fritt.</li>
     </ul>

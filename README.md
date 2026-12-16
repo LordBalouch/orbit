@@ -52,6 +52,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   i dag 35 403. Lenke: `#modus=historie&aar=1973`.
 - **Jorda selv.** Dagsiden er jorda slik satellitten NOAA-20 så den i går, med gårsdagens skyer.
   Den hentes på nytt hver natt. På nattsiden lyser byene.
+- **Været.** Vind, temperatur og regn over hele jorda det neste døgnet, fra værmodellen GFS
+  (NOAA). Vinden er strømmer som driver med vinden 10 meter over bakken, 60 000 ganger fortere
+  enn lufta, så mønsteret synes. Temperatur eller regn farger kloden. Tidsknappene spoler været
+  også. Panelet viser været der du er (Oslo, eller din posisjon), de varmeste, kaldeste,
+  våteste og mest vindfulle stedene akkurat nå, og grafene temperatur etter breddegrad og neste
+  døgn der du er. Rutenettet er 1,5 grader (rundt 170 km). Lenke: `#modus=vaer`.
 
 | Tidsmaskinen i 1973 | Jorda i går, med ISS låst |
 | --- | --- |
@@ -269,7 +275,7 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Nivå 1, bildet av jorda, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og
+Nivå 1, bildet av jorda, været, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og
 kollisjonene mellom svarte hull får nye data to ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
 (`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
@@ -450,6 +456,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Oppskytinger | [Launch Library 2, The Space Devs](https://thespacedevs.com) | Gratis, med grense på antall kall |
 | Jorda i går | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), VIIRS på NOAA-20 / Suomi NPP | NASA, fritt |
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
+| Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
