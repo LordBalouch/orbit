@@ -155,7 +155,7 @@ async function main() {
     planeter: { base: YEAR_NOW + 0.999, perf: performance.now(), warp: 0, before: 1, min: 1989, max: YEAR_NOW + 0.999, now: YEAR_NOW + 0.999 },
   };
   const state = { mode: "stjerner", sel: null, following: false, type: null, dist: null, speed: null, hr: null,
-    years: null, mp: null, method: null, radius: null, hidden: new Set(), bh: false };
+    years: null, mp: null, method: null, radius: null, hidden: new Set(), bh: false, radio: false };
   // The sky seen from a star (null when not): { sel, vp: { i, at(out) }, p, lines }.
   let sky = null;
   const clk = () => clocks[state.mode];
@@ -406,6 +406,10 @@ async function main() {
   function drawLabels() {
     for (const l of allLabels) l.el.hidden = true;
     if (cons) for (const c of cons.list) c.el.hidden = true;
+    if (radio) {
+      radio.bubble.el.hidden = true;
+      for (const l of radio.labels.values()) l.el.hidden = true;
+    }
     if (sky) return skyLabels();
     const placed = [];
     const cam = scene.camera.position, viewD = cam.distanceTo(scene.controls.target);
@@ -426,6 +430,7 @@ async function main() {
       put(selLabel, posOf(state.sel, [0, 0, 0]), true);
     }
     put(sunLabel, [0, 0, 0], true);
+    if (state.radio && radio) radioLabels(put);
     if (state.bh) for (const l of bhLabels) if (!same(l.sel, state.sel)) put(l, BH[l.sel.k].p, true);
     if (state.mode === "stjerner") {
       // Named stars, the brightest as seen from the camera first.
@@ -775,6 +780,118 @@ async function main() {
     }
   }
 
+  // ---------- who has heard us? ----------
+  /* The radio bubble: television strong enough to get out through the ionosphere is usually
+     dated to the Berlin Olympics in August 1936, and has gone out at the speed of light since.
+     And the messages sent on purpose to other stars (Wikipedia's list of interstellar radio
+     messages), each to the star in the data within 2 arcminutes and at about the distance given;
+     where there is none (Messier 13, TZ Arietis), at the distance given. */
+  const TV = 1936.58;
+  let radio = null;
+  async function loadRadio() {
+    if (radio) return radio;
+    const data = await fetch("data/meldinger.json").then((r) => r.json());
+    const near = Math.cos(((2 / 60) * Math.PI) / 180);
+    const list = data.meldinger.map((m) => {
+      const g = galDir(m.ra, m.dec);
+      const [y, mo = 1, da = 1] = m.sendt.split("-").map(Number);
+      let best = -1, bd = near;
+      for (let i = 0; i < n; i++) {
+        const dot = (pos[i * 3] * g[0] + pos[i * 3 + 1] * g[1] + pos[i * 3 + 2] * g[2]) / S.d[i];
+        if (dot > bd) {
+          bd = dot;
+          best = i;
+        }
+      }
+      if (best >= 0 && Math.abs((S.d[best] * LY) / m.ly - 1) > 0.25) best = -1;
+      return { name: (EN && m.navn_en) || m.navn, target: (EN && m.mal_en) || m.mal, wiki: m.wiki, sent: y, year: y + (mo - 1) / 12 + (da - 1) / 365.25,
+        i: best, fixed: best < 0 ? g.map((x) => (x * m.ly) / LY) : null };
+    });
+    const labels = new Map();
+    for (const m of list) {
+      if (m.i < 0 || labels.has(m.i)) continue;
+      const el = mkLabel(m.target, "radio");
+      el.hidden = true;
+      labels.set(m.i, { el });
+    }
+    const bubble = { el: mkLabel("", "bubble") };
+    bubble.el.hidden = true;
+    radio = { list, labels, bubble };
+    scene.setRadio(list.length);
+    scene.showRadio(state.radio);
+    return radio;
+  }
+  const targetAt = (m, out = [0, 0, 0]) => (m.i >= 0 ? starAt(m.i, out) : ((out[0] = m.fixed[0]), (out[1] = m.fixed[1]), (out[2] = m.fixed[2]), out));
+  const arrival = (m) => m.year + Math.hypot(...targetAt(m)) * LY;
+  const yearOf = (y) => (y > 9999 ? nf.format(Math.floor(y)) : String(Math.floor(y)));
+  function msgStatus(m, y = starYear()) {
+    const a = arrival(m);
+    if (y < m.year) return tr(`sendes ${m.sent}`, `to be sent in ${m.sent}`);
+    return a <= y ? tr(`kom fram ${yearOf(a)}`, `arrived ${yearOf(a)}`) : tr(`kommer fram ${yearOf(a)}`, `arrives ${yearOf(a)}`);
+  }
+  const bubbleR = (y = starYear()) => Math.max(0, (y - TV) / LY);
+  function radioFrame() {
+    const y = starYear();
+    scene.updateRadio(bubbleR(y), radio.list.map((m) => {
+      const to = targetAt(m), d = Math.hypot(...to), t = Math.max(0, (y - m.year) / LY);
+      return [t >= d ? null : to.map((x) => (x * t) / d), to];
+    }));
+  }
+  async function setRadioOn(on) {
+    state.radio = on;
+    $("#toggle-radio").setAttribute("aria-pressed", String(on));
+    const h = new URLSearchParams(location.hash.slice(1));
+    on ? h.set("radio", "1") : h.delete("radio");
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    scene.showRadio(on);
+    if (on) await loadRadio();
+    if (state.radio !== on) return;
+    side();
+    if (on && !state.sel && !sky) scene.flyTo([0, 0, 0], Math.max(80, bubbleR() * 4.5));
+  }
+  $("#toggle-radio").addEventListener("click", () => setRadioOn(!state.radio));
+  loadRadio();
+
+  function radioPanel() {
+    panel.hidden = false;
+    panel.innerHTML = `<div class="kicker">${tr("Hvem har hørt oss?", "Who has heard us?")}</div><h2 id="radio-h"></h2>
+      ${liveBox([tr("Boblen", "The bubble"), tr("Stjerner inni", "Stars inside"), tr("Planetsystemer", "Planetary systems")])}
+      <p class="muted">${tr("Fjernsyn sterkt nok til å slippe ut gjennom ionosfæren regnes ofte fra OL i Berlin i august 1936. Siden har fjernsyn, radio og radar lekket ut med lysets fart, og boblen vokser med ett lysår i året. Men lekkasjen svekkes med kvadratet av avstanden: med mottakere som våre egne ville den druknet i støy lenge før kanten av boblen.",
+        "Television strong enough to get out through the ionosphere is usually dated to the Berlin Olympics in August 1936. Since then television, radio and radar have leaked out at the speed of light, and the bubble grows by a light year every year. But the leak weakens with the square of the distance: with receivers like our own it would drown in noise long before the edge of the bubble.")}</p>
+      <p class="muted">${tr("De rettede meldingene er mye sterkere i én retning. Den lyse delen av strekene er så langt de har kommet. Spol tiden for å se dem reise.", "The messages sent on purpose are much stronger in one direction. The bright part of each line is how far it has come. Run time to watch them travel.")}</p>
+      <div class="kicker" style="margin-top:12px">${tr("Meldinger sendt mot stjerner", "Messages sent to stars")}</div>
+      <ul class="list stack" id="radio-list"></ul>
+      <p class="note">${tr("Meldingene: Wikipedia, «List of interstellar radio messages». Avstandene er fra stjernekartet; Messier 13 og TZ Arietis er ikke med i det og har avstanden fra Wikipedia.", "The messages: Wikipedia, “List of interstellar radio messages”. The distances are from the star map; Messier 13 and TZ Arietis are not in it and have the distance from Wikipedia.")}</p>`;
+    radioLive(true);
+  }
+  function radioLive(all = false) {
+    const h = $("#radio-h"), live = $("#live");
+    if (!h || !live || !radio) return;
+    const y = starYear(), r = bubbleR(y);
+    h.textContent = y < TV ? tr("Ingen fjernsyn ennå", "No television yet") : `${tr("Radioboblen er", "The radio bubble is")} ${nf.format(Math.round(r * LY))} ${LYW}`;
+    const c = starCache();
+    let stars = 0, systems = 0, planets = 0;
+    for (let i = 0; i < n; i++) if (S.inSample[i] && c[i * 3] ** 2 + c[i * 3 + 1] ** 2 + c[i * 3 + 2] ** 2 < r * r) stars++;
+    for (let k = 0; k < nsys; k++) if (Y.d[k] != null && Y.d[k] < r) (systems++, (planets += planetsOf[k].length));
+    const cells = [[tr("Boblen", "The bubble"), `${nf.format(Math.round(r * LY))} ${LYW}`],
+      [tr("Stjerner inni", "Stars inside"), r > 100 ? `${tr("alle", "all")} ${nf.format(stars)}` : nf.format(stars)],
+      [tr("Planetsystemer", "Planetary systems"), `${nf.format(systems)} <span class="muted">${nf.format(planets)} ${PLW}</span>`]];
+    live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+    if (!all && Math.floor(y) === radio.shownYear) return;
+    radio.shownYear = Math.floor(y);
+    const order = radio.list.slice().sort((a, b) => arrival(a) - arrival(b));
+    $("#radio-list").innerHTML = order.map((m) => `<li><button type="button" ${m.i >= 0 ? `data-pick="star:${m.i}"` : "disabled"}><span>${esc(m.target)}</span><small>${esc(m.name)}, ${m.sent} · ${msgStatus(m, y)}</small></button></li>`).join("");
+  }
+  // Labels: the bubble's edge, and the stars messages are sent to.
+  function radioLabels(put) {
+    const r = bubbleR();
+    if (r > 0) {
+      radio.bubble.el.textContent = `${tr("Radioboblen", "The radio bubble")} · ${nf.format(Math.round(r * LY))} ${LYW}`;
+      put(radio.bubble, [0, 0, r], true);
+    }
+    for (const [i, l] of radio.labels) if (!same(state.sel, { kind: "star", k: i })) put(l, starAt(i, [0, 0, 0]));
+  }
+
   const wikiCache = new Map();
   function wiki(lang, title) {
     const key = `${lang}:${title}`;
@@ -879,6 +996,7 @@ async function main() {
           [tr("Farge (BP−RP)", "Colour (BP−RP)"), nf2.format(c)],
           cl && rv ? [tr("Nærmest sola", "Closest to the Sun"), `${lyText(cl.d)} ${inYears(cl.year - NOW)} <span class="muted">${tr("(rett linje)", "(straight line)")}</span>`, true] : null,
           !rv ? [tr("Bevegelse", "Motion"), `<span class="muted">${tr("Bare farten på tvers av synslinja er målt, ikke farten mot eller fra oss.", "Only the speed across the line of sight is measured, not the speed towards or away from us.")}</span>`, true] : null,
+          radio?.list.some((m) => m.i === i) ? [tr("Melding fra jorda", "Message from Earth"), radio.list.filter((m) => m.i === i).map((m) => `${esc(m.name)} ${m.sent}, ${msgStatus(m)}`).join("<br>"), true] : null,
           [tr("Kilde", "Source"), hip ? `Hipparcos <span class="muted">${tr("(Gaia måler ikke så klare stjerner; farge og lysstyrke er omregnet)", "(Gaia does not measure stars this bright; colour and brightness are converted)")}</span>` : "ESA Gaia DR3", true],
           f & F.utenfor ? [tr("Utvalget", "Sample"), `<span class="muted">${f & F.navn ? tr("Lenger unna enn 100 parsec. Med fordi den har et offisielt navn, men ikke med i grafene.", "Further away than 100 parsecs. Included because it has an official name, but not in the charts.")
             : tr("Lenger unna enn 100 parsec. Med fordi den er synlig for øyet fra jorda, men bare i himmelen sett fra en stjerne.", "Further away than 100 parsecs. Included because the eye can see it from the Earth, but only in the sky seen from a star.")}</span>`, true] : null,
@@ -964,7 +1082,8 @@ async function main() {
 
   // ---------- side panels ----------
   function side() {
-    if (state.sel) return;
+    if (state.sel || sky) return;
+    if (state.radio && radio) return radioPanel();
     panel.hidden = false;
     if (state.mode === "stjerner") {
       const near = [];
@@ -1182,6 +1301,8 @@ async function main() {
       backToNow();
     } else if (e.key.toLowerCase() === "b") {
       setBh(!state.bh);
+    } else if (e.key.toLowerCase() === "r") {
+      setRadioOn(!state.radio);
     } else if (e.key === "Escape") {
       if (!$("#about").hidden) $("#about").hidden = true;
       else if (sky) exitSky();
@@ -1224,7 +1345,7 @@ async function main() {
 
   // ---------- the frame ----------
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle"), yearLabel = $("#year-label");
-  let tick = 0, lastLive = 0;
+  let tick = 0, lastLive = 0, lastRadio = 0;
   document.body.classList.add("loaded");
   function frame(now) {
     const c = clk(), v = valueOf(c);
@@ -1239,7 +1360,12 @@ async function main() {
       scene.track(sky.vp.at(sky.p));
       skyLines();
     }
+    if (state.radio && radio) radioFrame();
     scene.frame(now);
+    if (state.radio && !state.sel && !sky && now - lastRadio > 1000) {
+      radioLive();
+      lastRadio = now;
+    }
     if (sky) {
       reticle.hidden = true;
       if (now - lastLive > 1000) {
@@ -1291,6 +1417,7 @@ async function main() {
   });
   const want = fromKey(params.get("velg"));
   if (params.get("svarte") === "1") setBh(true);
+  if (params.get("radio") === "1") setRadioOn(true);
   const skyWant = fromKey(params.get("himmel"));
   if (skyWant) enterSky(skyWant);
   else if (want) goTo(want);

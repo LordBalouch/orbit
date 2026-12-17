@@ -367,6 +367,9 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .levels a.th { color: #f5d0fe; }
 .levels a.th::before { content: "?"; display: inline-block; width: 12px; height: 12px; line-height: 12px; text-align: center; border-radius: 50%; border: 1px dashed #e879f9; color: #e879f9; font-size: 8.5px; font-weight: 700; margin-right: 6px; vertical-align: 0; }
 .levels a.th[aria-current="page"] { color: #e879f9; background: rgba(232, 121, 249, 0.12); }
+.btn.radio[aria-pressed="true"] { color: #5eead4; border-color: rgba(45, 212, 191, 0.6); background: rgba(45, 212, 191, 0.12); }
+.level-stjerner .label.radio { color: #fde68a; }
+.level-stjerner .label.bubble { color: #5eead4; }
 .btn.bh[aria-pressed="true"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.6); background: rgba(251, 146, 60, 0.12); }
 .label.bh { color: #fdba74; background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
 .level-svarte[data-mode="sentrum"] .chart-box[data-for="kollisjoner"],

@@ -121,6 +121,7 @@ export class StarScene extends SolScene {
     this.fly = null;
     this.setFov(on ? 70 : 50);
     if (this.grid) this.grid.visible = !on;
+    if (this.radio) this.radio.visible = !on && !!this.radioOn;
     if (this.skyLines) this.skyLines.visible = on && this.skyLinesOn !== false;
     if (!on) this.starMat.uniforms.uFloor.value = this.floor ?? 0.05;
   }
@@ -150,6 +151,60 @@ export class StarScene extends SolScene {
   // Years since Gaia's epoch (2016.0).
   setTime(years) {
     if (this.starMat) this.starMat.uniforms.uT.value = years;
+  }
+
+  /* The radio bubble: a shell round the Sun as far as our first television has travelled, and
+     the messages sent to other stars: the part of the way they have come is bright, the rest
+     faint, with a point at the front. */
+  setRadio(count) {
+    const g = new THREE.Group();
+    this.bubbleMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uColor: { value: new THREE.Color(0x2dd4bf) } },
+      vertexShader: `varying vec3 vN; varying vec3 vV;
+        void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uColor; varying vec3 vN; varying vec3 vV;
+        void main(){ float r = 1. - abs(dot(vN, vV)); gl_FragColor = vec4(uColor, .012 + pow(r, 5.) * .22); }`,
+    });
+    this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), this.bubbleMat);
+    g.add(this.bubble);
+    this.beamPos = new THREE.BufferAttribute(new Float32Array(count * 12), 3).setUsage(THREE.DynamicDrawUsage);
+    const bc = new Float32Array(count * 12);
+    const on = [0.5, 0.38, 0.12], off = [0.09, 0.07, 0.03];
+    for (let k = 0; k < count; k++) bc.set([...on, ...on, ...off, ...off], k * 12);
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute("position", this.beamPos);
+    bg.setAttribute("color", new THREE.BufferAttribute(bc, 3));
+    const beams = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+    beams.frustumCulled = false;
+    g.add(beams);
+    this.frontPos = new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    const fg = new THREE.BufferGeometry();
+    fg.setAttribute("position", this.frontPos);
+    const fronts = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xd9b95a, size: 4 * this.px, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    fronts.frustumCulled = false;
+    g.add(fronts);
+    g.visible = false;
+    this.radio = g;
+    this.scene.add(g);
+  }
+  showRadio(on) {
+    this.radioOn = on;
+    if (this.radio) this.radio.visible = on && this.skyLim == null;
+  }
+  // r: the bubble's radius in parsecs; beams: for each message [front, target] (galactic), the
+  // front null when it has arrived (the point then sits on the star).
+  updateRadio(r, beams) {
+    this.bubble.visible = r > 0;
+    this.bubble.scale.setScalar(Math.max(r, 1e-6));
+    const a = this.beamPos.array, f = this.frontPos.array;
+    beams.forEach(([front, to], k) => {
+      const m = front || to;
+      a.set([0, 0, 0, m[0], m[2], -m[1], m[0], m[2], -m[1], to[0], to[2], -to[1]], k * 12);
+      f.set([m[0], m[2], -m[1]], k * 3);
+    });
+    this.beamPos.needsUpdate = true;
+    this.frontPos.needsUpdate = true;
   }
 
   frame(now) {
