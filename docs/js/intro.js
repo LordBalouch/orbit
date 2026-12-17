@@ -169,6 +169,7 @@ const HINT = {
   5: tr("Klikk en stjerne for å følge banen rundt hullet, eller velg «Kollisjoner» og hør signalet fra to svarte hull som smelter sammen.", "Click a star to follow its orbit round the hole, or pick «Mergers» and hear the signal from two black holes merging."),
   6: tr("Hver prikk er en hop med hundrevis av galakser. «Superhoper» øverst til høyre viser de største strukturene vi kjenner.", "Every dot is a cluster of hundreds of galaxies. «Superclusters» at the top right shows the largest structures we know."),
   8: tr("Rull eller bruk piltastene for å gå fra et menneske til hele universet. Klikk en ting for å gå dit.", "Scroll or use the arrow keys to go from a person to the whole universe. Click a thing to go there."),
+  9: tr("Rull for å zoome inn mot i dag. Hele universets historie er ett år, og i dag er midnatt nyttårsaften.", "Scroll to zoom in towards today. The whole history of the universe is one year, and today is midnight on New Year's Eve."),
   7: tr("Avstandene er der tingene er nå. Spol lysets reise for å se hva som hadde nådd oss til hver tid.", "The distances are where things are now. Play the journey of the light to see what had reached us at each time."),
 };
 

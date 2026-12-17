@@ -296,6 +296,8 @@ body[data-mode="hvaom"] .chart-box:not(.kx), body[data-mode="hvaom"] #chips { di
 .sz-card p { margin: 6px 0; line-height: 1.45; }
 .sz-bar { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: min(820px, calc(100vw - 32px)); }
 .sz-bar input { flex: 1; accent-color: var(--accent); }
+.cal-ago { font-size: 12px; color: var(--text-3); margin: -4px 0 8px; }
+.cal-canvas { cursor: default; }
 .sz-bar .sz-width { position: absolute; right: 0; top: -22px; font-size: 11px; color: var(--text-3); }
 /* level 2: «Hva om?», an impact */
 #impact { padding-top: 5vh; }
@@ -367,6 +369,9 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .levels a.bh[aria-current="page"] { color: #fb923c; background: rgba(251, 146, 60, 0.12); }
 .levels a.sz { color: #a5f3fc; }
 .levels a.sz::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #a5f3fc; box-shadow: 5px 1px 0 -0.5px #a5f3fc, 11px 2px 0 0.5px #a5f3fc; margin-right: 15px; vertical-align: 1px; }
+.levels a.cal { color: #fde68a; }
+.levels a.cal::before { content: ""; display: inline-block; width: 9px; height: 8px; border: 1px solid #fbbf24; border-top-width: 3px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.levels a.cal[aria-current="page"] { color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
 .levels a.th { color: #f5d0fe; }
 .levels a.th::before { content: "?"; display: inline-block; width: 12px; height: 12px; line-height: 12px; text-align: center; border-radius: 50%; border: 1px dashed #e879f9; color: #e879f9; font-size: 8.5px; font-weight: 700; margin-right: 6px; vertical-align: 0; }
 .levels a.th[aria-current="page"] { color: #e879f9; background: rgba(232, 121, 249, 0.12); }

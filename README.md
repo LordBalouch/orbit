@@ -297,7 +297,7 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 
 ## Størrelser
 
-`storrelser.html`, siste fane i menyen: 36 ting side om side i ekte forhold, fra en rusbit på
+`storrelser.html`, egen fane i menyen: 36 ting side om side i ekte forhold, fra en rusbit på
 10 cm og et menneske, via ISS, asteroider, måner, planeter, sola og kjempestjerner, til svarte
 hull, galakser og det observerbare universet. Det er 27 tierpotenser i én zoom. Rull, bruk
 piltastene, klikk en ting, eller trykk «Fra et menneske til universet» for hele reisen på drøyt
@@ -308,9 +308,25 @@ Svarte hull er tegnet med hendelseshorisonten regnet ut fra massen (4GM/c²). St
 kjempestjerner og galakser er usikre, og det står på siden. Tegningene er enkle former, ikke
 bilder. Alt ligger i `docs/js/storrelser.js`, uten data fra jobben.
 
+## Kalenderen
+
+`kalender.html`, fanen etter Størrelser: den kosmiske kalenderen, Carl Sagans idé fra *The
+Dragons of Eden* (1977). Hele universets historie, 13,787 milliarder år (Planck 2018), presses
+inn i ett år: Big Bang ved midnatt 1. januar, i dag ved midnatt nyttårsaften. Én dag er 37,8
+millioner år, ett sekund 437 år. Sola og planetene kommer 2. september, asteroiden treffer 30.
+desember kl. 06, og skriften kommer 12 sekunder før midnatt. Månelandingen er 0,13 sekunder
+før.
+
+I dag står til høyre, og du ruller for å zoome inn mot det, fra hele året til de siste hundre
+årene. Linja har kalendertid over og ekte år under. 30 hendelser fra universet, jorda, livet og
+menneskene; kortet viser datoen i kalenderen, hvor lenge siden det var, og hvor lenge før
+midnatt. Historiske hendelser er gitt med årstall, så de glir mot midnatt etter hvert som årene
+går. Lenke: `kalender.html#hendelse=asteroiden`. Hendelsene og regningen ligger i
+`docs/js/kalender-tid.js`, tegningen i `docs/js/kalender.js`.
+
 ## Teorier
 
-`teorier.html`, fanen etter Størrelser. Resten av ORBIT er data; her er de store idéene, hver på
+`teorier.html`, fanen etter Kalenderen. Resten av ORBIT er data; her er de store idéene, hver på
 et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
 uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
 **illustrasjon**:
@@ -622,6 +638,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
+| Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024) | Egne tekster |
 | Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
 | S-stjernene | [Gillessen mfl. 2017](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/837/30), via VizieR | Kreditert her |
 | Svarte hull i Melkeveien | [BlackCAT](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/587/A61), Corral-Santana mfl. 2016; Gaia BH1–3 (Gaia DR3, El-Badry mfl. 2023, Gaia-samarbeidet 2024); Cygnus X-1 (Miller-Jones mfl. 2021) | Kreditert her |

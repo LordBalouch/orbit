@@ -21,6 +21,7 @@ export const LEVELS = {
   7: { href: "universet.html", name: S.tr("Universet", "The Universe"), title: S.tr("Nivå 6 · Universet", "Level 6 · The Universe") },
   // Themes beside the zoom.
   8: { href: "storrelser.html", name: S.tr("Størrelser", "Sizes"), title: S.tr("Størrelser", "Sizes") },
+  9: { href: "kalender.html", name: S.tr("Kalenderen", "The calendar"), title: S.tr("Den kosmiske kalenderen", "The cosmic calendar") },
 };
 import * as L from "./lyd.js";
 import * as I from "./intro.js";
