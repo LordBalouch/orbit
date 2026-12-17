@@ -69,6 +69,16 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   OVATION-modell for den neste timen. Panelet viser Kp-indeksen, solvinden, NOAAs skalaer for
   storm og sjansen for nordlys der du er, og om det er mørkt nok. Grafen viser Kp de siste tre
   døgnene og varselet. Alt hentes fra NOAA SWPC av nettleseren, hvert tiende minutt.
+- **Formørkelser og stjerneskudd.** Alle sol- og måneformørkelser fram til 2035, fra NASA (Fred
+  Espenak). Velg en solformørkelse, og stripen der sola blir helt dekket tegnes på kloden. Kloden
+  går så på formørkelsens egen klokke: jorda snur seg og dagsiden lyses som den vil, og skyggen
+  feier langs stripen. Den svake skiven rundt den er omtrent der sola er delvis dekket. For en
+  måneformørkelse vises halvkula der Månen er oppe. Panelet sier om stedet ditt ligger i stripen
+  (eller hvor langt unna), og om Månen er oppe der du er. Under står de ti neste meteorsvermene
+  fra International Meteor Organization, med datoen for toppen (regnet fra jordas bane for hvert
+  år), hvor mange i timen, og hvor mye av Månen som er opplyst. Lenke:
+  `#modus=formork&formork=sol-2027-08-02`. Dataene lages med `python -m orbit.formorkelser`
+  (ikke i den daglige jobben; de endrer seg ikke).
 - **Hva om? En kollisjon i bane.** Et utbrent rakettrinn (8,9 tonn) og en værsatellitt (1 tonn)
   kolliderer over Trøndelag, i 550, 840 eller 1 200 km. Tidslinjen går fra ti sekunder til 200 år
   etter, på logaritmisk skala. Du ser bitene:
@@ -639,6 +649,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024) | Egne tekster |
+| Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
+| Meteorsvermene (nivå 1) | [International Meteor Organization](https://www.imo.net/), Meteor Shower Calendar: toppene, timetallene og radiantene | Kreditert her |
 | Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
 | S-stjernene | [Gillessen mfl. 2017](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/837/30), via VizieR | Kreditert her |
 | Svarte hull i Melkeveien | [BlackCAT](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/587/A61), Corral-Santana mfl. 2016; Gaia BH1–3 (Gaia DR3, El-Badry mfl. 2023, Gaia-samarbeidet 2024); Cygnus X-1 (Miller-Jones mfl. 2021) | Kreditert her |

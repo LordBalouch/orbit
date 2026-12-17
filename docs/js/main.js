@@ -10,6 +10,7 @@ import { SpaceWeather, kpText, kpColor, sunHeight } from "./romvaer.js";
 import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
+import * as E from "./formork.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -130,6 +131,9 @@ async function main() {
         if (state.mode === "norge") {
           // A link straight to Norway: fly there once the Earth has turned to the right time.
           setTimeout(() => scene.flyTo(scene.earth.localToWorld(lonLat(14, 64)), 1.75, 2600), 60);
+        } else if (state.mode === "formork") {
+          // A link straight to an eclipse: fly there once the scene runs (or when it has loaded).
+          if (eo.sel) setTimeout(() => eclShow(eo.sel, true), 60);
         } else if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
         else scene.camera.position.set(1.2, 1.6, 3.9);
         W.ready();
@@ -304,6 +308,7 @@ async function main() {
     if (mode === "historie") return enterHistory();
     if (state.mode === "historie") leaveHistory();
     if (state.mode === "hvaom" && mode !== "hvaom") leaveCrash();
+    if (state.mode === "formork" && mode !== "formork") leaveEclipses();
     state.mode = mode;
     state.event = null;
     const h = new URLSearchParams(location.hash.slice(1));
@@ -316,6 +321,7 @@ async function main() {
     traffic.setVisible(mode === "norge");
     space.setVisible(mode === "vaer");
     crash.setVisible(mode === "hvaom");
+    ecl.setVisible(mode === "formork");
     paint();
     apply();
     if (state.selected < 0) side();
@@ -330,6 +336,9 @@ async function main() {
     } else if (mode === "hvaom") {
       scene.setMarker(null);
       enterCrash();
+    } else if (mode === "formork") {
+      scene.setMarker(state.observer.lon, state.observer.lat);
+      enterEclipses();
     } else {
       scene.setMarker(null);
     }
@@ -660,6 +669,7 @@ async function main() {
     if (state.mode === "norge") return norwayPanel();
     if (state.mode === "vaer") return weatherPanel();
     if (state.mode === "hvaom") return crashPanel();
+    if (state.mode === "formork") return eclPanel();
     panel.hidden = true;
   }
 
@@ -696,6 +706,124 @@ async function main() {
     }
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.();
+  });
+
+  // ---------- eclipses and meteor showers ----------
+  /* The coming eclipses (NASA) and meteor showers (IMO), see formork.js. While one is shown, the
+     globe runs on the eclipse's own clock and the satellites are hidden. */
+  const ecl = new E.Eclipses(scene);
+  const eo = { data: null, earth: null, sel: null, loading: null, showers: null };
+  function eclLoad() {
+    eo.loading ??= Promise.all([fetch("data/formorkelser.json").then((r) => r.json()), fetch("data/sol/planeter.json").then((r) => r.json())])
+      .then(([d, planets]) => {
+        eo.data = d;
+        eo.earth = planets.find((p) => p.navn === "Jorda");
+      });
+    return eo.loading;
+  }
+  const eclKey = (sel) => `${sel.kind === "sol" ? "sol" : "maane"}-${sel.e.t.slice(0, 10)}`;
+  function eclFind(key) {
+    if (!key || !eo.data) return null;
+    const [kind, date] = key.split(/-(.+)/);
+    const e = (eo.data[kind] || []).find((x) => x.t.slice(0, 10) === date);
+    return e ? { kind, e } : null;
+  }
+  // The next solar eclipse with a path, or the next lunar one if that comes first and is total.
+  function eclDefault() {
+    const now = Date.now(), sol = eo.data.sol.find((e) => Date.parse(e.t) > now && e.sti.length);
+    return sol ? { kind: "sol", e: sol } : { kind: "maane", e: eo.data.maane.find((e) => Date.parse(e.t) > now) };
+  }
+  async function enterEclipses() {
+    panel.hidden = false;
+    panel.innerHTML = `<div class="kicker">${tr("Formørkelser og stjerneskudd", "Eclipses and shooting stars")}</div><p class="muted">${tr("Laster …", "Loading …")}</p>`;
+    await eclLoad();
+    if (state.mode !== "formork") return;
+    eo.showers = E.nextShowers(eo.earth, Date.now(), 10);
+    eclShow(eclFind(new URLSearchParams(location.hash.slice(1)).get("formork")) || eclDefault(), firstFrame);
+  }
+  function leaveEclipses() {
+    eo.sel = null;
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.delete("formork");
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+  }
+  // Where to look from: over the greatest eclipse (solar), or the point under the Moon (lunar).
+  function eclWhere(sel) {
+    const t = Date.parse(sel.e.t);
+    if (sel.kind === "maane") return E.underMoon(t);
+    const path = E.pathOf(sel.e);
+    if (!path.length) return [state.observer.lon, state.observer.lat];
+    return path.reduce((a, b) => (Math.abs(b.ms - t) < Math.abs(a.ms - t) ? b : a)).c;
+  }
+  function eclShow(sel, fly = false) {
+    if (!sel) return;
+    eo.sel = sel;
+    ecl.show(sel.e, sel.kind);
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.set("formork", eclKey(sel));
+    window.history.replaceState(null, "", `#${h}`);
+    if (fly) {
+      const t = Date.parse(sel.e.t), at = eclWhere(sel);
+      scene.setTime(t, E.gmstOf(t));
+      scene.earth.updateMatrixWorld(true);
+      scene.flyTo(scene.earth.localToWorld(lonLat(at[0], at[1])), 2.6, 1800);
+      ecl.t0 = performance.now() - 7000 * (sel.kind === "maane" ? 1 : 0);
+    }
+    eclPanel();
+  }
+  // What it looks like from where you are.
+  function eclHere(sel) {
+    const o = state.observer, where = [o.lon, o.lat], name = esc(o.navn);
+    if (sel.kind === "maane") {
+      const up = E.distanceKm(E.underMoon(Date.parse(sel.e.t)), where) < (Math.PI / 2) * 6378;
+      return up ? tr(`Månen er oppe i ${name} når formørkelsen er størst.`, `The Moon is up in ${name} when the eclipse is greatest.`)
+        : tr(`Månen er under horisonten i ${name} når formørkelsen er størst.`, `The Moon is below the horizon in ${name} when the eclipse is greatest.`);
+    }
+    const path = E.pathOf(sel.e);
+    if (!path.length) return tr("Ingen steder ser den helt dekket: Månens skygge bommer på jorda.", "Nowhere sees it fully covered: the Moon's shadow misses the Earth.");
+    const p = E.inPath(path, where);
+    if (p.inside) return tr(`${name} ligger i stripen!`, `${name} is inside the path!`);
+    return tr(`${name} er ${nf.format(Math.round(p.d / 10) * 10)} km fra midten av stripen.`, `${name} is ${nf.format(Math.round(p.d / 10) * 10)} km from the middle of the path.`);
+  }
+  function eclPanel() {
+    if (!eo.data || state.mode !== "formork") return;
+    const now = Date.now(), sel = eo.sel, e = sel.e, t = Date.parse(e.t), solar = sel.kind === "sol";
+    const type = solar ? E.SOLAR_TYPE[e.type] : E.LUNAR_TYPE[e.type];
+    const what = solar ? (e.type === "T" ? tr("Total solformørkelse", "Total solar eclipse") : e.type === "A" ? tr("Ringformet solformørkelse", "Annular solar eclipse")
+      : e.type === "H" ? tr("Hybrid solformørkelse", "Hybrid solar eclipse") : tr("Delvis solformørkelse", "Partial solar eclipse"))
+      : e.type === "T" ? tr("Total måneformørkelse", "Total lunar eclipse") : e.type === "P" ? tr("Delvis måneformørkelse", "Partial lunar eclipse") : tr("Halvskyggeformørkelse av Månen", "Penumbral lunar eclipse");
+    const explain = solar ? ({ T: tr("Månen dekker hele sola. I den smale stripen blir det mørkt midt på dagen, og koronaen kommer fram.", "The Moon covers the whole Sun. In the narrow path it goes dark in the middle of the day, and the corona comes out."),
+      A: tr("Månen er for langt unna til å dekke hele sola, så en ring av sollys er igjen rundt den.", "The Moon is too far away to cover the whole Sun, so a ring of sunlight is left round it."),
+      H: tr("Ringformet i hver ende av stripen og total på midten, fordi jorda er rund.", "Annular at each end of the path and total in the middle, because the Earth is round."),
+      P: tr("Bare halvskyggen treffer jorda: ingen steder ser sola helt dekket.", "Only the outer shadow touches the Earth: nowhere sees the Sun fully covered.") })[e.type]
+      : ({ T: tr("Hele Månen går inn i jordskyggen og blir kobberrød av sollys som er bøyd gjennom jordas atmosfære.", "The whole Moon goes into the Earth's shadow and turns copper red from sunlight bent through the Earth's air."),
+        P: tr("En del av Månen går inn i jordskyggen.", "Part of the Moon goes into the Earth's shadow."),
+        N: tr("Månen går bare gjennom halvskyggen og blir litt mørkere. Det er lett å ikke legge merke til.", "The Moon only passes through the outer shadow and darkens a little. It is easy to miss.") })[e.type];
+    const sols = eo.data.sol.filter((x) => Date.parse(x.t) > now - 86400e3).slice(0, 10), moons = eo.data.maane.filter((x) => Date.parse(x.t) > now - 86400e3).slice(0, 8);
+    const item = (kind, x) => {
+      const on = sel.e === x;
+      const ty = kind === "sol" ? E.SOLAR_TYPE[x.type] : E.LUNAR_TYPE[x.type];
+      const where = kind === "sol" ? E.places(x.sentral || x.sett) : E.places(x.sett);
+      return `<li><button type="button" data-ecl="${kind}-${x.t.slice(0, 10)}" aria-pressed="${on}"><span>${E.dateText(Date.parse(x.t))} <em class="muted">${esc(ty)}</em></span><small>${esc(where)}</small></button></li>`;
+    };
+    const lit = (l) => (l > 0.7 ? tr("sterkt måneskinn", "bright moonlight") : l > 0.35 ? tr("halvmåne", "half moon") : tr("lite måne", "little moonlight"));
+    const showers = eo.showers.map((s) => `<li><div class="li"><span>${esc(s.name)} <em class="muted">${E.dateText(s.peak)}</em></span><small>${tr(`opptil ${nf.format(s.zhr)} i timen`, `up to ${nf.format(s.zhr)} an hour`)} · ${lit(s.lit)} (${Math.round(s.lit * 100)} %) · ${tr("fra", "from")} ${esc(s.parent)}</small></div></li>`).join("");
+    panel.hidden = false;
+    panel.innerHTML = `<div class="kicker">${tr("Formørkelser og stjerneskudd", "Eclipses and shooting stars")}</div><h2>${what}</h2>
+      <div class="live"><div><span>${tr("Dato", "Date")}</span><b>${E.dateText(t)}</b></div><div><span>${tr("Størst", "Greatest")}</span><b>${e.t.slice(11, 16)} UTC</b></div><div><span>${solar ? tr("Lengst", "Longest") : "Magnitude"}</span><b>${solar ? (e.varighet ? e.varighet.replace(/^0/, "") : "–") : new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(e.magnitude)}</b></div></div>
+      <p>${esc(explain)} <b>${eclHere(sel)}</b></p>
+      <p class="muted">${solar ? (e.sentral ? `${tr("Stripen går over", "The path crosses")} ${esc(E.places(e.sentral))}. ` : "") + `${tr("Delvis sett fra", "Partly seen from")} ${esc(E.places(e.sett))}.` : `${tr("Synlig fra", "Visible from")} ${esc(E.places(e.sett))}.`}</p>
+      <div class="kicker" style="margin-top:12px">${tr("Solformørkelser", "Solar eclipses")}</div>
+      <ul class="list stack">${sols.map((x) => item("sol", x)).join("")}</ul>
+      <div class="kicker" style="margin-top:12px">${tr("Måneformørkelser", "Lunar eclipses")}</div>
+      <ul class="list stack">${moons.map((x) => item("maane", x)).join("")}</ul>
+      <div class="kicker" style="margin-top:12px">${tr("Stjerneskudd: de neste meteorsvermene", "Shooting stars: the next meteor showers")}</div>
+      <ul class="list stack">${showers}</ul>
+      <p class="note">${tr("Formørkelsene er fra NASA (Fred Espenak). Kloden går på formørkelsens egen klokke, og den svake skiven rundt skyggen er omtrent der sola er delvis dekket. Meteorsvermene er fra International Meteor Organization; tallet i timen er under en mørk himmel med radianten rett over deg, så regn med færre. Månen tar de svake.", "The eclipses are from NASA (Fred Espenak). The globe runs on the eclipse's own clock, and the faint disc round the shadow is roughly where the Sun is partly covered. The meteor showers are from the International Meteor Organization; the hourly number is for a dark sky with the radiant straight overhead, so expect fewer. The Moon washes out the faint ones.")}</p>`;
+  }
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ecl]");
+    if (b && state.mode === "formork") eclShow(eclFind(b.dataset.ecl), true);
   });
 
   // ---------- in the sky tonight ----------
@@ -1304,6 +1432,7 @@ async function main() {
     }
     historyFrame(now);
     crashFrame(now);
+    const eclT = state.mode === "formork" ? ecl.frame(now) : null;
     scene.frame(now);
     if (state.selected >= 0) {
       const s = scene.screen(state.selected);
@@ -1311,11 +1440,15 @@ async function main() {
       if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
     }
     if (++hoverTick % 3 === 0) hover();
-    const d = new Date(t);
+    const d = new Date(eclT ?? t);
     clockEl.textContent = d.toISOString().replace("T", " ").slice(0, 19) + " UTC";
     const live = clock.warp === 1 && Math.abs(t - Date.now()) < 3000;
     statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : `${tr("SIMULERT", "SIMULATED")} ×${nf.format(clock.warp)}`;
     statusEl.dataset.state = clock.warp === 0 ? "pause" : live ? "live" : "sim";
+    if (eclT != null) {
+      statusEl.textContent = tr("FORMØRKELSE", "ECLIPSE");
+      statusEl.dataset.state = "sim";
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -1323,13 +1456,13 @@ async function main() {
 
   // Links: #modus=rusk, #velg=25544 (NORAD number). The address follows what is locked.
   const params = new URLSearchParams(location.hash.slice(1));
-  if (["rusk", "norge", "historie", "vaer", "hvaom"].includes(params.get("modus"))) setMode(params.get("modus"));
+  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork"].includes(params.get("modus"))) setMode(params.get("modus"));
   const want = D.norad.indexOf(Number(params.get("velg")));
   if (want >= 0) {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
     go();
   }
-  window.__orbit = { scene, state, D, select, setMode, setWarp, weather, traffic, space, crash };
+  window.__orbit = { scene, state, D, select, setMode, setWarp, weather, traffic, space, crash, ecl, eo };
 }
 
 main().catch((err) => {
