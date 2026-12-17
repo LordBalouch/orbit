@@ -925,6 +925,37 @@ async function main() {
     renderDsn();
   });
 
+  // ---------- what the James Webb telescope is looking at ----------
+  // The week's schedule from STScI (orbit/jwst.py); the visit going on now is picked here.
+  const jw = { data: null, asked: false };
+  const KAT = { Galaxy: "Galakse", Star: "Stjerne", "Stellar Cluster": "Stjernehop", Calibration: "Kalibrering", "Clusters of Galaxies": "Galaksehop",
+    "Solar System": "Solsystemet", Exoplanets: "Eksoplaneter", Exoplanet: "Eksoplanet", "Stellar Population": "Stjernebefolkning", ISM: "Gass og støv mellom stjernene" };
+  const hm = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+  const left = (sec) => (sec >= 3600 ? tr(`${nf1.format(sec / 3600)} timer igjen`, `${nf1.format(sec / 3600)} hours left`) : tr(`${Math.max(1, Math.round(sec / 60))} min igjen`, `${Math.max(1, Math.round(sec / 60))} min left`));
+  function renderJwst() {
+    const box = $("#jwst-box");
+    if (!box) return;
+    if (!jw.asked) {
+      jw.asked = true;
+      fetch("data/jwst.json").then((r) => (r.ok ? r.json() : null)).then((d) => ((jw.data = d), renderJwst())).catch(() => renderJwst());
+    }
+    const v = jw.data?.besok || [], now = Date.now(), at = (x) => Date.parse(x.s);
+    const cur = v.find((x) => at(x) <= now && now < at(x) + x.d * 1000);
+    const next = [];
+    for (const x of v) if (at(x) > now && !next.some((y) => y.mal === x.mal) && x.mal !== cur?.mal && next.length < 3) next.push(x);
+    const kat = (x) => esc(EN ? x.kat : KAT[x.kat] || x.kat);
+    const head = `<div class="kicker" style="margin-top:14px">${tr("James Webb akkurat nå", "James Webb right now")}</div>`;
+    if (!jw.data) return (box.innerHTML = jw.asked ? `${head}<p class="note">${tr("Henter planen …", "Fetching the schedule …")}</p>` : "");
+    const body = cur ? `<div class="jw-now"><b>${esc(cur.mal)}</b><span>${cur.kat ? `${kat(cur)} · ` : ""}${esc(cur.inst)}</span>
+        ${cur.ord ? `<small lang="en">${esc(cur.ord)}</small>` : ""}<small>${tr("Startet", "Started")} ${hm(at(cur))} UTC · ${left((at(cur) + cur.d * 1000 - now) / 1000)}</small></div>`
+      : v.length && now > at(v[v.length - 1]) ? `<p class="note">${tr("Planen for de neste dagene er ikke publisert ennå.", "The schedule for the next days is not published yet.")}</p>`
+      : `<p class="note">${tr("Mellom to mål: teleskopet snur seg, eller holder posisjonen.", "Between two targets: the telescope is turning, or keeping station.")}</p>`;
+    box.innerHTML = `${head}${body}
+      ${next.length ? `<div class="jw-next">${tr("Så", "Next")}: ${next.map((x) => `<span>${esc(x.mal)}${x.kat ? ` <small>(${kat(x).toLowerCase()})</small>` : ""} · ${hm(at(x))}</span>`).join("")}</div>` : ""}
+      <p class="note">${tr("Fra STScIs ukeplan. Webb står 1,5 millioner km fra jorda, i L2.", "From STScI's weekly schedule. Webb is 1.5 million km from Earth, at L2.")}</p>`;
+  }
+  setInterval(() => state.mode === "sonder" && !state.sel && renderJwst(), 30000);
+
   // ---------- side panels for the modes ----------
   function side() {
     if (state.sel) return;
@@ -942,7 +973,7 @@ async function main() {
       const order = craft.map((c, k) => k).sort((a, b) => craft[a].t0 - craft[b].t0);
       panel.innerHTML = `<div class="kicker">${tr("Romsondene", "The spacecraft")}</div><h2>${tr("16 romsonder og banene de faktisk fløy", "16 spacecraft and the paths they actually flew")}</h2>
         <p class="muted">${tr("Sterk linje er banen så langt, svak er resten: JPLs prognose eller banen før datoen du ser på. Dra i tidslinjen for å se dem skytes opp.", "The bright line is the path so far, the faint one the rest: JPL&#39;s forecast, or the path before the date you are looking at. Drag the timeline to watch them launch.")}</p>
-        <div id="dsn-box"></div>
+        <div id="dsn-box"></div><div id="jwst-box"></div>
         <div class="kicker" style="margin-top:14px">${tr("Alle sondene", "All the spacecraft")}</div>
         <ul class="list">${order.map((k) => {
           const c = craft[k], p = craftAt(k, jd);
@@ -950,6 +981,7 @@ async function main() {
           return `<li><button type="button" data-pick="craft:${k}"><span>${esc(cName(c))}</span><small>${new Date(K.msOf(K.J2000 + c.t0)).getUTCFullYear()} · ${where}</small></button></li>`;
         }).join("")}</ul>${St.listHtml()}`;
       renderDsn();
+      renderJwst();
     } else if (state.mode === "naer") {
       panel.hidden = false;
       const tab = state.nearTab || "risiko";

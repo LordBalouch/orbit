@@ -177,6 +177,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   bare i lista. Lås en sonde, så viser panelet om den snakker med jorda nå. Dataene hentes rett
   fra NASAs DSN Now hvert tiende sekund mens visningen er åpen, og linjene vises bare når
   klokka står på i dag. Koden ligger i `docs/js/sol/dsn.js`.
+- **James Webb akkurat nå.** Under DSN står det hva romteleskopet James Webb ser på nå: målet,
+  typen (galakse, stjerne, hop …), instrumentet, når det startet og hvor lenge det er igjen, og
+  de neste tre målene. Planen er STScIs ukeplan, hentet av `orbit/jwst.py` i jobben «Ferske
+  data» (`docs/data/jwst.json`), og siden finner besøket som pågår nå.
 - **Historiene.** Seks sonder har en historie i kapitler: Voyager 1 og 2, New Horizons, Cassini,
   Rosetta og Parker Solar Probe. For hvert kapittel hopper tidslinjen til datoen, kameraet låses
   på sonden der JPL-banen har den, og tiden går så du ser passeringen. Eksempler: Voyager 1 forbi
@@ -683,6 +687,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
 | Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
 | Deep Space Network akkurat nå (nivå 2) | [NASA DSN Now](https://eyes.nasa.gov/dsn/dsn.html) (`dsn.xml` og `config.xml`), hentet i nettleseren | NASA, kreditert her |
+| James Webb akkurat nå (nivå 2) | [STScI, JWST Observing Schedules](https://www.stsci.edu/jwst/science-execution/observing-schedules) | Offentlig, kreditert her |
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
 | Stjernebildene (nivå 3) | [d3-celestial](https://github.com/ofrohn/d3-celestial), Olaf Frohn: strekene og IAU-grensene | BSD 3-Clause, se `docs/data/stjernebilder-LICENSE.txt` |
