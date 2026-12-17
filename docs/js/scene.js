@@ -8,6 +8,9 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 const DEG = Math.PI / 180;
 
@@ -75,6 +78,7 @@ export class OrbitScene {
     this.camera.updateProjectionMatrix();
     this.width = w;
     this.height = h;
+    for (const l of [this.coast, this.borders, this.borderEdge]) l?.material.resolution.set(w, h);
   }
 
   // Background stars: decoration only, not real positions (the star map is a later level).
@@ -170,34 +174,71 @@ export class OrbitScene {
     this.earth.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.1 })));
   }
 
-  /* Coastlines (cyan) and the borders between countries (pale), both a little above the ground
-     so they show on the day and the night side. */
+  /* Coastlines (cyan) and the borders between countries (white on a dark edge), as real thick
+     lines, above the weather layer (r 1.003) and drawn after everything else that is see-through,
+     so they show on the day side, the night side and over the weather. Stronger in map mode and
+     in the weather view. */
   setCoast(lines, norway, borders = []) {
-    const seg = (polys, r) => {
+    const flat = (polys, r) => {
       const pts = [];
       for (const p of polys) {
-        for (let k = 0; k + 3 < p.length; k += 2) pts.push(lonLat(p[k], p[k + 1], r), lonLat(p[k + 2], p[k + 3], r));
+        for (let k = 0; k + 3 < p.length; k += 2) {
+          const a = lonLat(p[k], p[k + 1], r), b = lonLat(p[k + 2], p[k + 3], r);
+          pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        }
       }
+      return pts;
+    };
+    const thick = (polys, r, color, order) => {
+      const g = new LineSegmentsGeometry().setPositions(flat(polys, r));
+      const m = new LineMaterial({ color, transparent: true, depthWrite: false, linewidth: 1 });
+      m.resolution.set(this.width || 1, this.height || 1);
+      const l = new LineSegments2(g, m);
+      l.renderOrder = order;
+      this.earth.add(l);
+      return l;
+    };
+    this.borderEdge = thick(borders, 1.0048, 0x020617, 10);
+    this.borders = thick(borders, 1.005, 0xf1f5f9, 11);
+    this.coast = thick(lines, 1.0052, 0x38bdf8, 12);
+    const seg = (polys, r) => {
+      const f = flat(polys, r), pts = [];
+      for (let k = 0; k < f.length; k += 3) pts.push(new THREE.Vector3(f[k], f[k + 1], f[k + 2]));
       return new THREE.BufferGeometry().setFromPoints(pts);
     };
-    this.coast = new THREE.LineSegments(seg(lines, 1.0015),
-      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 }));
-    this.earth.add(this.coast);
-    this.borders = new THREE.LineSegments(seg(borders, 1.0013),
-      new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.3 }));
-    this.earth.add(this.borders);
-    this.norway = new THREE.LineSegments(seg(norway, 1.002),
+    this.norway = new THREE.LineSegments(seg(norway, 1.0055),
       new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0 }));
+    this.norway.renderOrder = 13;
     this.earth.add(this.norway);
-    this.setMapMode(this.mapMode);
+    this._lines();
   }
 
   /* «Kart»: the Blue Marble without yesterday's clouds, evenly lit, with stronger lines. */
   setMapMode(on) {
     this.mapMode = !!on;
     this.earthMat.uniforms.uMap.value = on ? 1 : 0;
-    if (this.coast) this.coast.material.opacity = on ? 0.75 : 0.42;
-    if (this.borders) this.borders.material.opacity = on ? 0.6 : 0.3;
+    this._lines();
+  }
+
+  // The weather view also gets the strong lines, so the countries show through the colours.
+  setWeatherLines(on) {
+    this.weatherLines = !!on;
+    this._lines();
+  }
+
+  _lines() {
+    if (!this.coast) return;
+    const strong = this.mapMode || this.weatherLines;
+    const set = (l, width, opacity) => {
+      l.material.linewidth = width;
+      l.material.opacity = opacity;
+    };
+    set(this.coast, strong ? 2.2 : 1.3, strong ? 0.95 : 0.55);
+    set(this.borders, strong ? 1.8 : 1.1, strong ? 0.9 : 0.4);
+    set(this.borderEdge, strong ? 4.5 : 2.6, strong ? 0.75 : 0.3);
+    // The glow would smear thick bright lines into neon, so it only takes the brightest things here.
+    this.bloom.threshold = strong ? 0.75 : 0.32;
+    this.bloom.strength = strong ? 0.5 : 0.75;
   }
 
   _atmosphere() {

@@ -59,7 +59,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   i dag 35 403. Lenke: `#modus=historie&aar=1973`.
 - **Jorda selv.** Dagsiden er jorda slik satellitten NOAA-20 så den i går, med gårsdagens skyer.
   Den hentes på nytt hver natt. På nattsiden lyser byene. Kystlinjer og landegrenser er
-  tegnet oppå, og havet er litt blåere enn landet.
+  tegnet oppå som tykke linjer (hvite grenser med mørk kant), og havet er litt blåere enn landet.
+  I værvisningen og i «Kart» blir linjene kraftigere, så landene synes gjennom fargene.
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.

@@ -318,6 +318,7 @@ async function main() {
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     weather.setVisible(mode === "vaer");
+    scene.setWeatherLines(mode === "vaer");
     traffic.setVisible(mode === "norge");
     space.setVisible(mode === "vaer");
     crash.setVisible(mode === "hvaom");
