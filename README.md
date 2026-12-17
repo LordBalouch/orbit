@@ -61,6 +61,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Den hentes på nytt hver natt. På nattsiden lyser byene. Kystlinjer og landegrenser er
   tegnet oppå som tykke linjer (hvite grenser med mørk kant), og havet er litt blåere enn landet.
   I værvisningen og i «Kart» blir linjene kraftigere, så landene synes gjennom fargene.
+- **Jorda nå.** Jordskjelvene de siste sju døgnene over hele verden, fra USGS (M 2,5 og mer),
+  hentet av nettleseren hvert femte minutt. Hvert skjelv er en prikk: større jo sterkere, og
+  fargen viser dybden (grunne røde, mellomdype oransje, dype blå). Fra skjelvene det siste døgnet
+  og fra alle på M 6 eller mer sprer det seg ringer. Panelet viser de største og de nyeste.
+  Klikk et skjelv på kloden eller i lista, så flyr kameraet dit og du får tid, dybde og lenke
+  til USGS. Kode i `docs/js/jordanaa.js`. Lenke: `#modus=naa`.
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.
@@ -695,6 +701,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
+| Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer, landegrenser og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
