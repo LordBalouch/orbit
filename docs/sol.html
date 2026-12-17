@@ -30,9 +30,10 @@
   <div id="warp" class="seg" role="group" aria-label="Tid" data-en-aria-label="Time">
     <button type="button" data-w="0" title="Pause (mellomrom)" data-en-title="Pause (space)" aria-label="Pause">❚❚</button>
     <button type="button" data-w="1" title="Sanntid (1)" data-en-title="Real time (1)">×1</button>
-    <button type="button" data-w="86400" title="Én dag per sekund (2)" data-en-title="One day per second (2)">1 d/s</button>
-    <button type="button" data-w="864000" title="Ti dager per sekund (3)" data-en-title="Ten days per second (3)">10 d/s</button>
-    <button type="button" data-w="8640000" title="Hundre dager per sekund (4)" data-en-title="A hundred days per second (4)">100 d/s</button>
+    <button type="button" data-w="1800" title="En halvtime per sekund, så planetene snurrer rolig (2)" data-en-title="Half an hour per second, so the planets turn slowly (2)">30 min/s</button>
+    <button type="button" data-w="86400" title="Én dag per sekund (3)" data-en-title="One day per second (3)">1 d/s</button>
+    <button type="button" data-w="864000" title="Ti dager per sekund (4)" data-en-title="Ten days per second (4)">10 d/s</button>
+    <button type="button" data-w="8640000" title="Hundre dager per sekund (5)" data-en-title="A hundred days per second (5)">100 d/s</button>
     <button type="button" data-now title="Tilbake til i dag (N)" data-en-title="Back to today (N)" data-en="TODAY">I DAG</button>
   </div>
   <div class="timeline"><input id="year" type="range" min="1957" max="2049.99" step="0.01" aria-label="År" data-en-aria-label="Year"><span id="year-label" class="mono"></span></div>
@@ -65,7 +66,7 @@
 </section>
 
 <footer class="hud hud-bl">
-  <span data-en="&lt;kbd&gt;Drag&lt;/kbd&gt; rotate · &lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;Click&lt;/kbd&gt; fly to and follow · &lt;kbd&gt;Esc&lt;/kbd&gt; release, twice: overview · &lt;kbd&gt;Space&lt;/kbd&gt; pause · &lt;kbd&gt;1&lt;/kbd&gt;–&lt;kbd&gt;4&lt;/kbd&gt; time · &lt;kbd&gt;M&lt;/kbd&gt; sound"><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid · <kbd>M</kbd> lyd</span>
+  <span data-en="&lt;kbd&gt;Drag&lt;/kbd&gt; rotate · &lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;Click&lt;/kbd&gt; fly to and follow · &lt;kbd&gt;Esc&lt;/kbd&gt; release, twice: overview · &lt;kbd&gt;Space&lt;/kbd&gt; pause · &lt;kbd&gt;1&lt;/kbd&gt;–&lt;kbd&gt;5&lt;/kbd&gt; time · &lt;kbd&gt;M&lt;/kbd&gt; sound"><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>5</kbd> tid · <kbd>M</kbd> lyd</span>
   <span class="muted" data-en="Data from NASA JPL &lt;span id=&quot;data-date&quot;&gt;&lt;/span&gt; · &lt;button type=&quot;button&quot; id=&quot;open-about&quot; class=&quot;link&quot;&gt;About the data&lt;/button&gt;">Data fra NASA JPL <span id="data-date"></span> · <button type="button" id="open-about" class="link" data-en="About the data">Om dataene</button></span>
 </footer>
 

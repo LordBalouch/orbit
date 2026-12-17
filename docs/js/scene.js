@@ -116,16 +116,17 @@ export class OrbitScene {
     };
     this.earthMat = new THREE.ShaderMaterial({
       uniforms: { uSun: { value: this.sun }, uDay: { value: load("img/jorda/dag.jpg") }, uSat: { value: load("img/jorda/i-gaar.jpg") },
-        uNight: { value: load("img/jorda/natt.jpg") }, uReady: { value: 0 } },
+        uNight: { value: load("img/jorda/natt.jpg") }, uReady: { value: 0 }, uMap: { value: 0 } },
       vertexShader: `varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){ vO = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
           gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady;
+      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady; uniform float uMap;
         varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){
           vec3 n = normalize(vN), o = normalize(vO), v = normalize(cameraPosition - vW);
           float d = dot(n, uSun);
-          float day = smoothstep(-0.1, 0.2, d);
+          // Map mode: lit evenly all round, so the whole globe can be read.
+          float day = mix(smoothstep(-0.1, 0.2, d), 1., uMap);
           float rim = pow(1. - max(dot(n, v), 0.), 3.);
           if (uReady < 2.5) {
             // the dark globe, while the pictures load
@@ -138,16 +139,18 @@ export class OrbitScene {
           vec3 ground = pow(texture2D(uDay, uv).rgb, vec3(2.2));
           vec3 sat = pow(texture2D(uSat, uv).rgb, vec3(2.2));
           float bright = dot(sat, vec3(.3, .5, .2));
-          float has = smoothstep(0.002, 0.012, bright);
+          float has = smoothstep(0.002, 0.012, bright) * (1. - uMap);
           vec3 surf = mix(ground, sat, has);
           float cloud = has * smoothstep(0.18, 0.6, bright);
           float sea = smoothstep(0.02, 0.0, ground.r + ground.g * .5 - ground.b * .6) * (1. - cloud);
           vec3 h = normalize(uSun + v);
-          float glint = pow(max(dot(n, h), 0.), 400.) * sea * day;
-          vec3 lit = surf * (0.04 + 0.95 * max(d, 0.)) * 0.62;
+          float glint = pow(max(dot(n, h), 0.), 400.) * sea * day * (1. - uMap);
+          // The sea a little bluer and the land a little brighter, so the two are easy to tell apart.
+          surf = mix(surf * 1.12, surf * vec3(.7, .88, 1.3) + vec3(.002, .006, .018), sea);
+          vec3 lit = surf * mix((0.04 + 0.95 * max(d, 0.)) * 0.66, 0.36 + 0.08 * max(d, 0.), uMap);
           vec3 lights = pow(texture2D(uNight, uv).rgb, vec3(2.2)) * vec3(1., .7, .38) * 1.6 * (1. - cloud * .85);
           vec3 c = lit * day + lights * (1. - day) + vec3(1., .85, .6) * glint * .22;
-          c += vec3(.9, .32, .08) * .035 * (1. - smoothstep(0., .14, abs(d)));
+          c += vec3(.9, .32, .08) * .035 * (1. - smoothstep(0., .14, abs(d))) * (1. - uMap);
           c += vec3(.22, .5, 1.) * rim * (.08 + .5 * day) * .55;
           gl_FragColor = vec4(c, 1.);
         }`,
@@ -167,7 +170,9 @@ export class OrbitScene {
     this.earth.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.1 })));
   }
 
-  setCoast(lines, norway) {
+  /* Coastlines (cyan) and the borders between countries (pale), both a little above the ground
+     so they show on the day and the night side. */
+  setCoast(lines, norway, borders = []) {
     const seg = (polys, r) => {
       const pts = [];
       for (const p of polys) {
@@ -176,11 +181,23 @@ export class OrbitScene {
       return new THREE.BufferGeometry().setFromPoints(pts);
     };
     this.coast = new THREE.LineSegments(seg(lines, 1.0015),
-      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 }));
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 }));
     this.earth.add(this.coast);
+    this.borders = new THREE.LineSegments(seg(borders, 1.0013),
+      new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.3 }));
+    this.earth.add(this.borders);
     this.norway = new THREE.LineSegments(seg(norway, 1.002),
       new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.0 }));
     this.earth.add(this.norway);
+    this.setMapMode(this.mapMode);
+  }
+
+  /* «Kart»: the Blue Marble without yesterday's clouds, evenly lit, with stronger lines. */
+  setMapMode(on) {
+    this.mapMode = !!on;
+    this.earthMat.uniforms.uMap.value = on ? 1 : 0;
+    if (this.coast) this.coast.material.opacity = on ? 0.75 : 0.42;
+    if (this.borders) this.borders.material.opacity = on ? 0.6 : 0.3;
   }
 
   _atmosphere() {
@@ -481,6 +498,12 @@ export class OrbitScene {
       this.dropLine.geometry.attributes.position.needsUpdate = true;
     }
     this.posAttr.needsUpdate = true;
+    // Close to the ground a turn of the mouse moves the globe less, so the view stays where it is:
+    // about the same ground speed under the cursor at any height.
+    if (this.controls.target.lengthSq() < 0.01) {
+      const h = this.camera.position.length() - 1;
+      this.controls.rotateSpeed = 0.5 * Math.min(1, Math.max(0.01, h / 3.8));
+    } else this.controls.rotateSpeed = 0.5;
     this.controls.update();
     this.composer.render();
   }

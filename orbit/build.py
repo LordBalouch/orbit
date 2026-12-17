@@ -379,6 +379,10 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
             "wiki": wiki_rows}  # fmt: skip
     earth = {"kyst": coastline(json.loads((raw / "coastline.geojson").read_text())["features"]),
              "norge": coastline(json.loads((raw / "norway.geojson").read_text())["features"], 0.02)}  # fmt: skip
+    if (raw / "borders.geojson").exists():
+        earth["grenser"] = coastline(
+            json.loads((raw / "borders.geojson").read_text())["features"], 0.05
+        )
     files = {
         "objekter.json": cols,
         "meta.json": meta,

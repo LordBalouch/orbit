@@ -75,7 +75,7 @@ async function main() {
 
   // ---------- scene and worker ----------
   const scene = new OrbitScene($("#gl"), { still: STILL });
-  scene.setCoast(earth.kyst, earth.norge);
+  scene.setCoast(earth.kyst, earth.norge, earth.grenser || []);
   const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
   scene.setObjects(n, colors, sizes);
   if (!STILL) scene.camera.position.set(2, 6, 22);
@@ -1375,6 +1375,19 @@ async function main() {
   $("#open-search").addEventListener("click", openSearch);
   $("#open-about").addEventListener("click", () => ($("#about").hidden = false));
   $("#about").addEventListener("click", (e) => (e.target.id === "about" || e.target.closest("[data-close]")) && ($("#about").hidden = true));
+  // «Kart»: the globe without clouds, evenly lit. The choice is remembered.
+  const mapBtn = $("#toggle-map");
+  const setMap = (on) => {
+    scene.setMapMode(on);
+    mapBtn.setAttribute("aria-pressed", String(on));
+    try {
+      localStorage.setItem("orbit-kart", on ? "1" : "0");
+    } catch {}
+  };
+  try {
+    if (localStorage.getItem("orbit-kart") === "1") setMap(true);
+  } catch {}
+  mapBtn.addEventListener("click", () => setMap(!scene.mapMode));
   $("#toggle-analysis").addEventListener("click", () => {
     const open = document.body.classList.toggle("no-analysis");
     $("#toggle-analysis").setAttribute("aria-pressed", String(!open));

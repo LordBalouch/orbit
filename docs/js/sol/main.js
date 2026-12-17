@@ -41,7 +41,9 @@ const AU_KM = 149597870.7;
 const LIGHT_S_PER_AU = 499.004784;
 // The data is valid from the first satellite to 2050 (the planet table ends there).
 const T_MIN = K.msOf(2436115.5), T_MAX = K.msOf(2469807.5);
-const WARPS = [0, 1, 86400, 864000, 8640000];
+const WARPS = [0, 1, 1800, 86400, 864000, 8640000];
+// Up close a globe turns at this pace or slower: the Earth once in 48 seconds.
+const GLOBE_WARP = 1800;
 const MODE_VIEW = { smaa: 7.5, planeter: 62, sonder: 230, naer: 3.2 };
 // Near Earth: the three lists and their colours (same order as the side panel's tabs).
 const NEAR_LISTS = [["risiko", tr("Størst risiko", "Highest risk"), "#fb7185"], ["naermest", tr("Kommer nærmest", "Closest"), "#f59e0b"], ["neste", tr("De neste", "Coming up"), "#22d3ee"]];
@@ -628,9 +630,13 @@ async function main() {
     if (fly && p) {
       scene.flyTo(p, viewDistance(sel, p), undefined, viewDirection(sel, p));
       toggleFollow(true);
+      slowForGlobe(sel);
     }
   }
-  // How close to come: a globe some 40 px across, or for points a view of their neighbourhood.
+  // A planet or a moon seen up close spins too fast at a day per second: slow the clock.
+  function slowForGlobe(sel) {
+    if ((sel.kind === "planet" || sel.kind === "moon" || (sel.kind === "small" && sel.k === plutoK)) && Math.abs(clock.warp) > GLOBE_WARP) setWarp(GLOBE_WARP);
+  }
   // How close to come: a globe that fills much of the picture, or for points a view of their neighbourhood.
   function viewDistance(sel, p) {
     const r = bodyR(sel);
@@ -1047,6 +1053,7 @@ async function main() {
       if (p) {
         scene.flyTo(p, viewDistance(state.sel, p), undefined, viewDirection(state.sel, p));
         toggleFollow(true);
+        slowForGlobe(state.sel);
       }
     },
   };
@@ -1226,7 +1233,7 @@ async function main() {
     } else if (e.key === " ") {
       e.preventDefault();
       setWarp(clock.warp === 0 ? clock.before || 86400 : 0);
-    } else if (["1", "2", "3", "4"].includes(e.key)) {
+    } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
       setWarp(WARPS[Number(e.key)]);
     } else if (e.key.toLowerCase() === "f" && state.sel) {
       toggleFollow();

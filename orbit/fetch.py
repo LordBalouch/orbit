@@ -8,7 +8,8 @@ Sources, all open:
   owner and launch-site codes.
 - Wikidata: which catalogue numbers have an item, with operator, image and Wikipedia titles.
 - The Space Devs (Launch Library 2): the next launches.
-- Natural Earth: coastlines and the outline of Norway (public domain).
+- Natural Earth: coastlines, the borders between countries and the outline of Norway (public
+  domain).
 
 CelesTrak asks that the same data is not downloaded more often than it changes (about every
 two hours), so this runs twice a day in the `Ferske data` workflow, or by hand, never in a loop.
@@ -125,6 +126,7 @@ def launches() -> None:
 
 def earth() -> None:
     save("coastline.geojson", get(NATURAL_EARTH + "ne_50m_coastline.geojson"))
+    save("borders.geojson", get(NATURAL_EARTH + "ne_50m_admin_0_boundary_lines_land.geojson"))
     countries = json.loads(get(NATURAL_EARTH + "ne_50m_admin_0_countries.geojson"))
     norway = [f for f in countries["features"] if f["properties"].get("ADMIN") == "Norway"]
     save("norway.geojson", json.dumps({"type": "FeatureCollection", "features": norway}).encode())
