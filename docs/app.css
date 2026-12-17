@@ -289,6 +289,14 @@ body.sky .scale, body.sky .edge { display: none; }
 .spot.out s { display: block; }
 .spot b { position: absolute; left: 0; top: 0; font: 600 11px var(--mono); letter-spacing: 0.06em; color: #a5f3fc; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; }
 @keyframes spot-pulse { 50% { opacity: 0.55; } }
+.moonbar { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; max-width: min(820px, 56vw); padding: 7px 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(12px); box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.9); }
+.moonbar .mb-title { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); padding: 0 6px; }
+.moonbar .chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); color: var(--text); font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.moonbar .chip:hover { border-color: var(--line-strong); background: rgba(34, 211, 238, 0.08); }
+.moonbar .chip[aria-pressed="true"] { border-color: #67e8f9; background: rgba(34, 211, 238, 0.16); color: #cffafe; box-shadow: 0 0 14px rgba(34, 211, 238, 0.35); }
+.moonbar .chip[aria-current] { cursor: default; border-color: rgba(34, 211, 238, 0.4); color: var(--accent); }
+.moonbar .chip.back { color: var(--text-2); }
+.moonbar .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 5px rgba(255, 255, 255, 0.3); }
 .dsn-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #67e8f9; box-shadow: 0 0 8px #67e8f9; margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
 .dsn-dot.off { background: #64748b; box-shadow: none; animation: none; }
 .dsn-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 6px; }

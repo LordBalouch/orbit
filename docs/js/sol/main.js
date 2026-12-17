@@ -303,7 +303,7 @@ async function main() {
   }
 
   // ---------- filters ----------
-  const state = { mode: "smaa", hidden: new Set(), group: null, a: null, d: null, box: null, sel: null, following: false, site: -1 };
+  const state = { mode: "smaa", hidden: new Set(), group: null, a: null, d: null, box: null, sel: null, following: false, site: -1, spot: -1 };
   function pass(i, except) {
     const g = D.gruppe[i];
     if (except !== "group" && state.hidden.has(g)) return false;
@@ -628,6 +628,7 @@ async function main() {
     } else {
       scene.setSelectedOrbit(null);
     }
+    moonBar(sel);
     if (!sel) return side();
     dossier(sel);
     const jd = K.jdOf(simNow());
@@ -860,7 +861,7 @@ async function main() {
   // Mark a moon (or unmark it), open its card, and pull back so it is in the picture with its planet.
   function spot(j) {
     state.spot = state.spot === j ? -1 : j;
-    $$('[data-act="spot"][aria-pressed]', panel).forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.j) === state.spot)));
+    $$('[data-act="spot"][aria-pressed]').forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.j) === state.spot)));
     $$("[data-card]", panel).forEach((c) => {
       const on = Number(c.dataset.card) === state.spot;
       c.hidden = !on;
@@ -877,6 +878,27 @@ async function main() {
       if (!state.following) toggleFollow(true);
       scene.flyTo(p, need, 1600);
     }
+  }
+
+  /* The moons as a row of buttons at the bottom of the picture, there as soon as a planet (or
+     Pluto) is picked; at a moon, its brothers and sisters and the way back. */
+  const moonBarEl = $("#moonbar");
+  let spotBox = null; // the free part of the screen for the ring and arrow, measured in the frame
+  function moonBar(sel) {
+    const parent = sel?.kind === "planet" ? planets[sel.k].navn : sel?.kind === "small" && sel.k === plutoK ? "Pluto" : sel?.kind === "moon" ? moons[sel.k].forelder : null;
+    const list = parent ? moons.map((m, j) => j).filter((j) => moons[j].forelder === parent) : [];
+    moonBarEl.hidden = !list.length;
+    spotBox = null;
+    if (!list.length) return (moonBarEl.innerHTML = "");
+    const here = sel.kind === "moon" ? sel.k : -1;
+    const of = parent === "Jorda" ? tr("Jordas måne", "Earth's moon") : list.length === 1 ? tr(`Månen til ${pName(parent)}`, `${pName(parent)}'s moon`) : tr(`Månene til ${pName(parent)}`, `${pName(parent)}'s moons`);
+    const chip = (j) => {
+      const dot = `<i class="dot" style="background:${MOON_COLORS[moons[j].navn] || "#bdb6ab"}"></i>`;
+      return j === here ? `<button type="button" class="chip" aria-current="true">${dot}${esc(pName(moons[j].navn))}</button>`
+        : `<button type="button" class="chip" data-act="spot" data-j="${j}" aria-pressed="false" title="${tr("Vis hvor den er, og les om den", "Show where it is and read about it")}">${dot}${esc(pName(moons[j].navn))}</button>`;
+    };
+    const back = here >= 0 ? `<button type="button" class="chip back" data-pick="${parentSel(here).kind}:${parentSel(here).k}">← ${esc(pName(parent))}</button>` : "";
+    moonBarEl.innerHTML = `${back}<span class="mb-title">${of}</span>${list.map(chip).join("")}`;
   }
 
   function sitesList() {
@@ -1091,11 +1113,23 @@ async function main() {
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.(act);
   });
-  panel.addEventListener("pointerover", (e) => {
-    const b = e.target.closest('[data-act="spot"][aria-pressed]');
-    spotHover = b ? Number(b.dataset.j) : -1;
+  // The row of moons at the bottom works like the list in the panel.
+  moonBarEl.addEventListener("click", (e) => {
+    const pick = e.target.closest("[data-pick]");
+    if (pick) {
+      const [kind, k] = pick.dataset.pick.split(":");
+      return select({ kind, k: Number(k) }, true);
+    }
+    const act = e.target.closest("[data-act]");
+    if (act) actions[act.dataset.act]?.(act);
   });
-  panel.addEventListener("pointerleave", () => (spotHover = -1));
+  for (const el of [panel, moonBarEl]) {
+    el.addEventListener("pointerover", (e) => {
+      const b = e.target.closest('[data-act="spot"][aria-pressed]');
+      spotHover = b ? Number(b.dataset.j) : -1;
+    });
+    el.addEventListener("pointerleave", () => (spotHover = -1));
+  }
   const actions = {
     spot: (b) => spot(Number(b.dataset.j)),
     moonfly: (b) => select({ kind: "moon", k: Number(b.dataset.j) }, true),
@@ -1359,16 +1393,17 @@ async function main() {
   // ---------- the frame ----------
   // The ring round the moon picked in the list, or an arrow at the edge pointing to it.
   const spotEl = $("#spot"), spotRing = $("#spot i"), spotArrow = $("#spot s"), spotName = $("#spot b");
-  let spotR = 0, spotBox = null;
+  let spotR = 0;
   function freeBox() {
     const m = 34, side = $("#side"), ana = $("#analysis");
     const sr = !side.hidden && side.getBoundingClientRect(), ar = !document.body.classList.contains("no-analysis") && ana.getBoundingClientRect();
-    const box = { l: (sr && sr.width ? sr.right : 0) + m, r: (ar && ar.width ? ar.left : scene.width) - m, t: 110 + m, b: scene.height - 60 - m };
+    const box = { l: (sr && sr.width ? sr.right : 0) + m, r: (ar && ar.width ? ar.left : scene.width) - m, t: 110 + m, b: (moonBarEl.hidden ? scene.height - 60 : moonBarEl.getBoundingClientRect().top) - m };
     return box.r - box.l < 120 ? { l: m, r: scene.width - m, t: m, b: scene.height - m } : box;
   }
   function drawSpot(j, jd) {
-    spotEl.hidden = j < 0;
-    if (j < 0) return;
+    const on = j >= 0 && j < NM;
+    spotEl.hidden = !on;
+    if (!on) return;
     // The free part of the screen, between the side panels, measured now and then.
     if (!spotBox || tick % 30 === 0) spotBox = freeBox();
     const at = scene.markOnScreen(moonAt(j, jd, [0, 0, 0]), spotBox);
