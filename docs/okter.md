@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #32)
+Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #33)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -278,6 +278,18 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **Musa nær bakken:** `rotateSpeed = 0.5 * min(1, max(0.01, h / 3.8))`, h = høyde i
     jordradier. Da følger bakken musa omtrent én til én (FOV 45°).
   - Sjekket live: 390 grenselinjer, «Kart» virker, 30 min/s finnes. 105 tester.
+- **Steg 22 publisert 2026-12-17: kraftige landegrenser** (PR #33). Brukeren syntes grensene
+  fortsatt var vanskelige å se, særlig i værvisningen.
+  - Årsak: værlaget ligger på r 1,003 og dekket kyster (1,0015) og grenser (1,0013).
+  - Nå er det ekte tykke linjer med `LineSegments2`/`LineMaterial` fra three.js 0.183.2, lagt i
+    `docs/vendor/three/addons/lines/`. Rekkefølgen er mørk kant (r 1,0048, renderOrder 10),
+    hvite grenser (1,005, 11) og kyst (1,0052, 12). Norge-linja ligger på 1,0055 (13).
+    `resolution` settes i `resize()`.
+  - `scene.setWeatherLines(on)` kalles i `setMode`. `_lines()` gir sterke linjer i vær og
+    «Kart» (kyst 2,2 px, grense 1,8 px, kant 4,5 px) og demper bloom (terskel 0,75, styrke
+    0,5), ellers 1,3/1,1/2,6 px og bloom 0,32/0,75.
+  - Fallgruve: med lav `renderOrder` (2–4) forsvant grensene av og til nær midten av bildet,
+    med dybdetest på. Årsaken ble ikke funnet. Linjene tegnes derfor sist (10+).
 
 ## Neste steg
 
@@ -453,7 +465,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#32 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#33 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -463,7 +475,8 @@ Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** brukeren testet og ba om saktere
   planeter, tydeligere klode og roligere mus nær bakken. Alt er gjort i PR #31 og #32 (steg 21)
-  og sjekket live. Neste: vent på mer tilbakemelding fra brukeren.
+  og sjekket live. Så ba brukeren om kraftigere grenser, særlig i været: PR #33 (steg 22),
+  sjekket live. Neste: vent på mer tilbakemelding fra brukeren.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** DSN akkurat nå (PR #29) og James Webb
   akkurat nå (PR #30) publisert. 104 tester. PR #27–#30 er sjekket live
