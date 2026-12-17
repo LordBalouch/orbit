@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (formiddag, etter PR #23)
+Sist oppdatert: 2026-12-17 (formiddag, etter PR #24)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -182,6 +182,21 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     Doppler-faktoren g har u' analytisk fra b. Den er merket som illustrasjon.
   - **Punkt 5** (gravitasjonsbølger du kan høre) fantes allerede på siden (kollisjoner med lyd),
     så den er hoppet over.
+- **Steg 14 publisert 2026-12-17: Andromeda-kollisjonen** (PR #24, merge `5f493cf`). Sjekket
+  live (`galakser.html#kollisjon=17`).
+  - **Fysikken:** `docs/js/galakser/kollisjon.js`. To Hernquist-kuler (MW 1,0e12, a 17,5 kpc;
+    M31 1,3e12, a 21,6 kpc), Chandrasekhar-friksjon med lnΛ = 3, leapfrog med dt 1 Myr for
+    sentrene. `centres()` gir også `vmw`/`vm31` (startfart), og stjernene i `discs(sim, …)` får
+    galaksens fart lagt til; uten det ble de liggende igjen. 6 000 + 8 000 testpartikler,
+    partikkel 0 er Sola. Sidefarten ligger i Melkeveiens plan (retningen er ukjent).
+  - **Resultat:** 17 km/s (Hubble 2012): skivene møtes om 4,1, smelter sammen om 4,9 mrd. år.
+    76 km/s (Gaia, Sawala mfl. 2025): første passering 188 kpc (612 000 lysår) om 5,1, sammen
+    om 9,6. Panelet sier ærlig ~50 % sjanse innen 10 mrd. år, og at M33/LMC ikke er med.
+  - **På siden:** knapp i Andromedas dossier og i nabolagspanelet, tasten K, `#kollisjon=17|76`,
+    Esc ut, Mellomrom pause. Stjernene integreres live (300 Myr/s, høyst 6 steg per bilde);
+    kameraet zoomer selv til brukeren ruller. `body.collide` skjuler tidslinja, analysen m.m.
+    `__gal.collideRun(gyr)` hopper fram (for testing). Etter sammensmeltingen heter den
+    «Milkomeda».
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
   1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
@@ -189,8 +204,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   3. ~~«Hvem har hørt oss?»~~ (ferdig, PR #22);
   4. ~~et svart hull som bøyer lyset~~ (ferdig, PR #23);
   5. ~~gravitasjonsbølger du kan høre~~ (fantes allerede);
-  6. **neste:** Andromeda-kollisjonen (enkel simulering);
-  7. den kosmiske kalenderen (tvilling til Størrelser);
+  6. ~~Andromeda-kollisjonen~~ (ferdig, PR #24);
+  7. **neste:** den kosmiske kalenderen (tvilling til Størrelser), `kalender.html`, nivå 9 i
+     `warp.js`, påbegynt på grenen `kalender`;
   8. formørkelser og meteorsvermer;
   9. et nærbilde av Månen med landingsstedene;
   10. hvordan vi vet avstandene (guidet tur).
@@ -378,6 +394,9 @@ Neste økt skal startes fra `~/kode/orbit`.
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** Andromeda-kollisjonen publisert
+  (PR #24). 81 tester.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** eksakt strålesporing og glødende skive
   ved Sgr A\* publisert (PR #23). Deployen hang 15 min på værsteget, men gikk gjennom.
