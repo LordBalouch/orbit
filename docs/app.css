@@ -262,6 +262,19 @@ body.sky .scale, body.sky .edge { display: none; }
 .level-sol .seg.big button, .level-jorda .seg.big button { padding-left: 11px; padding-right: 11px; }
 .seg.big button { white-space: nowrap; }
 .label.moon { color: #cbd5e1; }
+/* Landing sites on the Moon (level 2): a ring on the spot and the name beside it. */
+.label.site { color: #bae6fd; }
+.label.site i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; box-shadow: 0 0 4px #000; }
+.label.site b { position: absolute; left: 9px; top: -7px; font-weight: 400; }
+.label.site.crew { color: #fde68a; }
+.label.site.bare b { display: none; }
+.label.site.on i { width: 16px; height: 16px; left: -8px; top: -8px; border-width: 2px; }
+.label.site.on b { color: #fff; }
+.list.sites .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #bae6fd; margin-right: 7px; vertical-align: 1px; }
+.list.sites .dot.crew { border-color: #fde68a; }
+.site-card { border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 10px 12px; margin: 6px 0 10px; background: rgba(255, 255, 255, 0.03); }
+.site-card h3 { margin: 2px 0 6px; font-size: 16px; }
+.site-card p { margin: 0 0 8px; }
 
 /* level 4: the galaxies */
 .level-galakser[data-mode="nabo"] .chart-box[data-for="store"],

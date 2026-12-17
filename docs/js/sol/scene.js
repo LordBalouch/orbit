@@ -616,11 +616,37 @@ export class SolScene {
     const Z = (this._az || (this._az = new THREE.Vector3())).crossVectors(X, P);
     g.quaternion.setFromRotationMatrix((this._am || (this._am = new THREE.Matrix4())).makeBasis(X, P, Z));
   }
-  // Fetch the pictures of the globes that have come close enough to need them.
+  /* A point on body k: v is a unit vector in the globe's own frame (y north, x longitude 0).
+     Fills out with its ecliptic position and returns the cosine of the angle between the
+     ground's upward direction and the line to the camera: above 0 the point faces us. */
+  bodySurface(k, v, out) {
+    const g = this.bodies?.[k];
+    if (!g) return -1;
+    const w = (this._sv || (this._sv = new THREE.Vector3())).set(v[0], v[1], v[2]).applyQuaternion(g.quaternion);
+    const r = g.userData.r;
+    const px = g.position.x + w.x * r, py = g.position.y + w.y * r, pz = g.position.z + w.z * r;
+    out[0] = px; out[1] = -pz; out[2] = py;
+    const cx = this.camera.position.x - px, cy = this.camera.position.y - py, cz = this.camera.position.z - pz;
+    return (w.x * cx + w.y * cy + w.z * cz) / (Math.hypot(cx, cy, cz) || 1);
+  }
+  // Fetch the pictures of the globes that have come close enough to need them, and a sharper
+  // one (mapHi) once a globe fills much of the screen.
   _loadMaps() {
     if (!this.bodies || ++this._mapTick % 10) return;
     this.bodies.forEach((g, k) => {
       const b = g.userData.spec;
+      if (b.mapHi && g.userData.asked && !g.userData.askedHi && g.visible && this.bodyPixels(k) > 220) {
+        g.userData.askedHi = true;
+        this.texLoader.load(b.mapHi, (t) => {
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+          const u = g.children[0].material.uniforms;
+          u.uMap.value?.dispose();
+          u.uMap.value = t;
+          u.uHas.value = 1;
+          g.userData.hiDone = true;
+        });
+      }
       if (!b.map || g.userData.asked || !g.visible || this.bodyPixels(k) < 3) return;
       g.userData.asked = true;
       const u = g.children[0].material.uniforms;
@@ -630,6 +656,7 @@ export class SolScene {
         done(t);
       });
       get(b.map, (t) => {
+        if (g.userData.hiDone) return t.dispose();
         u.uMap.value = t;
         u.uHas.value = 1;
         if (b.gaps) u.uFill.value.copy(meanColour(t.image));
@@ -709,6 +736,10 @@ export class SolScene {
     if (p) toThree(p, l.position);
   }
 
+  // Distance from the camera to an ecliptic point, in AU.
+  cameraDistance(p) {
+    return toThree(p, this._cd || (this._cd = new THREE.Vector3())).distanceTo(this.camera.position);
+  }
   // Radius of body k on screen, in CSS pixels.
   bodyPixels(k) {
     const g = this.bodies?.[k];
