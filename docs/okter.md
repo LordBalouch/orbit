@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (natt, etter PR #19)
+Sist oppdatert: 2026-12-17 (formiddag, etter PR #20)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -106,9 +106,36 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Fysikken ligger i `docs/js/teorier/fysikk.js` (testes i `tests/test_teorier.py`),
     tegningene i `docs/js/teorier/main.js`. Lenke til kort: `teorier.html#ormehull`.
     `window.__theories` brukes til testing.
-- **Neste: steg 10, spill og quiz** (brukeren ville ha dem helt til slutt). Ingen plan er
-  avtalt; foreslå noe for brukeren før du bygger. Fly og skip venter til brukeren har konto for
-  en mellomtjener. Mulig senere: en kaskadegraf på nivå 1, JWST og Artemis.
+- **Steg 10 publisert 2026-12-17: ekte overflater på klodene** (PR #20, merge `de7ef12`).
+  Brukeren ba om bedre bilder av planetene og månene når man trykker «Fly hit».
+  - Kartene ligger i `docs/img/kloder/`, 2048 × 1024 (Charon 720), 14 MB, og lastes først når
+    kloden er noen piksler stor. Kilder: Solar System Scope (CC BY 4.0) for planetene og Månen;
+    USGS Astrogeology-mosaikker (S3-bøtta `asc-pds-services`, skalert ned med `sips`), DLR for
+    Mimas, NASA 3D Resources for Phobos, Deimos, Uranus-månene og Charon. Steve Albers' kart er
+    bare til ikke-kommersiell bruk og ble valgt bort.
+  - Kartenes midtlengdegrad er (Min+Max)/2 i USGS-etikettene: 180 for Europa, Ganymedes,
+    Kallisto, Titan og Pluto, ellers 0.
+  - Planetene snurrer etter IAU (`SPIN` i `sol/main.js`); bundne måner får lengdegrad 0 mot
+    planeten og polen fra banen (`moonAxes`), og nord er på ekliptikkens nordside unntatt ved
+    Pluto.
+  - Klodene tegnes med `modelViewMatrix` (float32 i AU ga hakkete kanter), og bloom-terskelen
+    heves nær en klode (ellers en skarp kant ved terskelen).
+  - «Fly hit»: 4,2 radier (Saturn 7, sola 9), med sola bak; ved en måne står planeten 28° ut
+    til siden hvis månen da er mer enn halvt opplyst.
+- **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
+  til etter dem. Rekkefølgen jeg anbefalte:
+  1. himmelen sett fra en annen stjerne (Gaia-dataene på nivå 3);
+  2. stjernehimmelen gjennom tid (egenbevegelser, ±100 000 år);
+  3. «Hvem har hørt oss?», radioboblen rundt jorda;
+  4. et svart hull som bøyer lyset (strålesporing i en shader);
+  5. gravitasjonsbølger du kan høre (chirp fra LIGO-massene);
+  6. Andromeda-kollisjonen (enkel simulering);
+  7. den kosmiske kalenderen (tvilling til Størrelser);
+  8. formørkelser og meteorsvermer;
+  9. et nærbilde av Månen med landingsstedene;
+  10. hvordan vi vet avstandene (guidet tur).
+
+  Kildene må sjekkes for DSN Now og JWST-planen. Fly og skip venter på mellomtjener.
 
 ## Neste steg
 
@@ -284,7 +311,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#19 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier). Arbeidsgrenen `teorier` er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#20 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
