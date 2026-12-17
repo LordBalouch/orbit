@@ -449,7 +449,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** DSN akkurat nå (PR #29) og James Webb
-  akkurat nå (PR #30) publisert. 104 tester.
+  akkurat nå (PR #30) publisert. 104 tester. PR #27–#30 er sjekket live
+  (Apollo 11 på Månen, Cepheide-trinnet, seks DSN-forbindelser, Webb på M33).
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** avstandsstigen publisert (PR #28).
   97 tester. Idélista med ti punkter er ferdig.
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** landingsstedene på Månen publisert
