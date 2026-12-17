@@ -22,6 +22,7 @@ export const LEVELS = {
   // Themes beside the zoom.
   8: { href: "storrelser.html", name: S.tr("Størrelser", "Sizes"), title: S.tr("Størrelser", "Sizes") },
   9: { href: "kalender.html", name: S.tr("Kalenderen", "The calendar"), title: S.tr("Den kosmiske kalenderen", "The cosmic calendar") },
+  10: { href: "avstander.html", name: S.tr("Avstandene", "Distances"), title: S.tr("Avstandsstigen", "The distance ladder") },
 };
 import * as L from "./lyd.js";
 import * as I from "./intro.js";

@@ -388,6 +388,21 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .levels a.cal { color: #fde68a; }
 .levels a.cal::before { content: ""; display: inline-block; width: 9px; height: 8px; border: 1px solid #fbbf24; border-top-width: 3px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .levels a.cal[aria-current="page"] { color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+.levels a.lad { color: #a5f3fc; }
+.levels a.lad::before { content: ""; display: inline-block; width: 7px; height: 10px; border-left: 1.5px solid #67e8f9; border-right: 1.5px solid #67e8f9; background: linear-gradient(#67e8f9, #67e8f9) 0 2px / 100% 1px no-repeat, linear-gradient(#67e8f9, #67e8f9) 0 6px / 100% 1px no-repeat; margin-right: 6px; vertical-align: -1px; }
+.levels a.lad[aria-current="page"] { color: #67e8f9; background: rgba(103, 232, 249, 0.12); }
+/* The distance ladder. */
+.lad-card { width: 380px; max-height: calc(100vh - 240px); overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }
+.lad-card #lad-range { font-size: 12px; line-height: 1.4; margin: 2px 0 6px; }
+.lad-card #lad-text p { font-size: 13.5px; }
+.lad-ctl { margin: 10px 0 4px; }
+.lad-lab { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--text-3); font-family: var(--mono); letter-spacing: 0.04em; }
+.lad-lab input { accent-color: var(--accent); width: 100%; }
+.lad-out { font-size: 12px; line-height: 1.5; color: var(--text-2); margin-top: 6px; }
+.lad-out b { color: var(--text); font-weight: 600; }
+.lad-bar { justify-content: center; flex-wrap: wrap; width: auto; max-width: calc(100vw - 32px); }
+.lad-bar .btn i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.lad-bar .btn[aria-selected="true"] { border-color: rgba(255, 255, 255, 0.5); color: #fff; background: rgba(255, 255, 255, 0.08); }
 .levels a.th { color: #f5d0fe; }
 .levels a.th::before { content: "?"; display: inline-block; width: 12px; height: 12px; line-height: 12px; text-align: center; border-radius: 50%; border: 1px dashed #e879f9; color: #e879f9; font-size: 8.5px; font-weight: 700; margin-right: 6px; vertical-align: 0; }
 .levels a.th[aria-current="page"] { color: #e879f9; background: rgba(232, 121, 249, 0.12); }
