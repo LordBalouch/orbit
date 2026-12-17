@@ -66,7 +66,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   fargen viser dybden (grunne røde, mellomdype oransje, dype blå). Fra skjelvene det siste døgnet
   og fra alle på M 6 eller mer sprer det seg ringer. Panelet viser de største og de nyeste.
   Klikk et skjelv på kloden eller i lista, så flyr kameraet dit og du får tid, dybde og lenke
-  til USGS. Kode i `docs/js/jordanaa.js`. Lenke: `#modus=naa`.
+  til USGS. I samme visning er hendelsene NASA følger akkurat nå (EONET, åpne fra de siste
+  30 dagene): skogbranner (oransje ruter), vulkaner (røde trekanter), tropiske stormer (hvite
+  ringer med sporet de har gått) og store isfjell (lyseblå firkanter), hver med kort og lenke
+  til kilden. Kode i `docs/js/jordanaa.js`. Lenke: `#modus=naa`.
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.
@@ -701,6 +704,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
+| Naturhendelser (nivå 1, hentes live) | [NASA EONET](https://eonet.gsfc.nasa.gov/) v3, åpne hendelser siste 30 dager | Offentlig (NASA) |
 | Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer, landegrenser og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |

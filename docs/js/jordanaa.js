@@ -107,22 +107,140 @@ export class Quakes {
   // The quake under the pointer (screen px), on the side of the Earth that faces us.
   pick(x, y, radius = 10) {
     if (!this.points.visible || !this.list.length) return -1;
-    const cam = this.scene.camera, w = this.scene.width, h = this.scene.height, earth = this.scene.earth;
-    const pos = this.points.geometry.attributes.position.array, v = new THREE.Vector3(), toCam = new THREE.Vector3();
-    let best = -1, bestD = Infinity;
-    for (let k = 0; k < this.list.length; k++) {
-      v.set(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
-      earth.localToWorld(v);
-      toCam.copy(cam.position).sub(v);
-      if (toCam.dot(v) <= 0) continue;
-      v.project(cam);
-      const sx = ((v.x + 1) / 2) * w, sy = ((1 - v.y) / 2) * h;
-      const r = radius + sizeOf(this.list[k].m) / 2, d = ((sx - x) ** 2 + (sy - y) ** 2) / (r * r);
-      if (d < 1 && d < bestD) {
-        bestD = d;
-        best = k;
-      }
-    }
-    return best;
+    return nearestOnEarth(this.scene, this.points.geometry.attributes.position.array, this.list.length, x, y, (k) => radius + sizeOf(this.list[k].m) / 2);
   }
+}
+
+/* The other things happening on the Earth: NASA's EONET (Earth Observatory Natural Event
+   Tracker), the events still open from the last 30 days, open to the browser. Each kind has its
+   own mark: wildfires orange diamonds, volcanoes red triangles, storms white rings with the track
+   behind them, icebergs pale blue squares. */
+export const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
+export const KINDS = {
+  wildfires: { k: 0, color: "#fb923c", no: "Skogbrann", en: "Wildfire", many: ["skogbranner", "wildfires"] },
+  volcanoes: { k: 1, color: "#ef4444", no: "Vulkan", en: "Volcano", many: ["vulkaner", "volcanoes"] },
+  severeStorms: { k: 2, color: "#f8fafc", no: "Storm", en: "Storm", many: ["stormer", "storms"] },
+  seaLakeIce: { k: 3, color: "#a5f3fc", no: "Isfjell", en: "Iceberg", many: ["isfjell", "icebergs"] },
+};
+const EV_VERT = `
+attribute float kind; attribute float idx; uniform float uScale; uniform float uSel;
+varying float vKind; varying float vFade; varying float vSel; varying vec3 vColor; attribute vec3 color;
+void main() {
+  vKind = kind; vColor = color; vSel = abs(idx - uSel) < 0.5 ? 1.0 : 0.0;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vFade = smoothstep(-0.02, 0.12, dot(normalize(normalMatrix * position), normalize(-mv.xyz)));
+  gl_PointSize = (vSel > 0.5 ? 26.0 : 14.0) * uScale;
+  gl_Position = projectionMatrix * mv;
+}`;
+const EV_FRAG = `
+uniform float uTime; varying float vKind; varying float vFade; varying float vSel; varying vec3 vColor;
+void main() {
+  vec2 p = (gl_PointCoord - 0.5) * 2.0;
+  if (vSel > 0.5) p *= 26.0 / 14.0;
+  float a = 0.0;
+  if (vKind < 0.5) a = 1.0 - smoothstep(0.62, 0.72, abs(p.x) + abs(p.y));                       // diamond
+  else if (vKind < 1.5) { vec2 q = vec2(abs(p.x), -p.y); a = step(-0.6, -q.y) * (1.0 - smoothstep(0.0, 0.1, q.x * 1.7 + q.y - 0.55)); } // triangle
+  else if (vKind < 2.5) { float r = length(p); a = smoothstep(0.16, 0.06, abs(r - 0.55)) + smoothstep(0.24, 0.12, r); } // ring and eye
+  else a = 1.0 - smoothstep(0.42, 0.52, max(abs(p.x), abs(p.y)));                                // square
+  if (vSel > 0.5) { float r = length((gl_PointCoord - 0.5) * 2.0); a = max(a, smoothstep(0.08, 0.0, abs(r - 0.9)) * (0.6 + 0.4 * sin(uTime * 4.0))); }
+  a *= vFade;
+  if (a < 0.03) discard;
+  gl_FragColor = vec4(vColor, min(1.0, a));
+}`;
+
+export class Events {
+  constructor(scene) {
+    this.scene = scene;
+    this.list = [];
+    this.when = 0;
+    this.group = new THREE.Group();
+    this.group.visible = false;
+    scene.earth.add(this.group);
+    this.mat = new THREE.ShaderMaterial({
+      vertexShader: EV_VERT, fragmentShader: EV_FRAG, transparent: true, depthTest: false, depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uScale: { value: Math.min(2, window.devicePixelRatio || 1) }, uSel: { value: -1 } },
+    });
+    this.points = new THREE.Points(new THREE.BufferGeometry(), this.mat);
+    this.points.renderOrder = 15;
+    this.points.frustumCulled = false;
+    this.group.add(this.points);
+    this.tracks = new THREE.Group();
+    this.group.add(this.tracks);
+  }
+
+  async load() {
+    const r = await fetch(EONET_URL);
+    if (!r.ok) throw new Error(`EONET ${r.status}`);
+    const j = await r.json();
+    this.list = j.events.map((e) => {
+      const kind = KINDS[e.categories[0]?.id];
+      const pts = e.geometry.filter((g) => g.type === "Point");
+      const g = pts[pts.length - 1];
+      return kind && g ? { id: e.id, title: e.title, cat: e.categories[0].id, kind, lon: g.coordinates[0], lat: g.coordinates[1], t: Date.parse(g.date),
+        mag: g.magnitudeValue, unit: g.magnitudeUnit, track: pts.map((p) => p.coordinates), src: e.sources?.[0]?.url, start: Date.parse(pts[0].date) } : null;
+    }).filter(Boolean);
+    const pos = [], col = [], kind = [], idx = [], c = new THREE.Color();
+    for (const l of this.tracks.children) l.geometry.dispose();
+    this.tracks.clear();
+    this.list.forEach((e, n) => {
+      const v = lonLat(e.lon, e.lat, 1.0045);
+      pos.push(v.x, v.y, v.z);
+      c.set(e.kind.color);
+      col.push(c.r, c.g, c.b);
+      kind.push(e.kind.k);
+      idx.push(n);
+      if (e.cat === "severeStorms" && e.track.length > 1) {
+        const lp = [];
+        e.track.forEach(([lon, lat]) => lp.push(...lonLat(lon, lat, 1.0042).toArray()));
+        const line = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(lp, 3)),
+          new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.75, depthWrite: false }));
+        line.renderOrder = 14;
+        this.tracks.add(line);
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute("kind", new THREE.Float32BufferAttribute(kind, 1));
+    g.setAttribute("idx", new THREE.Float32BufferAttribute(idx, 1));
+    this.points.geometry.dispose();
+    this.points.geometry = g;
+    this.when = Date.now();
+    this.select(-1);
+    return this.list;
+  }
+
+  setVisible(on) {
+    this.group.visible = on;
+  }
+  select(k) {
+    this.mat.uniforms.uSel.value = k;
+  }
+  frame(now) {
+    if (this.group.visible) this.mat.uniforms.uTime.value = now / 1000;
+  }
+  pick(x, y, radius = 11) {
+    if (!this.group.visible || !this.list.length) return -1;
+    return nearestOnEarth(this.scene, this.points.geometry.attributes.position.array, this.list.length, x, y, () => radius);
+  }
+}
+
+// The nearest of n points on the Earth (local positions) to the screen point (x, y), within
+// radius(k) px, on the side that faces the camera; -1 if none.
+function nearestOnEarth(scene, pos, n, x, y, radius) {
+  const cam = scene.camera, w = scene.width, h = scene.height, v = new THREE.Vector3(), toCam = new THREE.Vector3();
+  let best = -1, bestD = Infinity;
+  for (let k = 0; k < n; k++) {
+    v.set(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
+    scene.earth.localToWorld(v);
+    toCam.copy(cam.position).sub(v);
+    if (toCam.dot(v) <= 0) continue;
+    v.project(cam);
+    const r = radius(k), d = ((((v.x + 1) / 2) * w - x) ** 2 + (((1 - v.y) / 2) * h - y) ** 2) / (r * r);
+    if (d < 1 && d < bestD) {
+      bestD = d;
+      best = k;
+    }
+  }
+  return best;
 }

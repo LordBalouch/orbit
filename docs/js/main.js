@@ -11,7 +11,7 @@ import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
-import { Quakes, DEPTHS, depthColor } from "./jordanaa.js";
+import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -325,6 +325,7 @@ async function main() {
     crash.setVisible(mode === "hvaom");
     ecl.setVisible(mode === "formork");
     quakes.setVisible(mode === "naa");
+    events.setVisible(mode === "naa");
     if (mode === "naa") scene.points.visible = false;
     paint();
     apply();
@@ -836,15 +837,20 @@ async function main() {
 
   // ---------- the Earth now: earthquakes (USGS) ----------
   const quakes = new Quakes(scene);
-  const quakeSt = { sel: -1, err: null, loading: null };
+  const events = new Events(scene);
+  const quakeSt = { sel: -1, ev: -1, err: null, loading: null, evErr: null };
   function enterNow() {
     if (!quakes.when || Date.now() - quakes.when > 5 * 60e3) nowLoad();
     nowPanel();
   }
   function nowLoad() {
+    if (!events.when || Date.now() - events.when > 30 * 60e3) {
+      events.load().then(() => (quakeSt.evErr = null), (e) => (quakeSt.evErr = e.message)).finally(() => state.mode === "naa" && state.selected < 0 && nowPanel());
+    }
     quakeSt.loading ??= quakes.load().then(() => (quakeSt.err = null), (e) => (quakeSt.err = e.message)).finally(() => {
       quakeSt.loading = null;
       quakeSt.sel = -1;
+      quakeSt.ev = -1;
       if (state.mode === "naa" && state.selected < 0) nowPanel();
     });
   }
@@ -868,6 +874,32 @@ async function main() {
       ${q.tsunami ? `<dt>${tr("Tsunami", "Tsunami")}</dt><dd>${tr("Skjelvet var i havet. USGS viser om det ble sendt tsunamivarsel.", "The quake was at sea. The USGS shows whether a tsunami warning was issued.")}</dd>` : ""}</dl>
       <div class="row"><a class="btn ghost" href="${esc(q.url)}" target="_blank" rel="noopener">USGS ↗</a></div></div>`;
   }
+  const evKind = (e) => (EN ? e.kind.en : e.kind.no);
+  const evMag = (e) => (e.mag == null ? "" : e.unit === "kts" ? `${nf.format(Math.round(e.mag * 1.852))} km/t ${tr("vind", "wind")}` : e.unit === "acres" ? `${nf.format(Math.round(e.mag * 0.004047))} km² ${tr("brent", "burnt")}` : e.unit === "NM^2" ? `${nf.format(Math.round(e.mag * 3.43))} km²` : `${nf.format(e.mag)} ${esc(e.unit)}`);
+  const evIcon = (e) => `<i class="evi k${e.kind.k}" style="color:${e.kind.color}"></i>`;
+  function eventRow(k) {
+    const e = events.list[k];
+    return `<li><button type="button" data-event="${k}" aria-pressed="${k === quakeSt.ev}"><span>${evIcon(e)}${esc(e.title)}</span><small>${ago(e.t)}</small></button></li>`;
+  }
+  function eventCard(k) {
+    const e = events.list[k];
+    const day = (t) => new Date(t).toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
+    return `<div class="site-card"><div class="kicker">${evIcon(e)}${evKind(e)} · NASA EONET</div><h3>${esc(e.title)}</h3>
+      <dl class="facts"><dt>${tr("Sist meldt", "Last reported")}</dt><dd>${esc(day(e.t))} (${ago(e.t)})</dd>
+      ${e.track.length > 1 ? `<dt>${tr("Fulgt siden", "Tracked since")}</dt><dd>${esc(day(e.start))}, ${nf.format(e.track.length)} ${tr("posisjoner", "positions")}</dd>` : ""}
+      ${evMag(e) ? `<dt>${tr("Størrelse", "Size")}</dt><dd>${evMag(e)}</dd>` : ""}
+      <dt>${tr("Sted", "Location")}</dt><dd>${nf1.format(Math.abs(e.lat))}° ${e.lat >= 0 ? "N" : "S"}, ${nf1.format(Math.abs(e.lon))}° ${e.lon >= 0 ? tr("Ø", "E") : tr("V", "W")}</dd></dl>
+      ${e.src ? `<div class="row"><a class="btn ghost" href="${esc(e.src)}" target="_blank" rel="noopener">${tr("Kilden", "Source")} ↗</a></div>` : ""}</div>`;
+  }
+  function eventsSection() {
+    const E2 = events.list;
+    if (!E2.length) return quakeSt.evErr ? `<p class="muted small">${tr("Fikk ikke hentet hendelsene fra NASA EONET.", "Could not fetch the events from NASA EONET.")}</p>` : "";
+    const counts = Object.values(EV_KINDS).map((K) => [K, E2.filter((e) => e.kind === K).length]).filter(([, c]) => c);
+    const order = E2.map((e, k) => k).sort((a, b) => E2[a].kind.k - E2[b].kind.k || E2[b].t - E2[a].t);
+    return `<div class="kicker" style="margin-top:14px">${tr("Andre hendelser nå", "Other events now")} · NASA EONET</div>
+      <div class="qlegend">${counts.map(([K, c]) => `<span><i class="evi k${K.k}" style="color:${K.color}"></i>${nf.format(c)} ${EN ? K.many[1] : K.many[0]}</span>`).join("")}</div>
+      <ul class="list quakes">${order.map(eventRow).join("")}</ul>`;
+  }
   function nowPanel() {
     panel.hidden = false;
     const L = quakes.list;
@@ -881,18 +913,32 @@ async function main() {
     const biggest = [...order].sort((a, b) => L[b].m - L[a].m).slice(0, 8);
     const newest = [...order].sort((a, b) => L[b].t - L[a].t).slice(0, 6);
     const top = L[biggest[0]];
-    panel.innerHTML = `<div class="kicker">${tr("Jorda nå", "The Earth now")} · USGS</div><h2>${tr("Jordskjelv siste sju døgn", "Earthquakes in the last seven days")}</h2>
+    panel.innerHTML = `<div class="kicker">${tr("Jorda nå", "The Earth now")} · USGS</div><h2>${tr("Jordskjelv siste sju døgn, og det som brenner, blåser og flyter", "Earthquakes of the last week, and what burns, blows and drifts")}</h2>
       <div class="live"><div><span>${tr("Siste 7 døgn", "Last 7 days")}</span><b>${nf.format(L.length)}</b></div><div><span>${tr("Siste døgn", "Last day")}</span><b>${nf.format(day)}</b></div><div><span>${tr("Størst", "Largest")}</span><b>${mag(top.m)}</b></div></div>
-      <div id="quake">${quakeSt.sel >= 0 ? quakeCard(quakeSt.sel) : ""}</div>
+      <div id="quake">${quakeSt.sel >= 0 ? quakeCard(quakeSt.sel) : quakeSt.ev >= 0 ? eventCard(quakeSt.ev) : ""}</div>
       <div class="qlegend">${DEPTHS.map((b) => `<span><i class="qdot" style="background:${b.color}"></i>${EN ? b.en : b.no}</span>`).join("")}<span class="muted">${tr("Større prikk er sterkere skjelv. Ringene: siste døgn og M 6 eller mer.", "A bigger dot is a stronger quake. Rings: the last day and M 6 or more.")}</span></div>
       <div class="kicker" style="margin-top:12px">${tr("De største", "The largest")}</div><ul class="list quakes">${biggest.map(quakeRow).join("")}</ul>
       <div class="kicker" style="margin-top:12px">${tr("De nyeste", "The newest")}</div><ul class="list quakes">${newest.map(quakeRow).join("")}</ul>
+      ${eventsSection()}
       <p class="note">${tr("Fra U.S. Geological Survey: alle skjelv fra M 2,5 over hele verden, oppdatert hvert femte minutt her. Hvert trinn opp på skalaen er omtrent 32 ganger mer energi. Stedsnavnene er USGS sine, på engelsk.", "From the U.S. Geological Survey: every quake from M 2.5 worldwide, refreshed here every five minutes. Each step up the scale is about 32 times more energy.")}</p>`;
+  }
+  function showEvent(k) {
+    const e = events.list[k];
+    if (!e) return;
+    quakeSt.ev = k;
+    quakeSt.sel = -1;
+    quakes.select(-1);
+    events.select(k);
+    nowPanel();
+    $("#quake")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    scene.flyTo(scene.earth.localToWorld(lonLat(e.lon, e.lat)), 2.2, 1800);
   }
   function showQuake(k, fly = true) {
     const q = quakes.list[k];
     if (!q) return;
     quakeSt.sel = k;
+    quakeSt.ev = -1;
+    events.select(-1);
     quakes.select(k);
     nowPanel();
     if (fly) scene.flyTo(scene.earth.localToWorld(lonLat(q.lon, q.lat)), 2.2, 1800);
@@ -900,6 +946,8 @@ async function main() {
   panel.addEventListener("click", (e) => {
     const b = e.target.closest("[data-quake]");
     if (b && state.mode === "naa") showQuake(Number(b.dataset.quake));
+    const ev = e.target.closest("[data-event]");
+    if (ev && state.mode === "naa") showEvent(Number(ev.dataset.event));
   });
 
   // ---------- in the sky tonight ----------
@@ -1275,6 +1323,8 @@ async function main() {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const r = canvas.getBoundingClientRect();
     if (state.mode === "naa") {
+      const ev = events.pick(e.clientX - r.left, e.clientY - r.top);
+      if (ev >= 0) return showEvent(ev);
       const k = quakes.pick(e.clientX - r.left, e.clientY - r.top);
       if (k >= 0) showQuake(k);
       return;
@@ -1296,6 +1346,15 @@ async function main() {
       return;
     }
     if (state.mode === "naa") {
+      const ev = events.pick(hoverXY.x - r.left, hoverXY.y - r.top);
+      if (ev >= 0) {
+        const e = events.list[ev];
+        canvas.style.cursor = "pointer";
+        tip.hidden = false;
+        tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
+        tip.innerHTML = `<b>${esc(e.title)}</b><span>${evKind(e)} · ${ago(e.t)}${evMag(e) ? ` · ${evMag(e)}` : ""}</span>`;
+        return;
+      }
       const k = quakes.pick(hoverXY.x - r.left, hoverXY.y - r.top);
       canvas.style.cursor = k >= 0 ? "pointer" : "grab";
       tip.hidden = k < 0;
@@ -1539,6 +1598,7 @@ async function main() {
     crashFrame(now);
     const eclT = state.mode === "formork" ? ecl.frame(now) : null;
     quakes.frame(now);
+    events.frame(now);
     scene.frame(now);
     if (state.selected >= 0) {
       const s = scene.screen(state.selected);
