@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (formiddag, etter PR #22)
+Sist oppdatert: 2026-12-17 (formiddag, etter PR #23)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -167,14 +167,29 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **Tegning:** `scene.setRadio`/`updateRadio` tegner et skall med kantglød, og streker med en
     lys del så langt meldingen har kommet. Radio skjules i himmelvisningen.
   - **Tester:** 76 i alt.
+- **Steg 13 publisert 2026-12-17: eksakt strålesporing ved Sagittarius A\*** (PR #23, merge
+  `c486225`). Sjekket live.
+  - **Strålene:** `lightPath`/`lightPaths` i `svarte/fysikk.js` løser u'' + u = 3/2 u² (Rs = 1)
+    med RK4. Tabellen har 512 rader ψ, symmetrisk logaritmisk rundt ψc med `PATH_EPS` 1e-4, ×
+    160 φ opp til 3π. Den er pakket som RG HalfFloat-tekstur: R = u(φ), G = slutt-φ (negativ =
+    falt inn). Den regnes på nytt når r0 endres mer enn 0,4 %.
+  - **Shaderen:** `EXACT_SHADER` i `svarte/scene.js` henter bakgrunnen fra skjermbildet når
+    retningen er på skjermen, ellers fra et `CubeCamera`-kart (512). Stråleretningen regnes fra
+    fov (`uTan`), fordi `projectionMatrixInverse` ble helt feil med det bitte lille nærplanet.
+  - **Når den brukes:** bare i Sgr A\*-modus (`setExact`), 2,5 < r0/Rs < 4000. Kollisjonene
+    bruker fortsatt formelen for svakt felt.
+  - **Skiven:** `#skive=1` og knappen «Glødende skive». Den går fra 3 til 12 Rs, og
+    Doppler-faktoren g har u' analytisk fra b. Den er merket som illustrasjon.
+  - **Punkt 5** (gravitasjonsbølger du kan høre) fantes allerede på siden (kollisjoner med lyd),
+    så den er hoppet over.
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
   1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
   2. ~~stjernehimmelen gjennom tid~~ (ferdig, i samme funksjon);
   3. ~~«Hvem har hørt oss?»~~ (ferdig, PR #22);
-  4. **neste:** et svart hull som bøyer lyset (strålesporing i en shader);
-  5. gravitasjonsbølger du kan høre (chirp fra LIGO-massene);
-  6. Andromeda-kollisjonen (enkel simulering);
+  4. ~~et svart hull som bøyer lyset~~ (ferdig, PR #23);
+  5. ~~gravitasjonsbølger du kan høre~~ (fantes allerede);
+  6. **neste:** Andromeda-kollisjonen (enkel simulering);
   7. den kosmiske kalenderen (tvilling til Størrelser);
   8. formørkelser og meteorsvermer;
   9. et nærbilde av Månen med landingsstedene;
@@ -356,13 +371,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#22 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#23 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** eksakt strålesporing og glødende skive
+  ved Sgr A\* publisert (PR #23). Deployen hang 15 min på værsteget, men gikk gjennom.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** «Hvem har hørt oss?» publisert
   (PR #22). 76 tester.
