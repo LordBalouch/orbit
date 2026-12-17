@@ -118,7 +118,21 @@ async function main() {
   const scene = new StarScene($("#gl"), { still: STILL });
   const colors = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) colors.set(starColor(col[i]), i * 3);
-  scene.setStars(n, pos, vel, mg, colors);
+  // One more point after the stars: the Sun, drawn as a star when the sky is seen from another.
+  const pos1 = new Float32Array((n + 1) * 3), vel1 = new Float32Array((n + 1) * 3), mg1 = new Float32Array(n + 1), col1 = new Float32Array((n + 1) * 3);
+  pos1.set(pos);
+  vel1.set(vel);
+  mg1.set(mg);
+  mg1[n] = SUN.mg;
+  col1.set(colors);
+  col1.set(starColor(SUN.c), n * 3);
+  scene.setStars(n + 1, pos1, vel1, mg1, col1);
+  scene.setStarOn(n, false);
+  // The stars farther out than 100 parsecs that are there only because the eye can see them from
+  // the Earth: shown only in the sky seen from a star.
+  const skyOnly = [], skyOnlyMask = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (flags[i] & F.utenfor && !(flags[i] & F.navn)) (skyOnly.push(i), (skyOnlyMask[i] = 1));
+  scene.setStarsOn(skyOnly, false);
   const RINGS_LY = [10, 50, 100, 200, 326, 1000, 3000, 10000];
   scene.setGrid(RINGS_LY.map((ly) => ly / LY));
   // Markers: 0 the Sun, 1 the selected star (drawn exactly; its own point is hidden), 2.. the
@@ -142,6 +156,8 @@ async function main() {
   };
   const state = { mode: "stjerner", sel: null, following: false, type: null, dist: null, speed: null, hr: null,
     years: null, mp: null, method: null, radius: null, hidden: new Set(), bh: false };
+  // The sky seen from a star (null when not): { sel, vp: { i, at(out) }, p, lines }.
+  let sky = null;
   const clk = () => clocks[state.mode];
   const valueOf = (c) => Math.min(c.max, Math.max(c.min, c.base + ((performance.now() - c.perf) / 1000) * c.warp));
   const starYear = () => valueOf(clocks.stjerner);
@@ -347,6 +363,7 @@ async function main() {
   $("#mode").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-mode]");
     if (b && b.dataset.mode !== state.mode) {
+      if (sky) exitSky();
       if (state.sel && state.sel.kind !== "sun") select(null);
       setMode(b.dataset.mode);
     }
@@ -388,6 +405,8 @@ async function main() {
 
   function drawLabels() {
     for (const l of allLabels) l.el.hidden = true;
+    if (cons) for (const c of cons.list) c.el.hidden = true;
+    if (sky) return skyLabels();
     const placed = [];
     const cam = scene.camera.position, viewD = cam.distanceTo(scene.controls.target);
     const put = (l, p, important = false) => {
@@ -435,7 +454,7 @@ async function main() {
   const keyOf = (sel) => (sel.kind === "sun" ? tr("Sola", "Sun") : sel.kind === "bh" ? `bh:${BH[sel.k].navn}` : sel.kind === "sys" ? `sys:${Y.navn[sel.k]}` : starName(sel.k) ? starName(sel.k) : `stjerne:${sel.k}`);
   function fromKey(key) {
     if (!key) return null;
-    if (key === tr("Sola", "Sun")) return { kind: "sun" };
+    if (key === "Sola" || key === "Sun") return { kind: "sun" };
     if (key.startsWith("bh:")) {
       const k = BH.findIndex((b) => b.navn === key.slice(3));
       return k >= 0 ? { kind: "bh", k } : null;
@@ -458,12 +477,15 @@ async function main() {
     if (shownStar >= 0) {
       scene.setStarOn(shownStar, false);
       mColors.set(colors.subarray(shownStar * 3, shownStar * 3 + 3), 3);
-      mSizes[1] = 9;
+      mSizes[1] = sky ? 0 : 9;
     } else mSizes[1] = 0;
+    if (sky?.vp.i >= 0) scene.setStarOn(sky.vp.i, false);
+    mSizes[0] = sky ? 0 : 7;
     scene.setMarkerColors(mColors);
     scene.setMarkerSizes(mSizes);
   }
   function select(sel, fly = false) {
+    if (sky && !same(sel, sky.sel) && !(sel?.kind === "sun" && sky.sel.kind === "sun")) exitSky(false);
     if (state.following && !sel) toggleFollow(false);
     state.sel = sel;
     const h = new URLSearchParams(location.hash.slice(1));
@@ -488,6 +510,269 @@ async function main() {
       b.textContent = state.following ? tr("Kamera låst", "Camera locked") : tr("Lås kamera", "Lock camera");
     });
     scene.setPivot(state.following ? { minDistance: 0.002, follow: true } : { minDistance: 0.002 });
+  }
+
+  // ---------- the sky seen from a star ----------
+  /* Stand on a star, or on the Earth, and look round. The camera sits at the star and turns on
+     the spot, the stars are as bright as they look to the eye from there, the Sun is one of them,
+     and the constellations we know are drawn between the same real stars, so they bend out of
+     shape the farther from home you go, and as the star clock runs. */
+  const SKY_MAX = 50; // parsecs: farther out, too many of the stars that would shine there are missing
+  const SKY_EYE = 6.5; // the faintest star the eye can see
+  const EPS = 1e-5; // the camera sits this far (parsecs, 2 AU) behind the star
+  // ICRS (J2000) to galactic.
+  const AG = [[-0.0548755604, -0.8734370902, -0.4838350155], [0.4941094279, -0.44482963, 0.7469822445], [-0.867666149, -0.1980763734, 0.4559837762]];
+  function galDir(ra, dec) {
+    const a = (ra * Math.PI) / 180, d = (dec * Math.PI) / 180;
+    const e = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+    return AG.map((r) => r[0] * e[0] + r[1] * e[1] + r[2] * e[2]);
+  }
+  function vpOf(sel) {
+    if (!sel) return null;
+    if (sel.kind === "sun") return { i: -1, at: (o) => ((o[0] = o[1] = o[2] = 0), o) };
+    const i = sel.kind === "star" ? sel.k : sel.kind === "sys" ? Y.stjerne[sel.k] : -2;
+    if (i >= 0) return S.d[i] <= SKY_MAX ? { i, at: (o) => starAt(i, o) } : null;
+    const k = sel.k;
+    if (sel.kind !== "sys" || Y.x[k] == null || Math.hypot(Y.x[k], Y.y[k], Y.z[k]) > SKY_MAX) return null;
+    return { i: -2, at: (o) => ((o[0] = Y.x[k]), (o[1] = Y.y[k]), (o[2] = Y.z[k]), o) };
+  }
+  const skyButton = (sel) => (vpOf(sel) ? `<button type="button" class="btn" data-act="sky" title="${tr("Se himmelen slik den ser ut herfra", "See the sky as it looks from here")}">${sel.kind === "sun" ? tr("Himmelen fra jorda", "The sky from the Earth") : tr("Himmelen herfra", "The sky from here")}</button>` : "");
+
+  /* The constellations (lines from d3-celestial, Olaf Frohn, BSD 3-clause): each corner is
+     matched once to the nearest star that the eye can see from the Earth, within 0.4 degrees.
+     The dozen corners with no such star in the data (Mira, Epsilon Aurigae ...) are left out,
+     with the lines to them. */
+  let cons = null;
+  async function loadCons() {
+    if (cons) return cons;
+    const data = await fetch("data/stjernebilder.json").then((r) => r.json());
+    const cand = [];
+    for (let i = 0; i < n; i++) if (mg[i] + 5 * Math.log10(S.d[i]) - 5 < 6.6) cand.push(i);
+    const u = new Float32Array(cand.length * 3);
+    cand.forEach((i, k) => u.set([pos[i * 3] / S.d[i], pos[i * 3 + 1] / S.d[i], pos[i * 3 + 2] / S.d[i]], k * 3));
+    const near = Math.cos((0.4 * Math.PI) / 180), segs = [], list = [];
+    for (const c of data.bilder) {
+      const members = new Set();
+      for (const line of c.l) {
+        let prev = -1;
+        for (const [ra, dec] of line) {
+          const g = galDir(ra, dec);
+          let best = -1, bd = near;
+          for (let k = 0; k < cand.length; k++) {
+            const dot = u[k * 3] * g[0] + u[k * 3 + 1] * g[1] + u[k * 3 + 2] * g[2];
+            if (dot > bd) {
+              bd = dot;
+              best = cand[k];
+            }
+          }
+          if (best >= 0) members.add(best);
+          if (prev >= 0 && best >= 0 && prev !== best) segs.push(prev, best);
+          prev = best;
+        }
+      }
+      const el = mkLabel(c.la, "con");
+      el.hidden = true;
+      list.push({ id: c.id, name: c.la, rank: c.rank, stars: [...members], el, g: c.g });
+    }
+    cons = { segs: Int32Array.from(segs), list };
+    scene.setSkyLines(segs.length / 2);
+    return cons;
+  }
+  /* The star we stand on, and close companions the data cannot place right as seen from it: a
+     star in almost the same direction from the Sun (within 3 arcminutes) whose distance is
+     measured separately, so that the error puts it far in front or behind (Toliman, Alpha
+     Centauri B, would shine at magnitude -5 from Rigil Kentaurus, though it is 23 AU away and
+     really outshines the full Moon). They are left out. */
+  const here = (i) => i === sky.vp.i || sky.comp.has(i);
+  /* The constellation a direction (galactic unit vector) falls in, by the IAU boundaries as seen
+     from the Earth. The boundaries run along right ascension and declination, so the test is
+     done flat in those: a ray from the point crosses the boundary an odd number of times when
+     the point is inside. Right ascension in a boundary runs on past 180 degrees where it has to,
+     and the two round the poles are closed over the pole. */
+  function conOf(d) {
+    const e = [0, 1, 2].map((k) => AG[0][k] * d[0] + AG[1][k] * d[1] + AG[2][k] * d[2]);
+    const ra = (Math.atan2(e[1], e[0]) * 180) / Math.PI, dec = (Math.asin(Math.max(-1, Math.min(1, e[2]))) * 180) / Math.PI;
+    const inside = (r, x) => {
+      let k = false;
+      for (let a = 0, b = r.length - 1; a < r.length; b = a++) {
+        const [xa, ya] = r[a], [xb, yb] = r[b];
+        if (ya > dec !== yb > dec && x < ((xb - xa) * (dec - ya)) / (yb - ya) + xa) k = !k;
+      }
+      return k;
+    };
+    return cons.list.find((con) => [0, 360, -360, 720, -720].some((s) => inside(con.g, ra + s))) || null;
+  }
+  // The lines between the stars where they are now; a line to the star we stand on is left out.
+  const qa = [0, 0, 0], qb = [0, 0, 0];
+  function skyLines() {
+    if (!cons || !scene.skyPos) return;
+    const a = scene.skyPos.array, s = cons.segs;
+    for (let j = 0; j < s.length; j += 2) {
+      starAt(s[j], qa);
+      starAt(s[j + 1], qb);
+      if (here(s[j])) qa.splice(0, 3, ...qb);
+      if (here(s[j + 1])) qb.splice(0, 3, ...qa);
+      a.set([qa[0], qa[2], -qa[1], qb[0], qb[2], -qb[1]], j * 3);
+    }
+  }
+
+  async function enterSky(sel) {
+    const vp = vpOf(sel);
+    if (!vp) return;
+    if (state.mode !== "stjerner") setMode("stjerner", false);
+    if (!same(sel, state.sel) && !(sel.kind === "sun" && state.sel?.kind === "sun")) select(sel);
+    toggleFollow(false);
+    await Promise.all([loadCons(), loadIds()]);
+    if (sky) exitSky(false);
+    const p0 = vp.at([0, 0, 0]), comp = new Set();
+    if (vp.i >= 0) {
+      for (let i = 0; i < n; i++) {
+        if (i === vp.i || Math.abs(pos[i * 3] - p0[0]) > 0.5 || Math.hypot(pos[i * 3] - p0[0], pos[i * 3 + 1] - p0[1], pos[i * 3 + 2] - p0[2]) > 0.5) continue;
+        const cos = (pos[i * 3] * p0[0] + pos[i * 3 + 1] * p0[1] + pos[i * 3 + 2] * p0[2]) / (S.d[i] * Math.hypot(...p0));
+        if (cos > Math.cos((0.05 * Math.PI) / 180)) comp.add(i);
+      }
+    }
+    sky = { sel, vp, comp, p: [0, 0, 0], lines: scene.skyLinesOn !== false };
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.set("himmel", keyOf(sel));
+    h.delete("velg");
+    window.history.replaceState(null, "", `#${h}`);
+    scene.setSky(true);
+    scene.setStarsOn(skyOnly, true);
+    scene.setStarOn(n, vp.i !== -1);
+    scene.setStarsOn(comp, false);
+    scene.holeMarks.visible = false;
+    document.body.classList.add("sky");
+    markSelected();
+    // Look towards the Sun; from the Earth, towards Orion.
+    const p = vp.at([0, 0, 0]), d = Math.hypot(...p);
+    const look = vp.i === -1 || d < 1e-6 ? galDir(83.8, -1.2) : p.map((x) => -x / d);
+    scene.controls.target.set(p[0], p[2], -p[1]);
+    scene.camera.position.set(p[0] - look[0] * EPS, p[2] - look[2] * EPS, -p[1] + look[1] * EPS);
+    scene.controls.minDistance = 0;
+    skyPanel();
+    skyLive();
+  }
+  function exitSky(back = true) {
+    if (!sky) return;
+    const s = sky;
+    sky = null;
+    scene.setSky(false);
+    scene.setStarsOn(skyOnly, false);
+    scene.setStarOn(n, false);
+    if (s.vp.i >= 0) scene.setStarOn(s.vp.i, true);
+    scene.setStarsOn(s.comp, true);
+    scene.holeMarks.visible = state.bh;
+    document.body.classList.remove("sky");
+    markSelected();
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.delete("himmel");
+    if (state.sel) h.set("velg", keyOf(state.sel));
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    if (!back) return;
+    // Pull out from the star.
+    const p = s.vp.at([0, 0, 0]);
+    scene.flyTo(p, state.sel ? viewDistance(state.sel, p) : 6, 2400);
+    if (state.sel) {
+      toggleFollow(true);
+      dossier(state.sel);
+    } else {
+      toggleFollow(false);
+      side();
+    }
+  }
+  $("#gl").addEventListener("wheel", (e) => {
+    if (!sky) return;
+    e.preventDefault();
+    scene.setFov(scene.camera.fov * Math.exp((e.deltaMode === 1 ? 33 : 1) * e.deltaY * 0.0012));
+  }, { passive: false });
+
+  const skyTitle = () => (sky.vp.i === -1 ? tr("Himmelen fra jorda", "The sky from the Earth") : `${tr("Himmelen fra", "The sky from")} ${nameOf(sky.sel)}`);
+  function skyPanel() {
+    panel.hidden = false;
+    const home = sky.vp.i === -1;
+    panel.innerHTML = `<div class="kicker">${tr("Himmelen herfra", "The sky from here")}</div><h2>${esc(skyTitle())}</h2>
+      ${liveBox(home ? [tr("Klarest", "Brightest"), tr("Nest klarest", "Next brightest"), tr("Synlige for øyet", "Visible to the eye")] : [tr("Sola herfra", "The Sun from here"), tr("Klarest", "Brightest"), tr("Synlige for øyet", "Visible to the eye")])}
+      <div class="row"><button type="button" class="btn primary" data-act="lines" aria-pressed="${sky.lines}">${tr("Stjernebilder", "Constellations")}</button><button type="button" class="btn ghost" data-act="skyexit">${tr("Tilbake", "Back")} <kbd>Esc</kbd></button></div>
+      <p class="muted">${tr("Dra for å se deg rundt, og rull for å zoome. Spol tiden, så ser du stjernebildene endre seg over hundre tusen år.", "Drag to look round, and scroll to zoom. Run time to watch the constellations change over a hundred thousand years.")}</p>
+      ${home ? "" : `<p class="muted">${tr("Strekene er stjernebildene slik vi kjenner dem fra jorda, tegnet mellom de samme stjernene. Jo lenger hjemmefra, jo mer forvridd blir de.", "The lines are the constellations as we know them from the Earth, drawn between the same stars. The farther from home, the more they are bent out of shape.")}</p>`}
+      ${sky.comp.size ? `<p class="note">${tr("Utelatt", "Left out")}: ${[...sky.comp].map((i) => esc(starName(i) || idText(i))).join(", ")}. ${tr("Følgestjernen er så nær at avstandene i dataene ikke er presise nok til å vise den riktig herfra.", "The companion is so close that the distances in the data are not precise enough to show it right from here.")}</p>` : ""}
+      <p class="note">${tr("Stjerner lenger ute enn 326 lysår er med bare når de er synlige for øyet fra jorda, så herfra kan himmelen være litt tommere enn den egentlig er. Strekene i stjernebildene er fra d3-celestial (Olaf Frohn, BSD-lisens).", "Stars farther out than 326 light years are included only when the eye can see them from the Earth, so from here the sky may be a little emptier than it really is. The constellation lines are from d3-celestial (Olaf Frohn, BSD licence).")}</p>`;
+  }
+  // How bright the stars look from here, the brightest, and the Sun among the constellations.
+  function skyLive() {
+    const live = $("#live");
+    if (!live || !sky) return;
+    const c = starCache(), q = sky.vp.at(sky.p);
+    let seen = 0;
+    const top = [[99, -1], [99, -1]];
+    for (let i = 0; i < n; i++) {
+      if (here(i)) continue;
+      const dx = c[i * 3] - q[0], dy = c[i * 3 + 1] - q[1], dz = c[i * 3 + 2] - q[2];
+      const m = mg[i] + 1.0857362 * Math.log(dx * dx + dy * dy + dz * dz) - 5;
+      if (m < SKY_EYE) seen++;
+      if (m < top[1][0]) {
+        top[1] = [m, i];
+        top.sort((a, b) => a[0] - b[0]);
+      }
+    }
+    const ds = Math.hypot(...q), mSun = ds > 0 ? SUN.mg + 5 * Math.log10(ds) - 5 : -99;
+    if (sky.vp.i !== -1 && mSun < SKY_EYE) seen++;
+    const star = ([m, i]) => `${esc(starName(i) || idText(i))} <span class="muted">${nf1.format(m)}</span>`;
+    const cells = [];
+    if (sky.vp.i === -1) cells.push([tr("Klarest", "Brightest"), star(top[0])], [tr("Nest klarest", "Next brightest"), star(top[1])]);
+    else {
+      // Which constellation the Sun is in, by the boundaries drawn from the Earth: from a star
+      // nearby, the stars behind it are almost where we see them.
+      const con = conOf([-q[0] / ds, -q[1] / ds, -q[2] / ds]);
+      const where = con ? ` ${tr("i", "in")} ${esc(con.name)}` : "";
+      cells.push([tr("Sola herfra", "The Sun from here"), `${tr("størrelse", "magnitude")} ${nf1.format(mSun)}${where}${mSun > SKY_EYE ? ` <span class="muted">${tr("(for svak for øyet)", "(too faint for the eye)")}</span>` : ""}`, true],
+        [tr("Klarest", "Brightest"), mSun < top[0][0] ? `${tr("Sola", "The Sun")} <span class="muted">${nf1.format(mSun)}</span>` : star(top[0])]);
+    }
+    cells.push([tr("Synlige for øyet", "Visible to the eye"), nf.format(seen)]);
+    live.innerHTML = cells.map(([k, v, wide]) => `<div${wide ? ' class="wide"' : ""}><span>${k}</span><b>${v}</b></div>`).join("");
+  }
+  // Labels in the sky: the Sun, the brightest named stars, the constellations.
+  function skyLabels() {
+    const placed = [];
+    const q = sky.vp.at([0, 0, 0]);
+    const put = (l, p, important = false) => {
+      const s = p && scene.screen(p);
+      if (!s || s.x < -50 || s.x > scene.width + 50 || s.y < -20 || s.y > scene.height + 20) return false;
+      const w = l.el.textContent.length * 6.6 + 6;
+      const free = (b) => !placed.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+      const box = [[9, -8], [9, 8], [-w - 9, -8]].map(([dx, dy]) => ({ x: s.x + dx, y: s.y + dy, w, h: 14 })).find((b) => important || free(b));
+      if (!box) return false;
+      placed.push(box);
+      l.el.hidden = false;
+      l.el.style.transform = `translate(${box.x}px, ${box.y}px)`;
+      return true;
+    };
+    if (sky.vp.i !== -1) put(sunLabel, [0, 0, 0], true);
+    const lit = [];
+    for (const l of starLabels) {
+      if (here(l.sel.k)) continue;
+      const p = starAt(l.sel.k, [0, 0, 0]);
+      const m = mg[l.sel.k] + 5 * Math.log10(Math.max(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), 1e-6)) - 5;
+      if (m < 2.5) lit.push([m, l, p]);
+    }
+    lit.sort((a, b) => a[0] - b[0]);
+    let shown = 0;
+    for (const [, l, p] of lit) if (shown < 25 && put(l, p)) shown++;
+    if (!sky.lines) return;
+    // A constellation's name where its stars are, as seen from here.
+    for (const con of cons.list.slice().sort((a, b) => a.rank - b.rank)) {
+      let x = 0, y = 0, z = 0;
+      for (const i of con.stars) {
+        if (here(i)) continue;
+        const p = starAt(i, tmp), dx = p[0] - q[0], dy = p[1] - q[1], dz = p[2] - q[2], dd = Math.hypot(dx, dy, dz);
+        x += dx / dd;
+        y += dy / dd;
+        z += dz / dd;
+      }
+      const dd = Math.hypot(x, y, z);
+      if (dd > 0) put(con, [q[0] + x / dd, q[1] + y / dd, q[2] + z / dd]);
+    }
   }
 
   const wikiCache = new Map();
@@ -549,6 +834,7 @@ async function main() {
     supermassivt: "Sentrum av Melkeveien. Stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde.",
   };
   async function dossier(sel) {
+    if (sky) return skyPanel();
     panel.hidden = false;
     if (sel.kind === "bh") {
       const b = BH[sel.k];
@@ -567,7 +853,7 @@ async function main() {
       return;
     }
     if (sel.kind === "sun") {
-      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Stjerne · Gul dverg (G2)", "Star · Yellow dwarf (G2)")}</div><h2>${tr("Sola", "The Sun")}</h2>${buttons()}
+      panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Stjerne · Gul dverg (G2)", "Star · Yellow dwarf (G2)")}</div><h2>${tr("Sola", "The Sun")}</h2>${buttons(skyButton(sel))}
         ${facts([[tr("Temperatur", "Temperature"), tr("5 772 K", "5,772 K")], [tr("Farge (BP−RP)", "Colour (BP−RP)"), tr("0,82", "0.82")], [tr("Absolutt størrelse (G)", "Absolute magnitude (G)"), tr("4,67", "4.67")], [tr("Alder", "Age"), tr("4,6 milliarder år", "4.6 billion years")],
           [tr("Fart rundt Melkeveien", "Speed round the Milky Way"), tr("omtrent 230 km/s, mot høyre i bildet", "about 230 km/s, towards the right of the picture")]])}
         <p class="muted">${tr("Alle avstander og farter på dette nivået er målt fra sola.", "Every distance and speed on this level is measured from the Sun.")}</p><div id="wiki" class="wiki"></div>`;
@@ -580,11 +866,11 @@ async function main() {
       const temp = temperature(c), cl = closest(i);
       const rv = f & F.rv || 0;
       await loadIds();
-      if (!same(state.sel, sel)) return;
+      if (!same(state.sel, sel) || sky) return;
       const title = nm?.name || (sys != null ? Y.navn[sys] : idText(i));
       panel.innerHTML = `<div class="kicker">${LOCKED} · ${esc(TYPE_ONE[S.type[i]])}</div><h2>${esc(title)}</h2>
         ${nm ? `<div class="sub mono">${esc(nm.short)} · ${esc(idText(i))}</div>` : sys != null && title !== idText(i) ? `<div class="sub mono">${esc(idText(i))}</div>` : ""}
-        ${liveBox([tr("Avstand", "Distance"), tr("Sett herfra", "Seen from here"), tr("Fart", "Speed")])}${buttons(sys != null ? `<button type="button" class="btn" data-act="system" data-k="${sys}">${tr("Planetene", "The planets")} (${planetsOf[sys].length})</button>` : "")}
+        ${liveBox([tr("Avstand", "Distance"), tr("Sett herfra", "Seen from here"), tr("Fart", "Speed")])}${buttons((sys != null ? `<button type="button" class="btn" data-act="system" data-k="${sys}">${tr("Planetene", "The planets")} (${planetsOf[sys].length})</button>` : "") + skyButton(sel))}
         ${facts([
           ["Type", `${TYPER[S.type[i]]} <span class="muted">${tr("(anslått fra farge og lysstyrke)", "(estimated from colour and brightness)")}</span>`, true],
           [tr("Temperatur", "Temperature"), EN ? `${temp.sure ? "about" : "roughly"} ${nf.format(Math.round(temp.t / 100) * 100)} K <span class="muted">(from the colour)</span>` : `${temp.sure ? "" : "grovt "}omtrent ${nf.format(Math.round(temp.t / 100) * 100)} K <span class="muted">(fra fargen)</span>`, true],
@@ -594,7 +880,8 @@ async function main() {
           cl && rv ? [tr("Nærmest sola", "Closest to the Sun"), `${lyText(cl.d)} ${inYears(cl.year - NOW)} <span class="muted">${tr("(rett linje)", "(straight line)")}</span>`, true] : null,
           !rv ? [tr("Bevegelse", "Motion"), `<span class="muted">${tr("Bare farten på tvers av synslinja er målt, ikke farten mot eller fra oss.", "Only the speed across the line of sight is measured, not the speed towards or away from us.")}</span>`, true] : null,
           [tr("Kilde", "Source"), hip ? `Hipparcos <span class="muted">${tr("(Gaia måler ikke så klare stjerner; farge og lysstyrke er omregnet)", "(Gaia does not measure stars this bright; colour and brightness are converted)")}</span>` : "ESA Gaia DR3", true],
-          f & F.utenfor ? [tr("Utvalget", "Sample"), `<span class="muted">${tr("Lenger unna enn 100 parsec. Med fordi den har et offisielt navn, men ikke med i grafene.", "Further away than 100 parsecs. Included because it has an official name, but not in the charts.")}</span>`, true] : null,
+          f & F.utenfor ? [tr("Utvalget", "Sample"), `<span class="muted">${f & F.navn ? tr("Lenger unna enn 100 parsec. Med fordi den har et offisielt navn, men ikke med i grafene.", "Further away than 100 parsecs. Included because it has an official name, but not in the charts.")
+            : tr("Lenger unna enn 100 parsec. Med fordi den er synlig for øyet fra jorda, men bare i himmelen sett fra en stjerne.", "Further away than 100 parsecs. Included because the eye can see it from the Earth, but only in the sky seen from a star.")}</span>`, true] : null,
         ])}
         <div id="wiki" class="wiki"></div>`;
       const t = nm?.name || (sys != null ? Y.navn[sys] : null);
@@ -606,7 +893,7 @@ async function main() {
     const star = Y.stjerne[k];
     panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Planetsystem", "Planetary system")} · ${pl.length} ${pl.length === 1 ? "planet" : PLW}</div><h2>${esc(Y.iau[k] || Y.navn[k])}</h2>
       ${Y.iau[k] ? `<div class="sub mono">${esc(Y.navn[k])}</div>` : ""}
-      ${liveBox([tr("Avstand", "Distance"), tr("Første funn", "First found"), tr("Stjernen", "The star")])}${buttons(star >= 0 ? `<button type="button" class="btn" data-act="star" data-k="${star}">${tr("Stjernen", "The star")}</button>` : "")}
+      ${liveBox([tr("Avstand", "Distance"), tr("Første funn", "First found"), tr("Stjernen", "The star")])}${buttons((star >= 0 ? `<button type="button" class="btn" data-act="star" data-k="${star}">${tr("Stjernen", "The star")}</button>` : "") + skyButton(sel))}
       ${systemDiagram(k, pl)}
       <table class="planets"><thead><tr>${tr("<th>Planet</th><th>Funnet</th><th>Omløp</th><th>Radius</th><th>Masse</th>", "<th>Planet</th><th>Found</th><th>Period</th><th>Radius</th><th>Mass</th>")}</tr></thead><tbody>
       ${pl.map((i) => `<tr><td><i style="background:${METHOD_COLORS[P.metode[i]]}"></i>${esc(P.navn[i].replace(Y.navn[k], "").trim() || P.navn[i])}</td><td>${P.aar[i]}</td>
@@ -710,6 +997,13 @@ async function main() {
     system: (b) => goTo({ kind: "sys", k: Number(b.dataset.k) }),
     star: (b) => goTo({ kind: "star", k: Number(b.dataset.k) }),
     bhpage: () => W.go(5, 3, "#velg=Sgr%20A*"),
+    sky: () => enterSky(state.sel),
+    skyexit: () => exitSky(),
+    lines: (b) => {
+      sky.lines = !sky.lines;
+      scene.showSkyLines(sky.lines);
+      b.setAttribute("aria-pressed", String(sky.lines));
+    },
   };
   function setBh(on) {
     state.bh = on;
@@ -722,11 +1016,11 @@ async function main() {
   // ---------- pointer ----------
   const canvas = $("#gl"), tip = $("#tip");
   function pickAt(x, y, radius) {
-    if (state.bh) {
+    if (state.bh && !sky) {
       const h = scene.nearest(x, y, NB, (k, out) => ((out[0] = BH[k].p[0]), (out[1] = BH[k].p[1]), (out[2] = BH[k].p[2]), true), radius + 4);
       if (h.k >= 0) return { kind: "bh", k: h.k };
     }
-    const sun = scene.nearest(x, y, 1, (k, out) => ((out[0] = out[1] = out[2] = 0), true), radius + 2);
+    const sun = sky?.vp.i === -1 ? { k: -1 } : scene.nearest(x, y, 1, (k, out) => ((out[0] = out[1] = out[2] = 0), true), radius + 2);
     if (state.mode === "planeter") {
       const s = scene.nearest(x, y, nsys, (k, out) => {
         if (!sysVis[k] || Y.x[k] == null) return false;
@@ -738,7 +1032,7 @@ async function main() {
     }
     const c = starCache();
     const s = scene.nearest(x, y, n, (i, out) => {
-      if (!vis[i]) return false;
+      if (!vis[i] || (sky ? here(i) : skyOnlyMask[i])) return false;
       out[0] = c[i * 3]; out[1] = c[i * 3 + 1]; out[2] = c[i * 3 + 2];
       return true;
     }, radius);
@@ -753,7 +1047,7 @@ async function main() {
     tip.hidden = true;
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (sky || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const r = canvas.getBoundingClientRect();
     const sel = pickAt(e.clientX - r.left, e.clientY - r.top, 8);
     if (sel && !same(sel, state.sel)) select(sel, true);
@@ -770,7 +1064,10 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    const what = sel.kind === "sun" ? tr("Vår egen stjerne", "Our own star") : sel.kind === "bh" ? `${BH_KIND[BH[sel.k].slag]} · ${lyText(BH[sel.k].d)}` : sel.kind === "sys"
+    const from = sky && sky.vp.at([0, 0, 0]), far = (p) => lyText(Math.hypot(p[0] - from[0], p[1] - from[1], p[2] - from[2]));
+    const what = sky && sel.kind === "sun" ? `${tr("Vår egen stjerne", "Our own star")} · ${far([0, 0, 0])}`
+      : sky ? `${TYPE_ONE[S.type[sel.k]]} · ${far(starAt(sel.k, tmp))}`
+      : sel.kind === "sun" ? tr("Vår egen stjerne", "Our own star") : sel.kind === "bh" ? `${BH_KIND[BH[sel.k].slag]} · ${lyText(BH[sel.k].d)}` : sel.kind === "sys"
       ? `${planetsOf[sel.k].length} ${planetsOf[sel.k].length === 1 ? "planet" : PLW} · ${Y.d[sel.k] != null ? lyText(Y.d[sel.k]) : ""}`
       : `${TYPE_ONE[S.type[sel.k]]} · ${lyText(Math.hypot(...starAt(sel.k, tmp)))}`;
     tip.innerHTML = `<b>${esc(sel.kind === "star" && !starName(sel.k) ? tr("Stjerne uten navn", "Unnamed star") : nameOf(sel))}</b><span>${esc(what)}</span>`;
@@ -879,7 +1176,7 @@ async function main() {
       setWarp(clk().warp === 0 ? clk().before || w[1][0] : 0);
     } else if (["1", "2", "3", "4"].includes(e.key) && w[Number(e.key) - 1]) {
       setWarp(w[Number(e.key) - 1][0]);
-    } else if (e.key.toLowerCase() === "f" && state.sel) {
+    } else if (e.key.toLowerCase() === "f" && state.sel && !sky) {
       toggleFollow();
     } else if (e.key.toLowerCase() === "n") {
       backToNow();
@@ -887,6 +1184,7 @@ async function main() {
       setBh(!state.bh);
     } else if (e.key === "Escape") {
       if (!$("#about").hidden) $("#about").hidden = true;
+      else if (sky) exitSky();
       else if (state.sel) select(null);
       else scene.flyTo([0, 0, 0], MODE_VIEW[state.mode]);
     }
@@ -903,7 +1201,7 @@ async function main() {
   // ---------- about ----------
   $("#data-date").textContent = new Date(meta.hentet).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
   for (const [id, v] of [["about-stars", meta.i_utvalget], ["about-hip", meta.fra_hipparcos], ["about-far", meta.utenfor], ["about-named", meta.navngitte],
-    ["about-rv", meta.med_rv], ["about-planets", meta.planeter], ["about-systems", meta.systemer]]) $(`#${id}`).textContent = nf.format(v);
+    ["about-visible", meta.synlige_fjerne || 0], ["about-rv", meta.med_rv], ["about-planets", meta.planeter], ["about-systems", meta.systemer]]) $(`#${id}`).textContent = nf.format(v);
 
   // ---------- charts ----------
   charts = new StarCharts($("#analysis"), (key, value) => {
@@ -921,8 +1219,8 @@ async function main() {
   W.setupNav(3);
   const viewD = () => scene.camera.position.distanceTo(scene.controls.target);
   W.edges({ scene, level: 3, unit: 3.0856775814913673e16,
-    out: { to: 4, at: () => viewD() >= scene.controls.maxDistance * 0.95 },
-    inn: { to: 2, at: () => scene.camera.position.length() <= 0.006 } });
+    out: { to: 4, at: () => !sky && viewD() >= scene.controls.maxDistance * 0.95 },
+    inn: { to: 2, at: () => !sky && scene.camera.position.length() <= 0.006 } });
 
   // ---------- the frame ----------
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle"), yearLabel = $("#year-label");
@@ -937,8 +1235,18 @@ async function main() {
     const selP = state.sel ? posOf(state.sel, [0, 0, 0]) : null;
     if (shownStar >= 0) scene.setMarker(1, selP);
     if (selP && state.following) scene.track(selP);
+    if (sky) {
+      scene.track(sky.vp.at(sky.p));
+      skyLines();
+    }
     scene.frame(now);
-    if (state.sel) {
+    if (sky) {
+      reticle.hidden = true;
+      if (now - lastLive > 1000) {
+        skyLive();
+        lastLive = now;
+      }
+    } else if (state.sel) {
       const s = selP && scene.screen(selP);
       reticle.hidden = !s;
       if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
@@ -983,8 +1291,10 @@ async function main() {
   });
   const want = fromKey(params.get("velg"));
   if (params.get("svarte") === "1") setBh(true);
-  if (want) goTo(want);
-  window.__stj = { scene, state, S, Y, P, select, setMode, setWarp, setTime, clocks, named, apply, starAt };
+  const skyWant = fromKey(params.get("himmel"));
+  if (skyWant) enterSky(skyWant);
+  else if (want) goTo(want);
+  window.__stj = { scene, state, S, Y, P, select, setMode, setWarp, setTime, clocks, named, apply, starAt, enterSky, exitSky, sky: () => sky };
 }
 
 main().catch((err) => {

@@ -1,6 +1,6 @@
 """Level 3, the stars: download the sources and build the files the page reads.
 
-    python -m orbit.stjerner fetch [gaia hipparcos navn eksoplaneter]   # to data/raw/stjerner/
+    python -m orbit.stjerner fetch [gaia hipparcos navn fjerne synlige eksoplaneter]   # to data/raw/stjerner/
     python -m orbit.stjerner build                                      # to docs/data/stjerner/
 
 Sources, all open:
@@ -8,6 +8,9 @@ Sources, all open:
   measured to within 10 %, with good astrometry (RUWE below 1.4) and a measured colour.
 - Hipparcos (the 2007 reduction): the brightest stars, which Gaia does not measure (Sirius,
   Vega, Alpha Centauri ...), when they are within 100 parsecs and not already in the Gaia set.
+- Hipparcos again: every star brighter than magnitude 7 farther out than 100 parsecs, so the
+  sky seen from a star (or from the Earth) has all the stars the eye can see. Only that view
+  uses them; they are not part of the sample or the charts.
 - IAU Catalog of Star Names (WGSN): the official proper names.
 - NASA Exoplanet Archive, Planetary Systems Composite Parameters: every confirmed exoplanet.
 
@@ -143,6 +146,20 @@ WHERE h.plx > 0 AND h.plx < 10 AND h.e_plx <= 0.2 * h.plx AND h.hip IN ({",".joi
     _complete("navngitte-fjerne.csv", query)
 
 
+# Every star the eye can see (and a little fainter) farther out than 100 parsecs, for the sky
+# seen from a star. A parallax off by up to a half still puts it in the right direction.
+VISIBLE_QUERY = """
+SELECT h.hip, h.ra, h.dec, h.plx, h.pm_ra, h.pm_de, h.hp_mag, h.b_v, h.v_i, n.source_id
+FROM public.hipparcos_newreduction AS h
+LEFT OUTER JOIN gaiadr3.hipparcos2_best_neighbour AS n ON n.original_ext_source_id = h.hip
+WHERE h.hp_mag < 7 AND h.plx > 0 AND h.plx < 10 AND h.e_plx <= 0.5 * h.plx
+"""
+
+
+def fetch_visible() -> None:
+    _complete("synlige-fjerne.csv", VISIBLE_QUERY)
+
+
 def fetch_exoplanets() -> None:
     query = f"select {EXO_COLUMNS} from pscomppars"
     _save(
@@ -152,7 +169,7 @@ def fetch_exoplanets() -> None:
 
 
 STEPS = {"gaia": fetch_gaia, "hipparcos": fetch_hipparcos, "navn": fetch_names,
-         "fjerne": fetch_named_far, "eksoplaneter": fetch_exoplanets}  # fmt: skip
+         "fjerne": fetch_named_far, "synlige": fetch_visible, "eksoplaneter": fetch_exoplanets}  # fmt: skip
 
 
 def fetch(steps: list[str]) -> None:
@@ -270,7 +287,8 @@ def _r(x, nd):
 
 
 def stars(raw: Path) -> list[dict]:
-    """The Gaia set, the Hipparcos stars Gaia lacks, and named stars farther out; nearest first."""
+    """The Gaia set, the Hipparcos stars Gaia lacks, and named and visible stars farther out;
+    nearest first."""
     out, in_gaia = [], set()
     for row in csv.DictReader(io.StringIO((raw / "gaia.csv").read_text())):
         ra, dec, plx = float(row["ra"]), float(row["dec"]), float(row["parallax"])
@@ -282,7 +300,13 @@ def stars(raw: Path) -> list[dict]:
                     "p": galactic(ra, dec, 1000 / plx), "v": velocity(ra, dec, plx, float(row["pmra"]), float(row["pmdec"]), rv),
                     "mg": g + 5 * math.log10(plx / 100), "c": c, "flags": HAS_RV if rv is not None else 0})  # fmt: skip
     seen_hip = {s["hip"] for s in out if s["hip"]}
-    for name, extra in (("hipparcos.csv", 0), ("navngitte-fjerne.csv", OUTSIDE)):
+    for name, extra in (
+        ("hipparcos.csv", 0),
+        ("navngitte-fjerne.csv", OUTSIDE),
+        ("synlige-fjerne.csv", OUTSIDE),
+    ):
+        if not (raw / name).exists():
+            continue
         for row in csv.DictReader(io.StringIO((raw / name).read_text())):
             hip = int(row["hip"])
             if hip in seen_hip or (row["source_id"] and int(row["source_id"]) in in_gaia):
@@ -442,7 +466,8 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
         "stjerner_hentet": time.strftime("%Y-%m-%d", time.gmtime((raw / "gaia.csv").stat().st_mtime)),
         "n": n, "layout": layout, "epoke": GAIA_EPOCH, "typer": TYPES,
         "i_utvalget": len(sample), "fra_hipparcos": sum(1 for s in sample if s["flags"] & HIPPARCOS),
-        "utenfor": n - len(sample), "med_rv": sum(1 for s in sample if s["flags"] & HAS_RV),
+        "utenfor": sum(1 for s in all_stars if s["flags"] & OUTSIDE and s["flags"] & NAMED),
+        "synlige_fjerne": sum(1 for s in all_stars if s["flags"] & OUTSIDE and not s["flags"] & NAMED), "med_rv": sum(1 for s in sample if s["flags"] & HAS_RV),
         "per_type": [sum(1 for s in sample if s["flags"] & 7 == k) for k in range(len(TYPES))],
         "navngitte": len(named), "planeter": len(planets), "systemer": len(exo["sys"]["navn"]),
         "flagg": {"hipparcos": HIPPARCOS, "rv": HAS_RV, "vert": HOST, "navn": NAMED, "utenfor": OUTSIDE},
@@ -450,7 +475,7 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict:
     for name, data in {"meta.json": meta, "navn.json": named, "eksoplaneter.json": exo}.items():
         _write(out, name, data)
     sizes = {p.name: p.stat().st_size for p in sorted(out.iterdir())}
-    print(f"  {n} stjerner ({len(sample)} i utvalget, {meta['fra_hipparcos']} fra Hipparcos, {meta['utenfor']} navngitte lenger ut), "
+    print(f"  {n} stjerner ({len(sample)} i utvalget, {meta['fra_hipparcos']} fra Hipparcos, {meta['utenfor']} navngitte og {meta['synlige_fjerne']} synlige lenger ut), "
           f"{len(named)} med navn, {len(planets)} planeter i {meta['systemer']} systemer")  # fmt: skip
     print("  " + ", ".join(f"{k} {v / 1e3:.0f} kB" for k, v in sizes.items()))
     print("  typer:", dict(zip(TYPES, meta["per_type"], strict=True)))
@@ -488,7 +513,7 @@ def main(argv: list[str] | None = None) -> None:
     args = sys.argv[1:] if argv is None else argv
     if not args or args[0] not in ("fetch", "build", "planeter"):
         raise SystemExit(
-            "bruk: python -m orbit.stjerner fetch [gaia hipparcos navn fjerne eksoplaneter] | build | planeter"
+            "bruk: python -m orbit.stjerner fetch [gaia hipparcos navn fjerne synlige eksoplaneter] | build | planeter"
         )
     {"fetch": lambda: fetch(args[1:]), "build": build, "planeter": refresh_planets}[args[0]]()
 

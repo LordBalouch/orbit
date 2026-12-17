@@ -179,7 +179,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   radiusdalen rundt 1,8 jordradier og hvordan funnene fordeler seg på metodene.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
-- **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`.
+- **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
+  lar deg se deg rundt. Stjernene er så lyse som de ser ut derfra, sola er en av dem, og
+  stjernebildene er tegnet mellom de samme ekte stjernene, så de blir forvridd jo lenger
+  hjemmefra du er. Spol tiden, så ser du Karlsvogna og Orion gå i oppløsning over hundre tusen
+  år. Panelet viser hvor lys sola er herfra og hvilket stjernebilde den står i (fra Alpha
+  Centauri: størrelse 0,3 i Cassiopeia), den klareste stjernen og hvor mange øyet kan se. Dra
+  for å se deg rundt, rull for å zoome, Esc for å gå ut. For stjerner innenfor 50 parsec.
+- **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`,
+  `#himmel=Rigil Kentaurus`, `#himmel=Sola`.
 
 ![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](docs/img/stjerner-trappist.jpg)
 
@@ -444,11 +452,14 @@ Nivå 2, hentet samme dag:
 
 Nivå 3:
 
-- 262 001 stjerner innenfor 100 parsec: 256 326 fra Gaia og 5 675 fra Hipparcos. 119 navngitte
-  stjerner lenger ut er med i 3D, men ikke i grafene. 402 stjerner har offisielt navn.
+- 262 001 stjerner innenfor 100 parsec: 256 326 fra Gaia og 5 675 fra Hipparcos. 122 navngitte
+  stjerner lenger ut er med i 3D, men ikke i grafene. 405 stjerner har offisielt navn.
+- 8 887 stjerner til lenger ut enn 100 parsec, alle Hipparcos-stjerner klarere enn størrelse 7,
+  er bare med i «Himmelen herfra», så himmelen fra jorda har alle stjernene øyet kan se (8 168
+  klarere enn 6,5). 881 av 893 hjørner i stjernebildene treffer en ekte stjerne innen 0,4°.
 - 186 498 røde dverger (M og kaldere), 27 263 K, 13 604 G, 9 345 F, 1 445 A og 121 B,
   1 205 kjemper og 22 520 hvite dverger. Typene er anslått fra farge og lysstyrke.
-- 6 477 eksoplaneter i 4 868 systemer, 1 078 av dem rundt en stjerne i stjernekartet.
+- 6 477 eksoplaneter i 4 868 systemer, 1 108 av dem rundt en stjerne i stjernekartet.
 
 Svarte hull, hentet 16. desember 2026:
 
@@ -518,6 +529,12 @@ Nivå 3:
 - **Hipparcos-stjernene** har omregnet farge og lysstyrke og er ikke med i HR-diagrammet. Tette
   dobbeltstjerner kan ha unøyaktige avstander: Alfa Centauri A og B får 4,32 og 4,09 lysår,
   mens de beste målingene gir 4,37.
+- **Himmelen herfra** viser ikke slike dobbeltstjerner fra hverandre: avstandsfeilen kan
+  plassere følgestjernen tusenvis av AU foran eller bak, så Toliman ville lyst som størrelse −5
+  sett fra Rigil Kentaurus. En stjerne i nesten samme retning fra sola (innen 3 bueminutter) og
+  innen en halv parsec er derfor utelatt, og panelet sier hvilken. Fra stjerner lenger ute enn
+  326 lysår mangler de som er for svake til å ses fra jorda, så himmelen kan være litt for tom
+  i den retningen. Stjernebildet sola står i, regnes med grensene slik de er sett fra jorda.
 - **Masser og radier** i grafene er bare de målte. Arkivets anslag fra en modell er utelatt.
 
 Nivå 4:
@@ -578,6 +595,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
+| Stjernebildene (nivå 3) | [d3-celestial](https://github.com/ofrohn/d3-celestial), Olaf Frohn: strekene og IAU-grensene | BSD 3-Clause, se `docs/data/stjernebilder-LICENSE.txt` |
 | Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
