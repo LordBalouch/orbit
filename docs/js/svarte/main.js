@@ -102,7 +102,7 @@ async function main() {
     sentrum: { base: NOW, perf: performance.now(), warp: STILL ? 0 : 1, before: 1, min: 1900, max: 2200, now: NOW },
     kollisjoner: { base: 0, perf: performance.now(), warp: STILL ? 0 : 1, before: 1, min: 0, max: INSPIRAL + AFTER, now: INSPIRAL - 0.6, loop: true },
   };
-  const state = { mode: "sentrum", sel: null, following: false, star: s2, ev: Math.max(0, evIndex("GW150914")) };
+  const state = { mode: "sentrum", sel: null, following: false, star: s2, ev: Math.max(0, evIndex("GW150914")), disk: params.get("skive") === "1" };
   const clk = () => clocks[state.mode];
   const valueOf = (c) => {
     const v = c.base + ((performance.now() - c.perf) / 1000) * c.warp;
@@ -382,8 +382,9 @@ async function main() {
     const year = valueOf(clocks.sentrum);
     if (sel.kind === "hole") {
       panel.innerHTML = `<div class="kicker">${tr("Mål låst · Supermassivt svart hull", "Target locked · Supermassive black hole")}</div><h2>Sagittarius A*</h2>
-        ${buttons()}${holeFacts()}
+        ${buttons(diskButton())}${holeFacts()}
         <p class="muted">${tr("Ingen stjerne i banene kommer nær nok til å bli revet i stykker. Lys som passerer nærmere enn skyggen, kommer aldri ut igjen.", "No star in these orbits comes close enough to be torn apart. Light that passes closer than the shadow never comes out again.")}</p>
+        ${diskNote()}
         <div id="wiki" class="wiki"></div>`;
       tell([["no", "Sagittarius A*"], ["en", "Sagittarius A*", "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
       return;
@@ -444,8 +445,8 @@ async function main() {
     const order = stars.map((s, k) => k).sort((a, b) => stars[a].rp - stars[b].rp).slice(0, 10);
     panel.innerHTML = `<div class="kicker">${tr("Sentrum av Melkeveien", "The centre of the Milky Way")}</div><h2>Sagittarius A*</h2>
       <p class="muted">${tr("Et svart hull på fire millioner solmasser. Vi ser det ikke, men stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde. Det ga Nobelprisen i fysikk i 2020.", "A black hole of four million solar masses. We cannot see it, but the stars round it move in orbits that only such a heavy, small object can hold. It earned the Nobel Prize in Physics in 2020.")}</p>
-      <div class="row"><button type="button" class="btn primary" data-act="hole">${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button></div>
-      ${holeFacts()}
+      <div class="row"><button type="button" class="btn primary" data-act="hole">${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button>${diskButton()}</div>
+      ${holeFacts()}${diskNote()}
       <div class="kicker" style="margin-top:12px">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${order.map((k) => `<li><button type="button" data-pick="${k}"><span>${esc(stars[k].navn)}</span><small>${auText(stars[k].rp)} · ${nfs.format(stars[k].P)} ${YRS}</small></button></li>`).join("")}</ul>`;
   }
@@ -457,7 +458,21 @@ async function main() {
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.(act);
   });
+  /* Close in, every pixel follows its ray exactly through the curved space round the hole. The
+     glowing disk is an illustration of what that bending does: Sagittarius A* has only a faint,
+     hot flow of gas, seen by the Event Horizon Telescope as a ring. */
+  const diskButton = () => `<button type="button" class="btn" data-act="disk" aria-pressed="${state.disk}" title="${tr("En glødende skive rundt hullet, som illustrasjon", "A glowing disk round the hole, as an illustration")}">${tr("Glødende skive", "Glowing disk")}</button>`;
+  const diskNote = () => `<p class="note">${tr("Nær hullet følger hver piksel lysstrålen sin nøyaktig gjennom det krumme rommet, også stråler som går rundt hullet og kommer tilbake. Skiven er en illustrasjon: Sagittarius A* har bare en svak, varm gasstrøm, som Event Horizon Telescope så som en ring. Men bøyningen er ekte: baksiden av skiven løftes over hullet, og siden som kommer mot deg, lyser sterkest.", "Close to the hole, every pixel follows its ray of light exactly through the curved space, also rays that go round the hole and come back. The disk is an illustration: Sagittarius A* has only a faint, hot flow of gas, seen by the Event Horizon Telescope as a ring. But the bending is real: the far side of the disk is lifted over the hole, and the side coming towards you shines brightest.")}</p>`;
+  function setDisk(on) {
+    state.disk = on;
+    scene.setDisk(on);
+    $$('[data-act="disk"]').forEach((b) => b.setAttribute("aria-pressed", String(on)));
+    const h = new URLSearchParams(location.hash.slice(1));
+    on ? h.set("skive", "1") : h.delete("skive");
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+  }
   const actions = {
+    disk: () => setDisk(!state.disk),
     follow: () => toggleFollow(),
     release: () => select(null),
     hole: () => select({ kind: "hole" }, true),
@@ -702,6 +717,7 @@ async function main() {
       if (v >= c.max && c.warp > 0) setWarp(0);
       for (let k = 0; k < NS; k++) scene.setMarker(k, F.sStar(stars[k], v, sp));
       scene.setHoles([{ p: [0, 0, 0], rs: RS }]);
+      scene.setExact(true);
       scene.setGlow(0.6);
       scene.setHoleMarker(0, scene.pixels([0, 0, 0], F.SHADOW * RS) < 3 ? [0, 0, 0] : null);
       const selP = state.sel ? posOf(state.sel, v, [0, 0, 0]) : null;
@@ -721,6 +737,7 @@ async function main() {
         if (M.m1 >= 3) holes.push({ p: P1, rs: F.RS_KM * M.m1 });
         if (M.m2 >= 3) holes.push({ p: P2, rs: F.RS_KM * M.m2 });
         scene.setHoles(holes);
+        scene.setExact(false);
         scene.placeNeutronStar(0, M.m1 < 3 ? P1 : null);
         scene.placeNeutronStar(1, M.m2 < 3 ? P2 : null);
         scene.placeNeutronStar(2, null);
@@ -733,6 +750,7 @@ async function main() {
         // Two neutron stars: what was left is uncertain, so it is drawn as a glowing remnant.
         const bns = E.type[M.k] === "BNS";
         scene.setHoles(bns ? [] : [{ p: [0, 0, 0], rs: F.RS_KM * M.mf }]);
+        scene.setExact(false);
         scene.placeNeutronStar(0, null);
         scene.placeNeutronStar(1, null);
         scene.placeNeutronStar(2, bns ? [0, 0, 0] : null);
@@ -799,6 +817,7 @@ async function main() {
     hole: () => select({ kind: "hole" }, true),
     merger: () => goEvent(evIndex("GW150914")),
   });
+  setDisk(state.disk);
   window.__bh = { scene, state, stars, E, select, setMode, setEvent, setWarp, setTime, F, merger: () => M };
 }
 

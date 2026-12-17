@@ -265,7 +265,12 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 - **Sagittarius A\*:** et svart hull på 4,3 millioner solmasser, 27 000 lysår unna. De 39
   stjernene rundt det går i banene som er målt gjennom 25 år. S2 går rundt på 16 år, kommer
   121 AU fra hullet (tre ganger Plutos avstand fra sola) og når 2,6 % av lysfarten. Fly inn
-  (`H`), og lyset fra stjernene bak bøyes rundt skyggen.
+  (`H`), og lyset fra stjernene bak bøyes rundt skyggen. Nær hullet følger hver piksel
+  lysstrålen sin nøyaktig gjennom det krumme rommet (Schwarzschild), også stråler som går
+  rundt hullet og kommer tilbake. Det som ligger bak kameraet, hentes fra et kubekart av
+  scenen. Knappen **Glødende skive** viser en akkresjonsskive som illustrasjon: baksiden
+  løftes over hullet, og siden som kommer mot deg, lyser sterkest (Doppler). Sagittarius A\*
+  har ingen slik skive, og det står i panelet. Lenke: `svarte-hull.html#velg=Sgr A*&skive=1`.
 - **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
   hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.

@@ -109,3 +109,75 @@ export function radiated(m1, m2, mf) {
   const dm = m1 + m2 - mf, joules = dm * 1.98847e30 * 299792458 ** 2;
   return { dm, joules, sunYears: joules / (3.828e26 * 3.15576e7) };
 }
+
+// ---------- light round a black hole, exactly ----------
+/* Light paths round a Schwarzschild black hole, in units of its radius Rs. A ray in a plane
+   through the hole obeys u'' + u = 3/2 u^2 (u = 1/r, ' = d/dphi), which is exact in general
+   relativity. For a camera at r0 and a ray leaving it at the angle psi from the direction to the
+   hole, this gives u along the ray for angles phi from the camera, and the angle at which the
+   ray escapes (positive) or crosses the horizon (negative). Rays are spaced finely round the
+   critical angle psiC, where they wind round the hole before they escape: t = 0.5 + 0.5 sign(d)
+   ln(1 + |d| / EPS) / LN, d = psi - psiC, runs evenly over the rows. */
+export const PATH_EPS = 1e-4;
+export const PATH_LN = Math.log(1 + Math.PI / PATH_EPS);
+export const pathT = (psi, psiC) => 0.5 + (0.5 * Math.sign(psi - psiC) * Math.log(1 + Math.abs(psi - psiC) / PATH_EPS)) / PATH_LN;
+function pathPsi(t, psiC) {
+  const s = (t - 0.5) * 2 * PATH_LN;
+  return psiC + Math.sign(s) * PATH_EPS * (Math.exp(Math.abs(s)) - 1);
+}
+export function criticalAngle(r0) {
+  return Math.asin(Math.min(1, (SHADOW * Math.sqrt(1 - 1 / r0)) / r0));
+}
+// One ray: { end, u: Float32Array(nPhi) } with u sampled at phi = k / (nPhi - 1) * phiMax.
+export function lightPath(r0, psi, nPhi = 160, phiMax = 3 * Math.PI) {
+  const b = (r0 * Math.sin(psi)) / Math.sqrt(1 - 1 / r0);
+  let u = 1 / r0;
+  let v = (psi < Math.PI / 2 ? 1 : -1) * Math.sqrt(Math.max(0, 1 / (b * b) - u * u * (1 - u)));
+  const out = new Float32Array(nPhi);
+  const dPhi = phiMax / (nPhi - 1);
+  const f = (uu) => -uu + 1.5 * uu * uu;
+  let phi = 0, k = 0, end = NaN;
+  out[0] = u;
+  k = 1;
+  for (let step = 0; step < 20000; step++) {
+    // Small steps where u changes fast (a ray close to radial).
+    const h = Math.min(0.01, (0.02 * Math.max(u, 1e-9)) / Math.max(Math.abs(v), 1e-9));
+    const k1u = v, k1v = f(u);
+    const k2u = v + 0.5 * h * k1v, k2v = f(u + 0.5 * h * k1u);
+    const k3u = v + 0.5 * h * k2v, k3v = f(u + 0.5 * h * k2u);
+    const k4u = v + h * k3v, k4v = f(u + h * k3u);
+    const u1 = u + (h / 6) * (k1u + 2 * k2u + 2 * k3u + k4u), v1 = v + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+    const phi1 = phi + h;
+    while (k < nPhi && k * dPhi <= phi1) {
+      const a = (k * dPhi - phi) / h;
+      out[k++] = u + a * (u1 - u);
+    }
+    u = u1;
+    v = v1;
+    phi = phi1;
+    if (u >= 1) {
+      end = -phi;
+      break;
+    }
+    // Far out and going away: the rest of the way is a straight line, phi grows by about u / |u'|.
+    if (u < Math.min(2e-4, 1e-3 * Math.abs(v)) && v < 0) {
+      end = phi + u / -v;
+      break;
+    }
+  }
+  if (Number.isNaN(end)) end = phi; // still winding round after 20 000 steps
+  for (; k < nPhi; k++) out[k] = end < 0 ? 1 : 0;
+  return { end, u: out };
+}
+// The whole table for a camera at r0: nPsi rows of nPhi u values, and where each ray ends.
+export function lightPaths(r0, nPsi = 256, nPhi = 160, phiMax = 3 * Math.PI) {
+  const psiC = criticalAngle(r0), t0 = pathT(0, psiC), t1 = pathT(Math.PI, psiC);
+  const u = new Float32Array(nPsi * nPhi), end = new Float32Array(nPsi);
+  for (let i = 0; i < nPsi; i++) {
+    const psi = Math.min(Math.PI, Math.max(0, pathPsi(t0 + ((t1 - t0) * i) / (nPsi - 1), psiC)));
+    const p = lightPath(r0, Math.max(psi, 1e-7), nPhi, phiMax);
+    u.set(p.u, i * nPhi);
+    end[i] = p.end;
+  }
+  return { psiC, t0, t1, u, end, nPsi, nPhi, phiMax };
+}
