@@ -65,9 +65,9 @@ export class StarScene extends SolScene {
     g.setAttribute("aOn", this.starSize);
     this.starMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uT: { value: 0 }, uLim: { value: 12 }, uScale: { value: this.px }, uDim: { value: 1 }, uFloor: { value: 0.05 } },
+      uniforms: { uT: { value: 0 }, uLim: { value: 12 }, uScale: { value: this.px }, uDim: { value: 1 }, uFloor: { value: 0.05 }, uPow: { value: 0.2 } },
       vertexShader: `attribute vec3 aVel; attribute float aMg; attribute vec3 aColor; attribute float aVis; attribute float aOn;
-        uniform float uT; uniform float uLim; uniform float uScale; uniform float uDim; uniform float uFloor; varying vec3 vC; varying float vA;
+        uniform float uT; uniform float uLim; uniform float uScale; uniform float uDim; uniform float uFloor; uniform float uPow; varying vec3 vC; varying float vA;
         void main(){
           vec3 p = position + aVel * uT;
           vec4 mv = modelViewMatrix * vec4(p, 1.);
@@ -77,7 +77,7 @@ export class StarScene extends SolScene {
           float d = max(length(mv.xyz), 1e-4);
           float m = aMg + 5. * log(d) / log(10.) - 5.;
           float f = pow(10., -0.4 * (m - uLim));
-          gl_PointSize = clamp(1.9 * pow(f, 0.2), 1.1, 14.) * mix(0.7, 1., aVis) * uScale * aOn;
+          gl_PointSize = clamp(1.9 * pow(f, uPow), 1.1, 14.) * mix(0.7, 1., aVis) * uScale * aOn;
           // Every star stays visible as a faint dot, so the data can be seen; brighter ones glow.
           vA = clamp(uFloor + (1. - uFloor) * f, 0., 1.) * mix(0.05, 1., aVis) * uDim;
           vC = aColor;
@@ -100,9 +100,49 @@ export class StarScene extends SolScene {
     this.starSize.array[i] = on ? 1 : 0;
     this.starSize.needsUpdate = true;
   }
+  setStarsOn(list, on) {
+    for (const i of list) this.starSize.array[i] = on ? 1 : 0;
+    this.starSize.needsUpdate = true;
+  }
   // How visible the faintest stars are: more when a filter has picked out a few.
   setStarFloor(f) {
+    this.floor = f;
     this.starMat.uniforms.uFloor.value = f;
+  }
+
+  /* The sky seen from a star: the camera sits there and turns on the spot (dragging moves the
+     sky with the pointer, the wheel changes the field of view), the stars are as bright as they
+     look to the eye, and the constellations are lines between real stars. */
+  setSky(on) {
+    this.skyLim = on ? 6.5 : null;
+    const c = this.controls;
+    c.enableZoom = !on;
+    c.enablePan = !on;
+    this.fly = null;
+    this.setFov(on ? 70 : 50);
+    if (this.grid) this.grid.visible = !on;
+    if (this.skyLines) this.skyLines.visible = on && this.skyLinesOn !== false;
+    if (!on) this.starMat.uniforms.uFloor.value = this.floor ?? 0.05;
+  }
+  setFov(f) {
+    this.camera.fov = Math.max(10, Math.min(100, f));
+    this.camera.updateProjectionMatrix();
+    // Dragging the full height of the screen turns the view by the field of view.
+    this.controls.rotateSpeed = this.skyLim != null ? -this.camera.fov / 360 : 0.5;
+  }
+  setSkyLines(count) {
+    const g = new THREE.BufferGeometry();
+    this.skyPos = new THREE.BufferAttribute(new Float32Array(count * 6), 3);
+    this.skyPos.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("position", this.skyPos);
+    this.skyLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x3f6fa6, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }));
+    this.skyLines.frustumCulled = false;
+    this.skyLines.visible = false;
+    this.scene.add(this.skyLines);
+  }
+  showSkyLines(on) {
+    this.skyLinesOn = on;
+    if (this.skyLines) this.skyLines.visible = on && this.skyLim != null;
   }
   setStarDim(d) {
     this.starMat.uniforms.uDim.value = d;
@@ -115,10 +155,16 @@ export class StarScene extends SolScene {
   frame(now) {
     // The faintest star that glows: like an eye that adapts, it goes deeper the farther out the
     // camera is (about magnitude 3.5 at one parsec from what you look at, 13 at 250).
-    if (this.starMat) {
+    if (this.starMat && this.skyLim != null) {
+      this.starMat.uniforms.uLim.value = this.skyLim;
+      this.starMat.uniforms.uFloor.value = 0;
+      this.starMat.uniforms.uPow.value = 0.25;
+    } else if (this.starMat) {
+      this.starMat.uniforms.uPow.value = 0.2;
       const d = this.camera.position.distanceTo(this.controls.target);
       this.starMat.uniforms.uLim.value = 3.5 + 4 * Math.log10(Math.max(0.3, d));
     }
+    if (this.skyPos) this.skyPos.needsUpdate = true;
     super.frame(now);
   }
 }

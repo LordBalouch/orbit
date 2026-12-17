@@ -246,6 +246,8 @@ table.planets td { padding: 3px 4px; border-bottom: 1px solid rgba(148, 180, 220
 table.planets td i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .level-stjerner #c-hr { height: 200px; }
 .level-stjerner .label { background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
+.level-stjerner .label.con { background: none; color: #6f93c4; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+body.sky .scale, body.sky .edge { display: none; }
 
 /* level 2: near Earth */
 .side .tabs { display: flex; margin: 4px 0 10px; }
