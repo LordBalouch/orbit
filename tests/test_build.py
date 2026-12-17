@@ -137,3 +137,15 @@ def test_wikidata_rows_for_the_same_satellite_are_merged_and_never_mixed_across_
 def test_coastline_drops_points_closer_than_the_step():
     f = {"geometry": {"type": "LineString", "coordinates": [[0, 0], [0.01, 0.01], [1, 1], [2, 2]]}}
     assert coastline([f], step=0.04) == [[0, 0, 1, 1, 2, 2]]
+
+
+def test_published_earth_has_the_borders_between_countries():
+    import json
+    from pathlib import Path
+
+    earth = json.loads((Path(__file__).parent.parent / "docs/data/jorda.json").read_text())
+    borders = earth["grenser"]
+    assert len(borders) > 100
+    # The border between Norway and Sweden runs at about 12 degrees east near 60 north.
+    pts = [(b[k], b[k + 1]) for b in borders for k in range(0, len(b), 2)]
+    assert any(11 < lon < 13 and 59 < lat < 61 for lon, lat in pts)

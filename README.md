@@ -58,7 +58,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   et år, eller sammenlign med et annet år i grått. I 1973 var det 4 674 sporede objekter i bane,
   i dag 35 403. Lenke: `#modus=historie&aar=1973`.
 - **Jorda selv.** Dagsiden er jorda slik satellitten NOAA-20 så den i går, med gårsdagens skyer.
-  Den hentes på nytt hver natt. På nattsiden lyser byene.
+  Den hentes på nytt hver natt. På nattsiden lyser byene. Kystlinjer og landegrenser er
+  tegnet oppå, og havet er litt blåere enn landet.
+- **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
+  tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
+  bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.
 - **Været.** Vind, temperatur og regn over hele jorda det neste døgnet, fra værmodellen GFS
   (NOAA). Vinden er strømmer som driver med vinden 10 meter over bakken, 60 000 ganger fortere
   enn lufta, så mønsteret synes. Temperatur eller regn farger kloden. Tidsknappene spoler været
@@ -128,6 +132,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
     De ligger i `docs/img/kloder/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
     kartene fra nivå 1, med bylysene på nattsiden.
   - Planetene snurrer etter IAUs rotasjonsmodeller, så jorda viser riktig dag og natt.
+  - Tiden kan gå 30 minutter i sekundet, så planetene snurrer rolig. Flyr du til en klode
+    mens tiden går fortere, settes den ned til 30 min/s.
     Venus vises med skyene, som går rundt på omtrent fire dager. Månene vender samme side mot
     planeten sin hele tiden, som de virkelige gjør, og Pluto og Charon mot hverandre.
   - Titan er en oransje dis i synlig lys; overflaten (Cassini i nær infrarødt) skinner svakt
@@ -682,7 +688,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
-| Kystlinjer og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
+| Kystlinjer, landegrenser og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
 | Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
