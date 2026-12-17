@@ -276,6 +276,12 @@ body.sky .scale, body.sky .edge { display: none; }
 .dsn-dot.off { background: #64748b; box-shadow: none; animation: none; }
 .dsn-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 6px; }
 .dsn-row small { color: var(--text-3); font-family: var(--mono); font-size: 10.5px; text-align: right; }
+.jw-now { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.jw-now b { font-size: 15px; color: var(--text); }
+.jw-now span { color: var(--text-2); font-size: 12.5px; }
+.jw-now small { color: var(--text-3); font-family: var(--mono); font-size: 10.5px; }
+.jw-next { margin-top: 6px; font-size: 12px; color: var(--text-2); display: flex; flex-direction: column; gap: 2px; }
+.jw-next small { color: var(--text-3); }
 .site-card { border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 10px 12px; margin: 6px 0 10px; background: rgba(255, 255, 255, 0.03); }
 .site-card h3 { margin: 2px 0 6px; font-size: 16px; }
 .site-card p { margin: 0 0 8px; }

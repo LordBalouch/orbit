@@ -1,0 +1,22 @@
+Visit Information for OP Package 2634707f01
+
+VISIT ID       PCS MODE    VISIT TYPE                     SCHEDULED START TIME  DURATION     SCIENCE INSTRUMENT AND MODE                         TARGET NAME                      CATEGORY                        KEYWORDS                        
+-------------  ----------  -----------------------------  --------------------  -----------  --------------------------------------------------  -------------------------------  ------------------------------  --------------------------------
+9579:24:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T01:11:00Z  00/01:37:06  MIRI Imaging                                        Wolf-1516                        Star                            White dwarfs
+12534:420:1    NONE        PARALLEL DARK CALIBRATION      ^ATTACHED TO PRIME^                NIRCam Dark                                       
+9579:1:1       FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T03:08:18Z  00/01:19:30  MIRI Imaging                                        Wolf-28                          Star                            White dwarfs
+12534:422:1    NONE        PARALLEL DARK CALIBRATION      ^ATTACHED TO PRIME^                NIRCam Dark                                       
+11481:1:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T04:53:15Z  00/02:18:59  MIRI Coronagraphic Imaging                          LHS-1140                         Star                            M stars
+11481:2:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T07:27:55Z  00/02:18:59  MIRI Coronagraphic Imaging                          LHS-1140                         Star                            M stars
+11481:3:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T10:01:57Z  00/04:10:44  MIRI Coronagraphic Imaging                          LHS-1140-BACKGROUND              Calibration                     Coronagraphic, Telescope/sky background
+11481:4:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T14:23:03Z  00/04:36:16  MIRI Coronagraphic Imaging                          HD-4907-reference                Calibration                     Coronagraphic, Point spread function
+11481:5:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-14T19:06:13Z  00/04:24:27  MIRI Coronagraphic Imaging                          HD-4907-reference-background     Calibration                     Coronagraphic, Telescope/sky background
+8140:14:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-15T00:01:24Z  00/00:19:08  NIRSpec Fixed Slit Spectroscopy                     HD3651B                          Star                            Brown dwarfs, Substellar companions, T dwarfs
+1520:231:1     NONE        PARALLEL SLEW CALIBRATION      ^ATTACHED TO PRIME^                MIRI Anneal                                       
+12786:6:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-15T00:46:35Z  00/01:50:00  MIRI Low Resolution Spectroscopy                    SN2026OBC                        Star                            Supernovae
+                                                                                                                                                 MIRI_LRS_Offset                  Star                            G stars, M subgiants
+12534:463:1    NONE        PARALLEL DARK CALIBRATION      ^ATTACHED TO PRIME^                NIRCam Dark                                       
+12786:7:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-15T02:43:10Z  00/00:12:00  MIRI Low Resolution Spectroscopy                    SN2026OBC_background             Star                            Supernovae
+12551:148:1    NONE        PARALLEL DARK CALIBRATION      ^ATTACHED TO PRIME^                NIRSpec Dark                                      
+10464:1:1      FINEGUIDE   PRIME TARGETED FIXED           2026-12-15T03:32:35Z  00/16:16:59  NIRSpec MultiObject Spectroscopy                    J0252_master_catalog_fixref                                      
+                           COORDINATED PARALLEL                                              NIRCam Imaging                                    
