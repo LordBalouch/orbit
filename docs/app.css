@@ -458,6 +458,7 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .tour-btn { color: var(--accent); border-color: var(--line-strong) !important; }
 .sound-btn { color: var(--text-2); }
 .sound-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--line-strong); }
+#toggle-map[aria-pressed="true"] { color: var(--accent); border-color: rgba(34, 211, 238, 0.6); background: rgba(34, 211, 238, 0.1); }
 body:has(.tour.on) .edge { display: none; }
 
 /* the introduction and the hints (js/intro.js) */
