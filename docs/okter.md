@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (middag, etter PR #26)
+Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #27)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -215,6 +215,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     (10 fra IMO) regnes fra solas lengde, med hvor mye av Månen som er opplyst.
   - Visningen «Formørkelser» (`#modus=formork&formork=sol-2027-08-02`). Panelet sier om
     formørkelsen synes der du er.
+- **Steg 17 publisert 2026-12-17: landingsstedene på Månen** (PR #27, merge `9c9171c`).
+  - `docs/js/sol/landinger.js`: 21 landinger 1966–2025 (koordinater fra Wikipedia/LRO, sjekket
+    2026-12-17; ingen vellykkede landinger i 2026). `local(lat, lon)` gir punktet i klodens
+    egen ramme (y nord, x lengde 0 mot jorda, øst = −z).
+  - `scene.bodySurface(k, v, out)` gir punktet i ekliptikken og om det vender mot kameraet.
+    `scene.cameraDistance(p)`. `mapHi` i klodespesifikasjonen: Månen henter
+    `img/kloder/maanen-4k.jpg` (Solar System Scope 8k, nedskalert) over 220 px.
+  - I `sol/main.js`: `drawSites`, `siteAt`, `siteNow` (solhøyde på stedet), `siteCard`,
+    `openSite`, `flySite` (rett over stedet, klokka til sanntid). `#landing=apollo-11`.
+    Navn bak en låst klode skjules nå i `drawLabels`.
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
   1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
@@ -225,9 +235,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   6. ~~Andromeda-kollisjonen~~ (ferdig, PR #24);
   7. ~~den kosmiske kalenderen~~ (ferdig, PR #25);
   8. ~~formørkelser og meteorsvermer~~ (ferdig, PR #26);
-  9. **neste:** et nærbilde av Månen med landingsstedene på nivå 2 (grenen `maanen`): ringer
-     på Månens kule, etiketter når Månen er stor, et dossier per landing;
-  10. hvordan vi vet avstandene (guidet tur).
+  9. ~~et nærbilde av Månen med landingsstedene~~ (ferdig, PR #27);
+  10. **neste:** hvordan vi vet avstandene (avstandsstigen), grenen `stigen`.
 
   Kildene må sjekkes for DSN Now og JWST-planen. Fly og skip venter på mellomtjener.
 
@@ -405,7 +414,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#26 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#27 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -413,6 +422,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** landingsstedene på Månen publisert
+  (PR #27). 95 tester. Neste er avstandsstigen.
 - **2026-12-17 (Mac mini, `~/kode/orbit`, middag):** den kosmiske kalenderen (PR #25) og
   formørkelser med meteorsvermer (PR #26) publisert. 92 tester. Neste er Månen.
 
