@@ -119,13 +119,56 @@ async function main() {
   const POLE = { Merkur: [281.01, 61.45], Venus: [272.76, 67.16], Jorda: [0, 90], Mars: [317.681, 52.887],
     Jupiter: [268.057, 64.495], Saturn: [40.589, 83.537], Uranus: [257.311, -15.175], Neptun: [299.36, 43.46] };
   const BANDS = { Jupiter: 0.35, Saturn: 0.18 };
+  /* Pictures of the surfaces (docs/img/kloder, see the README for sources): file, longitude in
+     the middle of the picture, colour for a grey picture, brightness, and whether black means
+     never photographed. The planets are coloured maps; most moons are grey mosaics from the
+     spacecraft, given their own faint colour. */
+  const MAP = {
+    Merkur: { f: "merkur" }, Venus: { f: "venus", atmo: ["#f3d9a4", 0.5, 0.03] }, Jorda: { f: "../jorda/dag", night: "../jorda/natt", atmo: ["#7cb8ff", 0.9, 0.025] },
+    Mars: { f: "mars", atmo: ["#f0b48a", 0.35] }, Jupiter: { f: "jupiter", atmo: ["#e8d9c0", 0.3] }, Saturn: { f: "saturn", ring: "saturn-ring.png", atmo: ["#efe0bc", 0.3] },
+    Uranus: { f: "uranus", atmo: ["#bdf1f6", 0.45] }, Neptun: { f: "neptun", atmo: ["#8fb5ff", 0.45] },
+    Månen: { f: "maanen" }, Phobos: { f: "phobos", tint: "#c9b8a6", exp: 0.8 }, Deimos: { f: "deimos", tint: "#d0c2b0", exp: 0.8 },
+    Io: { f: "io", exp: 1.1 }, Europa: { f: "europa", lon0: 180, tint: "#f2e6d2", exp: 1.15 }, Ganymedes: { f: "ganymedes", lon0: 180, exp: 1.2 },
+    Kallisto: { f: "kallisto", lon0: 180, tint: "#d8cbb8", exp: 2.4, gaps: true },
+    Mimas: { f: "mimas", exp: 1.25 }, Enceladus: { f: "enceladus", exp: 1.75 }, Tethys: { f: "tethys", exp: 1.5 }, Dione: { f: "dione", exp: 1.3 },
+    Rhea: { f: "rhea", exp: 1.3 }, Iapetus: { f: "iapetus", tint: "#e8dccb", exp: 1.2 },
+    // Titan in visible light is an orange haze: the surface (seen by Cassini in near infrared) only shows through faintly.
+    Titan: { f: "titan", lon0: 180, tint: "#e0a450", haze: 0.14, atmo: ["#d99a3c", 0.9, 0.08] },
+    Miranda: { f: "miranda", gaps: true }, Ariel: { f: "ariel", gaps: true }, Umbriel: { f: "umbriel", gaps: true, exp: 0.8 },
+    Titania: { f: "titania", gaps: true }, Oberon: { f: "oberon", gaps: true },
+    Triton: { f: "triton", gaps: true, exp: 1.2 }, Charon: { f: "charon", exp: 1.1 }, Pluto: { f: "pluto", lon0: 180, gaps: true, tint: "#e6c9a8" },
+  };
+  // Which parts were never photographed, for the panel.
+  const UNSEEN = {
+    Uranus: tr("Voyager 2 fløy forbi i 1986, da sørpolene til Uranus-månene vendte mot sola. Nordhalvkulene lå i mørke og er aldri fotografert; de er grå på kloden.",
+      "Voyager 2 flew past in 1986, when the south poles of Uranus's moons faced the Sun. The northern hemispheres lay in darkness and have never been photographed; they are grey on the globe."),
+    Triton: tr("Voyager 2 så bare den sørlige halvkula i 1989. Resten er grå på kloden.", "Voyager 2 only saw the southern hemisphere in 1989. The rest is grey on the globe."),
+    Pluto: tr("New Horizons fløy forbi i 2015, mens sørpolen lå i vintermørke. Den er grå på kloden.", "New Horizons flew past in 2015, while the south pole lay in winter darkness. It is grey on the globe."),
+  };
+  const AND = tr("og", "and");
+  const MAP_SOURCE = {
+    Merkur: "Solar System Scope (MESSENGER), CC BY 4.0", Venus: tr("Solar System Scope, skyene", "Solar System Scope, the clouds") + ", CC BY 4.0", Jorda: "NASA Blue Marble / Black Marble",
+    Mars: "Solar System Scope (Viking/MGS), CC BY 4.0", Jupiter: "Solar System Scope (Cassini), CC BY 4.0", Saturn: "Solar System Scope (Cassini), CC BY 4.0",
+    Uranus: "Solar System Scope, CC BY 4.0", Neptun: "Solar System Scope (Voyager 2), CC BY 4.0", Månen: "Solar System Scope (LRO), CC BY 4.0",
+    Phobos: "NASA/USGS (Viking)", Deimos: "NASA/USGS (Viking)", Io: `USGS (Galileo ${AND} Voyager)`, Europa: `USGS (Galileo ${AND} Voyager)`, Ganymedes: `USGS (Galileo ${AND} Voyager)`,
+    Kallisto: `USGS (Galileo ${AND} Voyager)`, Mimas: "DLR / NASA (Cassini)", Enceladus: "USGS (Cassini)", Tethys: "USGS (Cassini)", Dione: `USGS (Cassini ${AND} Voyager)`,
+    Rhea: `USGS (Cassini ${AND} Voyager)`, Iapetus: `USGS (Cassini ${AND} Voyager)`, Titan: tr("USGS (Cassini, nær infrarødt)", "USGS (Cassini, near infrared)"),
+    Miranda: "NASA/USGS (Voyager 2)", Ariel: "NASA/USGS (Voyager 2)", Umbriel: "NASA/USGS (Voyager 2)", Titania: "NASA/USGS (Voyager 2)", Oberon: "NASA/USGS (Voyager 2)",
+    Triton: "USGS (Voyager 2)", Charon: "NASA/USGS (New Horizons)", Pluto: "USGS (New Horizons)",
+  };
+  const spec = (name) => {
+    const m = MAP[name];
+    if (!m) return {};
+    return { map: `img/kloder/${m.f}.jpg`, night: m.night && `img/kloder/${m.night}.jpg`, mapLon0: m.lon0 || 0, tint: m.tint, exposure: m.exp,
+      gaps: m.gaps, haze: m.haze, atmo: m.atmo, ringMap: m.ring && `img/kloder/${m.ring}` };
+  };
   scene.setBodies([
-    ...planets.map((p, k) => ({ r: radiusAU[k], color: PLANET_COLORS[p.navn], pole: eq2ecl(...POLE[p.navn]), bands: BANDS[p.navn] || 0,
+    ...planets.map((p, k) => ({ r: radiusAU[k], color: PLANET_COLORS[p.navn], pole: eq2ecl(...POLE[p.navn]), bands: BANDS[p.navn] || 0, ...spec(p.navn),
       ...(p.navn === "Saturn" ? { ring: [74500e3 / AU_M, 140220e3 / AU_M] } : {}) })),
     { r: SUN_R, sun: true },
     // The moons, then Pluto (a small body in the data, but a globe like the others up close).
-    ...moons.map((m) => ({ r: (m.r || 100) * 1000 / AU_M, color: MOON_COLORS[m.navn] || "#bdb6ab" })),
-    { r: 1188.3e3 / AU_M, color: "#d6b89a" },
+    ...moons.map((m) => ({ r: (m.r || 100) * 1000 / AU_M, color: MOON_COLORS[m.navn] || "#bdb6ab", ...spec(m.navn) })),
+    { r: 1188.3e3 / AU_M, color: "#d6b89a", ...spec("Pluto") },
   ]);
   scene.setBody(NP, [0, 0, 0]);
   const MOON_B = NP + 1, PLUTO_B = MOON_B + NM, PLUTO_R = 1188.3e3 / AU_M;
@@ -186,6 +229,36 @@ async function main() {
     K.moonPosition(moons[j], jd, rel);
     out[0] += rel[0]; out[1] += rel[1]; out[2] += rel[2];
     return out;
+  }
+  /* How the globes are turned. Planets: the IAU rotation models (WGCCRE 2015), W the angle of
+     longitude 0 from the node of the equator, in degrees at d days from J2000. Venus is shown
+     with its clouds, which go round in about four days. */
+  const SPIN = { Merkur: [329.5988, 6.1385108], Venus: [160.2, -90], Jorda: [190.147, 360.9856235], Mars: [176.049863, 350.891982443],
+    Jupiter: [284.95, 870.536], Saturn: [38.9, 810.7939024], Uranus: [203.81, -501.1600928], Neptun: [249.978, 541.1397757] };
+  const DEG = Math.PI / 180;
+  function planetAxes(k, jd) {
+    const [ra, dec] = POLE[planets[k].navn], [w0, w1] = SPIN[planets[k].navn];
+    const a = ra * DEG, d = dec * DEG, W = (w0 + w1 * (jd - K.J2000)) * DEG;
+    const P = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], Q = [-Math.sin(a), Math.cos(a), 0];
+    const PQ = [P[1] * Q[2] - P[2] * Q[1], P[2] * Q[0] - P[0] * Q[2], P[0] * Q[1] - P[1] * Q[0]];
+    const X = [0, 1, 2].map((c) => Math.cos(W) * Q[c] + Math.sin(W) * PQ[c]);
+    scene.setBodyAxes(k, eqVec(X), eqVec(P));
+  }
+  const eqVec = (v) => {
+    const e = 23.4392911 * DEG;
+    return [v[0], v[1] * Math.cos(e) + v[2] * Math.sin(e), -v[1] * Math.sin(e) + v[2] * Math.cos(e)];
+  };
+  /* A moon that always turns the same side to its planet (all of these do): longitude 0 faces
+     the planet and the pole is the orbit's. North is the pole on the north side of the
+     ecliptic, except at Pluto, whose maps count north by the way it spins. */
+  const ra0 = [0, 0, 0], ra1 = [0, 0, 0];
+  function moonAxes(j, jd, body, toward = 1) {
+    K.moonPosition(moons[j], jd - 0.01, ra0);
+    K.moonPosition(moons[j], jd + 0.01, ra1);
+    const r = [(ra0[0] + ra1[0]) / 2, (ra0[1] + ra1[1]) / 2, (ra0[2] + ra1[2]) / 2], v = [ra1[0] - ra0[0], ra1[1] - ra0[1], ra1[2] - ra0[2]];
+    let P = [r[1] * v[2] - r[2] * v[1], r[2] * v[0] - r[0] * v[2], r[0] * v[1] - r[1] * v[0]];
+    if (P[2] < 0 && moons[j].forelder !== "Pluto") P = P.map((c) => -c);
+    scene.setBodyAxes(body, r.map((c) => -c * toward), P);
   }
   const nearAt = (k, jd, out = [0, 0, 0]) => {
     const e = near.objekter[k].el;
@@ -448,15 +521,42 @@ async function main() {
     const jd = K.jdOf(simNow());
     const p = posOf(sel, jd);
     if (fly && p) {
-      scene.flyTo(p, viewDistance(sel, p));
+      scene.flyTo(p, viewDistance(sel, p), undefined, viewDirection(sel, p));
       toggleFollow(true);
     }
   }
   // How close to come: a globe some 40 px across, or for points a view of their neighbourhood.
+  // How close to come: a globe that fills much of the picture, or for points a view of their neighbourhood.
   function viewDistance(sel, p) {
     const r = bodyR(sel);
     if (sel.kind === "near") return 0.06;
-    return r ? r * (sel.kind === "sun" ? 30 : sel.kind === "moon" ? 40 : 22) : Math.max(0.03, Math.hypot(...p) * 0.08);
+    const ringed = sel.kind === "planet" && planets[sel.k].navn === "Saturn";
+    return r ? r * (sel.kind === "sun" ? 9 : ringed ? 7 : 4.2) : Math.max(0.03, Math.hypot(...p) * 0.08);
+  }
+  /* Where to look from at a globe: with the Sun behind and to one side, so the day side shows
+     with a little of the night; at a moon, also with its planet behind it. */
+  function viewDirection(sel, p) {
+    if (!bodyR(sel) || sel.kind === "sun") return null;
+    const L = Math.hypot(...p), sun = p.map((c) => -c / L);
+    // Sideways in the ecliptic, then a little from above.
+    const side = [-sun[1], sun[0], 0], sl = Math.hypot(...side) || 1;
+    let d = sun.map((c, i) => c + 0.75 * (side[i] / sl) + (i === 2 ? 0.35 : 0));
+    if (sel.kind === "moon") {
+      /* The planet beside the moon, about 28° off the middle of the picture, on the side away
+         from the Sun so the moon is mostly lit. */
+      const pk = parentK[sel.k], q = pk >= 0 ? planetAt(pk, K.jdOf(simNow()), [0, 0, 0]) : smallAt(plutoK, K.jdOf(simNow()), [0, 0, 0]);
+      const u = q.map((c, i) => c - p[i]), ul = Math.hypot(...u);
+      for (let i = 0; i < 3; i++) u[i] /= ul;
+      const dot = -(sun[0] * u[0] + sun[1] * u[1] + sun[2] * u[2]);
+      let w = sun.map((c, i) => -c - dot * u[i]);
+      if (Math.hypot(...w) < 1e-3) w = [-u[1], u[0], 0];
+      const wl = Math.hypot(...w), a = 28 * DEG;
+      const d1 = u.map((c, i) => -(c * Math.cos(a) + (w[i] / wl) * Math.sin(a)));
+      // Only if the moon is then lit more than half; else from the Sun's side as for a planet.
+      if (d1[0] * sun[0] + d1[1] * sun[1] + d1[2] * sun[2] > Math.cos(65 * DEG)) d = d1;
+    }
+    const n = Math.hypot(...d);
+    return d.map((c) => c / n);
   }
 
   function toggleFollow(on = !state.following) {
@@ -525,6 +625,7 @@ async function main() {
           p.masse ? [tr("Masse", "Mass"), p.navn === "Jorda" ? tr("5,97 × 10²⁴ kg", "5.97 × 10²⁴ kg") : `${nf2.format(p.masse / earth.masse)} × ${tr("jorda", "Earth")}`] : null,
           p.radius ? [tr("Radius ved ekvator", "Equatorial radius"), `${nf.format(Math.round(p.radius / 1000))} km`] : null,
           [tr("Banedata", "Orbit data"), tr("JPL, tabell 1 (1800–2050)", "JPL, table 1 (1800–2050)")],
+          MAP_SOURCE[p.navn] ? [tr("Overflaten", "Surface"), MAP_SOURCE[p.navn]] : null,
         ])}
         <div id="wiki" class="wiki"></div>`;
       story(sel, [["no", p.no], ["en", p.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
@@ -551,7 +652,8 @@ async function main() {
           [tr("Avstand", "Distance"), `${tr("omtrent", "about")} ${nf.format(Math.round(m.a[0] / 100) * 100)} km`],
           m.r ? ["Radius", `${nf.format(Math.round(m.r))} km`] : null,
           [tr("Banedata", "Orbit data"), m.kode === 301 ? tr("Astronomical Almanac (månens bane)", "Astronomical Almanac (the Moon's orbit)") : tr("JPL Horizons, fem ganger i året", "JPL Horizons, five times a year")],
-        ])}
+          MAP_SOURCE[m.navn] ? [tr("Overflaten", "Surface"), MAP_SOURCE[m.navn]] : null,
+        ])}${(UNSEEN[m.forelder === "Uranus" ? "Uranus" : m.navn]) ? `<p class="note">${UNSEEN[m.forelder === "Uranus" ? "Uranus" : m.navn]}</p>` : ""}
         <div id="wiki" class="wiki"></div>`;
       story(sel, [["no", m.no], ["en", m.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "near") {
@@ -717,7 +819,7 @@ async function main() {
     flyhere: () => {
       const p = posOf(state.sel, K.jdOf(simNow()));
       if (p) {
-        scene.flyTo(p, viewDistance(state.sel, p));
+        scene.flyTo(p, viewDistance(state.sel, p), undefined, viewDirection(state.sel, p));
         toggleFollow(true);
       }
     },
@@ -953,6 +1055,7 @@ async function main() {
       planetAt(k, jd, tmp);
       scene.setMarker(k, tmp);
       scene.setBody(k, tmp);
+      if (scene.bodyPixels(k) > 1) planetAxes(k, jd);
       // The glowing marker gives way to the globe once the globe is a few pixels across.
       const px = scene.bodyPixels(k);
       scene.markerSize.array[k] = mSizes[k] * Math.max(0, Math.min(1, 1 - (px - 2) / 6));
@@ -969,6 +1072,9 @@ async function main() {
       scene.setBody(MOON_B + j, tmp);
       scene.setMarker(MOON0 + j, tmp);
       const px = scene.bodyPixels(MOON_B + j);
+      if (px > 1) moonAxes(j, jd, MOON_B + j);
+      // Pluto turns the same side to Charon as Charon to Pluto.
+      if (moons[j].forelder === "Pluto" && scene.bodyPixels(PLUTO_B) > 1) moonAxes(j, jd, PLUTO_B, -1);
       scene.markerSize.array[MOON0 + j] = moonShown[j] ? 6 * Math.max(0, Math.min(1, 1 - (px - 2) / 6)) : 0;
     }
     if (plutoK >= 0) scene.setBody(PLUTO_B, smallAt(plutoK, jd, tmp));

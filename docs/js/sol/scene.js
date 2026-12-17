@@ -54,6 +54,23 @@ float snoise(vec3 v){
   return 42. * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }`;
 
+// The mean colour of the photographed part of a map (black is left out), linear.
+function meanColour(img) {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 32;
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0, 64, 32);
+  const d = x.getImageData(0, 0, 64, 32).data, sum = [0, 0, 0];
+  let n = 0;
+  for (let k = 0; k < d.length; k += 4) {
+    if (Math.max(d[k], d[k + 1], d[k + 2]) < 12) continue;
+    for (let i = 0; i < 3; i++) sum[i] += Math.pow(d[k + i] / 255, 2.2);
+    n++;
+  }
+  return new THREE.Color(...sum.map((v) => (n ? v / n : 0.16)));
+}
+
 export class SolScene {
   constructor(canvas, { still = false } = {}) {
     this.still = still;
@@ -83,6 +100,8 @@ export class SolScene {
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.fly = null;
+    this._mapTick = 0;
+    this.uSunV = { value: new THREE.Vector3() }; // the Sun in view space, for lighting the globes
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
@@ -401,15 +420,15 @@ export class SolScene {
     return { k: best, d2: bestD };
   }
 
-  /* Move the camera to look at `target` (ecliptic) from `distance` AU. It turns towards the
-     target first and closes in on a logarithmic path, so a flight from 7 AU to a planet's
+  /* Move the camera to look at `target` (ecliptic) from `distance` AU, from the direction `dir`
+     (ecliptic) if given, else from about where it is now. It turns towards the target first and closes in on a logarithmic path, so a flight from 7 AU to a planet's
      surface does not rush past everything in the last frame. */
-  flyTo(target, distance, ms = 1800) {
+  flyTo(target, distance, ms = 1800, dir = null) {
     const t = toThree(target);
     const off = this.camera.position.clone().sub(this.controls.target);
     const d0 = Math.max(off.length(), 1e-9);
-    const dir0 = off.clone().normalize(), dir1 = dir0.clone();
-    if (dir1.y < 0.25) dir1.y = 0.25;
+    const dir0 = off.clone().normalize(), dir1 = dir ? toThree(dir).normalize() : dir0.clone();
+    if (!dir && dir1.y < 0.25) dir1.y = 0.25;
     dir1.normalize();
     if (this.still) {
       this.controls.target.copy(t);
@@ -438,23 +457,64 @@ export class SolScene {
     this.camera.position.add(delta);
   }
 
-  /* The Sun and the planets as spheres at their true size. From afar they are far below a
-     pixel and the glowing markers stand in for them; up close they are real globes, lit from
-     the Sun. list: [{ r: radius in AU, color, sun?, pole?: ecliptic unit vector, ring?: [inner, outer] AU }] */
+  /* The Sun, the planets and the moons as spheres at their true size. From afar they are far
+     below a pixel and the glowing markers stand in for them; up close they are real globes, lit
+     from the Sun. list: [{ r: radius in AU, color, sun?, pole?: ecliptic unit vector,
+     ring?: [inner, outer] AU, map?: picture of the surface (equirectangular), mapLon0?: the
+     longitude in the middle of the picture (0 or 180), night?: lights on the night side,
+     tint?: colour for a grey picture, gaps?: black in the picture means never photographed
+     (drawn in the picture's mean colour),
+     atmo?: [colour, strength] for a glow at the edge, haze?: how much of the surface shows
+     through a thick haze (Titan), ringMap?: brightness and colour across the rings }].
+     The pictures are only fetched when the globe is a few pixels across. */
   setBodies(list) {
-    const lit = (color, bands) => new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color(color) }, uBands: { value: bands } },
-      vertexShader: `varying vec3 vN; varying vec3 vW; varying float vLat;
-        void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vLat = normal.y;
-          gl_Position = projectionMatrix * viewMatrix * w; }`,
-      // Lit from the Sun (the origin); gas giants get faint bands along their latitude. Kept
-      // below the bloom threshold so a globe reads as a surface, not a glare.
-      fragmentShader: `uniform vec3 uColor; uniform float uBands; varying vec3 vN; varying vec3 vW; varying float vLat;
-        void main(){ vec3 n = normalize(vN), l = normalize(-vW), v = normalize(cameraPosition - vW);
-          float day = max(dot(n, l), 0.), rim = pow(1. - max(dot(n, v), 0.), 3.);
-          float band = 1. - uBands * (.5 + .5 * sin(vLat * 23. + sin(vLat * 7.) * 2.));
-          vec3 c = uColor * band * .38;
-          gl_FragColor = vec4(c * (0.03 + day) + c * rim * 0.6 * smoothstep(-.2, .3, dot(n, l)), 1.); }`,
+    const surface = (b) => new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(b.color) }, uBands: { value: b.bands || 0 },
+        uMap: { value: null }, uNight: { value: null }, uHas: { value: 0 }, uHasNight: { value: 0 },
+        uTint: { value: new THREE.Color(b.tint || "#ffffff") }, uLon0: { value: (b.mapLon0 || 0) / 360 },
+        uGaps: { value: b.gaps ? 1 : 0 }, uFill: { value: new THREE.Color(0.16, 0.16, 0.16) }, uHaze: { value: b.haze ?? 1 }, uExp: { value: b.exposure || 1 },
+        uAtmo: { value: new THREE.Color(b.atmo?.[0] || "#000000") }, uAtmoK: { value: b.atmo?.[1] || 0 },
+        uSunV: this.uSunV,
+      },
+      // Positions relative to the camera (modelViewMatrix is made on the CPU in double
+      // precision): a moon 5 AU out is only about 1e-5 AU across, too small for float32 in AU.
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP;
+        void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz; vUv = uv; vP = normalize(position);
+          gl_Position = projectionMatrix * mv; }`,
+      // Lit from the Sun (the origin). Without a picture: a flat colour, with faint bands on the
+      // gas giants. With one: the surface, a soft terminator, and on the Earth the city lights.
+      fragmentShader: `uniform vec3 uColor; uniform float uBands; uniform sampler2D uMap; uniform sampler2D uNight; uniform float uHas; uniform float uHasNight;
+        uniform vec3 uTint; uniform float uLon0; uniform float uGaps; uniform vec3 uFill; uniform float uHaze; uniform float uExp; uniform vec3 uAtmo; uniform float uAtmoK; uniform vec3 uSunV;
+        varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP; ${NOISE_GLSL}
+        void main(){ vec3 n = normalize(vN), l = normalize(uSunV - vV), v = normalize(-vV);
+          float ndl = dot(n, l), mu = max(dot(n, v), 0.), rim = pow(1. - mu, 3.);
+          vec3 c;
+          if (uHas > .5) {
+            vec2 uv = vec2(fract(vUv.x + uLon0), vUv.y);
+            vec3 t = texture2D(uMap, uv).rgb;
+            if (uGaps > .5) {
+              // Never photographed: a plain surface in the mean colour, so the globe stays whole.
+              float lum = max(t.r, max(t.g, t.b));
+              vec3 fill = uFill * (.94 + .06 * snoise(vP * 7.));
+              t = mix(fill, t, smoothstep(.002, .01, lum));
+            }
+            c = t * uTint * uExp;
+            c = mix(uColor * .55, c, uHaze);
+          } else {
+            float band = 1. - uBands * (.5 + .5 * sin(vP.y * 23. + sin(vP.y * 7.) * 2.));
+            c = uColor * band * .38;
+          }
+          float day = clamp(max(ndl, 0.) * 1.1 + smoothstep(-.05, .1, ndl) * .04, 0., 1.);
+          vec3 col = c * (.012 + day);
+          if (uHasNight > .5) {
+            vec3 lights = texture2D(uNight, vec2(fract(vUv.x + uLon0), vUv.y)).rgb * vec3(1., .72, .42);
+            col += lights * .5 * smoothstep(.05, -.15, ndl);
+          }
+          // The atmosphere seen edge-on, brightest on the lit side.
+          col += uAtmo * uAtmoK * rim * smoothstep(-.25, .35, ndl);
+          if (uHas < .5) col += c * rim * .6 * smoothstep(-.2, .3, ndl);
+          gl_FragColor = vec4(col, 1.); }`,
     });
     /* The Sun up close: boiling granules (drawn with noise, not a picture), darker towards the
        edge as the real Sun is (limb darkening), and slowly changing. */
@@ -471,28 +531,49 @@ export class SolScene {
           vec3 c = mix(vec3(1., .5, .16), vec3(1., .93, .72), clamp(.55 + .35 * gran + .12 * big, 0., 1.));
           gl_FragColor = vec4(pow(c, vec3(2.2)) * limb * (1.05 + .3 * gran), 1.); }`,
     }));
+    this.bodySpecs = list;
     this.bodies = list.map((b) => {
       const g = new THREE.Group();
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.r, 64, 32), b.sun ? sunMat : lit(b.color, b.bands || 0));
-      sphere.rotation.x = -Math.PI / 2; // the sphere's poles on the group's z axis, like the ring's normal
+      // The sphere's north pole is the group's y axis and longitude 0 its x axis (setBodyAxes).
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.r, 96, 48), b.sun ? sunMat : surface(b));
       g.add(sphere);
+      if (b.atmo && b.atmo[2]) {
+        // A thick atmosphere (Venus, Titan) also glows a little outside the solid edge.
+        const shell = new THREE.Mesh(new THREE.SphereGeometry(b.r * (1 + b.atmo[2]), 64, 32), new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          uniforms: { uAtmo: { value: new THREE.Color(b.atmo[0]) }, uK: { value: b.atmo[1] }, uSunV: this.uSunV },
+          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz;
+            gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `uniform vec3 uAtmo; uniform float uK; uniform vec3 uSunV; varying vec3 vN; varying vec3 vV;
+            void main(){ vec3 n = normalize(vN), l = normalize(uSunV - vV), v = normalize(-vV);
+              float mu = max(dot(n, v), 0.), a = pow(1. - mu, 2.5) * smoothstep(-.3, .4, dot(n, l)) * smoothstep(0., .25, mu);
+              gl_FragColor = vec4(uAtmo * uK * a, a); }`,
+        }));
+        g.add(shell);
+      }
       if (b.ring) {
         const [r0, r1] = b.ring;
-        const ring = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 192, 1), new THREE.ShaderMaterial({
+        const ringMat = new THREE.ShaderMaterial({
           transparent: true, side: THREE.DoubleSide, depthWrite: false,
-          uniforms: { uColor: { value: new THREE.Color(b.color) }, uR0: { value: r0 }, uR1: { value: r1 } },
+          uniforms: { uColor: { value: new THREE.Color(b.color) }, uR0: { value: r0 }, uR1: { value: r1 }, uMap: { value: null }, uHas: { value: 0 } },
           vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-          // Brightness across the rings (inner C ring faint, B ring bright, the Cassini division dark, A ring medium).
-          fragmentShader: `uniform vec3 uColor; uniform float uR0; uniform float uR1; varying vec3 vL;
+          // Brightness across the rings: from a picture once it is here, until then the main
+          // rings drawn by hand (inner C ring faint, B ring bright, the Cassini division dark, A ring medium).
+          fragmentShader: `uniform vec3 uColor; uniform float uR0; uniform float uR1; uniform sampler2D uMap; uniform float uHas; varying vec3 vL;
             void main(){ float x = (length(vL.xy) - uR0) / (uR1 - uR0);
-              float a = x < .23 ? .18 : x < .62 ? .85 : x < .69 ? .06 : x < .96 ? .55 : .25;
-              a *= .85 + .15 * sin(x * 260.);
-              gl_FragColor = vec4(uColor * .22, a * .8); }`,
-        }));
+              if (x < 0. || x > 1.) discard;
+              vec3 col; float a;
+              if (uHas > .5) { vec4 t = texture2D(uMap, vec2(x, .5)); col = t.rgb * .55; a = t.a; }
+              else { a = x < .23 ? .18 : x < .62 ? .85 : x < .69 ? .06 : x < .96 ? .55 : .25; a *= .85 + .15 * sin(x * 260.); col = uColor * .22; }
+              gl_FragColor = vec4(col, a * .9); }`,
+        });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 256, 1), ringMat);
+        ring.rotation.x = -Math.PI / 2; // the ring's plane is the equator: its normal on the group's y axis
         g.add(ring);
+        g.userData.ringMat = ringMat;
       }
-      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), toThree(b.pole || [0, 0, 1]).normalize());
       g.userData.r = b.r;
+      g.userData.spec = b;
       if (b.sun) {
         // The corona: the Sun's outer atmosphere, faint streamers out to a few solar radii (drawn).
         const corona = new THREE.Mesh(new THREE.PlaneGeometry(b.r * 9, b.r * 9), (this.coronaMat = new THREE.ShaderMaterial({
@@ -512,6 +593,8 @@ export class SolScene {
       this.scene.add(g);
       return g;
     });
+    this.bodies.forEach((g, k) => this.setBodyAxes(k, null, list[k].pole || [0, 0, 1]));
+    this.texLoader = new THREE.TextureLoader();
   }
   setBody(k, p) {
     const g = this.bodies?.[k];
@@ -519,6 +602,47 @@ export class SolScene {
     g.visible = !!p;
     if (p) toThree(p, g.position);
     if (this.corona && g.children[0].material === this.sunMat) this.corona.position.copy(g.position);
+  }
+  /* Turn body k: pole (north) and x (the direction of longitude 0, at right angles to the pole),
+     both ecliptic unit vectors. Without x any direction at right angles is taken. */
+  setBodyAxes(k, x, pole) {
+    const g = this.bodies?.[k];
+    if (!g) return;
+    const P = toThree(pole, this._ap || (this._ap = new THREE.Vector3())).normalize();
+    const X = this._ax || (this._ax = new THREE.Vector3());
+    if (x) toThree(x, X);
+    else X.set(Math.abs(P.y) < 0.9 ? 0 : 1, Math.abs(P.y) < 0.9 ? 1 : 0, 0).cross(P);
+    X.addScaledVector(P, -X.dot(P)).normalize();
+    const Z = (this._az || (this._az = new THREE.Vector3())).crossVectors(X, P);
+    g.quaternion.setFromRotationMatrix((this._am || (this._am = new THREE.Matrix4())).makeBasis(X, P, Z));
+  }
+  // Fetch the pictures of the globes that have come close enough to need them.
+  _loadMaps() {
+    if (!this.bodies || ++this._mapTick % 10) return;
+    this.bodies.forEach((g, k) => {
+      const b = g.userData.spec;
+      if (!b.map || g.userData.asked || !g.visible || this.bodyPixels(k) < 3) return;
+      g.userData.asked = true;
+      const u = g.children[0].material.uniforms;
+      const get = (url, done) => this.texLoader.load(url, (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        done(t);
+      });
+      get(b.map, (t) => {
+        u.uMap.value = t;
+        u.uHas.value = 1;
+        if (b.gaps) u.uFill.value.copy(meanColour(t.image));
+      });
+      if (b.night) get(b.night, (t) => {
+        u.uNight.value = t;
+        u.uHasNight.value = 1;
+      });
+      if (b.ringMap && g.userData.ringMat) get(b.ringMap, (t) => {
+        g.userData.ringMat.uniforms.uMap.value = t;
+        g.userData.ringMat.uniforms.uHas.value = 1;
+      });
+    });
   }
 
   /* A lens flare when the Sun is on screen: glowing rings along the line from the Sun through the
@@ -613,6 +737,8 @@ export class SolScene {
     }
     if (this.markerPos) this.markerPos.needsUpdate = true;
     this.controls.update();
+    this.camera.updateMatrixWorld();
+    this.uSunV.value.set(0, 0, 0).applyMatrix4(this.camera.matrixWorldInverse);
     if (this.sunMat) this.sunMat.uniforms.uTime.value = now / 1000;
     if (this.smallMat) this.smallMat.uniforms.uRes.value.set(this.width * this.px, this.height * this.px);
     if (this.corona) {
@@ -620,12 +746,18 @@ export class SolScene {
       this.corona.quaternion.copy(this.camera.quaternion);
     }
     if (this.flare) this._flare();
+    this._loadMaps();
     if (this.sunMat) {
       // Close to the Sun, less glow, so its surface can be seen rather than a white blaze.
       const px = this.pixels([0, 0, 0], 0.00465);
+      let big = 0;
+      this.bodies?.forEach((g, j) => g.userData.spec.sun || (big = Math.max(big, this.bodyPixels(j))));
       const k = Math.max(0.12, Math.min(1, 1 - (px - 20) / 260));
       this.bloomBase ??= this.bloom.strength;
       this.bloom.strength = this.bloomBase * k;
+      // A lit surface brighter than the threshold would glow and one darker would not, which
+      // draws a hard line across a globe: up close only things brighter than any surface glow.
+      this.bloom.threshold = 0.3 + 0.75 * Math.max(0, Math.min(1, (big - 8) / 30));
       this.sunPoint.material.uniforms.uScale.value = this.px * k;
     }
     this.composer.render();
