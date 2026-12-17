@@ -9,6 +9,7 @@ import * as T from "../tur.js";
 import { tr, EN, LOCALE } from "../sprak.js";
 import { openImpact } from "./nedslag-vis.js";
 import * as St from "./historier.js";
+import { LANDINGS, local } from "./landinger.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -127,7 +128,7 @@ async function main() {
     Merkur: { f: "merkur" }, Venus: { f: "venus", atmo: ["#f3d9a4", 0.5, 0.03] }, Jorda: { f: "../jorda/dag", night: "../jorda/natt", atmo: ["#7cb8ff", 0.9, 0.025] },
     Mars: { f: "mars", atmo: ["#f0b48a", 0.35] }, Jupiter: { f: "jupiter", atmo: ["#e8d9c0", 0.3] }, Saturn: { f: "saturn", ring: "saturn-ring.png", atmo: ["#efe0bc", 0.3] },
     Uranus: { f: "uranus", atmo: ["#bdf1f6", 0.45] }, Neptun: { f: "neptun", atmo: ["#8fb5ff", 0.45] },
-    Månen: { f: "maanen" }, Phobos: { f: "phobos", tint: "#c9b8a6", exp: 0.8 }, Deimos: { f: "deimos", tint: "#d0c2b0", exp: 0.8 },
+    Månen: { f: "maanen", hi: "maanen-4k" }, Phobos: { f: "phobos", tint: "#c9b8a6", exp: 0.8 }, Deimos: { f: "deimos", tint: "#d0c2b0", exp: 0.8 },
     Io: { f: "io", exp: 1.1 }, Europa: { f: "europa", lon0: 180, tint: "#f2e6d2", exp: 1.15 }, Ganymedes: { f: "ganymedes", lon0: 180, exp: 1.2 },
     Kallisto: { f: "kallisto", lon0: 180, tint: "#d8cbb8", exp: 2.4, gaps: true },
     Mimas: { f: "mimas", exp: 1.25 }, Enceladus: { f: "enceladus", exp: 1.75 }, Tethys: { f: "tethys", exp: 1.5 }, Dione: { f: "dione", exp: 1.3 },
@@ -159,7 +160,7 @@ async function main() {
   const spec = (name) => {
     const m = MAP[name];
     if (!m) return {};
-    return { map: `img/kloder/${m.f}.jpg`, night: m.night && `img/kloder/${m.night}.jpg`, mapLon0: m.lon0 || 0, tint: m.tint, exposure: m.exp,
+    return { map: `img/kloder/${m.f}.jpg`, mapHi: m.hi && `img/kloder/${m.hi}.jpg`, night: m.night && `img/kloder/${m.night}.jpg`, mapLon0: m.lon0 || 0, tint: m.tint, exposure: m.exp,
       gaps: m.gaps, haze: m.haze, atmo: m.atmo, ringMap: m.ring && `img/kloder/${m.ring}` };
   };
   scene.setBodies([
@@ -298,7 +299,7 @@ async function main() {
   }
 
   // ---------- filters ----------
-  const state = { mode: "smaa", hidden: new Set(), group: null, a: null, d: null, box: null, sel: null, following: false };
+  const state = { mode: "smaa", hidden: new Set(), group: null, a: null, d: null, box: null, sel: null, following: false, site: -1 };
   function pass(i, except) {
     const g = D.gruppe[i];
     if (except !== "group" && state.hidden.has(g)) return false;
@@ -437,17 +438,118 @@ async function main() {
     l.el.textContent = nameOf(l.sel).replace(/^\d+ /, "");
     labelBox.appendChild(l.el);
   }
+  // ---------- the landing sites on the Moon ----------
+  const moonK = moons.findIndex((m) => m.kode === 301), MOON_G = moonK >= 0 ? MOON_B + moonK : -1;
+  const siteVec = LANDINGS.map((l) => local(l.lat, l.lon));
+  const sites = LANDINGS.map((l, j) => {
+    const el = document.createElement("span");
+    el.className = `label site ${l.kind}`;
+    el.innerHTML = `<i></i><b>${esc(l.name)}</b>`;
+    el.hidden = true;
+    labelBox.appendChild(el);
+    return { el, j, x: 0, y: 0, on: false, w: l.name.length * 6.6 + 8 };
+  });
+  const siteP = [0, 0, 0];
+  // Shown once the Moon is big on screen, only on the side facing us; a name that would overlap
+  // one already placed is left out, but its ring stays.
+  function drawSites() {
+    const px = MOON_G >= 0 ? scene.bodyPixels(MOON_G) : 0;
+    const placed = [];
+    const order = state.site >= 0 ? [sites[state.site], ...sites.filter((s) => s.j !== state.site)] : sites;
+    for (const st of order) {
+      const c = px > 110 ? scene.bodySurface(MOON_G, siteVec[st.j], siteP) : -1;
+      const s = c > 0.1 && scene.screen(siteP);
+      st.on = !!s && s.x > -20 && s.x < scene.width + 20 && s.y > -20 && s.y < scene.height + 20;
+      st.el.hidden = !st.on;
+      if (!st.on) continue;
+      st.x = s.x;
+      st.y = s.y;
+      const box = { x: s.x + 8, y: s.y - 8, w: st.w, h: 14 };
+      const free = !placed.some((o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h);
+      if (free) placed.push(box);
+      st.el.classList.toggle("bare", !free);
+      st.el.classList.toggle("on", st.j === state.site);
+      st.el.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    }
+  }
+  function siteAt(x, y) {
+    let best = -1, bd = 12 * 12;
+    for (const st of sites) {
+      if (!st.on) continue;
+      const d = (st.x - x) ** 2 + (st.y - y) ** 2;
+      if (d < bd) [best, bd] = [st.j, d];
+    }
+    return best;
+  }
+  // Where a site is now (ecliptic), its upward direction, and how high the Sun stands there.
+  function siteNow(j, jd) {
+    moonAt(moonK, jd, tmp);
+    scene.setBody(MOON_G, tmp);
+    moonAxes(moonK, jd, MOON_G);
+    scene.bodySurface(MOON_G, siteVec[j], siteP);
+    const r = bodyR({ kind: "moon", k: moonK }), up = [0, 1, 2].map((i) => (siteP[i] - tmp[i]) / r);
+    const L = Math.hypot(...tmp), sunAlt = Math.asin(Math.max(-1, Math.min(1, -(up[0] * tmp[0] + up[1] * tmp[1] + up[2] * tmp[2]) / L))) / DEG;
+    return { centre: [...tmp], up, sunAlt };
+  }
+  const yearOfSite = (l) => l.date.slice(0, 4);
+  function siteCard() {
+    const box = $("#site");
+    if (!box) return;
+    $$("[data-act=\"site\"]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.j) === state.site)));
+    if (state.site < 0) return (box.innerHTML = "");
+    const l = LANDINGS[state.site], L = EN ? 1 : 0;
+    const ns = l.lat >= 0 ? "N" : "S", ew = l.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
+    box.innerHTML = `<div class="site-card"><div class="kicker">${l.kind === "crew" ? tr("Med mennesker", "Crewed") : tr("Robot", "Robotic")} · ${yearOfSite(l)}</div><h3>${esc(l.name)}</h3>
+      <p>${esc(l.text[L])}</p>
+      ${facts([[tr("Landet", "Landed"), dateNo(Date.parse(`${l.date}T12:00:00Z`), { day: "numeric", month: "long", year: "numeric" })], [tr("Hvem", "Who"), l.who[L]], [tr("Hvor", "Where"), l.place[L]],
+        [tr("Koordinater", "Coordinates"), `${nf2.format(Math.abs(l.lat))}° ${ns}, ${nf2.format(Math.abs(l.lon))}° ${ew}`], [tr("Sola der nå", "The Sun there now"), "<span id=\"site-sun\">–</span>", true]])}
+      <div class="row"><button type="button" class="btn" data-act="sitefly">${tr("Fly hit", "Fly here")}</button><a class="btn ghost" href="https://en.wikipedia.org/wiki/${l.wiki}" target="_blank" rel="noopener">Wikipedia ↗</a></div></div>`;
+    siteLive(K.jdOf(simNow()));
+  }
+  function siteLive(jd) {
+    const el = $("#site-sun");
+    if (!el || state.site < 0) return;
+    const a = siteNow(state.site, jd).sunAlt;
+    el.textContent = a > 0 ? tr(`dag, ${nf.format(Math.round(a))}° over horisonten`, `day, ${nf.format(Math.round(a))}° above the horizon`)
+      : tr(`natt, ${nf.format(Math.round(-a))}° under horisonten`, `night, ${nf.format(Math.round(-a))}° below the horizon`);
+  }
+  // Pick a site: lock on the Moon if it is not already, show the site, and fly over it.
+  function openSite(j, fly = true) {
+    if (!(state.sel?.kind === "moon" && state.sel.k === moonK)) select({ kind: "moon", k: moonK }, false);
+    state.site = j;
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.set("landing", LANDINGS[j].id);
+    window.history.replaceState(null, "", `#${h}`);
+    siteCard();
+    if (fly) flySite(j);
+  }
+  // Straight above the site, with the Moon filling the picture; the clock slows to real time so
+  // the site does not turn away (the Moon turns 13° a day).
+  function flySite(j) {
+    const s = siteNow(j, K.jdOf(simNow()));
+    if (Math.abs(clock.warp) > 3600) setWarp(1);
+    scene.flyTo(s.centre, bodyR({ kind: "moon", k: moonK }) * 2.6, undefined, s.up);
+    toggleFollow(true);
+  }
+
   // Labels in order of importance (the locked target, the Sun, planets, dwarf planets,
   // spacecraft); one that would overlap a label already placed is left out. So is one whose
   // point is almost on top of a point already named: far out, Mercury and Venus sit on the Sun,
   // and their names would only crowd round it.
   function drawLabels(jd) {
     const placed = [], points = [];
+    // Up close the locked globe hides the names of what lies behind it.
+    const gi = bodyOf(state.sel), gpx = gi >= 0 ? scene.bodyPixels(gi) : 0;
+    const gp = gpx > 30 && posOf(state.sel, jd, [0, 0, 0]), gs = gp && scene.screen(gp), gd = gs && scene.cameraDistance(gp);
     const order = state.sel ? [...labels].sort((a, b) => same(b.sel, state.sel) - same(a.sel, state.sel)) : labels;
     for (const l of order) {
       const p = l.show() || same(l.sel, state.sel) ? posOf(l.sel, jd, tmp) : null;
       const s = p && scene.screen(p);
       if (!s || s.x < -50 || s.x > scene.width + 50 || s.y < -20 || s.y > scene.height + 20) {
+        l.el.hidden = true;
+        continue;
+      }
+      if (gs && !same(l.sel, state.sel) && (s.x - gs.x) ** 2 + (s.y - gs.y) ** 2 < gpx * gpx && scene.cameraDistance(p) > gd) {
         l.el.hidden = true;
         continue;
       }
@@ -497,8 +599,10 @@ async function main() {
   function select(sel, fly = false) {
     if (state.following && !sel) toggleFollow(false);
     state.sel = sel;
+    state.site = -1;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
+    h.delete("landing");
     window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     $("#reticle").hidden = !sel;
     scene.highlightOrbit(sel?.kind === "planet" ? sel.k : -1);
@@ -654,6 +758,7 @@ async function main() {
           [tr("Banedata", "Orbit data"), m.kode === 301 ? tr("Astronomical Almanac (månens bane)", "Astronomical Almanac (the Moon's orbit)") : tr("JPL Horizons, fem ganger i året", "JPL Horizons, five times a year")],
           MAP_SOURCE[m.navn] ? [tr("Overflaten", "Surface"), MAP_SOURCE[m.navn]] : null,
         ])}${(UNSEEN[m.forelder === "Uranus" ? "Uranus" : m.navn]) ? `<p class="note">${UNSEEN[m.forelder === "Uranus" ? "Uranus" : m.navn]}</p>` : ""}
+        ${sel.k === moonK ? sitesList() : ""}
         <div id="wiki" class="wiki"></div>`;
       story(sel, [["no", m.no], ["en", m.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "near") {
@@ -704,6 +809,15 @@ async function main() {
     }
   }
 
+  function sitesList() {
+    const crew = LANDINGS.filter((l) => l.kind === "crew").length;
+    return `<div class="kicker" style="margin-top:14px">${tr("Landingsstedene", "The landing sites")}</div>
+      <p class="muted small">${tr(`${LANDINGS.length} landinger som har virket. ${crew} hadde mennesker om bord: tolv astronauter gikk på Månen fra 1969 til 1972. Trykk på et sted i lista eller på ringene på kloden.`,
+        `${LANDINGS.length} landings that worked. ${crew} carried people: twelve astronauts walked on the Moon from 1969 to 1972. Tap a site in the list or a ring on the globe.`)}</p>
+      <div id="site"></div>
+      <ul class="list sites">${LANDINGS.map((l, j) => `<li><button type="button" data-act="site" data-j="${j}" aria-pressed="false"><span><i class="dot ${l.kind}"></i>${esc(l.name)}</span><small>${yearOfSite(l)} · ${esc(l.who[EN ? 1 : 0].split(" · ")[0])}</small></button></li>`).join("")}</ul>`;
+  }
+
   function dossierLive(jd) {
     const live = $("#live");
     const sel = state.sel;
@@ -734,6 +848,7 @@ async function main() {
     } else if (sel.kind === "near") cells.push([tr("Fra jorda", "From Earth"), fromEarth < 0.05 ? `${nf1.format(fromEarth / LD_AU)} × ${tr("månen", "the Moon")}` : `${nf2.format(fromEarth)} AU`], [tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`]);
     else cells.push([tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fra jorda", "From Earth"), `${nf2.format(fromEarth)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`]);
     live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+    siteLive(jd);
   }
 
   // ---------- side panels for the modes ----------
@@ -815,6 +930,8 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    site: (b) => openSite(Number(b.dataset.j)),
+    sitefly: () => state.site >= 0 && flySite(state.site),
     release: () => select(null),
     flyhere: () => {
       const p = posOf(state.sel, K.jdOf(simNow()));
@@ -868,6 +985,8 @@ async function main() {
   canvas.addEventListener("pointerup", (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const r = canvas.getBoundingClientRect();
+    const sj = siteAt(e.clientX - r.left, e.clientY - r.top);
+    if (sj >= 0) return openSite(sj);
     const sel = pickAt(e.clientX - r.left, e.clientY - r.top, 9);
     if (sel && !same(sel, state.sel)) select(sel, true);
     else if (!sel && state.sel && !state.following) select(null);
@@ -875,6 +994,15 @@ async function main() {
   function hover() {
     if (!hoverXY) return;
     const r = canvas.getBoundingClientRect();
+    const sj = siteAt(hoverXY.x - r.left, hoverXY.y - r.top);
+    if (sj >= 0) {
+      const l = LANDINGS[sj];
+      canvas.style.cursor = "pointer";
+      tip.hidden = false;
+      tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
+      tip.innerHTML = `<b>${esc(l.name)}</b><span>${yearOfSite(l)} · ${esc(l.place[EN ? 1 : 0])}</span>`;
+      return;
+    }
     const sel = pickAt(hoverXY.x - r.left, hoverXY.y - r.top, 7);
     canvas.style.cursor = sel ? "pointer" : "grab";
     if (!sel) {
@@ -1098,6 +1226,7 @@ async function main() {
       }
     }
     drawLabels(jd);
+    drawSites();
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
       clockEl.textContent = new Date(ms).toISOString().slice(0, 10);
@@ -1147,7 +1276,10 @@ async function main() {
   const want = fromKey(params.get("velg"));
   if (params.get("historie")) St.start(params.get("historie"), Math.max(0, (Number(params.get("kapittel")) || 1) - 1));
   else if (want) goTo(want);
-  window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets };
+  // #velg=Månen&landing=apollo-11: a landing site on the Moon.
+  const landing = LANDINGS.findIndex((l) => l.id === params.get("landing"));
+  if (landing >= 0 && moonK >= 0 && !params.get("historie")) openSite(landing);
+  window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets, openSite, LANDINGS };
 }
 
 main().catch((err) => {

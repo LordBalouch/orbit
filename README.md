@@ -136,6 +136,16 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
     av Uranus-månene og Triton (Voyager 2 kom da sørsiden vendte mot sola) og sørpolen på
     Pluto. Panelet sier fra. I 2026 er det nordsiden av Uranus-månene som er opplyst, så de
     ser mest grå ut nå.
+- **Landingsstedene på Månen.** Lås Månen, så viser panelet de 21 landingene som har virket,
+  fra Luna 9 i 1966 til Blue Ghost og Athena i 2025: de seks Apollo-landingene (gule ringer)
+  og robotene (blå). Når Månen er stor i bildet, står ringene på kloden der landerne står, bare
+  på siden som vender mot deg. Trykk på en ring eller i lista for å fly rett over stedet og
+  lese hva som skjedde der, og om det er dag eller natt der nå (Månen snurrer én gang på
+  29,5 dager). Klokka går da i sanntid, så stedet ikke snurrer bort. Lenke:
+  `sol.html#velg=Månen&landing=apollo-11`. Data i `docs/js/sol/landinger.js`.
+  - Nært nok henter siden et skarpere kart av Månen, 4096 × 2048 (4 MB), i stedet for det
+    vanlige.
+  - Navn på det som ligger bak en låst klode, skjules.
 - **Nær jorda:** NASAs lister over asteroider og kometer som kommer nær. *Størst risiko* er
   NASAs risikoliste (Sentry) med sjansen for treff og Torino-skalaen. *Kommer nærmest* er de
   nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
@@ -663,6 +673,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
 | Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |
 | Overflatene til planetene og Månen (nivå 2) | [Solar System Scope](https://www.solarsystemscope.com/textures/), bygd på NASA-data | CC BY 4.0 |
+| Landingsstedene på Månen (nivå 2) | Wikipedia, [List of landings on extraterrestrial bodies](https://en.wikipedia.org/wiki/List_of_landings_on_extraterrestrial_bodies) og sidene om hver ferd, med posisjoner fra NASAs Lunar Reconnaissance Orbiter | Fakta; tekstene er skrevet her |
 | Overflatene til månene og Pluto (nivå 2) | [USGS Astrogeology](https://astrogeology.usgs.gov/search?pmi-target=), globale mosaikker fra Galileo, Voyager, Cassini og New Horizons (Io, Europa, Ganymedes, Kallisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Titan, Triton, Pluto); Mimas fra DLR (Roatsch mfl., Cassini); Phobos, Deimos, Uranus-månene og Charon fra [NASA 3D Resources](https://science.nasa.gov/3d-resources/) (USGS/JPL) | Offentlig eiendom, kreditert her |
 | Hubble-konstanten (Teorier) | Planck-samarbeidet 2020 (2018-dataene), DESI-samarbeidet 2024, Freedman mfl. 2024 (CCHP), Riess mfl. 2022 (SH0ES) | Kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
