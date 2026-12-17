@@ -316,6 +316,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Feil som var live fra PR #34 til #36: `state.spot` var udefinert uten `#velg` i lenka, og
     tegneløkka stoppet etter første bilde. Den starter nå på −1. Test alltid nivå 2 også uten
     `#velg`, med en feillytter (`addEventListener("error")`) i headless Chrome.
+- **Neste: brukeren vil pusse og lage mye kult på nivå 1 (Jorda) før resten.** 2026-12-17
+  ga Claude forslag (bare ideer, ingen kode). Venter på at brukeren velger:
+  1. Klikk på kloden gir et stedskort (land, by, lokal tid, sol opp/ned, været, hva som er over).
+     Hold musa over et land, så lyser det opp med navn.
+  2. Bynavn som dukker opp når du zoomer inn.
+  3. Jorda i bevegelse, live: jordskjelv (USGS), vulkaner, stormer, branner og isfjell (NASA
+     EONET), alle åpne og uten nøkkel.
+  4. Orkaner og tropiske stormer med spor og varslet bane.
+  5. «Sitt på med ISS»: kamera fra romstasjonen, fotavtrykk og bakkespor for neste runder.
+  6. Nære møter mellom satellitter (CelesTrak SOCRATES) og hva som faller ned snart.
+  7. Konstellasjonene i farger (Starlink, GPS, Galileo, det geostasjonære beltet).
+  8. Lys og årstider: skumringssonene, midnattssol og mørketid over Norge, punktet der sola og
+     Månen står rett over.
+  9. Havet: havtemperatur og sjøis (ERDDAP, som været).
+  10. Bilder fra astronautene av stedet du klikker på (NASA), og hele jorda fra DSCOVR/EPIC.
+  11. Kameravalg: over Norge, over Nordpolen, fra sola, fra Månen.
+  12. En «Lag»-meny som samler alt som kan slås av og på.
+  Claude anbefalte rekkefølgen 1, 3, 12 og 5.
 
 ## Neste steg
 
