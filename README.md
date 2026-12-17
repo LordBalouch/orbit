@@ -110,6 +110,22 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Månene:** 21 store måner som kloder i ekte størrelse med banene sine, fra Månen og
   Phobos til de galileiske, Titan, Uranus-månene, Triton og Charon. Fly til en planet, så
   dukker de opp. Banene er fra JPL Horizons, og testene sjekker dem mot Horizons.
+- **Klodene har ekte overflater.** Trykk «Fly hit», så kommer du nær nok til at kloden fyller
+  mye av bildet, med sola bak deg. Ved en måne er planeten den går rundt i bakgrunnen, når
+  den kan være det uten at månen blir mer enn halvt i skygge. Overflatene er kart fra
+  romsondene (Galileo, Cassini, Voyager, New Horizons, MESSENGER og andre):
+  - Kartene hentes først når kloden er noen få piksler stor, så siden laster ikke mer enn før.
+    De ligger i `docs/img/kloder/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
+    kartene fra nivå 1, med bylysene på nattsiden.
+  - Planetene snurrer etter IAUs rotasjonsmodeller, så jorda viser riktig dag og natt.
+    Venus vises med skyene, som går rundt på omtrent fire dager. Månene vender samme side mot
+    planeten sin hele tiden, som de virkelige gjør, og Pluto og Charon mot hverandre.
+  - Titan er en oransje dis i synlig lys; overflaten (Cassini i nær infrarødt) skinner svakt
+    gjennom.
+  - Det ingen sonde har fotografert, er en jevn flate i kartets gjennomsnittsfarge: nordsiden
+    av Uranus-månene og Triton (Voyager 2 kom da sørsiden vendte mot sola) og sørpolen på
+    Pluto. Panelet sier fra. I 2026 er det nordsiden av Uranus-månene som er opplyst, så de
+    ser mest grå ut nå.
 - **Nær jorda:** NASAs lister over asteroider og kometer som kommer nær. *Størst risiko* er
   NASAs risikoliste (Sentry) med sjansen for treff og Torino-skalaen. *Kommer nærmest* er de
   nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
@@ -576,6 +592,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Kvasarene (nivå 6) | [SDSS DR16Q](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/289), Lyke mfl. 2020, via VizieR | Kreditert her |
 | Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
 | Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |
+| Overflatene til planetene og Månen (nivå 2) | [Solar System Scope](https://www.solarsystemscope.com/textures/), bygd på NASA-data | CC BY 4.0 |
+| Overflatene til månene og Pluto (nivå 2) | [USGS Astrogeology](https://astrogeology.usgs.gov/search?pmi-target=), globale mosaikker fra Galileo, Voyager, Cassini og New Horizons (Io, Europa, Ganymedes, Kallisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Titan, Triton, Pluto); Mimas fra DLR (Roatsch mfl., Cassini); Phobos, Deimos, Uranus-månene og Charon fra [NASA 3D Resources](https://science.nasa.gov/3d-resources/) (USGS/JPL) | Offentlig eiendom, kreditert her |
 | Hubble-konstanten (Teorier) | Planck-samarbeidet 2020 (2018-dataene), DESI-samarbeidet 2024, Freedman mfl. 2024 (CCHP), Riess mfl. 2022 (SH0ES) | Kreditert her |
 | 3D-grafikk | [three.js](https://threejs.org) 0.183.2 | MIT |
 | Baneberegning | [satellite.js](https://github.com/shashwatak/satellite-js) 5.0.0 | MIT |
