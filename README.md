@@ -125,6 +125,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Månene:** 21 store måner som kloder i ekte størrelse med banene sine, fra Månen og
   Phobos til de galileiske, Titan, Uranus-månene, Triton og Charon. Fly til en planet, så
   dukker de opp. Banene er fra JPL Horizons, og testene sjekker dem mot Horizons.
+  - Panelet til en planet viser månene som en liste, med hvor mange måner planeten har i alt
+    (IAU og NASA, 2025). Trykk på en måne, så får den en ring på skjermen og banen lyser opp,
+    og kameraet trekker seg ut til du ser den sammen med planeten. Et kort forteller noe
+    verdt å vite om den (`docs/js/sol/maanefakta.js`), med «Fly hit». Er månen utenfor
+    bildet, peker en pil mot den. Ved en måne viser panelet søsknene og veien tilbake til
+    planeten.
 - **Klodene har ekte overflater.** Trykk «Fly hit», så kommer du nær nok til at kloden fyller
   mye av bildet, med sola bak deg. Ved en måne er planeten den går rundt i bakgrunnen, når
   den kan være det uten at månen blir mer enn halvt i skygge. Overflatene er kart fra

@@ -760,6 +760,7 @@ export class SolScene {
   /* Lines drawn relative to a moving point (the moons' orbits round their planets): the shape is
      kept small and the line is moved to the planet each frame, so it stays precise up close. */
   setLocalLines(n, color) {
+    this._localColor = color;
     this.localLines = Array.from({ length: n }, () => {
       const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.4 }));
       l.frustumCulled = false;
@@ -777,6 +778,32 @@ export class SolScene {
     const l = this.localLines[k];
     l.visible = !!(visible && p);
     if (p) toThree(p, l.position);
+  }
+  // One moon's orbit drawn bright (picked in the panel's list), or back to the quiet default.
+  styleLocalLine(k, on) {
+    const m = this.localLines[k]?.material;
+    if (!m) return;
+    m.color.set(on ? 0x67e8f9 : this._localColor);
+    m.opacity = on ? 0.95 : 0.4;
+  }
+
+  /* Where to mark an ecliptic point: where it is if that is inside `box` (the part of the screen
+     not under panels, { l, t, r, b } in px), else on the box's edge in its direction, with the
+     angle to point an arrow that way. */
+  markOnScreen(p, box) {
+    const v = toThree(p, this._mv || (this._mv = new THREE.Vector3())).applyMatrix4(this.camera.matrixWorldInverse);
+    const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+    let dx = v.x, dy = -v.y;
+    if (v.z < 0) {
+      const q = v.clone().applyMatrix4(this.camera.projectionMatrix);
+      const x = (q.x * 0.5 + 0.5) * this.width, y = (-q.y * 0.5 + 0.5) * this.height;
+      if (x >= box.l && x <= box.r && y >= box.t && y <= box.b) return { x, y, inside: true };
+      dx = x - cx;
+      dy = y - cy;
+    }
+    if (Math.hypot(dx, dy) < 1e-12) dy = 1;
+    const k = Math.min((box.r - cx) / Math.max(Math.abs(dx), 1e-12), (box.b - cy) / Math.max(Math.abs(dy), 1e-12));
+    return { x: cx + dx * k, y: cy + dy * k, inside: false, angle: Math.atan2(dy, dx) };
   }
 
   // Distance from the camera to an ecliptic point, in AU.
