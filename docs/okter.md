@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #27)
+Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #28)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -225,6 +225,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - I `sol/main.js`: `drawSites`, `siteAt`, `siteNow` (solhøyde på stedet), `siteCard`,
     `openSite`, `flySite` (rett over stedet, klokka til sanntid). `#landing=apollo-11`.
     Navn bak en låst klode skjules nå i `drawLabels`.
+- **Steg 18 publisert 2026-12-17: avstandsstigen** (PR #28, merge `7748f73`).
+  - `avstander.html`, fanen «Avstandene» etter Kalenderen, nivå 10 i `warp.js`, tips i
+    `intro.js`. `docs/js/stigen-tall.js` har regningen og `RUNGS` (rekkevidde, farge, lenke),
+    `docs/js/stigen.js` tegner på lerret: ett trinn om gangen pluss stigen til høyre.
+  - Trinnene: laser (Månens avstand nå fra `K.lunarPosition`), parallakse, Cepheider (Leavitt,
+    Benedict 2007; V1 gir 2,43 mill. lysår), supernovaer Ia (M = −19,3), rødforskyvning
+    (`kosmos/kosmologi.js`), den kosmiske linjalen med Hubble-spenningen (67,4 mot 73,0).
+  - `#trinn=parallakse`. «Se det på nivå N» bruker `W.go` med hash.
+  - **Deployen for PR #27 feilet** fordi værhentingen fikk tidsavbrudd mot begge ERDDAP-ene;
+    merge av PR #28 startet en ny kjøring som tar med begge.
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
   1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
@@ -236,7 +246,11 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   7. ~~den kosmiske kalenderen~~ (ferdig, PR #25);
   8. ~~formørkelser og meteorsvermer~~ (ferdig, PR #26);
   9. ~~et nærbilde av Månen med landingsstedene~~ (ferdig, PR #27);
-  10. **neste:** hvordan vi vet avstandene (avstandsstigen), grenen `stigen`.
+  10. ~~hvordan vi vet avstandene~~ (ferdig, PR #28).
+
+  **Hele lista er ferdig.** Neste: sjekke kildene for DSN Now (hvilke antenner som snakker med
+  hvilke romsonder akkurat nå) og JWST-planen, og bygge det som lar seg gjøre. Så mobil, og
+  spill og quiz helt til slutt.
 
   Kildene må sjekkes for DSN Now og JWST-planen. Fly og skip venter på mellomtjener.
 
@@ -414,7 +428,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#27 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#28 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -422,6 +436,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** avstandsstigen publisert (PR #28).
+  97 tester. Idélista med ti punkter er ferdig.
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** landingsstedene på Månen publisert
   (PR #27). 95 tester. Neste er avstandsstigen.
 - **2026-12-17 (Mac mini, `~/kode/orbit`, middag):** den kosmiske kalenderen (PR #25) og
