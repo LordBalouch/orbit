@@ -279,6 +279,9 @@ body[data-mode="historie"] .chart-box:not(.hist), body[data-mode="historie"] #ch
 body[data-mode="vaer"] .chart-box.wx { display: block; }
 body[data-mode="vaer"] .chart-box:not(.wx), body[data-mode="vaer"] #chips { display: none; }
 body[data-mode="vaer"] .legend { display: grid; grid-template-columns: 1fr 1fr; }
+/* level 1: eclipses and meteor showers */
+body[data-mode="formork"] .analysis, body[data-mode="formork"] #toggle-analysis, body[data-mode="formork"] .shown, body[data-mode="formork"] #legend { display: none; }
+.list button[aria-pressed="true"] { background: rgba(34, 211, 238, 0.1); }
 /* level 1: «Hva om?» */
 .chart-box.kx { display: none; }
 body[data-mode="hvaom"] .chart-box.kx { display: block; }
