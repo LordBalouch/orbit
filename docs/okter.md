@@ -334,6 +334,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   11. Kameravalg: over Norge, over Nordpolen, fra sola, fra Månen.
   12. En «Lag»-meny som samler alt som kan slås av og på.
   Claude anbefalte rekkefølgen 1, 3, 12 og 5.
+- **Plan avtalt 2026-12-17 (kveld).** Brukeren har bare 25 % av ukekvoten igjen og vil at vi
+  jobber så ingenting går tapt hvis vi må vente noen dager. Arbeidsmåten er små biter: hver
+  bit er en egen PR som publiseres, og øktnotatet oppdateres etter hver. Rekkefølgen:
+  - **A. «Jorda nå»**: ny visning på nivå 1 med jordskjelv fra USGS (live i nettleseren),
+    deretter EONET-hendelser.
+  - **B. Stedskortet**: klikk på kloden, og land lyser opp når musa er over.
+  - **C. «Lag»-menyen.**
+  - **D. «Sitt på med ISS».**
+
+  Kryss av her når en bit er publisert.
 
 ## Neste steg
 
