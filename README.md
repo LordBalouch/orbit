@@ -344,9 +344,34 @@ midnatt. Historiske hendelser er gitt med årstall, så de glir mot midnatt ette
 går. Lenke: `kalender.html#hendelse=asteroiden`. Hendelsene og regningen ligger i
 `docs/js/kalender-tid.js`, tegningen i `docs/js/kalender.js`.
 
+## Avstandene
+
+`avstander.html`, fanen etter Kalenderen: avstandsstigen, hvordan vi vet hvor langt unna ting
+er. Ingen metode rekker fra Månen til kanten av universet, så det er seks trinn, og hvert
+kalibreres der det overlapper trinnet under. Hvert trinn har en tegning som beveger seg, en
+glidebryter med ekte tall, og en knapp som tar deg dit det synes i ORBIT:
+
+1. **Laser og radar:** jorda og Månen i riktig skala, og en laserpuls i ekte fart. Avstanden er
+   Månens akkurat nå, og ekkoet kommer etter omtrent 2,5 sekunder. Radar fra Venus ga den
+   astronomiske enheten. Knappen går til Apollo 15-speilet på nivå 2.
+2. **Parallakse:** jorda rundt sola og en nær stjerne som vingler mot de fjerne. Glidebryteren
+   gir vinkelen fra 4 til 30 000 lysår, sammenlignet med en mynt på 2 cm.
+3. **Cepheider:** en stjerne som pulserer, lyskurven og Leavitts lov (Benedict mfl. 2007).
+   Hubbles V1 i Andromeda, 31,4 dager og størrelsesklasse 19,1, gir 2,4 millioner lysår.
+4. **Supernovaer type Ia:** en galakse med en supernova som blusser opp, og hvor svak den ser ut
+   på skalaen fra øyet til JWST, fra 10 millioner til 10 milliarder lysår.
+5. **Rødforskyvning:** spekteret i laboratoriet og fra galaksen, og en bølge som strekkes på
+   veien. Avstanden og reisetiden regnes med Planck-verdiene, som på nivå 5 og 6.
+6. **Den kosmiske linjalen:** lydbølgene fra det unge universet (480 millioner lysår), og de to
+   svarene for hvor fort universet vokser: 67,4 fra Planck og 73,0 fra stigen. Hubble-spenningen.
+
+Til høyre står stigen på logaritmisk skala, med landemerker fra Månen til bakgrunnsstrålingen;
+klikk et trinn for å gå dit. Lenke: `avstander.html#trinn=parallakse`. Regningen ligger i
+`docs/js/stigen-tall.js`, tegningene i `docs/js/stigen.js`.
+
 ## Teorier
 
-`teorier.html`, fanen etter Kalenderen. Resten av ORBIT er data; her er de store idéene, hver på
+`teorier.html`, fanen etter Avstandene. Resten av ORBIT er data; her er de store idéene, hver på
 et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
 uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
 **illustrasjon**:
@@ -659,6 +684,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024) | Egne tekster |
+| Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
 | Meteorsvermene (nivå 1) | [International Meteor Organization](https://www.imo.net/), Meteor Shower Calendar: toppene, timetallene og radiantene | Kreditert her |
 | Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
