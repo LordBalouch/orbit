@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #30)
+Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #32)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -265,6 +265,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   dårlig), fly og skip (venter på mellomtjener), og spill og quiz helt til slutt.
 
   Kildene må sjekkes for DSN Now og JWST-planen. Fly og skip venter på mellomtjener.
+- **Steg 21 publisert 2026-12-17: roligere kloder, landegrenser og «Kart»** (PR #31, merge
+  etter `95237ac`, og PR #32). Dette er brukerens tilbakemelding etter testing:
+  - Nivå 2: ny fart **30 min/s** (`WARPS = [0, 1, 1800, 86400, …]`, tastene 1–5).
+    `slowForGlobe` setter farten ned til 1800 ved «Fly hit» eller valg av planet, måne eller Pluto.
+  - Nivå 1: **landegrenser** fra Natural Earth `ne_50m_admin_0_boundary_lines_land` (`fetch.py`
+    lagrer `borders.geojson`, og `build.py` legger dem i `jorda.json` som `grenser`). Kysten har
+    opasitet 0,42, og havet er blåere i shaderen.
+  - Knappen **«Kart»** (`#toggle-map`, `localStorage` `orbit-kart`): uniformen `uMap` fjerner
+    skyene, gir jevnt lys (dempet så bloom ikke blåser ut Sahara) og sterkere linjer.
+    `scene.setMapMode(on)`.
+  - **Musa nær bakken:** `rotateSpeed = 0.5 * min(1, max(0.01, h / 3.8))`, h = høyde i
+    jordradier. Da følger bakken musa omtrent én til én (FOV 45°).
+  - Sjekket live: 390 grenselinjer, «Kart» virker, 30 min/s finnes. 105 tester.
 
 ## Neste steg
 
@@ -440,13 +453,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#30 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#32 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** brukeren testet og ba om saktere
+  planeter, tydeligere klode og roligere mus nær bakken. Alt er gjort i PR #31 og #32 (steg 21)
+  og sjekket live. Neste: vent på mer tilbakemelding fra brukeren.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** DSN akkurat nå (PR #29) og James Webb
   akkurat nå (PR #30) publisert. 104 tester. PR #27–#30 er sjekket live
