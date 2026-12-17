@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (ettermiddag, etter PR #33)
+Sist oppdatert: 2026-12-17 (kveld, etter PR #35)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -290,6 +290,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     0,5), ellers 1,3/1,1/2,6 px og bloom 0,32/0,75.
   - Fallgruve: med lav `renderOrder` (2–4) forsvant grensene av og til nær midten av bildet,
     med dybdetest på. Årsaken ble ikke funnet. Linjene tegnes derfor sist (10+).
+- **Steg 23 publisert 2026-12-17: månene i planetpanelet** (PR #34, merge `d3c411b`, og
+  PR #35, merge `8cca04d`). Brukeren ville ha mer fokus på detaljer: trykk på en planet, få
+  månene som en liste, trykk på en måne og se den lyse opp eller zoome til den, med info.
+  - Panelet til en planet (og Pluto) har «Månene · 4 av 97 kjente» rett under knappene.
+    Tallene står i `KNOWN_MOONS`, og ett faktum per måne (NO/EN) i `MOON_FACTS`. Begge ligger
+    i `docs/js/sol/maanefakta.js`. Merkur og Venus sier at de ikke har måner.
+  - Trykk på en måne (`spot(j)`, `state.spot`): ringen `#spot` rundt den, banen cyan
+    (`scene.styleLocalLine`), og kortet åpnes med faktum, avstand (× planetens radius),
+    diameter, omløpstid, «Fly hit» og «Lukk». Kameraet trekker seg ut til banen får plass i
+    det frie feltet mellom panelene (`freeBox()`). Musa over en rad lyser opp uten å flytte
+    kameraet (`spotHover`).
+  - Utenfor bildet blir ringen en pil på kanten av det frie feltet (`scene.markOnScreen`).
+  - Ved en måne står faktumet under knappene, og lista viser søsknene («du er her») og
+    «← Planet» (`data-pick`).
+  - Fallgruve: «Ferske data» feilet to ganger i deploy-pages med «No artifacts named
+    github-pages» (feil hos GitHub). «Re-run failed» ga «Multiple artifacts». Det som virket,
+    var en ny kjøring med `gh workflow run data.yml --ref main`.
 
 ## Neste steg
 
@@ -465,7 +482,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#33 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#35 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
