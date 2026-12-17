@@ -386,6 +386,49 @@ export class SolScene {
     this.scene.add(this.selOrbit);
   }
 
+  /* Radio links from the Earth to spacecraft (NASA's Deep Space Network): straight lines with
+     dashes that run the way the data goes. updateLinks([{ a, b, down }]) with ecliptic ends. */
+  setLinks(max = 40) {
+    const geo = new THREE.BufferGeometry();
+    this.linkPos = new Float32Array(max * 6);
+    this.linkT = new Float32Array(max * 2);
+    this.linkDir = new Float32Array(max * 2);
+    geo.setAttribute("position", new THREE.BufferAttribute(this.linkPos, 3));
+    geo.setAttribute("t", new THREE.BufferAttribute(this.linkT, 1));
+    geo.setAttribute("dir", new THREE.BufferAttribute(this.linkDir, 1));
+    geo.setDrawRange(0, 0);
+    this.linkMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(0x67e8f9) } },
+      vertexShader: `attribute float t; attribute float dir; varying float vT; varying float vDir;
+        void main(){ vT = t; vDir = dir; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `uniform float uTime; uniform vec3 uColor; varying float vT; varying float vDir;
+        void main(){ float k = fract(vT * 18. + uTime * .7 * vDir);
+          float dash = smoothstep(0., .08, k) * smoothstep(.45, .3, k);
+          gl_FragColor = vec4(uColor * 1.4, .3 + .7 * dash); }`,
+    });
+    this.links = new THREE.LineSegments(geo, this.linkMat);
+    this.links.frustumCulled = false;
+    this.links.renderOrder = 3;
+    this.linkMax = max;
+    this.scene.add(this.links);
+  }
+  updateLinks(list) {
+    if (!this.links) return;
+    const n = Math.min(list.length, this.linkMax), v = this._lv || (this._lv = new THREE.Vector3());
+    for (let i = 0; i < n; i++) {
+      const { a, b, down } = list[i];
+      this.linkPos.set(toThree(a, v).toArray(), i * 6);
+      this.linkPos.set(toThree(b, v).toArray(), i * 6 + 3);
+      this.linkT[i * 2] = 0;
+      this.linkT[i * 2 + 1] = 1;
+      this.linkDir[i * 2] = this.linkDir[i * 2 + 1] = down ? 1 : -1;
+    }
+    const g = this.links.geometry;
+    for (const k of ["position", "t", "dir"]) g.attributes[k].needsUpdate = true;
+    g.setDrawRange(0, n * 2);
+  }
+
   setTime(daysFromJ2000) {
     if (this.smallMat) this.smallMat.uniforms.uT.value = daysFromJ2000;
     for (const l of this.trajLines || []) l.material.uniforms.uT.value = daysFromJ2000;
@@ -771,6 +814,7 @@ export class SolScene {
     this.camera.updateMatrixWorld();
     this.uSunV.value.set(0, 0, 0).applyMatrix4(this.camera.matrixWorldInverse);
     if (this.sunMat) this.sunMat.uniforms.uTime.value = now / 1000;
+    if (this.linkMat) this.linkMat.uniforms.uTime.value = now / 1000;
     if (this.smallMat) this.smallMat.uniforms.uRes.value.set(this.width * this.px, this.height * this.px);
     if (this.corona) {
       this.coronaMat.uniforms.uTime.value = now / 1000;
