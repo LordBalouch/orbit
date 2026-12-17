@@ -8,6 +8,12 @@
      at b), and the shadow, inside about 2.6 Rs, is black. This is the weak-field formula, also
      used close in, where the real bending is stronger: the picture there is right in kind, not
      in every detail.
+   - Close to Sagittarius A*, the lensing is exact instead: every pixel follows its ray through
+     the curved space of a Schwarzschild black hole (a table of paths worked out in fysikk.js),
+     including rays that wind round the hole and come back towards the camera. What lies behind
+     the camera comes from a cube map of the scene. A glowing disk can be switched on, as an
+     illustration: Sagittarius A* has no bright disk like it, but the disk shows what the bending
+     does, with the near side lit up by the Doppler effect and the far side lifted over the top.
    - The background stars are decoration, crowded towards the plane of the Milky Way as they are
      seen from its centre, so the lensing has something to bend.
    - The ripples of gravitational waves on a grid, from the same formulas as the sound: the shape
@@ -16,7 +22,7 @@
 import * as THREE from "three";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SolScene, toThree } from "../sol/scene.js";
-import { G_S, SHADOW } from "./fysikk.js";
+import { G_S, SHADOW, PATH_EPS, PATH_LN, lightPaths } from "./fysikk.js";
 
 export { toThree };
 
@@ -47,6 +53,85 @@ const LENS_SHADER = {
     }`,
 };
 
+const EXACT_SHADER = {
+  uniforms: { tDiffuse: { value: null }, uLut: { value: null }, uCube: { value: null }, uTan: { value: new THREE.Vector2(1, 1) },
+    uCamWorld: { value: new THREE.Matrix4() }, uViewProj: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
+    uHole: { value: new THREE.Vector3() }, uR0: { value: 20 }, uPsiC: { value: 0.1 }, uT0: { value: 0 }, uT1: { value: 1 },
+    uPhiMax: { value: 3 * Math.PI }, uN: { value: new THREE.Vector2(160, 256) }, uDisk: { value: 0 }, uAxis: { value: new THREE.Vector3(0, 1, 0) }, uGlow: { value: 0.6 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D uLut; uniform samplerCube uCube;
+    uniform vec2 uTan; uniform mat4 uCamWorld; uniform mat4 uViewProj; uniform vec3 uCam; uniform vec3 uHole;
+    uniform float uR0; uniform float uPsiC; uniform float uT0; uniform float uT1; uniform float uPhiMax; uniform vec2 uN;
+    uniform float uDisk; uniform vec3 uAxis; uniform float uGlow; varying vec2 vUv;
+    const float PI = 3.141592653589793;
+    float row;
+    vec2 lut(float phi){
+      vec2 c = vec2((clamp(phi / uPhiMax, 0., 1.) * (uN.x - 1.) + .5) / uN.x, (row * (uN.y - 1.) + .5) / uN.y);
+      return texture2D(uLut, c).rg;
+    }
+    vec3 background(vec3 d, vec3 dir){
+      if (dot(d, dir) > .9999995) return texture2D(tDiffuse, vUv).rgb;
+      vec4 c = uViewProj * vec4(d, 0.);
+      if (c.w > 0.) {
+        vec2 s = c.xy / c.w * .5 + .5;
+        if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) return texture2D(tDiffuse, s).rgb;
+      }
+      return textureCube(uCube, d).rgb;
+    }
+    // A blackbody-like colour for a temperature relative to the disk's hottest part.
+    vec3 glow(float x){ return vec3(1., clamp(.25 + .6 * x, 0., 1.), clamp(-.15 + .75 * x * x, 0., 1.2)); }
+    void main(){
+      // The ray through this pixel, from the field of view (the projection's inverse is too
+      // imprecise with the near plane this close).
+      vec3 dir = normalize((uCamWorld * vec4((vUv * 2. - 1.) * uTan, -1., 0.)).xyz);
+      vec3 n = normalize(uHole - uCam), e1 = -n;
+      float psi = acos(clamp(dot(dir, n), -1., 1.));
+      vec3 e2 = dir - dot(dir, e1) * e1;
+      float l = length(e2);
+      e2 = l > 1e-7 ? e2 / l : normalize(cross(e1, abs(e1.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.)));
+      float d = psi - uPsiC;
+      row = clamp(((.5 + .5 * sign(d) * log(1. + abs(d) / ${PATH_EPS.toExponential()}) / ${PATH_LN.toFixed(9)}) - uT0) / (uT1 - uT0), 0., 1.);
+      float end = lut(0.).g;
+      vec3 col = vec3(0.);
+      bool hit = false;
+      if (uDisk > 0.) {
+        // Where the ray's plane cuts the disk's plane: every half turn.
+        float a1 = dot(e1, uAxis), a2 = dot(e2, uAxis);
+        float ph0 = atan(-a1, a2);
+        if (ph0 < 0.) ph0 += PI;
+        float stop = abs(end);
+        for (int k = 0; k < 3; k++) {
+          float ph = ph0 + float(k) * PI;
+          if (ph > stop || ph > uPhiMax) break;
+          float u = lut(ph).r;
+          if (u > .999) break;
+          float r = 1. / max(u, 1e-6);
+          if (r > 3. && r < 12.) {
+            // The ray's direction there: u' from the impact parameter b, (u')^2 = 1/b^2 - u^2 (1 - u),
+            // its sign from whether u is still growing.
+            float b = uR0 * sin(psi) / sqrt(1. - 1. / uR0);
+            float du = sqrt(max(0., 1. / (b * b) - u * u * (1. - u))) * sign(lut(ph + .02).r - lut(ph - .02).r);
+            vec3 radial = cos(ph) * e1 + sin(ph) * e2, side = -sin(ph) * e1 + cos(ph) * e2;
+            vec3 P = radial * r, t = normalize(-du / (u * u) * radial + side / u);
+            // Disk gas on circular orbits: Doppler shift and the pull of the hole.
+            float beta = sqrt(1. / (2. * (r - 1.)));
+            float g = sqrt(1. - beta * beta) / (1. - beta * dot(normalize(cross(uAxis, P)), -t)) * sqrt(1. - 1. / r) / sqrt(1. - 1. / uR0);
+            float T = pow(r, -.75) * pow(max(1. - sqrt(3. / r), 0.), .25) / .214;
+            float x = g * T, fade = smoothstep(12., 7., r) * smoothstep(3., 3.25, r);
+            col = glow(x) * (1. - exp(-.6 * x * x)) * .75 * fade;
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (!hit && end > 0.) col = background(cos(end) * e1 + sin(end) * e2, dir);
+      // Without the disk, a faint glow at the shadow's edge, as on the weak-field picture: light
+      // from the gas that went round the hole.
+      if (uDisk < .5) col += vec3(1., .58, .24) * uGlow * .5 * exp(-pow((psi - uPsiC) / (uPsiC * .04 + .002), 2.));
+      gl_FragColor = vec4(col, 1.);
+    }`,
+};
+
 export class HoleScene extends SolScene {
   constructor(canvas, opts) {
     super(canvas, opts);
@@ -58,6 +143,10 @@ export class HoleScene extends SolScene {
     this.bloom.threshold = 0.4;
     this.lens = new ShaderPass(LENS_SHADER);
     this.composer.insertPass(this.lens, 1);
+    this.exact = new ShaderPass(EXACT_SHADER);
+    this.exact.enabled = false;
+    this.composer.insertPass(this.exact, 2);
+    this.exactOK = false;
     this.holes = [];
     this._ndc = new THREE.Vector3();
   }
@@ -101,8 +190,64 @@ export class HoleScene extends SolScene {
   setHoles(list) {
     this.holes = list.slice(0, 3);
   }
+  // The exact lensing (one hole, close in) and the illustrative disk round it.
+  setExact(ok) {
+    this.exactOK = ok;
+  }
+  setDisk(on) {
+    this.exact.uniforms.uDisk.value = on ? 1 : 0;
+  }
+  _exactPaths(r0) {
+    const T = lightPaths(r0, 512, 160);
+    const data = new Uint16Array(T.nPsi * T.nPhi * 2);
+    for (let i = 0; i < T.nPsi; i++) {
+      for (let j = 0; j < T.nPhi; j++) {
+        const k = (i * T.nPhi + j) * 2;
+        data[k] = THREE.DataUtils.toHalfFloat(T.u[i * T.nPhi + j]);
+        data[k + 1] = THREE.DataUtils.toHalfFloat(T.end[i]);
+      }
+    }
+    const u = this.exact.uniforms;
+    if (!this.lut) {
+      this.lut = new THREE.DataTexture(data, T.nPhi, T.nPsi, THREE.RGFormat, THREE.HalfFloatType);
+      this.lut.minFilter = this.lut.magFilter = THREE.LinearFilter;
+      u.uLut.value = this.lut;
+    } else this.lut.image.data = data;
+    this.lut.needsUpdate = true;
+    u.uR0.value = r0;
+    u.uPsiC.value = T.psiC;
+    u.uT0.value = T.t0;
+    u.uT1.value = T.t1;
+    u.uN.value.set(T.nPhi, T.nPsi);
+    this.lutR0 = r0;
+  }
+  _exactFrame() {
+    const h = this.holes.length === 1 && this.exactOK ? this.holes[0] : null;
+    const hole = h && toThree(h.p, new THREE.Vector3());
+    const r0 = h ? hole.distanceTo(this.camera.position) / h.rs : 0;
+    const on = !!h && r0 > 2.5 && r0 < 4000 && this.pixels(h.p, SHADOW * h.rs) > 4;
+    this.exact.enabled = on;
+    if (!on) return false;
+    if (!this.lutR0 || Math.abs(r0 / this.lutR0 - 1) > 0.004) this._exactPaths(r0);
+    if (!this.cubeCam) {
+      this.cubeRT = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
+      this.cubeCam = new THREE.CubeCamera(1e-6, 1e9, this.cubeRT);
+      this.exact.uniforms.uCube.value = this.cubeRT.texture;
+    }
+    this.cubeCam.position.copy(this.camera.position);
+    this.cubeCam.update(this.renderer, this.scene);
+    const u = this.exact.uniforms;
+    const ty = Math.tan((this.camera.fov * Math.PI) / 360);
+    u.uTan.value.set(ty * this.camera.aspect, ty);
+    u.uCamWorld.value.copy(this.camera.matrixWorld);
+    u.uViewProj.value.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    u.uCam.value.copy(this.camera.position);
+    u.uHole.value.copy(hole);
+    return true;
+  }
   setGlow(g) {
     this.lens.uniforms.uGlow.value = g;
+    this.exact.uniforms.uGlow.value = g;
   }
 
   // Neutron stars in a merger: small, glowing balls (they are not black holes).
@@ -273,6 +418,8 @@ export class HoleScene extends SolScene {
       n++;
     }
     u.uN.value = n;
+    // Close in, the exact paths take over from the formula.
+    if (this._exactFrame()) u.uN.value = 0;
     super.frame(now);
   }
 }

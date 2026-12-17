@@ -129,3 +129,27 @@ def test_chirp_of_gw150914():
     assert 230 < r["ring"] < 280
     assert r["lb"] == pytest.approx(1301, abs=3)
     assert r["rad"] == pytest.approx(3.1)
+
+
+def test_exact_light_paths_round_the_hole():
+    r = run_js("""
+      const r0 = 1e6, out = {};
+      for (const b of [20, 100, 1000]) {
+        const psi = Math.asin((b * Math.sqrt(1 - 1 / r0)) / r0);
+        out[b] = F.lightPath(r0, psi).end - (Math.PI - psi);
+      }
+      const pc = F.criticalAngle(20);
+      out.inside = F.lightPath(20, pc * 0.99).end;
+      out.outside = F.lightPath(20, pc * 1.01).end;
+      out.closer = F.lightPath(20, pc + 1e-6).end;
+      out.pc = pc;
+      console.log(JSON.stringify(out));""")
+    # Far from the hole the bending is 2 Rs / b plus 15 pi / 16 (Rs / b)^2 (the second order).
+    for b in (20, 100, 1000):
+        assert r[str(b)] == pytest.approx(2 / b + 15 * math.pi / 16 / b**2, rel=0.01)
+    # Just inside the critical angle the ray falls in; just outside it winds round and escapes,
+    # the more turns the closer it is.
+    assert r["inside"] < 0 < r["outside"] < r["closer"]
+    assert r["closer"] > 2 * math.pi
+    # The shadow's edge seen from 20 Rs: sin(psi) = 27^0.5 / 2 * (1 - 1/20)^0.5 / 20.
+    assert math.sin(r["pc"]) == pytest.approx(math.sqrt(27) / 2 * math.sqrt(1 - 1 / 20) / 20)
