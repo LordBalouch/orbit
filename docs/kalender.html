@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var w=JSON.parse(sessionStorage.getItem("orbit-warp")||"null");if(w&&Date.now()-w.t<15000)document.documentElement.classList.add("warp-in")}catch(e){}</script>
+<title data-en="ORBIT · the cosmic calendar: the history of the universe as one year">ORBIT · den kosmiske kalenderen: universets historie som ett år</title>
+<meta name="description" content="Hele universets historie presset inn i ett år: Big Bang 1. januar, i dag ved midnatt nyttårsaften. Solsystemet kommer 2. september, dinosaurene dør ut 30. desember, og all skrevet historie får plass i de siste elleve sekundene." data-en-content="The whole history of the universe squeezed into one year: the Big Bang on 1 January, today at midnight on New Year's Eve. The Solar System arrives on 2 September, the dinosaurs die out on 30 December, and all of written history fits into the last eleven seconds.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module" src="js/kalender.js"></script>
+</head>
+<body class="level-sizes level-cal">
+<canvas id="gl" class="sz-canvas cal-canvas" aria-label="Universets historie som ett år, med i dag til høyre. Rull for å zoome inn mot i dag, eller bruk piltastene." data-en-aria-label="The history of the universe as one year, with today on the right. Scroll to zoom in towards today, or use the arrow keys."></canvas>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · The cosmic calendar&lt;/small&gt;"><b>ORBIT</b><small>Tema · Den kosmiske kalenderen</small></div></div>
+  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" aria-current="page" data-en="Calendar">Kalenderen</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+</header>
+
+<div class="hud hud-tr">
+  <div class="tools"></div>
+</div>
+
+<section class="panel sz-card" aria-live="polite">
+  <div class="kicker" id="cal-kicker"></div>
+  <h2 id="cal-name"></h2>
+  <div class="sz-size mono" id="cal-when"></div>
+  <div class="cal-ago mono" id="cal-ago"></div>
+  <p id="cal-text"></p>
+  <p class="note" id="cal-rel"></p>
+</section>
+
+<div class="hud sz-bar cal-bar">
+  <button type="button" class="btn" data-cal="prev" title="Tidligere (←)" data-en-title="Earlier (←)">‹</button>
+  <input type="range" id="cal-zoom" min="0" max="1000" step="1" aria-label="Zoom mot i dag" data-en-aria-label="Zoom towards today">
+  <button type="button" class="btn" data-cal="next" title="Senere (→)" data-en-title="Later (→)">›</button>
+  <button type="button" class="btn primary" data-cal="play" data-en="▶ From the Big Bang to today">▶ Fra Big Bang til i dag</button>
+  <span class="sz-width mono" id="cal-width"></span>
+</div>
+
+<footer class="hud hud-bl">
+  <span data-en="&lt;kbd&gt;Scroll&lt;/kbd&gt; zoom towards today · &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt; earlier, later · &lt;kbd&gt;Click&lt;/kbd&gt; go to · &lt;kbd&gt;Space&lt;/kbd&gt; play"><kbd>Rull</kbd> zoom mot i dag · <kbd>←</kbd> <kbd>→</kbd> tidligere, senere · <kbd>Klikk</kbd> gå til · <kbd>Mellomrom</kbd> spill av</span>
+  <span class="muted" data-en="After Carl Sagan (1977) · &lt;button type=&quot;button&quot; id=&quot;open-about&quot; class=&quot;link&quot;&gt;About the calendar&lt;/button&gt;">Etter Carl Sagan (1977) · <button type="button" id="open-about" class="link" data-en="About the calendar">Om kalenderen</button></span>
+</footer>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">×</button>
+    <div class="kicker" data-en="About the calendar">Om kalenderen</div>
+    <h2 id="about-h" data-en="The universe in one year">Universet på ett år</h2>
+    <p data-en="Carl Sagan&amp;#39;s idea from The Dragons of Eden (1977): squeeze the 13.8 billion years since the Big Bang into one calendar year. Then one day is 37.8 million years, one hour 1.6 million years, and one second 437 years.">Carl Sagans idé fra The Dragons of Eden (1977): press de 13,8 milliardene år siden Big Bang inn i ett kalenderår. Da er én dag 37,8 millioner år, én time 1,6 millioner år og ett sekund 437 år.</p>
+    <h3 data-en="Good to know">Verdt å vite</h3>
+    <ul>
+      <li data-en="&lt;b&gt;The age of the universe&lt;/b&gt;, 13.787 billion years, is from the Planck satellite (2018). Sagan used 15 billion, so his dates are a little different."><b>Universets alder</b>, 13,787 milliarder år, er fra Planck-satellitten (2018). Sagan brukte 15 milliarder, så datoene hans er litt annerledes.</li>
+      <li data-en="&lt;b&gt;The ages&lt;/b&gt; are the usual ones from the research. The oldest ones are uncertain by tens or hundreds of millions of years, which is only a day or two in the calendar. The sources are listed in the README."><b>Alderne</b> er de vanlige fra forskningen. De eldste er usikre med titalls eller hundrevis av millioner år, som bare er en dag eller to i kalenderen. Kildene står i README.</li>
+      <li data-en="&lt;b&gt;Historical events&lt;/b&gt; are given by their year, so they slowly slide towards midnight as the years go by."><b>Historiske hendelser</b> er gitt med årstallet, så de glir sakte mot midnatt etter hvert som årene går.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
