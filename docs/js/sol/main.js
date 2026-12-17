@@ -10,6 +10,7 @@ import { tr, EN, LOCALE } from "../sprak.js";
 import { openImpact } from "./nedslag-vis.js";
 import * as St from "./historier.js";
 import { LANDINGS, local } from "./landinger.js";
+import * as Dsn from "./dsn.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -221,7 +222,7 @@ async function main() {
   }
   const craftAt = (k, jd, out = [0, 0, 0]) => K.craftPosition(craft[k], jd, out);
   const smallAt = (i, jd, out = [0, 0, 0]) => K.smallBodyPosition(S.a[i], S.e[i], S.i[i], S.om[i], S.w[i], S.ma[i], S.ep[i], jd, out);
-  const earthK = planets.findIndex((p) => p.navn === "Jorda");
+  const earthK = planets.findIndex((p) => p.navn === "Jorda"), marsK = planets.findIndex((p) => p.navn === "Mars");
   const parentK = moons.map((m) => planets.findIndex((p) => p.navn === m.forelder));
   const rel = [0, 0, 0];
   function moonAt(j, jd, out = [0, 0, 0]) {
@@ -848,8 +849,81 @@ async function main() {
     } else if (sel.kind === "near") cells.push([tr("Fra jorda", "From Earth"), fromEarth < 0.05 ? `${nf1.format(fromEarth / LD_AU)} × ${tr("månen", "the Moon")}` : `${nf2.format(fromEarth)} AU`], [tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`]);
     else cells.push([tr("Fra sola", "From the Sun"), `${nf2.format(fromSun)} AU`], [tr("Fra jorda", "From Earth"), `${nf2.format(fromEarth)} AU`], [tr("Fart", "Speed"), `${nf1.format(speed)} km/s`]);
     live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+    if (sel.kind === "craft" && dsn.links && dsnLive()) {
+      const ls = dsn.links.filter((l) => l.id === craft[sel.k].id);
+      if (ls.length) live.insertAdjacentHTML("beforeend", `<div class="wide"><span>${tr("Snakker med jorda nå", "Talking to Earth now")}</span><b>${esc(dishes(ls))} · ${esc(flow(ls))}</b></div>`);
+    }
     siteLive(jd);
   }
+
+  // ---------- the Deep Space Network, right now ----------
+  const dsn = { links: null, names: {}, at: 0, failed: false };
+  const craftById = new Map(craft.map((c, k) => [c.id, k]));
+  const dsnLive = () => Math.abs(simNow() - Date.now()) < 2 * 86400000;
+  // Where a link ends: one of our spacecraft, Mars or the Moon; null for the ones close to Earth.
+  function dsnTarget(l) {
+    if (craftById.has(l.id)) return { kind: "craft", k: craftById.get(l.id) };
+    const pl = Dsn.PLACES[l.id]?.[0];
+    return pl === "mars" ? { kind: "planet", k: marsK } : pl === "moon" && moonK >= 0 ? { kind: "moon", k: moonK } : null;
+  }
+  const dsnName = (l) => (craftById.has(l.id) ? cName(craft[craftById.get(l.id)]) : Dsn.PLACES[l.id]?.[1] || dsn.names[l.sc.toLowerCase()] || l.sc);
+  // One row per spacecraft: the dishes it is on, and what flows.
+  function dsnGroups() {
+    const by = new Map();
+    for (const l of dsn.links || []) {
+      const g = by.get(l.id) || { id: l.id, name: dsnName(l), target: dsnTarget(l), where: Dsn.PLACES[l.id]?.[0], links: [] };
+      g.links.push(l);
+      by.set(l.id, g);
+    }
+    return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const flow = (ls) => {
+    const up = ls.some((l) => l.up), down = ls.some((l) => l.down), rate = Math.max(...ls.map((l) => l.rate));
+    return [down ? `${tr("ned", "down")} ${Dsn.rateText(rate, EN)}` : "", up ? tr("opp", "up") : ""].filter(Boolean).join(" · ");
+  };
+  const dishes = (ls) => [...new Set(ls.map((l) => `${l.siteName} ${l.size} m`))].join(", ");
+  function renderDsn() {
+    const box = $("#dsn-box");
+    if (!box) return;
+    const WHERE = { mars: tr("ved Mars", "at Mars"), moon: tr("ved Månen", "at the Moon"), earth: tr("nær jorda", "near Earth") };
+    const groups = dsnGroups();
+    const rows = groups.map((g) => {
+      const sub = `${esc(dishes(g.links))} · ${esc(flow(g.links))}${g.where && !craftById.has(g.id) ? ` · ${WHERE[g.where]}` : ""}`;
+      return g.target ? `<li><button type="button" data-pick="${g.target.kind}:${g.target.k}"><span>${esc(g.name)}</span><small>${sub}</small></button></li>`
+        : `<li><div class="dsn-row"><span>${esc(g.name)}</span><small>${sub}</small></div></li>`;
+    }).join("");
+    const age = dsn.at ? Math.round((Date.now() - dsn.at) / 1000) : null;
+    box.innerHTML = `<div class="kicker" style="margin-top:14px"><span class="dsn-dot${dsn.failed ? " off" : ""}"></span>${tr("Deep Space Network akkurat nå", "Deep Space Network right now")}</div>
+      <p class="muted small">${tr("NASAs antenner i Goldstone, Madrid og Canberra står spredt rundt jorda, så en av dem alltid ser en romsonde. Linjene viser hvem de snakker med nå; strekene går den veien dataene går.",
+        "NASA's dishes at Goldstone, Madrid and Canberra are spread round the Earth, so one of them can always see a spacecraft. The lines show who they are talking to now; the dashes run the way the data goes.")}</p>
+      ${dsn.links === null ? `<p class="note">${dsn.failed ? tr("Fikk ikke kontakt med NASA akkurat nå.", "Could not reach NASA just now.") : tr("Henter …", "Fetching …")}</p>`
+        : rows ? `<ul class="list">${rows}</ul>` : `<p class="note">${tr("Ingen forbindelser akkurat nå.", "No links right now.")}</p>`}
+      ${dsn.links && !dsnLive() ? `<p class="note warn">${tr("Linjene vises bare når klokka står på i dag.", "The lines only show when the clock is at today.")}</p>` : ""}
+      <p class="note">${tr("Kilde: NASA DSN Now", "Source: NASA DSN Now")}${age != null && !dsn.failed ? ` · ${tr("oppdatert", "updated")} ${new Date(dsn.at).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : ""}</p>`;
+  }
+  // The lines from the Earth, each frame.
+  const dsnA = [0, 0, 0];
+  function dsnFrame(jd) {
+    if (!dsn.links || !dsnLive() || state.mode !== "sonder") return scene.updateLinks([]);
+    planetAt(earthK, jd, dsnA);
+    const out = [];
+    for (const g of dsnGroups()) {
+      if (!g.target) continue;
+      const b = posOf(g.target, jd, [0, 0, 0]);
+      if (b) out.push({ a: [...dsnA], b, down: g.links.some((l) => l.down) });
+    }
+    scene.updateLinks(out);
+  }
+  scene.setLinks();
+  Dsn.poll(() => state.mode === "sonder" || state.sel?.kind === "craft", (links, names, at) => {
+    dsn.names = names;
+    dsn.failed = !links;
+    if (links) {
+      dsn.links = links;
+      dsn.at = at;
+    }
+    renderDsn();
+  });
 
   // ---------- side panels for the modes ----------
   function side() {
@@ -868,11 +942,14 @@ async function main() {
       const order = craft.map((c, k) => k).sort((a, b) => craft[a].t0 - craft[b].t0);
       panel.innerHTML = `<div class="kicker">${tr("Romsondene", "The spacecraft")}</div><h2>${tr("16 romsonder og banene de faktisk fløy", "16 spacecraft and the paths they actually flew")}</h2>
         <p class="muted">${tr("Sterk linje er banen så langt, svak er resten: JPLs prognose eller banen før datoen du ser på. Dra i tidslinjen for å se dem skytes opp.", "The bright line is the path so far, the faint one the rest: JPL&#39;s forecast, or the path before the date you are looking at. Drag the timeline to watch them launch.")}</p>
+        <div id="dsn-box"></div>
+        <div class="kicker" style="margin-top:14px">${tr("Alle sondene", "All the spacecraft")}</div>
         <ul class="list">${order.map((k) => {
           const c = craft[k], p = craftAt(k, jd);
           const where = p ? `${nf1.format(Math.hypot(...p))} ${tr("AU fra sola", "AU from the Sun")}` : jd < K.J2000 + c.t0 ? tr("ikke skutt opp ennå", "not launched yet") : `${tr("JPL-banen slutter", "JPL orbit ends")} ${new Date(K.msOf(K.J2000 + c.t1)).getUTCFullYear()}`;
           return `<li><button type="button" data-pick="craft:${k}"><span>${esc(cName(c))}</span><small>${new Date(K.msOf(K.J2000 + c.t0)).getUTCFullYear()} · ${where}</small></button></li>`;
         }).join("")}</ul>${St.listHtml()}`;
+      renderDsn();
     } else if (state.mode === "naer") {
       panel.hidden = false;
       const tab = state.nearTab || "risiko";
@@ -1227,6 +1304,7 @@ async function main() {
     }
     drawLabels(jd);
     drawSites();
+    dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
       clockEl.textContent = new Date(ms).toISOString().slice(0, 10);
@@ -1279,7 +1357,7 @@ async function main() {
   // #velg=Månen&landing=apollo-11: a landing site on the Moon.
   const landing = LANDINGS.findIndex((l) => l.id === params.get("landing"));
   if (landing >= 0 && moonK >= 0 && !params.get("historie")) openSite(landing);
-  window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets, openSite, LANDINGS };
+  window.__sol = { scene, state, D, select, setMode, setWarp, setTime, K, craft, planets, openSite, LANDINGS, dsn };
 }
 
 main().catch((err) => {

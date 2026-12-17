@@ -272,6 +272,10 @@ body.sky .scale, body.sky .edge { display: none; }
 .label.site.on b { color: #fff; }
 .list.sites .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #bae6fd; margin-right: 7px; vertical-align: 1px; }
 .list.sites .dot.crew { border-color: #fde68a; }
+.dsn-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #67e8f9; box-shadow: 0 0 8px #67e8f9; margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
+.dsn-dot.off { background: #64748b; box-shadow: none; animation: none; }
+.dsn-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 6px; }
+.dsn-row small { color: var(--text-3); font-family: var(--mono); font-size: 10.5px; text-align: right; }
 .site-card { border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 10px 12px; margin: 6px 0 10px; background: rgba(255, 255, 255, 0.03); }
 .site-card h3 { margin: 2px 0 6px; font-size: 16px; }
 .site-card p { margin: 0 0 8px; }

@@ -170,6 +170,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   `tests/test_hvaom.py`.
 - **Romsondene** følger banene JPL har for dem: Voyager, Pioneer, New Horizons, Parker, Juno,
   Cassini og ti til. Banen så langt er sterk, resten svak.
+- **Deep Space Network akkurat nå.** I visningen Romsonder står det hvem NASAs antenner i
+  Goldstone, Madrid og Canberra snakker med nå, med antenne, retning og datafart, og linjer går
+  fra jorda til sondene: strekene løper den veien dataene går. Sondene vi har baner for, får
+  linja til der de er; de ved Mars og Månen får linja dit, og de nær jorda (JWST, SOHO, …) står
+  bare i lista. Lås en sonde, så viser panelet om den snakker med jorda nå. Dataene hentes rett
+  fra NASAs DSN Now hvert tiende sekund mens visningen er åpen, og linjene vises bare når
+  klokka står på i dag. Koden ligger i `docs/js/sol/dsn.js`.
 - **Historiene.** Seks sonder har en historie i kapitler: Voyager 1 og 2, New Horizons, Cassini,
   Rosetta og Parker Solar Probe. For hvert kapittel hopper tidslinjen til datoen, kameraet låses
   på sonden der JPL-banen har den, og tiden går så du ser passeringen. Eksempler: Voyager 1 forbi
@@ -675,6 +682,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Planetene (nivå 2) | [JPL, Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | NASA/JPL, kreditert her |
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
 | Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
+| Deep Space Network akkurat nå (nivå 2) | [NASA DSN Now](https://eyes.nasa.gov/dsn/dsn.html) (`dsn.xml` og `config.xml`), hentet i nettleseren | NASA, kreditert her |
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
 | Stjernebildene (nivå 3) | [d3-celestial](https://github.com/ofrohn/d3-celestial), Olaf Frohn: strekene og IAU-grensene | BSD 3-Clause, se `docs/data/stjernebilder-LICENSE.txt` |
