@@ -102,3 +102,39 @@ def test_the_constellations_are_drawn_between_real_stars():
 def test_the_visible_stars_farther_out_are_counted():
     assert META["synlige_fjerne"] > 8000
     assert 100 < META["utenfor"] < 200
+
+
+# ---------- who has heard us? ----------
+
+MSGS = json.loads((DATA / "meldinger.json").read_text(encoding="utf-8"))["meldinger"]
+
+
+def nearest_star(ra, dec):
+    g = [sum(A_G[r][k] * unit(ra, dec)[k] for k in range(3)) for r in range(3)]
+    best, bd = -1, math.cos(math.radians(2 / 60))
+    for i in range(N):
+        p = pos(i)
+        d = math.hypot(*p)
+        c = (p[0] * g[0] + p[1] * g[1] + p[2] * g[2]) / d
+        if c > bd:
+            best, bd = i, c
+    return best
+
+
+def test_the_messages_are_sent_to_stars_in_the_map():
+    assert len(MSGS) == 30
+    missing = []
+    for m in MSGS:
+        assert m["navn"] and m["mal"] and m["sendt"][:4].isdigit() and m["ly"] > 0
+        i = nearest_star(m["ra"], m["dec"])
+        d_ly = math.hypot(*pos(i)) * 3.261563777 if i >= 0 else None
+        if d_ly is None or abs(d_ly / m["ly"] - 1) > 0.25:
+            missing.append(m["mal"])
+    # Messier 13 is a cluster 25 000 light years away; TZ Arietis is not in the Gaia sample.
+    assert sorted(set(missing)) == ["Messier 13", "TZ Arietis"]
+
+
+def test_the_message_to_altair_has_arrived():
+    m = next(m for m in MSGS if m["mal"] == "Altair")
+    d_ly = math.hypot(*pos(nearest_star(m["ra"], m["dec"]))) * 3.261563777
+    assert 1999 < int(m["sendt"][:4]) + d_ly < 2001

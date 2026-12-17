@@ -1,0 +1,282 @@
+{
+ "kilde": "Wikipedia, List of interstellar radio messages (CC BY-SA 4.0); posisjoner fra Wikidata og Hipparcos",
+ "meldinger": [
+  {
+   "navn": "Arecibo-meldingen",
+   "wiki": "Arecibo message",
+   "sendt": "1974-11-16",
+   "mal": "Messier 13",
+   "ra": 250.4235,
+   "dec": 36.4613,
+   "ly": 25000,
+   "navn_en": "The Arecibo message"
+  },
+  {
+   "navn": "Message to Altair",
+   "wiki": "Message to Altair",
+   "sendt": "1983-08-15",
+   "mal": "Altair",
+   "ra": 297.69583,
+   "dec": 8.86832,
+   "ly": 16.7
+  },
+  {
+   "navn": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sendt": "1999-05-24",
+   "mal": "16 Cyg A",
+   "ra": 295.45454,
+   "dec": 50.52544,
+   "ly": 69
+  },
+  {
+   "navn": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sendt": "1999-06-30",
+   "mal": "15 Sge",
+   "ra": 301.02592,
+   "dec": 17.07019,
+   "ly": 57
+  },
+  {
+   "navn": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sendt": "1999-06-30",
+   "mal": "HD 178428",
+   "ra": 286.98867,
+   "dec": 16.85413,
+   "ly": 67
+  },
+  {
+   "navn": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sendt": "1999-07-01",
+   "mal": "Gliese 777",
+   "ra": 300.90587,
+   "dec": 29.89681,
+   "ly": 52
+  },
+  {
+   "navn": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sendt": "2001-08-29",
+   "mal": "HD 197076",
+   "ra": 310.18778,
+   "dec": 19.93478,
+   "ly": 68
+  },
+  {
+   "navn": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sendt": "2001-09-03",
+   "mal": "47 UMa",
+   "ra": 164.86655,
+   "dec": 40.43026,
+   "ly": 46
+  },
+  {
+   "navn": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sendt": "2001-09-03",
+   "mal": "37 Gem",
+   "ra": 103.82778,
+   "dec": 25.3757,
+   "ly": 56
+  },
+  {
+   "navn": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sendt": "2001-09-03",
+   "mal": "HD 126053",
+   "ra": 215.81314,
+   "dec": 1.24273,
+   "ly": 57
+  },
+  {
+   "navn": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sendt": "2001-09-04",
+   "mal": "HD 76151",
+   "ra": 133.57579,
+   "dec": -5.43453,
+   "ly": 55
+  },
+  {
+   "navn": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sendt": "2001-09-04",
+   "mal": "HD 193664",
+   "ra": 304.37764,
+   "dec": 66.85297,
+   "ly": 57
+  },
+  {
+   "navn": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sendt": "2003-07-06",
+   "mal": "Gliese 49",
+   "ra": 15.66208,
+   "dec": 62.345,
+   "ly": 32
+  },
+  {
+   "navn": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sendt": "2003-07-06",
+   "mal": "Gliese 208",
+   "ra": 84.12913,
+   "dec": 11.32787,
+   "ly": 37
+  },
+  {
+   "navn": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sendt": "2003-07-06",
+   "mal": "55 Cnc",
+   "ra": 133.14917,
+   "dec": 28.33083,
+   "ly": 41
+  },
+  {
+   "navn": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sendt": "2003-07-06",
+   "mal": "HD 10307",
+   "ra": 25.44382,
+   "dec": 42.61381,
+   "ly": 41
+  },
+  {
+   "navn": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sendt": "2003-07-06",
+   "mal": "47 UMa",
+   "ra": 164.86655,
+   "dec": 40.43026,
+   "ly": 46
+  },
+  {
+   "navn": "Across the Universe",
+   "wiki": "Across the Universe (message)",
+   "sendt": "2008-02-04",
+   "mal": "Polaris",
+   "ra": 37.95456,
+   "dec": 89.26411,
+   "ly": 433
+  },
+  {
+   "navn": "A Message From Earth",
+   "wiki": "A Message From Earth",
+   "sendt": "2008-10-09",
+   "mal": "Gliese 581",
+   "ra": 229.86178,
+   "dec": -7.72227,
+   "ly": 20.3
+  },
+  {
+   "navn": "Hello From Earth",
+   "wiki": "Hello From Earth",
+   "sendt": "2009-08-28",
+   "mal": "Gliese 581",
+   "ra": 229.86178,
+   "dec": -7.72227,
+   "ly": 20.3
+  },
+  {
+   "navn": "RuBisCo Stars",
+   "wiki": "RuBisCo Stars",
+   "sendt": "2009-11-09",
+   "mal": "TZ Arietis",
+   "ra": 30.05399,
+   "dec": 13.05194,
+   "ly": 14.6
+  },
+  {
+   "navn": "RuBisCo Stars",
+   "wiki": "RuBisCo Stars",
+   "sendt": "2009-11-09",
+   "mal": "Teegardens stjerne",
+   "ra": 43.25371,
+   "dec": 16.88129,
+   "ly": 12.5,
+   "mal_en": "Teegarden's Star"
+  },
+  {
+   "navn": "RuBisCo Stars",
+   "wiki": "RuBisCo Stars",
+   "sendt": "2009-11-10",
+   "mal": "Kappa¹ Ceti",
+   "ra": 49.8404,
+   "dec": 3.3702,
+   "ly": 29.8
+  },
+  {
+   "navn": "Svar på Wow!-signalet",
+   "wiki": "Wow! signal",
+   "sendt": "2012-08-15",
+   "mal": "HIP 34511",
+   "ra": 107.27105,
+   "dec": 15.42229,
+   "ly": 140,
+   "navn_en": "Wow! signal reply"
+  },
+  {
+   "navn": "Svar på Wow!-signalet",
+   "wiki": "Wow! signal",
+   "sendt": "2012-08-15",
+   "mal": "37 Gem",
+   "ra": 103.82788,
+   "dec": 25.37564,
+   "ly": 57,
+   "navn_en": "Wow! signal reply"
+  },
+  {
+   "navn": "Svar på Wow!-signalet",
+   "wiki": "Wow! signal",
+   "sendt": "2012-08-15",
+   "mal": "55 Cnc",
+   "ra": 133.15055,
+   "dec": 28.33139,
+   "ly": 41,
+   "navn_en": "Wow! signal reply"
+  },
+  {
+   "navn": "Lone Signal",
+   "wiki": "Lone Signal",
+   "sendt": "2013",
+   "mal": "Gliese 526",
+   "ra": 206.4324,
+   "dec": 14.89152,
+   "ly": 17.6
+  },
+  {
+   "navn": "A Simple Response",
+   "wiki": "A Simple Response to an Elemental Message",
+   "sendt": "2016-10-10",
+   "mal": "Polaris",
+   "ra": 37.95456,
+   "dec": 89.26411,
+   "ly": 433
+  },
+  {
+   "navn": "Sónar Calling GJ 273b",
+   "wiki": "Sónar",
+   "sendt": "2017-10-16",
+   "mal": "Luytens stjerne",
+   "ra": 111.85208,
+   "dec": 5.22579,
+   "ly": 12.36,
+   "mal_en": "Luyten's Star"
+  },
+  {
+   "navn": "Sónar Calling GJ 273b",
+   "wiki": "Sónar",
+   "sendt": "2018-05-14",
+   "mal": "Luytens stjerne",
+   "ra": 111.85208,
+   "dec": 5.22579,
+   "ly": 12.36,
+   "mal_en": "Luyten's Star"
+  }
+ ]
+}

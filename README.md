@@ -186,8 +186,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   år. Panelet viser hvor lys sola er herfra og hvilket stjernebilde den står i (fra Alpha
   Centauri: størrelse 0,3 i Cassiopeia), den klareste stjernen og hvor mange øyet kan se. Dra
   for å se deg rundt, rull for å zoome, Esc for å gå ut. For stjerner innenfor 50 parsec.
+- **Hvem har hørt oss?** Knappen **Radio** (R) viser radioboblen: alt fjernsyn, all radio og
+  all radar som har lekket ut siden OL i Berlin i 1936, med lysets fart. I 2026 er den 90 lysår,
+  med 5 782 stjerner og 288 planetsystemer inni. De 30 meldingene som er sendt med vilje mot
+  bestemte stjerner, fra Arecibo-meldingen i 1974 til Sónar Calling GJ 273b i 2018, er streker
+  der den lyse delen er så langt meldingen har kommet. Panelet viser når hver kom eller kommer
+  fram (Message to Altair kom fram i 2000). Spol tiden for å se dem reise. Lekkasjen ville
+  druknet i støy lenge før kanten med mottakere som våre egne, og det står i panelet.
 - **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`,
-  `#himmel=Rigil Kentaurus`, `#himmel=Sola`.
+  `#himmel=Rigil Kentaurus`, `#himmel=Sola`, `#radio=1`.
 
 ![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](docs/img/stjerner-trappist.jpg)
 
@@ -596,6 +603,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
 | Stjernebildene (nivå 3) | [d3-celestial](https://github.com/ofrohn/d3-celestial), Olaf Frohn: strekene og IAU-grensene | BSD 3-Clause, se `docs/data/stjernebilder-LICENSE.txt` |
+| Meldingene til andre stjerner (nivå 3) | [Wikipedia, List of interstellar radio messages](https://en.wikipedia.org/wiki/List_of_interstellar_radio_messages); posisjoner fra Wikidata og Hipparcos | CC BY-SA 4.0 (Wikipedia), CC0 (Wikidata) |
 | Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
