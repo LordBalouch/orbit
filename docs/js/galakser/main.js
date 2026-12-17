@@ -8,6 +8,7 @@ import { lin } from "../sol/scene.js";
 import { GalaxyCharts } from "./charts.js";
 import * as W from "../warp.js";
 import * as T from "../tur.js";
+import * as K from "./kollisjon.js";
 import { tr, EN, LOCALE } from "../sprak.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -176,6 +177,9 @@ async function main() {
   // ---------- filters ----------
   const state = { mode: "nabo", sel: null, following: false, ntype: null, ndist: null, size: null, hubble: null,
     ftype: null, fdist: null, lum: null, sky: null, bh: false };
+  // The collision with Andromeda (kollisjon.js): on or off, Andromeda's sideways speed (km/s),
+  // the centres and the stars, the time (Gyr from now), and whether the camera zooms by itself.
+  const col = { on: false, vt: 76, sims: {}, sim: null, st: null, t: 0, run: false, acc: 0, last: 0, auto: true };
   function passNear(i, except) {
     const g = N[i];
     if (except !== "ntype" && state.ntype != null && g.gruppe !== state.ntype) return false;
@@ -328,7 +332,7 @@ async function main() {
   const bhLabels = bhOrder.slice(0, 40).map((k) => ({ sel: { kind: "bh", k }, el: mk(gName(BH[k].navn), "bh") }));
   const same = (a, b) => a && b && a.kind === b.kind && a.k === b.k;
   function drawLabels() {
-    for (const l of [...nearLabels, ...farLabels, ...ringLabels, selLabel, ...bhLabels]) l.el.hidden = true;
+    for (const l of [...nearLabels, ...farLabels, ...ringLabels, selLabel, ...bhLabels, ...colLabels]) l.el.hidden = true;
     const placed = [];
     const viewD = scene.camera.position.distanceTo(scene.controls.target);
     const put = (l, p, important = false) => {
@@ -343,6 +347,7 @@ async function main() {
       l.el.style.transform = `translate(${box.x}px, ${box.y}px)`;
       return true;
     };
+    if (col.on) return collideLabels(put);
     if (state.sel) {
       selLabel.el.textContent = gName(nameOf(state.sel));
       put(selLabel, posOf(state.sel), true);
@@ -498,7 +503,7 @@ async function main() {
       const hubble = g.d * H0, own = g.v != null ? g.v - hubble : null;
       panel.innerHTML = `<div class="kicker">${LOCKED} · ${esc(GROUP_ONE[g.gruppe])}</div><h2>${esc(gName(g.navn))}</h2>
         ${gName(g.navn) !== g.kat ? `<div class="sub mono">${esc(g.kat)}</div>` : ""}
-        ${cells([[tr("Avstand", "Distance"), distText(g.d)], [tr("Lyset bruker", "Light takes"), lyText(t)], [tr("Fart", "Speed"), g.v == null ? "–" : `${g.v > 0 ? "+" : ""}${nf.format(g.v)} km/s`]])}${buttons()}
+        ${cells([[tr("Avstand", "Distance"), distText(g.d)], [tr("Lyset bruker", "Light takes"), lyText(t)], [tr("Fart", "Speed"), g.v == null ? "–" : `${g.v > 0 ? "+" : ""}${nf.format(g.v)} km/s`]])}${buttons(sel.k === andK ? `<button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når den kommer? (K)", "What happens when it arrives? (K)")}">${tr("Kollisjonen", "The collision")}</button>` : "")}
         <p class="muted">${esc(lightNote(t))}</p>
         ${facts([
           ["Type", `${groups[g.gruppe].name}${g.T != null ? ` <span class="muted">(T = ${nf.format(g.T)})</span>` : ""}`, true],
@@ -543,6 +548,7 @@ async function main() {
 
   // ---------- side panels ----------
   function side() {
+    if (col.on) return collidePanel();
     if (state.sel) return;
     panel.hidden = false;
     if (state.mode === "nabo") {
@@ -550,7 +556,8 @@ async function main() {
       panel.innerHTML = `<div class="kicker">${tr("Nabolaget", "The neighbourhood")}</div><h2>${nf.format(nN)} ${tr("galakser innenfor 85 millioner lysår", "galaxies within 85 million light years")}</h2>
         <p class="muted">${tr("Hver av dem med sin egen målte avstand. Dra i tidslinjen og se hvor langt lyset kommer, og hva som skjedde på jorda da lyset dro.", "Each with its own measured distance. Drag the timeline to see how far the light gets, and what was happening on Earth when the light set out.")}</p>
         <div class="kicker" style="margin-top:12px">${tr("De nærmeste store", "The nearest big ones")}</div>
-        <ul class="list">${[mwK, ...near].map((i) => `<li><button type="button" data-pick="nabo:${i}"><span>${esc(gName(i === mwK ? "Melkeveien" : N[i].navn))}</span><small>${i === mwK ? tr("her", "here") : distText(N[i].d)}</small></button></li>`).join("")}</ul>`;
+        <ul class="list">${[mwK, ...near].map((i) => `<li><button type="button" data-pick="nabo:${i}"><span>${esc(gName(i === mwK ? "Melkeveien" : N[i].navn))}</span><small>${i === mwK ? tr("her", "here") : distText(N[i].d)}</small></button></li>`).join("")}</ul>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>`;
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${nf.format(nB)} ${tr("galakser ut til", "galaxies out to")} ${nf1.format(Math.max(...B.t) / 1000)} ${BLYW}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
@@ -565,7 +572,9 @@ async function main() {
       select({ kind, k: Number(k) }, true);
     }
     const act = e.target.closest("[data-act]");
-    if (act) ({ follow: () => toggleFollow(), release: () => select(null), bhpage: () => W.go(5, 4, state.sel?.kind === "bh" && state.sel.k === 0 ? "#velg=Sgr%20A*" : "") })[act.dataset.act]?.();
+    if (act) ({ follow: () => toggleFollow(), release: () => select(null), bhpage: () => W.go(5, 4, state.sel?.kind === "bh" && state.sel.k === 0 ? "#velg=Sgr%20A*" : ""),
+      collide: () => setCollide(true), play: () => collidePlay(!col.run), restart: () => collideReset(true), exit: () => setCollide(false),
+      auto: () => ((col.auto = true), collidePanel()), vt: () => setCollide(true, Number(act.dataset.vt)) })[act.dataset.act]?.();
   });
   function setBh(on) {
     state.bh = on;
@@ -574,6 +583,150 @@ async function main() {
     if (!on && state.sel?.kind === "bh") select(null);
   }
   $("#toggle-bh").addEventListener("click", () => setBh(!state.bh));
+
+  // ---------- the collision with Andromeda ----------
+  const andK = N.findIndex((g) => g.navn === "Andromedagalaksen");
+  const M31_AT = [N[andK].x * 1000, N[andK].y * 1000, N[andK].z * 1000]; // kpc
+  const STEP = 0.002, SPEED = 0.3, END = 10; // Gyr per step, Gyr per second, Gyr in all
+  const VTS = [[76, "Gaia 2025"], [17, "Hubble 2012"]];
+  const COM = [0, 1, 2].map((k) => (K.MW.c[k] * K.MW.m + M31_AT[k] * K.M31.m) / (K.MW.m + K.M31.m) / 1000); // Mpc
+  const gyr = (t) => `${nf1.format(t)} ${tr("milliarder år", "billion years")}`;
+  const kpcText = (d) => distText(d / 1000);
+  // Short, for the live cells: "27 000 lysår", "2,5 mill. lysår".
+  const kpcShort = (d) => (d < 300 ? tr(`${nf.format(Math.round(d * 3.26156))} 000 lysår`, `${nf.format(Math.round(d * 3.26156))},000 ly`)
+    : tr(`${nf1.format(d * 3.26156e-3)} mill. lysår`, `${nf1.format(d * 3.26156e-3)}M ly`));
+  // A centre (kpc) at time t, between the steps it was computed at.
+  function centreAt(arr, t, out = [0, 0, 0]) {
+    const f = t / col.sim.dt, i = Math.min(col.sim.n - 2, Math.floor(f)), u = f - i;
+    for (let k = 0; k < 3; k++) out[k] = arr[i * 3 + k] * (1 - u) + arr[i * 3 + 3 + k] * u;
+    return out;
+  }
+  const cA = [0, 0, 0], cB = [0, 0, 0], cM = [0, 0, 0];
+  function collideNow() {
+    centreAt(col.sim.mw, col.t, cA);
+    centreAt(col.sim.m31, col.t, cB);
+    const sep = Math.hypot(cA[0] - cB[0], cA[1] - cB[1], cA[2] - cB[2]);
+    const merged = col.sim.merged != null && col.t >= col.sim.merged;
+    for (let k = 0; k < 3; k++) cM[k] = (cA[k] * K.MW.m + cB[k] * K.M31.m) / (K.MW.m + K.M31.m);
+    const home = merged ? cM : cA, p = col.st.pos;
+    return { sep, merged, sun: Math.hypot(p[0] - home[0], p[1] - home[1], p[2] - home[2]) };
+  }
+  function collideReset(play = false) {
+    col.sim = col.sims[col.vt] ??= K.centres(M31_AT, col.vt, END);
+    col.st = K.discs(col.sim, 6000, 8000);
+    if (!scene.collision) scene.setCollision(col.st.n, col.st.who);
+    scene.updateCollision(col.st.pos);
+    col.t = 0;
+    col.acc = 0;
+    col.auto = true;
+    collidePlay(play || col.run);
+  }
+  function collidePlay(on) {
+    if (on && col.t >= END - 1e-6) collideReset();
+    col.run = on;
+    col.last = performance.now();
+    collidePanel();
+  }
+  function setCollide(on, vt = col.vt) {
+    if (on && state.sel) select(null);
+    const was = col.on, changed = vt !== col.vt;
+    col.on = on;
+    col.vt = vt;
+    const h = new URLSearchParams(location.hash.slice(1));
+    on ? h.set("kollisjon", String(vt)) : h.delete("kollisjon");
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    document.body.classList.toggle("collide", on);
+    if (!on) {
+      col.run = false;
+      scene.showCollision(false);
+      scene.holeMarks.visible = state.bh;
+      setMode(state.mode, false);
+      scene.flyTo([0, 0, 0], MODE_VIEW[state.mode]);
+      return;
+    }
+    scene.setGalaxyDim("nabo", 0);
+    scene.setGalaxyDim("store", 0);
+    scene.setMarkerSizes(new Float32Array(mSizes.length));
+    scene.holeMarks.visible = false;
+    tip.hidden = true;
+    if (!was || changed) collideReset(true);
+    scene.showCollision(true);
+    if (!was) scene.flyTo(COM, 1.7, 2400);
+    side();
+  }
+  function collidePanel() {
+    if (!col.on) return;
+    const sim = col.sim, f = sim.first, sky = (t) => tr(`om ${gyr(t)}`, `in ${gyr(t)}`);
+    const meet = sim.touch != null && sim.touch <= f.t ? tr(`Skivene møtes ${sky(sim.touch)}.`, `The discs meet ${sky(sim.touch)}.`)
+      : tr(`De passerer hverandre første gang ${sky(f.t)}, ${kpcText(f.d)} fra hverandre.`, `They first pass each other ${sky(f.t)}, ${kpcText(f.d)} apart.`);
+    const end = sim.merged != null ? tr(`De smelter sammen til én galakse ${sky(sim.merged)}.`, `They merge into one galaxy ${sky(sim.merged)}.`)
+      : tr("De smelter ikke sammen innen ti milliarder år i denne enkle modellen.", "They do not merge within ten billion years in this simple model.");
+    panel.hidden = false;
+    panel.innerHTML = `<div class="kicker">${tr("Simulering · fremtiden", "Simulation · the future")}</div><h2>${tr("Melkeveien møter Andromeda", "The Milky Way meets Andromeda")}</h2>
+      <div class="live" id="col-live"></div>
+      <div class="row"><button type="button" class="btn primary" data-act="play" aria-pressed="${col.run}">${col.run ? tr("Pause", "Pause") : col.t > 0 && col.t < END ? tr("Fortsett", "Resume") : tr("Spill av", "Play")}</button>
+        <button type="button" class="btn" data-act="restart">${tr("Fra start", "Restart")}</button>
+        <button type="button" class="btn ghost" data-act="exit">${tr("Avslutt", "Close")} <kbd>Esc</kbd></button></div>
+      ${col.auto ? "" : `<div class="row"><button type="button" class="btn ghost" data-act="auto">${tr("La kameraet følge med", "Let the camera follow")}</button></div>`}
+      <div class="kicker" style="margin-top:12px">${tr("Andromedas fart sidelengs", "Andromeda&#39;s sideways speed")}</div>
+      <div class="seg" role="group">${VTS.map(([v, who]) => `<button type="button" data-act="vt" data-vt="${v}" aria-pressed="${v === col.vt}">${who}: ${v} km/s</button>`).join("")}</div>
+      <p>${esc(meet)} ${esc(end)}</p>
+      ${facts([
+        [tr("Usikkert", "Uncertain"), tr("Andromeda kommer mot oss med 109 km/s, men hvor fort den beveger seg sidelengs, er vanskelig å måle. Med de nyeste målingene finner Sawala mfl. (2025) omtrent 50 % sjanse for at galaksene smelter sammen innen ti milliarder år. Retningen sidelengs er heller ikke godt kjent; her ligger den i Melkeveiens plan.",
+          "Andromeda is coming towards us at 109 km/s, but how fast it moves sideways is hard to measure. With the newest measurements, Sawala et al. (2025) find about a 50 % chance that the galaxies merge within ten billion years. The sideways direction is not well known either; here it lies in the plane of the Milky Way.")],
+        [tr("Modellen", "The model"), tr("To galakser med haloer av mørk materie, og 14 000 stjerner som føler begge, men ikke hverandre. Når haloene overlapper, bremser de hverandre (dynamisk friksjon). Triangelgalaksen (M33) og Den store magellanske sky er ikke med; de endrer oddsene.",
+          "Two galaxies with haloes of dark matter, and 14,000 stars that feel both but not each other. When the haloes overlap they slow each other down (dynamical friction). The Triangulum Galaxy (M33) and the Large Magellanic Cloud are left out; they change the odds.")],
+        [tr("Stjernene", "The stars"), tr("Nesten ingen stjerner kolliderer: avstanden mellom dem er for stor. Men banene blir rotet om, og Sola (den gule prikken) kan havne langt fra sentrum.",
+          "Almost no stars collide: they are too far apart. But their orbits are stirred up, and the Sun (the yellow dot) may end up far from the centre.")],
+        [tr("Jorda", "The Earth"), tr("Om omtrent en milliard år lyser Sola så sterkt at jorda blir for varm for liv, lenge før Andromeda kommer.", "In about a billion years the Sun shines so brightly that the Earth becomes too hot for life, long before Andromeda arrives.")],
+        [tr("Kilder", "Sources"), tr("Sawala mfl. 2025 (Nature Astronomy), van der Marel mfl. 2012, Toomre og Toomre 1972", "Sawala et al. 2025 (Nature Astronomy), van der Marel et al. 2012, Toomre and Toomre 1972")],
+      ])}`;
+    collideLive();
+  }
+  function collideLive() {
+    const box = $("#col-live");
+    if (!box) return;
+    const n = collideNow();
+    box.innerHTML = [[tr("Tid", "Time"), col.t < 0.005 ? tr("i dag", "today") : tr(`om ${nf1.format(col.t)} mrd. år`, `in ${nf1.format(col.t)} bn yr`)],
+      [tr("Avstand", "Apart"), n.merged ? tr("én galakse", "one galaxy") : kpcShort(n.sep)],
+      [tr("Sola–sentrum", "Sun–centre"), kpcShort(n.sun)]].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+  }
+  function collideFrame(now) {
+    const real = Math.min(0.1, (now - col.last) / 1000);
+    col.last = now;
+    if (col.run) {
+      col.acc += real * SPEED;
+      let k = 0;
+      while (col.acc >= STEP && k < 6 && col.t < END) {
+        centreAt(col.sim.mw, col.t + STEP / 2, cA);
+        centreAt(col.sim.m31, col.t + STEP / 2, cB);
+        K.stepStars(col.st, cA, cB, STEP);
+        col.t += STEP;
+        col.acc -= STEP;
+        k++;
+      }
+      // When the machine cannot keep up, the simulation runs slower rather than in jumps.
+      if (k === 6) col.acc = 0;
+      if (k) scene.updateCollision(col.st.pos);
+      if (col.t >= END - 1e-6) collidePlay(false);
+    }
+    // The camera keeps both galaxies in view, closing in as they come together.
+    if (col.auto && !scene.fly) collideZoom(Math.min(1, real * 2));
+  }
+  function collideZoom(k) {
+    const { sep } = collideNow();
+    const want = Math.max(0.16, (2 * sep + 60) / 1000), cam = scene.camera.position, tg = scene.controls.target;
+    const d = cam.distanceTo(tg), next = d * Math.pow(want / d, k);
+    cam.sub(tg).multiplyScalar(next / d).add(tg);
+  }
+  const colLabels = [mk(gName("Melkeveien"), "sun"), mk(tr("Andromeda", "Andromeda"), "sun"), mk(tr("Sola", "The Sun"), "planet")].map((el) => ({ el }));
+  function collideLabels(put) {
+    const { merged } = collideNow(), p = col.st.pos, mpc = (c) => c.map((x) => x / 1000);
+    colLabels[0].el.textContent = merged ? "Milkomeda" : gName("Melkeveien");
+    put(colLabels[0], mpc(merged ? cM : cA), true);
+    if (!merged) put(colLabels[1], mpc(cB), true);
+    put(colLabels[2], [p[0] / 1000, p[1] / 1000, p[2] / 1000]);
+  }
 
   // ---------- pointer ----------
   const canvas = $("#gl"), tip = $("#tip");
@@ -593,20 +746,22 @@ async function main() {
   }
   let down = null, hoverXY = null;
   canvas.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
+  // Zooming yourself during the collision: the camera stops zooming by itself.
+  canvas.addEventListener("wheel", () => col.on && col.auto && ((col.auto = false), collidePanel()), { passive: true });
   canvas.addEventListener("pointermove", (e) => (hoverXY = { x: e.clientX, y: e.clientY }));
   canvas.addEventListener("pointerleave", () => {
     hoverXY = null;
     tip.hidden = true;
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (!down || col.on || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const r = canvas.getBoundingClientRect();
     const sel = pickAt(e.clientX - r.left, e.clientY - r.top, 8);
     if (sel && !same(sel, state.sel)) select(sel, true);
     else if (!sel && state.sel && !state.following) select(null);
   });
   function hover() {
-    if (!hoverXY) return;
+    if (!hoverXY || col.on) return;
     const r = canvas.getBoundingClientRect();
     const sel = pickAt(hoverXY.x - r.left, hoverXY.y - r.top, 6);
     canvas.style.cursor = sel ? "pointer" : "grab";
@@ -713,6 +868,16 @@ async function main() {
     if (e.key === "/") {
       e.preventDefault();
       openSearch();
+    } else if (e.key === " " && col.on) {
+      e.preventDefault();
+      collidePlay(!col.run);
+    } else if (e.key === "Escape" && col.on) {
+      if (!$("#about").hidden) $("#about").hidden = true;
+      else setCollide(false);
+    } else if (e.key.toLowerCase() === "k") {
+      setCollide(!col.on);
+    } else if (col.on) {
+      return;
     } else if (e.key === " ") {
       e.preventDefault();
       setWarp(clock.warp === 0 ? clock.before || 0.2 : 0);
@@ -768,11 +933,12 @@ async function main() {
     if (u >= U_MAX && clock.warp > 0) setWarp(0);
     const t = Math.pow(10, u), all = u >= U_MAX - 1e-3;
     scene.setAge(all ? 1e9 : t);
-    scene.setLightSphere(all ? 0 : radiusOf(t));
+    scene.setLightSphere(all || col.on ? 0 : radiusOf(t));
     // The Milky Way sketch: fainter in the large-scale view, and dimmed close up, where its glow
     // would fill the screen.
     const cam = scene.camera.position, toMw = Math.hypot(cam.x - 0.0082, cam.y, cam.z);
-    scene.setMilkyWayAlpha((state.mode === "nabo" ? 1 : 0.6) * Math.min(1, Math.max(0.12, (toMw - 0.01) / 0.1)));
+    scene.setMilkyWayAlpha(col.on ? 0 : (state.mode === "nabo" ? 1 : 0.6) * Math.min(1, Math.max(0.12, (toMw - 0.01) / 0.1)));
+    if (col.on) collideFrame(now);
     const selP = state.sel ? posOf(state.sel) : null;
     if (selP && state.following) scene.track(selP);
     scene.frame(now);
@@ -783,7 +949,12 @@ async function main() {
     }
     if (tick % 2 === 0) drawLabels();
     if (++tick % 4 === 0) hover();
-    if (tick % 6 === 0) {
+    if (tick % 6 === 0 && col.on) {
+      clockEl.textContent = col.t < 0.005 ? tr("i dag", "today") : tr(`om ${gyr(col.t)}`, `in ${gyr(col.t)}`);
+      statusEl.textContent = col.run ? tr("SIMULERING", "SIMULATION") : col.t >= END - 1e-6 ? tr("FERDIG", "DONE") : "PAUSE";
+      statusEl.dataset.state = col.run ? "sim" : "pause";
+      collideLive();
+    } else if (tick % 6 === 0) {
       if (all) {
         clockEl.textContent = tr("alt lys som har nådd oss", "all the light that has reached us");
         yearLabel.textContent = tr("i dag", "today");
@@ -817,7 +988,23 @@ async function main() {
   const want = fromKey(params.get("velg"));
   if (params.get("svarte") === "1") setBh(true);
   if (want) goTo(want);
-  window.__gal = { scene, state, N, B, F, clusters, select, setMode, setU, setWarp, apply };
+  const vtWant = Number(params.get("kollisjon"));
+  if (params.has("kollisjon")) setCollide(true, VTS.some(([v]) => v === vtWant) ? vtWant : col.vt);
+  // For tests: run the collision forward by `gyr` at once.
+  const collideRun = (gyr) => {
+    while (col.on && gyr > 1e-9 && col.t < END) {
+      centreAt(col.sim.mw, col.t + STEP / 2, cA);
+      centreAt(col.sim.m31, col.t + STEP / 2, cB);
+      K.stepStars(col.st, cA, cB, STEP);
+      col.t += STEP;
+      gyr -= STEP;
+    }
+    if (col.on) {
+      scene.updateCollision(col.st.pos);
+      if (col.auto) collideZoom(1);
+    }
+  };
+  window.__gal = { scene, state, N, B, F, clusters, select, setMode, setU, setWarp, apply, col, setCollide, collidePlay, collideRun };
 }
 
 main().catch((err) => {

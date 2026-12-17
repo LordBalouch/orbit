@@ -117,6 +117,9 @@ div.lg { cursor: default; }
 .side { top: 196px; left: var(--gap); width: var(--side); max-height: calc(100vh - 196px - 70px); overflow-x: hidden; overflow-y: auto; padding: 16px 18px 18px; scrollbar-width: thin; }
 .analysis { top: 286px; right: var(--gap); width: var(--side); bottom: 70px; overflow-x: hidden; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
 body.no-analysis .analysis { display: none; }
+/* The collision with Andromeda: the light's journey, the views and the analysis step aside. */
+body.collide #warp, body.collide .timeline, body.collide #mode, body.collide .shown, body.collide #legend,
+body.collide .analysis, body.collide #toggle-analysis, body.collide #toggle-bh { display: none; }
 .a-head { display: flex; flex-direction: column; gap: 6px; }
 .chart-box h3 { font-size: 12px; font-weight: 600; margin: 0 0 2px; color: var(--text); }
 .chart-box h3 span { font-weight: 400; color: var(--text-3); margin-left: 6px; font-size: 11px; }

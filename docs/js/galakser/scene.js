@@ -150,8 +150,59 @@ export class GalaxyScene extends SolScene {
     this.light.scale.setScalar(Math.max(r, 1e-9));
   }
 
+  /* The Milky Way and Andromeda colliding (kollisjon.js): n stars, who[i] 0 for the Milky Way,
+     1 for Andromeda; star 0 is the Sun. */
+  setCollision(n, who) {
+    if (this.collision) {
+      this.scene.remove(this.collision.pts);
+      this.collision.pts.geometry.dispose();
+    }
+    const g = new THREE.BufferGeometry();
+    const pos = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+    pos.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute("position", pos);
+    const kind = new Float32Array(n);
+    for (let i = 0; i < n; i++) kind[i] = i === 0 ? 2 : who[i];
+    g.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uScale: { value: this.px }, uA: { value: 0.5 } },
+      vertexShader: `attribute float aKind; uniform float uScale; uniform float uA; varying vec3 vC; varying float vA;
+        void main(){
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+          bool sun = aKind > 1.5;
+          gl_PointSize = (sun ? 7. : 2.2) * uScale;
+          vC = sun ? vec3(1., .85, .3) : aKind > .5 ? vec3(1., .62, .3) : vec3(.45, .65, 1.);
+          vA = sun ? 1. : uA;
+        }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
+          gl_FragColor = vec4(vC, vA * smoothstep(1., .2, d)); }`,
+    });
+    const pts = new THREE.Points(g, mat);
+    pts.frustumCulled = false;
+    pts.visible = false;
+    this.scene.add(pts);
+    this.collision = { pts, pos, mat };
+  }
+  // Star positions in galactic kpc.
+  updateCollision(p) {
+    const a = this.collision.pos.array;
+    for (let i = 0; i < a.length; i += 3) {
+      a[i] = p[i] / 1000;
+      a[i + 1] = p[i + 2] / 1000;
+      a[i + 2] = -p[i + 1] / 1000;
+    }
+    this.collision.pos.needsUpdate = true;
+  }
+  showCollision(on) {
+    if (this.collision) this.collision.pts.visible = on;
+  }
+
   frame(now) {
     const f = (this.height / 2) / Math.tan((this.camera.fov * Math.PI) / 360);
+    // Seen from afar, thousands of stars fall on a few pixels: each is fainter then.
+    if (this.collision?.pts.visible) this.collision.mat.uniforms.uA.value = Math.min(0.5, 0.05 / this.camera.position.distanceTo(this.controls.target));
     for (const c of Object.values(this.clouds)) c.mat.uniforms.uFocal.value = f;
     super.frame(now);
   }

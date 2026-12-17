@@ -213,7 +213,16 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   millioner år før den største masseutryddelsen.
 - **Grafene:** Hubbles lov (fart mot avstand), avstander, typer og størrelser. I det store
   bildet viser himmelkartet båndet der Melkeveiens støv skjuler galaksene bak.
-- **Lenker:** `galakser.html#velg=Andromedagalaksen`, `#modus=store`, `#velg=hop:Comahopen`.
+- **Kollisjonen med Andromeda (K):** en forenklet simulering av hva som kan skje når Andromeda
+  kommer. To galakser med haloer av mørk materie som bremser hverandre (dynamisk friksjon), og
+  14 000 stjerner som testpartikler, Sola med. Andromedas fart sidelengs er det store ukjente:
+  med Hubble-målingen (17 km/s) møtes skivene om 4,1 milliarder år og smelter sammen om 4,9;
+  med Gaia-målingen (76 km/s) passerer de hverandre 612 000 lysår unna om 5,1 milliarder år og
+  smelter sammen om 9,6. Panelet sier ærlig at Sawala mfl. (2025) gir omtrent 50 % sjanse for
+  sammenstøt innen ti milliarder år, og at M33 og Den store magellanske sky ikke er med.
+  Knappen ligger i Andromedas dossier og i panelet for nabolaget.
+- **Lenker:** `galakser.html#velg=Andromedagalaksen`, `#modus=store`, `#velg=hop:Comahopen`,
+  `#kollisjon=17` (eller `76`).
 
 ![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
 
@@ -612,6 +621,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
+| Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Det store bildet (nivå 4) | [2MASS Redshift Survey](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/199/26), Huchra mfl. 2012, via VizieR | Kreditert her |
 | S-stjernene | [Gillessen mfl. 2017](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/837/30), via VizieR | Kreditert her |
 | Svarte hull i Melkeveien | [BlackCAT](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/587/A61), Corral-Santana mfl. 2016; Gaia BH1–3 (Gaia DR3, El-Badry mfl. 2023, Gaia-samarbeidet 2024); Cygnus X-1 (Miller-Jones mfl. 2021) | Kreditert her |
