@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (kveld, etter PR #35)
+Sist oppdatert: 2026-12-17 (kveld, etter PR #36)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -307,6 +307,15 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Fallgruve: «Ferske data» feilet to ganger i deploy-pages med «No artifacts named
     github-pages» (feil hos GitHub). «Re-run failed» ga «Multiple artifacts». Det som virket,
     var en ny kjøring med `gh workflow run data.yml --ref main`.
+    Kjør den bare én gang: flere kjøringer tett på hverandre fikk CelesTrak til å tidsavbryte,
+    og da feiler varslingssteget (siden publiseres likevel med dataene som er ute).
+- **Steg 24 publisert 2026-12-17: måneraden** (PR #36, merge `1908bd3`). Brukeren mente at
+  månene skal komme fram med en gang man trykker på planeten. Nå vises de som knapper midt
+  nederst i bildet (`#moonbar`, `moonBar(sel)` i `select`): «Månene til Jupiter», med søsken og
+  «← planeten» ved en måne. Knappene virker som lista i panelet (`spot`, hover).
+  - Feil som var live fra PR #34 til #36: `state.spot` var udefinert uten `#velg` i lenka, og
+    tegneløkka stoppet etter første bilde. Den starter nå på −1. Test alltid nivå 2 også uten
+    `#velg`, med en feillytter (`addEventListener("error")`) i headless Chrome.
 
 ## Neste steg
 
@@ -482,7 +491,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#35 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#36 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
