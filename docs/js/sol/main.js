@@ -11,6 +11,7 @@ import { openImpact } from "./nedslag-vis.js";
 import * as St from "./historier.js";
 import { LANDINGS, local } from "./landinger.js";
 import * as Dsn from "./dsn.js";
+import { MOON_FACTS, KNOWN_MOONS } from "./maanefakta.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -424,6 +425,8 @@ async function main() {
     : sel.kind === "moon" ? pName(moons[sel.k].navn) : sel.kind === "near" ? near.objekter[sel.k].navn : D.navn[sel.k];
   // A moon shows (marker, label, orbit) when its orbit is big enough on screen to tell it apart.
   const moonShown = new Uint8Array(NM);
+  // The moon picked in the panel's list (state.spot) or under the pointer there, and the one drawn bright now.
+  let spotHover = -1, spotShown = -1;
   const dwarfs = [];
   for (let i = 0; i < n; i++) if (D.dverg[i]) dwarfs.push(i);
   const labelBox = $("#labels");
@@ -432,7 +435,7 @@ async function main() {
     ...planets.map((p, k) => ({ sel: { kind: "planet", k }, cls: "planet", show: () => true })),
     ...dwarfs.map((i) => ({ sel: { kind: "small", k: i }, cls: "dwarf", show: () => state.mode !== "sonder" })),
     ...craft.map((c, k) => ({ sel: { kind: "craft", k }, cls: "craft", show: () => state.mode === "sonder" })),
-    ...moons.map((m, j) => ({ sel: { kind: "moon", k: j }, cls: "moon", show: () => moonShown[j] === 1 })),
+    ...moons.map((m, j) => ({ sel: { kind: "moon", k: j }, cls: "moon", show: () => moonShown[j] === 1 && spotShown !== j })),
     ...near.lister.risiko.slice(0, 8).map(({ k }) => ({ sel: { kind: "near", k }, cls: "craft", show: () => state.mode === "naer" })),
   ];
   for (const l of labels) {
@@ -603,6 +606,8 @@ async function main() {
     if (state.following && !sel) toggleFollow(false);
     state.sel = sel;
     state.site = -1;
+    state.spot = -1;
+    spotHover = -1;
     const h = new URLSearchParams(location.hash.slice(1));
     sel ? h.set("velg", keyOf(sel)) : h.delete("velg");
     h.delete("landing");
@@ -728,6 +733,7 @@ async function main() {
       const earth = planets[earthK];
       panel.innerHTML = `<div class="kicker">${LOCKED} · Planet</div><h2>${esc(pName(p.navn))}</h2>
         ${liveBox([tr("Fra sola", "From the Sun"), sel.k === earthK ? tr("Fart", "Speed") : tr("Fra jorda", "From Earth"), sel.k === earthK ? tr("Lyset fra sola", "Sunlight takes") : tr("Signal fra jorda", "Signal from Earth")])}${buttons}
+        ${moonList(p.navn)}
         ${facts([
           [tr("Avstand fra sola", "Distance from the Sun"), `${nf2.format(e.a * (1 - e.e))}–${nf2.format(e.a * (1 + e.e))} AU`],
           [tr("Omløpstid", "Orbital period"), years(K.periodYears(e.a))],
@@ -758,14 +764,16 @@ async function main() {
       const m = moons[sel.k];
       panel.innerHTML = `<div class="kicker">${LOCKED} · ${tr("Måne · rundt", "Moon · around")} ${esc(pName(m.forelder))}</div><h2>${esc(pName(m.navn))}</h2>
         ${liveBox([m.forelder === "Jorda" ? tr("Fra jorda", "From Earth") : `${tr("Fra", "From")} ${pName(m.forelder)}`, tr("Fra jorda", "From Earth"), tr("Fart rundt", "Orbital speed")])}${buttons}
+        ${moonFact(m.navn) ? `<p class="moon-fact">${esc(moonFact(m.navn))}</p>` : ""}
         ${facts([
-          [tr("Omløpstid", "Orbital period"), moonPeriod[sel.k] < 2 ? `${nf1.format(moonPeriod[sel.k] * 24)} ${tr("timer", "hours")}` : `${nf2.format(moonPeriod[sel.k])} ${tr("dager", "days")}`],
+          [tr("Omløpstid", "Orbital period"), periodText(sel.k, nf2)],
           [tr("Avstand", "Distance"), `${tr("omtrent", "about")} ${nf.format(Math.round(m.a[0] / 100) * 100)} km`],
           m.r ? ["Radius", `${nf.format(Math.round(m.r))} km`] : null,
           [tr("Banedata", "Orbit data"), m.kode === 301 ? tr("Astronomical Almanac (månens bane)", "Astronomical Almanac (the Moon's orbit)") : tr("JPL Horizons, fem ganger i året", "JPL Horizons, five times a year")],
           MAP_SOURCE[m.navn] ? [tr("Overflaten", "Surface"), MAP_SOURCE[m.navn]] : null,
         ])}${(UNSEEN[m.forelder === "Uranus" ? "Uranus" : m.navn]) ? `<p class="note">${UNSEEN[m.forelder === "Uranus" ? "Uranus" : m.navn]}</p>` : ""}
         ${sel.k === moonK ? sitesList() : ""}
+        ${moonList(m.forelder, sel.k)}
         <div id="wiki" class="wiki"></div>`;
       story(sel, [["no", m.no], ["en", m.en, "fra engelsk Wikipedia"]], tr("Fant ingen artikkel.", "No article found."));
     } else if (sel.kind === "near") {
@@ -809,10 +817,62 @@ async function main() {
           D.pha[i] ? [tr("Potensielt farlig", "Potentially hazardous"), tr(`Ja <span class="muted">(kan komme nærmere jordbanen enn 7,5 mill. km og er stor nok til å gjøre skade; det betyr ikke at den er på vei hit)</span>`, `Yes <span class="muted">(can come closer to Earth&#39;s orbit than 7.5 million km and is big enough to do damage; it does not mean it is heading here)</span>`), true] : null,
           [tr("Banen gjelder fra", "Orbit valid from"), `${dateNo(epoch)}<br><span class="muted">${tr("Lenger fra denne datoen er posisjonen mer omtrentlig.", "Further from this date the position is more approximate.")}</span>`, true],
         ])}
+        ${i === plutoK ? moonList("Pluto") : ""}
         <div id="wiki" class="wiki"></div>`;
       const t = D.wiki[i];
       story(sel, t ? [["no", t.replace("_", " ")], ["en", t, "fra engelsk Wikipedia"]] : [],
         t ? tr("Ingen artikkel om denne.", "No article about this one.") : tr("Den har ikke noe navn ennå, bare en betegnelse, og ingen artikkel.", "It has no name yet, only a designation, and no article."));
+    }
+  }
+
+  // ---------- the moons of the locked planet ----------
+  const periodText = (j, f = nf1) => (moonPeriod[j] < 2 ? `${nf1.format(moonPeriod[j] * 24)} ${tr("timer", "hours")}` : `${f.format(moonPeriod[j])} ${tr("dager", "days")}`);
+  const moonFact = (name) => MOON_FACTS[name]?.[EN ? 1 : 0] || "";
+  const parentSel = (j) => (parentK[j] >= 0 ? { kind: "planet", k: parentK[j] } : { kind: "small", k: plutoK });
+  /* The moons of `parent` as a list: tap one to mark it on the screen and read about it; at a
+     moon (`here`), its brothers and sisters and the way back to the planet. */
+  function moonList(parent, here = -1) {
+    const list = moons.map((m, j) => j).filter((j) => moons[j].forelder === parent);
+    const known = KNOWN_MOONS[parent] ?? list.length;
+    const kicker = (t) => `<div class="kicker" style="margin-top:14px">${t}</div>`;
+    if (!list.length) return known === 0 ? `${kicker(tr("Måner", "Moons"))}<p class="muted small">${tr(`${pName(parent)} har ingen måner.`, `${pName(parent)} has no moons.`)}</p>` : "";
+    const back = here >= 0 ? `<div class="row"><button type="button" class="btn ghost" data-pick="${parentSel(here).kind}:${parentSel(here).k}">← ${esc(pName(parent))}</button></div>` : "";
+    if (here >= 0 && list.length === 1) return back;
+    const head = known > list.length ? tr(`Månene · ${list.length} av ${known} kjente`, `The moons · ${list.length} of ${known} known`) : tr("Månene", "The moons");
+    const note = here >= 0 ? tr("Trykk på en annen måne for å se hvor den er nå.", "Tap another moon to see where it is now.")
+      : tr("Trykk på en måne for å se hvor den er og lese om den. Kameraet trekker seg litt ut, så du ser den sammen med planeten.", "Tap a moon to see where it is and read about it. The camera pulls back a little, so you see it together with the planet.");
+    const rest = known > list.length ? `<p class="muted small">${tr(`De andre ${known - list.length} er små, de fleste bare noen få kilometer, og vises ikke her.`, `The other ${known - list.length} are small, most only a few kilometres across, and are not shown here.`)}</p>` : "";
+    const row = (j) => {
+      const m = moons[j], me = j === here;
+      return `<li><button type="button"${me ? ' aria-current="true"' : ` data-act="spot" data-j="${j}" aria-pressed="false"`}><span><i class="dot" style="background:${MOON_COLORS[m.navn] || "#bdb6ab"}"></i>${esc(pName(m.navn))}${me ? ` <em>${tr("du er her", "you are here")}</em>` : ""}</span><small>⌀ ${nf.format(Math.round(m.r * 2))} km · ${periodText(j)}</small></button><div class="moon-card" data-card="${j}" hidden></div></li>`;
+    };
+    return `${kicker(head)}<p class="muted small">${note}</p><ul class="list moons">${list.map(row).join("")}</ul>${rest}${back}`;
+  }
+  function moonCard(j) {
+    const m = moons[j], pk = parentK[j];
+    const pr = pk >= 0 ? planets[pk].radius / 1000 : PLUTO_R * AU_M / 1000;
+    return `${moonFact(m.navn) ? `<p>${esc(moonFact(m.navn))}</p>` : ""}${facts([
+      [`${tr("Avstand fra", "Distance from")} ${m.forelder === "Jorda" ? tr("jorda", "Earth") : pName(m.forelder)}`, `${nf.format(Math.round(m.a[0] / 100) * 100)} km <span class="muted">(${nf1.format(m.a[0] / pr)} × ${tr("planetens radius", "the planet's radius")})</span>`, true],
+      ["Diameter", `${nf.format(Math.round(m.r * 2))} km`],
+      [tr("Omløpstid", "Orbital period"), periodText(j, nf2)],
+    ])}<div class="row"><button type="button" class="btn primary" data-act="moonfly" data-j="${j}">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn ghost" data-act="spot" data-j="${j}">${tr("Lukk", "Close")}</button></div>`;
+  }
+  // Mark a moon (or unmark it), open its card, and pull back so it is in the picture with its planet.
+  function spot(j) {
+    state.spot = state.spot === j ? -1 : j;
+    $$('[data-act="spot"][aria-pressed]', panel).forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.j) === state.spot)));
+    $$("[data-card]", panel).forEach((c) => {
+      const on = Number(c.dataset.card) === state.spot;
+      c.hidden = !on;
+      c.innerHTML = on ? moonCard(state.spot) : "";
+      if (on) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    if (state.spot < 0 || !same(state.sel, parentSel(state.spot))) return;
+    const p = posOf(state.sel, K.jdOf(simNow()));
+    const need = ((moons[state.spot].a[0] * 1.15) / AU_KM) * 2.6;
+    if (p && viewD() < need * 0.9) {
+      if (!state.following) toggleFollow(true);
+      scene.flyTo(p, need, 1600);
     }
   }
 
@@ -1028,7 +1088,14 @@ async function main() {
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.(act);
   });
+  panel.addEventListener("pointerover", (e) => {
+    const b = e.target.closest('[data-act="spot"][aria-pressed]');
+    spotHover = b ? Number(b.dataset.j) : -1;
+  });
+  panel.addEventListener("pointerleave", () => (spotHover = -1));
   const actions = {
+    spot: (b) => spot(Number(b.dataset.j)),
+    moonfly: (b) => select({ kind: "moon", k: Number(b.dataset.j) }, true),
     // «Hva om?»: the impact window, for the locked object or a free one.
     impact: () => {
       const o = state.sel?.kind === "near" ? near.objekter[state.sel.k] : null;
@@ -1287,6 +1354,35 @@ async function main() {
     inn: { to: 1, at: () => state.sel?.kind === "planet" && state.sel.k === earthK && viewD() <= 0.0006 } });
 
   // ---------- the frame ----------
+  // The ring round the moon picked in the list, or an arrow at the edge pointing to it.
+  const spotEl = $("#spot"), spotRing = $("#spot i"), spotArrow = $("#spot s"), spotName = $("#spot b");
+  let spotR = 0, spotBox = null;
+  function drawSpot(j, jd) {
+    spotEl.hidden = j < 0;
+    if (j < 0) return;
+    // The free part of the screen, between the side panels, measured now and then.
+    if (!spotBox || tick % 30 === 0) {
+      const m = 34, side = $("#side"), ana = $("#analysis");
+      const sr = !side.hidden && side.getBoundingClientRect(), ar = !document.body.classList.contains("no-analysis") && ana.getBoundingClientRect();
+      spotBox = { l: (sr && sr.width ? sr.right : 0) + m, r: (ar && ar.width ? ar.left : scene.width) - m, t: 110 + m, b: scene.height - 60 - m };
+      if (spotBox.r - spotBox.l < 120) spotBox = { l: m, r: scene.width - m, t: m, b: scene.height - m };
+    }
+    const at = scene.markOnScreen(moonAt(j, jd, [0, 0, 0]), spotBox);
+    const r = Math.round(Math.max(12, Math.min(240, scene.bodyPixels(MOON_B + j) + 8)));
+    if (spotName.textContent !== pName(moons[j].navn)) spotName.textContent = pName(moons[j].navn);
+    spotEl.classList.toggle("out", !at.inside);
+    spotEl.style.transform = `translate(${at.x}px, ${at.y}px)`;
+    if (at.inside) {
+      if (r !== spotR) {
+        spotR = r;
+        Object.assign(spotRing.style, { width: `${2 * r}px`, height: `${2 * r}px`, left: `${-r}px`, top: `${-r}px` });
+      }
+      spotName.style.transform = `translate(${r + 7}px, -50%)`;
+    } else {
+      spotArrow.style.transform = `rotate(${at.angle}rad)`;
+      spotName.style.transform = `translate(${-Math.cos(at.angle) * 30}px, ${-Math.sin(at.angle) * 30}px) translate(-50%, -50%)`;
+    }
+  }
   const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle"), yearLabel = $("#year-label");
   let tick = 0, lastLive = 0;
   document.body.classList.add("loaded");
@@ -1305,13 +1401,20 @@ async function main() {
       scene.markerSize.array[k] = mSizes[k] * Math.max(0, Math.min(1, 1 - (px - 2) / 6));
     });
     // Moons: globe, marker and orbit, once their planet is close enough to tell them apart.
+    const sj = spotHover >= 0 ? spotHover : state.spot;
+    if (sj !== spotShown) {
+      if (spotShown >= 0) scene.styleLocalLine(spotShown, false);
+      if (sj >= 0) scene.styleLocalLine(sj, true);
+      spotShown = sj;
+    }
     for (let j = 0; j < NM; j++) {
       const pk = parentK[j];
       if (pk >= 0) planetAt(pk, jd, tmp); else smallAt(plutoK, jd, tmp);
       const orbitPx = scene.pixels(tmp, moons[j].a[0] / AU_KM);
       moonShown[j] = orbitPx > 14 ? 1 : 0;
-      if (moonShown[j] && Math.abs(jd - moonPathAt[j]) > moonPeriod[j] / 6) moonPath(j, jd);
-      scene.placeLocalLine(j, tmp, moonShown[j]);
+      const lit = moonShown[j] || j === sj;
+      if (lit && Math.abs(jd - moonPathAt[j]) > moonPeriod[j] / 6) moonPath(j, jd);
+      scene.placeLocalLine(j, tmp, lit);
       moonAt(j, jd, tmp);
       scene.setBody(MOON_B + j, tmp);
       scene.setMarker(MOON0 + j, tmp);
@@ -1341,6 +1444,7 @@ async function main() {
         lastLive = now;
       }
     }
+    drawSpot(sj, jd);
     drawLabels(jd);
     drawSites();
     dsnFrame(jd);

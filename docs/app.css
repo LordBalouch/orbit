@@ -272,6 +272,23 @@ body.sky .scale, body.sky .edge { display: none; }
 .label.site.on b { color: #fff; }
 .list.sites .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #bae6fd; margin-right: 7px; vertical-align: 1px; }
 .list.sites .dot.crew { border-color: #fde68a; }
+/* The moons of a planet (level 2): the list in the panel, the card of the one picked, and the
+   ring round it on the screen, or an arrow at the edge when it is out of the picture. */
+.list.moons .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 0; box-shadow: 0 0 5px rgba(255, 255, 255, 0.25); }
+.list.moons em { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--accent); margin-left: 4px; }
+.list.moons button[aria-current] { cursor: default; background: rgba(255, 255, 255, 0.04); }
+.list.moons button[aria-pressed="true"] { box-shadow: inset 2px 0 0 #67e8f9; }
+.moon-card { margin: 2px 0 8px 6px; padding: 8px 10px 4px; border-left: 2px solid #67e8f9; background: rgba(34, 211, 238, 0.05); border-radius: 0 6px 6px 0; }
+.list .moon-card .btn { width: auto; display: inline-flex; justify-content: center; padding: 7px 12px; border: 1px solid var(--line); background: transparent; }
+.list .moon-card .btn.primary { border-color: var(--line-strong); background: var(--accent-soft); color: #c8f6ff; }
+.moon-card p, .moon-fact { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.spot { position: fixed; left: 0; top: 0; z-index: 8; pointer-events: none; }
+.spot i { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #67e8f9; border-radius: 50%; box-shadow: 0 0 10px rgba(34, 211, 238, 0.8), inset 0 0 6px rgba(34, 211, 238, 0.5); animation: spot-pulse 1.6s ease-in-out infinite; }
+.spot s { display: none; position: absolute; left: -9px; top: -9px; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 18px solid #67e8f9; filter: drop-shadow(0 0 5px #22d3ee); }
+.spot.out i { display: none; }
+.spot.out s { display: block; }
+.spot b { position: absolute; left: 0; top: 0; font: 600 11px var(--mono); letter-spacing: 0.06em; color: #a5f3fc; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; }
+@keyframes spot-pulse { 50% { opacity: 0.55; } }
 .dsn-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #67e8f9; box-shadow: 0 0 8px #67e8f9; margin-right: 7px; vertical-align: 1px; animation: blink 1.6s ease-in-out infinite; }
 .dsn-dot.off { background: #64748b; box-shadow: none; animation: none; }
 .dsn-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 6px; }
