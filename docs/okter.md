@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (formiddag, etter PR #20)
+Sist oppdatert: 2026-12-17 (formiddag, etter PR #21)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -122,11 +122,41 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     heves nær en klode (ellers en skarp kant ved terskelen).
   - «Fly hit»: 4,2 radier (Saturn 7, sola 9), med sola bak; ved en måne står planeten 28° ut
     til siden hvis månen da er mer enn halvt opplyst.
+- **Steg 11 publisert 2026-12-17: «Himmelen herfra»** (PR #21, merge `4f66573`). Forslag 1 og 2
+  er slått sammen til én funksjon. Den er sjekket live: fra Rigil Kentaurus er sola 0,3 i
+  Cassiopeia.
+  - **Bruk:** knappen «Himmelen herfra» i panelet for en stjerne eller et planetsystem innenfor
+    50 parsec, og «Himmelen fra jorda» for sola. Lenke: `stjerner.html#himmel=<nøkkel>`, med
+    samme nøkler som `velg`. `fromKey` godtar nå både «Sola» og «Sun».
+  - **Kameraet:** står 1e-5 pc bak stjernen. Det dreies med OrbitControls med negativ
+    `rotateSpeed` (= −fov/360), så du «tar tak i himmelen». Rull endrer fov (10–100°) i stedet
+    for zoom. `scene.setSky(on)` i `stjerner/scene.js` setter `uLim` 6,5, `uFloor` 0 og
+    `uPow` 0,25, slik at de klare stjernene blir større.
+  - **Sola:** er et ekstra punkt nummer n i stjernebufferen (mg 4,67), og er bare på i denne
+    visningen.
+  - **Data:** nytt hentesteg `synlige` i `orbit/stjerner.py` henter 8 887 Hipparcos-stjerner med
+    Hp < 7 lenger ut enn 100 pc (flagg `utenfor` uten `navn`). De er skjult utenfor himmelen
+    (`skyOnly`). `meta.utenfor` teller nå bare navngitte lenger ute (122), og
+    `meta.synlige_fjerne` er 8 887. Stjernedataene ble bygd på nytt lokalt med fersk
+    eksoplanetfil.
+  - **Stjernebildene:** `docs/data/stjernebilder.json` kommer fra d3-celestial (BSD 3-Clause,
+    lisensfil ved siden av). Det har 89 bilder (Serpens i to), med strekene `l` og IAU-grensene
+    `g` i RA/Dec. Grensene er «pakket ut» forbi ±180°, og ringene rundt polene er lukket over
+    polen. Navnene er rettet til IAU-stavemåte (Canis Major, Ursa Major, Boötes).
+  - **Strekene:** hvert hjørne matches i nettleseren til nærmeste stjerne klarere enn 6,6 sett
+    fra sola, innen 0,4°. 881 av 893 treffer. Strekene oppdateres hvert bilde fra `starAt`, så
+    de forvris med tid og ståsted.
+  - **Hvilket stjernebilde sola står i:** strålekryssing flatt i RA/Dec (`conOf`).
+    Vinkelsum-metoden på kula ble forkastet, fordi den ikke skiller en retning fra den motsatte.
+  - **Følgestjerner:** stjerner innen 3′ i retning og 0,5 pc fra ståstedet er utelatt (`here()`),
+    fordi avstandsfeilen gjorde Toliman til størrelse −5 sett fra Rigil Kentaurus. Panelet sier
+    fra om det.
+  - **Tester:** `tests/test_himmel.py`, 5 stykker, 74 tester i alt.
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
-  1. himmelen sett fra en annen stjerne (Gaia-dataene på nivå 3);
-  2. stjernehimmelen gjennom tid (egenbevegelser, ±100 000 år);
-  3. «Hvem har hørt oss?», radioboblen rundt jorda;
+  1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
+  2. ~~stjernehimmelen gjennom tid~~ (ferdig, i samme funksjon);
+  3. **neste:** «Hvem har hørt oss?», radioboblen rundt jorda;
   4. et svart hull som bøyer lyset (strålesporing i en shader);
   5. gravitasjonsbølger du kan høre (chirp fra LIGO-massene);
   6. Andromeda-kollisjonen (enkel simulering);
@@ -311,13 +341,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#20 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#21 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** «Himmelen herfra» publisert (PR #21),
+  med 8 887 nye synlige stjerner og stjernebildene fra d3-celestial. 74 tester.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, natt):** Størrelser publisert (PR #18).
 - **2026-12-16 (Mac mini, `~/kode/orbit`, natt):** historiene om romsondene publisert (PR #17).
