@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (formiddag, etter PR #24)
+Sist oppdatert: 2026-12-17 (middag, etter PR #26)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -197,6 +197,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     kameraet zoomer selv til brukeren ruller. `body.collide` skjuler tidslinja, analysen m.m.
     `__gal.collideRun(gyr)` hopper fram (for testing). Etter sammensmeltingen heter den
     «Milkomeda».
+- **Steg 15 publisert 2026-12-17: den kosmiske kalenderen** (PR #25, merge `3bc38a0`). Sjekket
+  live (`kalender.html#hendelse=asteroiden` gir «30. desember kl. 06:03»).
+  - `docs/js/kalender-tid.js`: alder 13,787 mrd. år, 30 hendelser i `LIST`, `calendar(age)`.
+    `docs/js/kalender.js`: lerret med tidslinje som ender i «nå» til høyre, logaritmisk zoom,
+    kort `#cal-*`, `#hendelse=…`. Nivå 9 i `warp.js`, fanen «Kalenderen» etter Størrelser.
+  - Fallgruver: hakene regnes i kalendersekunder fra 1. januar (ellers ble månedene baklengs),
+    og etikettbredden må måle både navn og dato.
+- **Steg 16 publisert 2026-12-17: formørkelser og meteorsvermer på nivå 1** (PR #26, merge
+  `bbe81c7`).
+  - `orbit/formorkelser.py` henter NASAs tiårstabeller og banetabellene (2026–2035) og skriver
+    `docs/data/formorkelser.json` (22 sol, 23 måne). Kolonnene i banetabellen er faste
+    (`line[8+20k : 8+20k+19]`, to ord per koordinat). Kjøres med `python -m orbit.formorkelser`,
+    ikke i «Ferske data» (tabellene endres ikke).
+  - `docs/js/formork.js`: skyggebånd, sentrallinje, halvskygge og kjerneskygge som går over
+    kloden i en 14 s løkke; for måneformørkelser nattsiden der Månen står opp. Meteorsvermene
+    (10 fra IMO) regnes fra solas lengde, med hvor mye av Månen som er opplyst.
+  - Visningen «Formørkelser» (`#modus=formork&formork=sol-2027-08-02`). Panelet sier om
+    formørkelsen synes der du er.
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
   1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
@@ -205,10 +223,10 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   4. ~~et svart hull som bøyer lyset~~ (ferdig, PR #23);
   5. ~~gravitasjonsbølger du kan høre~~ (fantes allerede);
   6. ~~Andromeda-kollisjonen~~ (ferdig, PR #24);
-  7. **neste:** den kosmiske kalenderen (tvilling til Størrelser), `kalender.html`, nivå 9 i
-     `warp.js`, påbegynt på grenen `kalender`;
-  8. formørkelser og meteorsvermer;
-  9. et nærbilde av Månen med landingsstedene;
+  7. ~~den kosmiske kalenderen~~ (ferdig, PR #25);
+  8. ~~formørkelser og meteorsvermer~~ (ferdig, PR #26);
+  9. **neste:** et nærbilde av Månen med landingsstedene på nivå 2 (grenen `maanen`): ringer
+     på Månens kule, etiketter når Månen er stor, et dossier per landing;
   10. hvordan vi vet avstandene (guidet tur).
 
   Kildene må sjekkes for DSN Now og JWST-planen. Fly og skip venter på mellomtjener.
@@ -387,13 +405,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#23 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#26 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-17 (Mac mini, `~/kode/orbit`, middag):** den kosmiske kalenderen (PR #25) og
+  formørkelser med meteorsvermer (PR #26) publisert. 92 tester. Neste er Månen.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** Andromeda-kollisjonen publisert
   (PR #24). 81 tester.
