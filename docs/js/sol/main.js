@@ -869,7 +869,10 @@ async function main() {
     });
     if (state.spot < 0 || !same(state.sel, parentSel(state.spot))) return;
     const p = posOf(state.sel, K.jdOf(simNow()));
-    const need = ((moons[state.spot].a[0] * 1.15) / AU_KM) * 2.6;
+    // Far enough out that the orbit fits in the free part of the screen, between the panels.
+    const box = freeBox(), cx = scene.width / 2, cy = scene.height / 2;
+    const half = Math.min(cx - box.l, box.r - cx, cy - box.t, box.b - cy);
+    const need = ((moons[state.spot].a[0] * 1.1) / AU_KM) * Math.min(6, Math.max(2.6, (scene.height / 2 / Math.tan((scene.camera.fov * Math.PI) / 360)) / Math.max(80, half)));
     if (p && viewD() < need * 0.9) {
       if (!state.following) toggleFollow(true);
       scene.flyTo(p, need, 1600);
@@ -1357,16 +1360,17 @@ async function main() {
   // The ring round the moon picked in the list, or an arrow at the edge pointing to it.
   const spotEl = $("#spot"), spotRing = $("#spot i"), spotArrow = $("#spot s"), spotName = $("#spot b");
   let spotR = 0, spotBox = null;
+  function freeBox() {
+    const m = 34, side = $("#side"), ana = $("#analysis");
+    const sr = !side.hidden && side.getBoundingClientRect(), ar = !document.body.classList.contains("no-analysis") && ana.getBoundingClientRect();
+    const box = { l: (sr && sr.width ? sr.right : 0) + m, r: (ar && ar.width ? ar.left : scene.width) - m, t: 110 + m, b: scene.height - 60 - m };
+    return box.r - box.l < 120 ? { l: m, r: scene.width - m, t: m, b: scene.height - m } : box;
+  }
   function drawSpot(j, jd) {
     spotEl.hidden = j < 0;
     if (j < 0) return;
     // The free part of the screen, between the side panels, measured now and then.
-    if (!spotBox || tick % 30 === 0) {
-      const m = 34, side = $("#side"), ana = $("#analysis");
-      const sr = !side.hidden && side.getBoundingClientRect(), ar = !document.body.classList.contains("no-analysis") && ana.getBoundingClientRect();
-      spotBox = { l: (sr && sr.width ? sr.right : 0) + m, r: (ar && ar.width ? ar.left : scene.width) - m, t: 110 + m, b: scene.height - 60 - m };
-      if (spotBox.r - spotBox.l < 120) spotBox = { l: m, r: scene.width - m, t: m, b: scene.height - m };
-    }
+    if (!spotBox || tick % 30 === 0) spotBox = freeBox();
     const at = scene.markOnScreen(moonAt(j, jd, [0, 0, 0]), spotBox);
     const r = Math.round(Math.max(12, Math.min(240, scene.bodyPixels(MOON_B + j) + 8)));
     if (spotName.textContent !== pName(moons[j].navn)) spotName.textContent = pName(moons[j].navn);
