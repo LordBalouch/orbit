@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (formiddag, etter PR #21)
+Sist oppdatert: 2026-12-17 (formiddag, etter PR #22)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -152,12 +152,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     fordi avstandsfeilen gjorde Toliman til størrelse −5 sett fra Rigil Kentaurus. Panelet sier
     fra om det.
   - **Tester:** `tests/test_himmel.py`, 5 stykker, 74 tester i alt.
+- **Steg 12 publisert 2026-12-17: «Hvem har hørt oss?»** (PR #22, merge `23ae46f`). Sjekket
+  live: boblen er 90 lysår.
+  - **Bruk:** knappen **Radio** (tast R, `#radio=1`) på nivå 3.
+  - **Boblen:** regnes fra 1936,58 (OL i Berlin på fjernsyn) og følger stjerneklokka.
+  - **Panelet** (`radioPanel`/`radioLive`) viser stjerner i utvalget og planetsystemer inni, og
+    lista over meldinger sortert etter ankomst.
+  - **Data:** `docs/data/meldinger.json` har 30 rader fra Wikipedia «List of interstellar radio
+    messages», med RA/Dec fra Wikidata (SPARQL) og Hipparcos (Gaia-arkivet, `public.hipparcos`
+    har HD-nummer). SIMBAD svarte ikke den dagen.
+  - **Matching:** målene finnes i nettleseren som nærmeste stjerne innen 2′ og ±25 % av
+    Wikipedia-avstanden. Messier 13 og TZ Arietis mangler i kartet og får avstanden fra
+    Wikipedia.
+  - **Tegning:** `scene.setRadio`/`updateRadio` tegner et skall med kantglød, og streker med en
+    lys del så langt meldingen har kommet. Radio skjules i himmelvisningen.
+  - **Tester:** 76 i alt.
 - **Neste: brukeren sa 2026-12-17 «gjør alt det»** om forslagene under, og spill og quiz venter
   til etter dem. Rekkefølgen jeg anbefalte:
   1. ~~himmelen sett fra en annen stjerne~~ (ferdig, PR #21);
   2. ~~stjernehimmelen gjennom tid~~ (ferdig, i samme funksjon);
-  3. **neste:** «Hvem har hørt oss?», radioboblen rundt jorda;
-  4. et svart hull som bøyer lyset (strålesporing i en shader);
+  3. ~~«Hvem har hørt oss?»~~ (ferdig, PR #22);
+  4. **neste:** et svart hull som bøyer lyset (strålesporing i en shader);
   5. gravitasjonsbølger du kan høre (chirp fra LIGO-massene);
   6. Andromeda-kollisjonen (enkel simulering);
   7. den kosmiske kalenderen (tvilling til Størrelser);
@@ -341,13 +356,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#21 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#22 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** «Hvem har hørt oss?» publisert
+  (PR #22). 76 tester.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, formiddag):** «Himmelen herfra» publisert (PR #21),
   med 8 887 nye synlige stjerner og stjernebildene fra d3-celestial. 74 tester.
