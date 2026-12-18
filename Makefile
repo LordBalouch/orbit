@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build vaer hav serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -68,6 +68,10 @@ vaer:
 # Level 1: the sea surface temperature and the sea ice from NOAA Coral Reef Watch, today.
 hav:
 	$(PY) -m orbit.hav
+
+# Level 1: close approaches over the next week and what falls down soon, from CelesTrak.
+moter:
+	$(PY) -m orbit.moter
 
 # The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
 serve:

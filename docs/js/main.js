@@ -42,6 +42,7 @@ const FAMS = [
   ["BeiDou", "#c084fc", "CNSA (CN)", ["Kinesisk navigasjon, også i geostasjonær bane.", "Chinese navigation, also in geostationary orbit."]],
 ];
 const GEO_COLOR = "#fde68a";
+const MEET_A = "#22d3ee", MEET_B = "#f59e0b";
 const EVENTS = ["fengyun", "kollisjon", "kosmos1408"];
 const EVENT_COLORS = { fengyun: "#fb7185", kollisjon: "#f59e0b", kosmos1408: "#a78bfa" };
 const DIM = "#475569";
@@ -127,7 +128,7 @@ async function main() {
     setWarp(1);
   }
 
-  let last = null, inflight = false, ready = false;
+  let last = null, inflight = false, ready = false, tickHook = null;
   function tickSoon() {
     if (!inflight && ready) {
       inflight = true;
@@ -144,6 +145,7 @@ async function main() {
     } else if (m.type === "tick") {
       last = m;
       inflight = false;
+      tickHook?.(m);
       if (!firstFrame) {
         firstFrame = true;
         document.body.classList.add("loaded");
@@ -188,7 +190,10 @@ async function main() {
 
   // ---------- filters ----------
   const state = { mode: "aktive", hidden: new Set(), owner: null, alt: null, box: null, years: null, event: null, selected: -1, following: false, observer: OSLO };
-  const inMode = (i) => (state.mode === "rusk" ? !!D.hendelse[i] : !D.hendelse[i]);
+  // Close calls: the approach shown (an index in moter.json) and its two objects in D.
+  const mt = { data: null, loading: null, err: null, k: -1, ia: -1, ib: -1, t: 0, tick: 0 };
+  const inMeet = (i) => i >= 0 && (i === mt.ia || i === mt.ib);
+  const inMode = (i) => (state.mode === "rusk" ? !!D.hendelse[i] : state.mode === "moter" ? !D.hendelse[i] || inMeet(i) : !D.hendelse[i]);
   // Which constellation each object belongs to: an index in FAMS, FAMS.length for the rest of
   // the geostationary belt, or -1.
   const famOf = new Int8Array(n).fill(-1);
@@ -236,6 +241,9 @@ async function main() {
         const k = famOf[i];
         c = D.hendelse[i] ? DIM : k < 0 ? "#334155" : k === FAMS.length ? GEO_COLOR : FAMS[k][1];
         s = D.hendelse[i] ? 0 : k < 0 ? 1.4 : k === 0 ? 2.2 : 4.4;
+      } else if (state.mode === "moter") {
+        c = i === mt.ia ? MEET_A : i === mt.ib ? MEET_B : "#64748b";
+        s = inMeet(i) ? 9 : D.hendelse[i] ? 0 : 1.3;
       } else if (state.mode === "vaer" || state.mode === "hvaom") {
         c = state.mode === "hvaom" ? "#64748b" : "#94a3b8";
         s = D.hendelse[i] ? 0 : 1.3;
@@ -356,6 +364,7 @@ async function main() {
     if (state.mode === "historie") leaveHistory();
     if (state.mode === "hvaom" && mode !== "hvaom") leaveCrash();
     if (state.mode === "formork" && mode !== "formork") leaveEclipses();
+    if (state.mode === "moter" && mode !== "moter") meetLeave();
     if (!PLACE_MODES.includes(mode)) closePlace();
     state.mode = mode;
     state.event = null;
@@ -396,6 +405,9 @@ async function main() {
     } else if (mode === "naa") {
       scene.setMarker(null);
       enterNow();
+    } else if (mode === "moter") {
+      scene.setMarker(null);
+      enterMeet();
     } else if (mode === "svermer") {
       scene.setMarker(null);
       // Far enough out to see the navigation satellites and the geostationary ring, a little above the equator.
@@ -739,6 +751,7 @@ async function main() {
     if (state.mode === "naa") return nowPanel();
     if (state.mode === "lys") return lightPanel();
     if (state.mode === "svermer") return famPanel();
+    if (state.mode === "moter") return meetPanel();
     panel.hidden = true;
   }
 
@@ -819,6 +832,168 @@ async function main() {
     }
     const act = e.target.closest("[data-act]");
     if (act) actions[act.dataset.act]?.();
+  });
+
+  // ---------- close calls (SOCRATES) and what falls down soon ----------
+  /* The closest approaches over the next week and the objects about to come down, from CelesTrak
+     (moter.json, fetched by the data job). Choosing an approach runs the clock to a minute before
+     it and follows the one object while the other comes towards it. */
+  const byNorad = new Map();
+  for (let i = 0; i < n; i++) byNorad.set(D.norad[i], i);
+  const meetMarks = ["a", "b"].map((k) => {
+    const el = document.createElement("div");
+    el.className = `meet-mark ${k}`;
+    el.hidden = true;
+    el.innerHTML = "<i></i><span></span>";
+    document.body.append(el);
+    return el;
+  });
+  function meetLoad() {
+    mt.loading ||= fetch("data/moter.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        mt.data = d;
+      }, (err) => {
+        mt.err = err;
+        mt.loading = null;
+      });
+    return mt.loading;
+  }
+  function enterMeet() {
+    meetPanel();
+    if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 1600);
+    meetLoad().then(() => {
+      if (state.mode !== "moter") return;
+      const want = new URLSearchParams(location.hash.slice(1)).get("mote");
+      const k = want && mt.data ? mt.data.moter.findIndex((m) => `${m.a.norad}-${m.b.norad}` === want) : -1;
+      if (k >= 0) meetShow(k);
+      else if (state.selected < 0) meetPanel();
+    });
+  }
+  const meetName = (o) => {
+    const i = byNorad.get(o.norad);
+    return esc(i >= 0 ? nice(i) : o.navn);
+  };
+  const meetDist = (km) => (km < 1 ? `${nf.format(Math.round(km * 1000))} m` : `${nf1.format(km)} km`);
+  // SOCRATES's largest possible probability: it does not know how well each orbit is known.
+  const meetProb = (p) => (p >= 0.995 ? tr("svært høy", "very high") : p >= 0.01 ? `${nf.format(Math.round(p * 1000) / 10)} %` : `${tr("1 av", "1 in")} ${nf.format(Math.round(1 / p / (p < 1e-4 ? 1000 : 10)) * (p < 1e-4 ? 1000 : 10))}`);
+  const meetWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const meetSpan = (s) => {
+    s = Math.abs(s);
+    return s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 172800 ? `${Math.round(s / 3600)} ${tr("t", "h")}` : `${Math.round(s / 86400)} ${tr("døgn", "days")}`;
+  };
+  function meetPanel() {
+    panel.hidden = false;
+    const d = mt.data;
+    const head = `<div class="kicker">${tr("Nære møter i bane", "Close calls in orbit")}</div>`;
+    if (!d) {
+      panel.innerHTML = `${head}<p class="muted">${mt.err ? tr("Kunne ikke hente møtene.", "Could not fetch the close calls.") : tr("Henter …", "Loading …")}</p>`;
+      return;
+    }
+    const age = (Date.now() - Date.parse(d.hentet)) / 864e5;
+    const pct = Math.round((100 * d.med_starlink) / Math.max(1, d.under_1km));
+    const rows = d.moter.map((m, k) => [m, k]).filter(([m, k]) => k === mt.k || Date.parse(m.t) > Date.now()).slice(0, 12);
+    const shown = mt.k >= 0 ? d.moter[mt.k] : null;
+    const now = shown
+      ? `<div class="meet-now"><p><b class="ma">${meetName(shown.a)}</b> ${tr("og", "and")} <b class="mb">${meetName(shown.b)}</b> ${tr("passerer hverandre", "pass each other")} ${esc(meetWhen(mt.t))}: ${tr("nærmest", "closest")} ${meetDist(shown.km)} ${tr("i", "at")} ${nf1.format(shown.kms)} km/s. ${tr("Sannsynlighet for å treffe", "Chance of a hit")}: ${meetProb(shown.p)}.</p>
+        <p class="mono" id="meet-live">&nbsp;</p>
+        ${mt.ia < 0 || mt.ib < 0 ? `<p class="note">${tr("Bare den ene er i kartet vårt; den andre er rusk vi ikke viser.", "Only one of them is in our map; the other is debris we do not show.")}</p>` : ""}
+        <div class="row"><button type="button" class="btn" data-meet="${mt.k}">${tr("Se igjen", "Watch again")}</button><button type="button" class="btn ghost" data-meet-off>${tr("Tilbake til nå", "Back to now")}</button></div></div>`
+      : "";
+    const falls = d.faller.slice(0, 8).map((o) => {
+      const left = o.dager - age, i = byNorad.get(o.norad) ?? -1;
+      const when = left < 1 ? tr("innen et døgn", "within a day") : `${tr("om ca.", "in about")} ${nf.format(Math.round(left))} ${tr("døgn", "days")}`;
+      const inner = `<b>${i >= 0 ? esc(nice(i)) : esc(o.navn)}</b><span class="mono">${when}</span><small>${nf.format(o.peri)}–${nf.format(o.apo)} km · ${esc(o.cospar)}</small>`;
+      return i >= 0 ? `<button type="button" class="meet" data-pick="${i}">${inner}</button>` : `<div class="meet off">${inner}</div>`;
+    }).join("");
+    panel.innerHTML = `${head}<h2>${tr(`${nf.format(d.under_1km)} passeringer nærmere enn 1 km den neste uka`, `${nf.format(d.under_1km)} passes closer than 1 km in the next week`)}</h2>
+      <p class="muted">${tr(`${nf.format(d.under_100m)} av dem nærmere enn 100 m, og i ${pct} % er en Starlink-satellitt med. Operatørene flytter satellittene unna når faren blir for stor (Starlink gjør titusenvis av slike manøvrer i året), og det vet ikke beregningen om.`, `${nf.format(d.under_100m)} of them closer than 100 m, and ${pct} % involve a Starlink satellite. Operators move their satellites out of the way when the risk gets too high (Starlink makes tens of thousands of such manoeuvres a year), which the calculation does not know.`)}</p>
+      ${now}
+      <h3>${tr("De nærmeste", "The closest")}</h3>
+      <p class="muted">${tr("Klikk ett for å se det skje: klokka spoles til et minutt før.", "Click one to watch it happen: the clock runs to a minute before.")}</p>
+      <div class="meets">${rows.map(([m, k]) => {
+        const can = byNorad.has(m.a.norad) || byNorad.has(m.b.norad);
+        return `<button type="button" class="meet${k === mt.k ? " on" : ""}" data-meet="${k}"${can ? "" : " disabled"}><b>${meetName(m.a)} ↔ ${meetName(m.b)}</b><span class="mono">${meetDist(m.km)}</span><small>${esc(meetWhen(Date.parse(m.t)))} · ${nf1.format(m.kms)} km/s · ${meetProb(m.p)}</small></button>`;
+      }).join("")}</div>
+      <h3>${tr("Faller ned snart", "Falling down soon")}</h3>
+      <p class="muted">${tr("Lavest og raskest synkende. De fleste brenner opp i lufta; Starlink-satellittene senkes med vilje når de er utbrukt.", "The lowest and fastest sinking. Most burn up in the air; Starlink satellites are lowered on purpose when they are worn out.")}</p>
+      <div class="meets">${falls}</div>
+      <p class="note">${tr(`Fra CelesTrak: SOCRATES (alle møter innen 5 km de neste sju dagene) og listen over objekter som faller, hentet for ${meetSpan(age * 86400)} siden. Når de faller er et grovt anslag ut fra hvor fort banen krymper; solas aktivitet endrer lufta fra dag til dag. Prikkene møtes ikke på meteren her: banene regnes fram fra målinger som er opptil et døgn gamle, og bommer med noen km eller mer, mest jo lenger fram møtet er.`, `From CelesTrak: SOCRATES (every approach within 5 km over the next seven days) and the list of decaying objects, fetched ${meetSpan(age * 86400)} ago. When they fall is a rough estimate from how fast the orbit shrinks; the Sun's activity changes the air from day to day. The dots do not meet to the metre here: the orbits are worked forward from measurements up to a day old and miss by a few km or more, the more the further ahead the approach is.`)}</p>`;
+  }
+  function meetShow(k) {
+    const m = mt.data?.moter[k];
+    if (!m) return;
+    const ia = byNorad.get(m.a.norad) ?? -1, ib = byNorad.get(m.b.norad) ?? -1;
+    if (ia < 0 && ib < 0) return;
+    if (state.selected >= 0) select(-1);
+    Object.assign(mt, { k, ia, ib, t: Date.parse(m.t), min: Infinity });
+    meetMarks[0].querySelector("span").textContent = ia >= 0 ? nice(ia) : m.a.navn;
+    meetMarks[1].querySelector("span").textContent = ib >= 0 ? nice(ib) : m.b.navn;
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.set("mote", `${m.a.norad}-${m.b.norad}`);
+    window.history.replaceState(null, "", `#${h}`);
+    paint();
+    apply();
+    // A minute before, then follow the one (once the worker has positions for that time).
+    const lead = ia >= 0 ? ia : ib, start = mt.t - 60e3;
+    scene.follow(-1);
+    tickHook = (tk) => {
+      if (Math.abs(tk.t - start) > 30e3 || mt.k !== k) return;
+      tickHook = null;
+      requestAnimationFrame(() => {
+        scene.follow(lead);
+        // Closer than the usual follow: about 1,500 km off, so the other one shows as it comes.
+        const c = scene.camera.position, tg = scene.controls.target;
+        c.sub(tg).multiplyScalar(0.55).add(tg);
+      });
+    };
+    clock.base = start;
+    clock.perf = performance.now();
+    setWarp(1);
+    meetPanel();
+  }
+  function meetLeave(home = false) {
+    if (mt.k < 0) return;
+    Object.assign(mt, { k: -1, ia: -1, ib: -1 });
+    tickHook = null;
+    meetMarks.forEach((el) => (el.hidden = true));
+    scene.follow(-1);
+    backToNow();
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.delete("mote");
+    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    if (home) {
+      paint();
+      apply();
+      scene.flyTo(new THREE.Vector3(), 4.3, 1400);
+      meetPanel();
+    }
+  }
+  function meetFrame() {
+    const on = mt.k >= 0 && state.mode === "moter";
+    [mt.ia, mt.ib].forEach((i, k) => {
+      const s = on && i >= 0 ? scene.screen(i) : null;
+      meetMarks[k].hidden = !s;
+      if (s) meetMarks[k].style.transform = `translate(${s.x}px, ${s.y}px)`;
+    });
+    if (!on || ++mt.tick % 6) return;
+    const live = $("#meet-live");
+    if (!live) return;
+    const dt = (mt.t - simNow()) / 1000;
+    let txt = dt > 0 ? tr(`Om ${meetSpan(dt)}`, `In ${meetSpan(dt)}`) : tr(`For ${meetSpan(dt)} siden`, `${meetSpan(dt)} ago`);
+    if (mt.ia >= 0 && mt.ib >= 0) {
+      const km = scene.point(mt.ia).distanceTo(scene.point(mt.ib)) * 6378.137, f = (v) => (v < 100 ? nf1.format(v) : nf.format(Math.round(v)));
+      if (Math.abs(dt) < 120) mt.min = Math.min(mt.min, km);
+      txt += ` · ${tr("avstand her nå", "distance here now")}: ${f(km)} km`;
+      if (dt < -5 && isFinite(mt.min)) txt += ` · ${tr("nærmest her", "closest here")}: ${f(mt.min)} km`;
+    }
+    live.textContent = txt;
+  }
+  panel.addEventListener("click", (e) => {
+    if (state.mode !== "moter") return;
+    const b = e.target.closest("[data-meet]");
+    if (b) return meetShow(Number(b.dataset.meet));
+    if (e.target.closest("[data-meet-off]")) meetLeave(true);
   });
 
   // ---------- eclipses and meteor showers ----------
@@ -2165,6 +2340,7 @@ async function main() {
     if (!layers.sat) scene.points.visible = false;
     events.frame(now);
     twilight.frame(t);
+    meetFrame();
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.
     if (layers.byer && !placesReady() && scene.camera.position.length() < 3.2) loadPlaces().catch(() => {});
@@ -2191,7 +2367,7 @@ async function main() {
 
   // Links: #modus=rusk, #velg=25544 (NORAD number). The address follows what is locked.
   const params = new URLSearchParams(location.hash.slice(1));
-  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork", "naa", "lys", "svermer"].includes(params.get("modus"))) setMode(params.get("modus"));
+  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork", "naa", "lys", "svermer", "moter"].includes(params.get("modus"))) setMode(params.get("modus"));
   const want = D.norad.indexOf(Number(params.get("velg")));
   if (want >= 0) {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
