@@ -11,7 +11,7 @@ import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
-import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack } from "./steder.js";
+import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
@@ -1284,6 +1284,7 @@ async function main() {
   const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa"];
   const outline = new CountryOutline(scene);
   const track = new GroundTrack(scene);
+  const cities = new CityLabels(scene, $("#cities"));
   const placeEl = $("#place"), pinEl = $("#place-pin");
   const place = { at: null, c: null };
   // Hovering over the Earth (nothing else under the pointer): the country lights up, with its name.
@@ -1799,6 +1800,7 @@ async function main() {
     ["sat", "Satellitter", "Satellites"], ["grenser", "Landegrenser", "Borders"], ["kyst", "Kystlinjer", "Coastlines"],
     ["land", "Landnavn under musa", "Country under the pointer"], ["skyer", "Gårsdagens skyer", "Yesterday's clouds"],
     ["lys", "Bylys om natten", "City lights at night"], ["atmosfaere", "Atmosfæren", "The atmosphere"], ["stjerner", "Stjernene", "The stars"],
+    ["byer", "Bynavn når du er nær", "City names up close"],
   ];
   const layers = Object.fromEntries(LAYERS.map(([k]) => [k, true]));
   try {
@@ -1809,6 +1811,10 @@ async function main() {
     layers[k] = on;
     if (k === "sat") scene.points.visible = on && !["formork", "naa", "historie"].includes(state.mode);
     else if (k === "land") outline.show(on ? place.c : null);
+    else if (k === "byer") {
+      cities.on = on;
+      if (!on) cities.hide();
+    }
     else scene.setLayer(k, on);
     try {
       localStorage.setItem("orbit-lag", JSON.stringify(layers));
@@ -1910,6 +1916,9 @@ async function main() {
     if (!layers.sat) scene.points.visible = false;
     events.frame(now);
     scene.frame(now);
+    // The cities are fetched the first time you come close enough to see names.
+    if (layers.byer && !placesReady() && scene.camera.position.length() < 3.2) loadPlaces().catch(() => {});
+    cities.frame();
     if (state.selected >= 0) {
       const s = riding() ? null : scene.screen(state.selected);
       reticle.hidden = !s;
