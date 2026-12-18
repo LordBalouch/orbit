@@ -14,6 +14,7 @@ import * as E from "./formork.js";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
+import { epicDay, crewPhotos, photosNote } from "./bilder.js";
 import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1095,9 +1096,45 @@ async function main() {
       <p>${here}</p>
       <div class="kicker" style="margin-top:12px">${tr("Neste", "Next")}: ${tr(...SEASON_NAMES[next.k])}</div>
       <p>${new Date(next.t).toLocaleString(LOCALE, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}, ${tr("om", "in")} ${nf.format(days)} ${days === 1 ? tr("dag", "day") : tr("dager", "days")}. ${tr("Sola står da rett over", "The Sun is then straight above")} ${[tr("ekvator", "the equator"), tr("Krepsens vendekrets (23,4° N)", "the Tropic of Cancer (23.4° N)"), tr("ekvator", "the equator"), tr("Steinbukkens vendekrets (23,4° S)", "the Tropic of Capricorn (23.4° S)")][next.k]}.</p>
-      <p class="note">${tr("Alt her er regnet ut i nettleseren fra klokka: sola med en formel som er riktig til en brøkdel av en grad, Månen til omtrent en halv grad. Spol tiden (×1000) for å se skumringen gli over kloden.", "Everything here is worked out in the browser from the clock: the Sun to a fraction of a degree, the Moon to about half a degree. Speed up time (×1000) to watch the twilight sweep across the globe.")}</p>`;
+      <p class="note" id="light-note">${tr("Alt her er regnet ut i nettleseren fra klokka: sola med en formel som er riktig til en brøkdel av en grad, Månen til omtrent en halv grad. Spol tiden (×1000) for å se skumringen gli over kloden.", "Everything here is worked out in the browser from the clock: the Sun to a fraction of a degree, the Moon to about half a degree. Speed up time (×1000) to watch the twilight sweep across the globe.")}</p>`;
+    panel.appendChild(epicBox);
+    epicLoad();
   }
+
   setInterval(() => state.mode === "lys" && state.selected < 0 && !document.hidden && lightPanel(), 2000);
+  /* The whole Earth from DSCOVR (NASA EPIC), under the light panel. The box is kept between the
+     panel's redraws so the picture does not load again every two seconds. */
+  const epicBox = document.createElement("div");
+  epicBox.className = "epic";
+  const ep = { list: null, i: -1, loading: false };
+  function epicLoad() {
+    if (ep.loading || ep.list) return;
+    ep.loading = true;
+    epicBox.innerHTML = `<p class="muted small">${tr("Henter bildet av hele jorda …", "Fetching the picture of the whole Earth …")}</p>`;
+    epicDay().then((list) => {
+      ep.list = list;
+      // The picture that looks down nearest where you are.
+      const d = (e) => Math.abs(((e.lon - state.observer.lon + 540) % 360) - 180);
+      ep.i = list.reduce((b, e, k) => (d(e) < d(list[b]) ? k : b), 0);
+      epicShow();
+    }, () => (epicBox.innerHTML = `<p class="muted small">${tr("Fikk ikke hentet bildet fra NASA EPIC nå.", "Could not fetch the picture from NASA EPIC just now.")}</p>`))
+      .finally(() => (ep.loading = false));
+  }
+  function epicShow() {
+    const e = ep.list?.[ep.i];
+    if (!e) return;
+    const when = new Date(e.t).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    epicBox.innerHTML = `<div class="kicker" style="margin-top:12px">${tr("Hele jorda fra DSCOVR", "The whole Earth from DSCOVR")}</div>
+      <a href="${esc(e.url)}" target="_blank" rel="noopener"><img src="${esc(e.url)}" alt="${tr("Jorda fra DSCOVR", "The Earth from DSCOVR")}"></a>
+      <div class="row epic-nav"><button type="button" class="btn small" data-epic="-1" ${ep.i ? "" : "disabled"} aria-label="${tr("Forrige", "Previous")}">◀</button><span>${when} · ${ep.i + 1}/${ep.list.length}</span><button type="button" class="btn small" data-epic="1" ${ep.i < ep.list.length - 1 ? "" : "disabled"} aria-label="${tr("Neste", "Next")}">▶</button></div>
+      <p class="note">${tr(`NASAs EPIC-kamera på DSCOVR, ${e.km ? `${nf.format(Math.round(e.km / 1e4) * 1e4)} km` : "1,5 millioner km"} unna mot sola, ser alltid hele dagsiden. Bildet ser ned på ${latText(e.lat)}, ${lonText(e.lon)}. Bla gjennom dagen for å se jorda snurre; de nyeste bildene kommer noen dager etter.`, `NASA's EPIC camera on DSCOVR, ${e.km ? `${nf.format(Math.round(e.km / 1e4) * 1e4)} km` : "1.5 million km"} away towards the Sun, always sees the whole day side. This one looks down on ${latText(e.lat)}, ${lonText(e.lon)}. Step through the day to watch the Earth turn; the newest pictures arrive a few days later.`)}</p>`;
+  }
+  epicBox.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-epic]");
+    if (!b || !ep.list) return;
+    ep.i = Math.max(0, Math.min(ep.list.length - 1, ep.i + Number(b.dataset.epic)));
+    epicShow();
+  });
 
   function setShow(id) {
     quakeSt.show = id;
@@ -1486,7 +1523,20 @@ async function main() {
         <dt>${tr("Sola neste døgn", "The Sun next")}</dt><dd>${sunLine}</dd>
         ${wx ? `<dt>${tr("Været nå", "Weather now")}</dt><dd>${wx} <span class="muted">GFS</span></dd>` : ""}
       </dl>
-      <div class="row"><button type="button" class="btn" data-place="observer">${tr("Bruk som min posisjon", "Use as my location")}</button><button type="button" class="btn ghost" data-place="fly">${tr("Fly hit", "Fly here")}</button></div>`;
+      <div class="row"><button type="button" class="btn" data-place="observer">${tr("Bruk som min posisjon", "Use as my location")}</button><button type="button" class="btn ghost" data-place="fly">${tr("Fly hit", "Fly here")}</button></div>
+      ${c?.en ? `<div id="place-photos" class="photos"></div>` : ""}`;
+    if (c?.en) placePhotos(c.en, lon, lat);
+  }
+  // Astronauts' photos of the country, under the place card (see bilder.js).
+  async function placePhotos(name, lon, lat) {
+    const box = $("#place-photos");
+    box.innerHTML = `<p class="muted small">${tr("Ser etter bilder fra astronautene …", "Looking for photos from astronauts …")}</p>`;
+    const list = await crewPhotos(name);
+    if (place.at?.[0] !== lon || place.at?.[1] !== lat || !box.isConnected) return;
+    if (!list.length) return box.remove();
+    box.innerHTML = `<div class="kicker">${tr("Sett fra rommet", "Seen from space")}</div>
+      <div class="thumbs">${list.map((p) => `<a href="${esc(p.page)}" target="_blank" rel="noopener" title="${esc(p.title)}"><img src="${esc(p.thumb)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.year)}</span></a>`).join("")}</div>
+      <p class="note">${photosNote()}</p>`;
   }
   function closePlace() {
     place.at = place.c = null;
@@ -1712,7 +1762,8 @@ async function main() {
       if (ll) openPlace(ll[0], ll[1]);
       return;
     }
-    const i = scene.pick(e.clientX - r.left, e.clientY - r.top, 12);
+    // Hidden satellites (in «Lys», or turned off under «Lag») cannot be clicked.
+    const i = scene.points.visible ? scene.pick(e.clientX - r.left, e.clientY - r.top, 12) : -1;
     if (i >= 0) return select(i, false);
     if (state.selected >= 0 && !state.following) select(-1);
     const ll = PLACE_MODES.includes(state.mode) && state.selected < 0 && lonLatAt(scene, e.clientX - r.left, e.clientY - r.top);
@@ -1751,7 +1802,7 @@ async function main() {
       }
       return;
     }
-    const i = scene.pick(hoverXY.x - r.left, hoverXY.y - r.top, 10);
+    const i = scene.points.visible ? scene.pick(hoverXY.x - r.left, hoverXY.y - r.top, 10) : -1;
     canvas.style.cursor = i >= 0 ? "pointer" : "grab";
     if (i < 0) {
       tip.hidden = true;
