@@ -79,7 +79,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   «Bruk som min posisjon» gjør stedet til ditt for passeringer, himmelen i kveld og været.
   Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
   `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
-  Kode i `docs/js/steder.js`.
+  Under kortet kommer bilder astronauter har tatt av landet, fra NASAs bildebibliotek
+  (images-api.nasa.gov, bare bildene fra besetningene på ISS, romfergene og Skylab).
+  Kode i `docs/js/steder.js` og `docs/js/bilder.js`.
 - **Svermer.** Visningen «Svermer» (`#modus=svermer`) farger de store konstellasjonene hver for
   seg: Starlink, OneWeb, Kuiper, Qianfan, Guowang, Iridium, Globalstar, GPS, GLONASS, Galileo
   og BeiDou, og resten av det geostasjonære beltet, med beltet tegnet som en ring 35 786 km over
@@ -91,7 +93,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   rett over, og breddegradene der midnattssola og mørketida begynner i dag. Panelet viser
   månefasen, hvor lang dagen er der du er og hvor mye den endrer seg til i morgen, og neste
   jevndøgn eller solverv. Alt regnes ut i nettleseren fra klokka (`docs/js/lys.js`); spol tiden
-  for å se skumringen gli over kloden.
+  for å se skumringen gli over kloden. Under panelet er det siste bildet av hele jorda fra NASAs
+  EPIC-kamera på DSCOVR, 1,5 millioner km unna mot sola, og pilene blar gjennom dagens bilder.
 - **Bynavn.** Når du zoomer inn mot kloden, kommer bynavnene fram: de største først, og flere
   jo nærmere du er. Byene midt i bildet går foran dem ute ved kanten, hovedsteder (gul prikk)
   kommer litt før andre byer på samme størrelse, og ingen navn legger seg over hverandre. Byene
