@@ -126,6 +126,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   (minst 15 % is, regnet på et rutenett på en halv grad). Stedskortet viser havet der du klikker.
   Fra NOAA Coral Reef Watch (daglige satellittmålinger, 5 km), hentet hver dag av
   `python -m orbit.hav` fra ERDDAP hos PacIOOS til `docs/data/hav.json` og `hav.bin`.
+- **Nære møter.** Visningen «Nære møter» viser hvor mange ganger to objekter i bane passerer
+  hverandre nærmere enn 1 km den neste uka, og de nærmeste med tid, avstand, fart og den største
+  mulige sannsynligheten for treff. Klikk et møte, så spoles klokka til et minutt før, og kameraet
+  følger det ene objektet mens det andre kommer mot det. Under står det som faller ned snart, med
+  et grovt anslag for når, ut fra hvor fort banen krymper. Fra CelesTrak (SOCRATES og listen over
+  objekter som faller), hentet av `python -m orbit.moter` til `docs/data/moter.json`.
 - **Nordlys og romvær.** I samme visning gløder nordlyset grønt 110 km over bakken, fra NOAAs
   OVATION-modell for den neste timen. Panelet viser Kp-indeksen, solvinden, NOAAs skalaer for
   storm og sjansen for nordlys der du er, og om det er mørkt nok. Grafen viser Kp de siste tre
@@ -756,6 +762,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Havtemperatur, avvik og sjøis (nivå 1) | [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov/) (CoralTemp og avvik, 5 km), via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.html) | Offentlig eiendom (NOAA) |
 | Hele jorda fra L1 (nivå 1, hentes live) | [NASA EPIC](https://epic.gsfc.nasa.gov/) på DSCOVR | Offentlig (NASA) |
 | Bilder tatt fra rommet (stedskortet, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | Offentlig (NASA), kreditert her |
+| Nære møter og det som faller ned (nivå 1) | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) og CelesTrak-listen over objekter som faller | Offentlige data, kreditert her |
 | Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer, landegrenser og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |

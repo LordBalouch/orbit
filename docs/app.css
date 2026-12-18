@@ -692,3 +692,23 @@ body[data-mode="svermer"] #legend { display: none; }
 .photos .thumbs span { position: absolute; right: 4px; bottom: 2px; font-size: 10px; color: #f8fafc; text-shadow: 0 0 3px #000; }
 .epic img { display: block; width: 100%; max-width: 320px; margin: 8px auto 4px; border-radius: 50%; }
 .epic-nav { justify-content: center; align-items: center; gap: 10px; font-size: 12px; }
+
+/* «Nære møter»: the close approaches and what falls down soon, and the two markers on the scene. */
+.meets { display: grid; gap: 6px; margin: 8px 0 12px; }
+.meet { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; align-items: baseline; text-align: left; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); color: inherit; font: inherit; cursor: pointer; }
+.meet:hover:not([disabled]):not(.off) { border-color: var(--accent); }
+.meet.on { border-color: var(--accent); background: rgba(34, 211, 238, .08); }
+.meet.off, .meet[disabled] { cursor: default; opacity: .6; }
+.meet b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meet span { font-size: 12px; }
+.meet small { grid-column: 1 / 3; font-size: 11.5px; color: var(--text-3); }
+.meet-now { margin: 10px 0; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
+.meet-now p { margin: 0 0 6px; }
+.meet-now .ma { color: #22d3ee; }
+.meet-now .mb { color: #f59e0b; }
+.meet-mark { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; display: flex; align-items: center; gap: 6px; margin: -11px 0 0 -11px; font-size: 12px; white-space: nowrap; text-shadow: 0 0 4px #020617, 0 0 8px #020617; }
+.meet-mark[hidden] { display: none; }
+.meet-mark i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; box-sizing: border-box; }
+.meet-mark.a { color: #22d3ee; }
+.meet-mark.b { color: #f59e0b; }
+body[data-mode="moter"] #legend { display: none; }
