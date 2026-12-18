@@ -11,6 +11,7 @@ import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
+import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
@@ -310,6 +311,7 @@ async function main() {
     if (state.mode === "historie") leaveHistory();
     if (state.mode === "hvaom" && mode !== "hvaom") leaveCrash();
     if (state.mode === "formork" && mode !== "formork") leaveEclipses();
+    if (!PLACE_MODES.includes(mode)) closePlace();
     state.mode = mode;
     state.event = null;
     const h = new URLSearchParams(location.hash.slice(1));
@@ -1224,6 +1226,111 @@ async function main() {
     },
   };
 
+  // ---------- what is where: the country under the pointer and the place card ----------
+  const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa"];
+  const outline = new CountryOutline(scene);
+  const placeEl = $("#place"), pinEl = $("#place-pin");
+  const place = { at: null, c: null };
+  // Hovering over the Earth (nothing else under the pointer): the country lights up, with its name.
+  function placeHover(x, y) {
+    if (!PLACE_MODES.includes(state.mode)) return false;
+    const ll = lonLatAt(scene, x, y);
+    if (!ll) {
+      outline.show(place.c);
+      return false;
+    }
+    loadPlaces().catch(() => {});
+    const c = countryAt(ll[0], ll[1]);
+    outline.mat.resolution.set(scene.width, scene.height);
+    outline.show(c || place.c);
+    if (!c) return false;
+    tip.hidden = false;
+    tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
+    tip.innerHTML = `<b>${flag(c.iso)} ${esc(countryName(c))}</b><span>${tr("Klikk for mer om stedet", "Click for more about the place")}</span>`;
+    return true;
+  }
+  const deg = (v, pos, neg) => `${nf1.format(Math.abs(v))}° ${v >= 0 ? pos : neg}`;
+  async function openPlace(lon, lat) {
+    place.at = [lon, lat];
+    placeEl.hidden = false;
+    placeEl.innerHTML = `<p class="muted">${tr("Slår opp stedet …", "Looking up the place …")}</p>`;
+    try {
+      await loadPlaces();
+    } catch {
+      placeEl.innerHTML = `<p class="muted">${tr("Fikk ikke hentet land og byer.", "Could not fetch the countries and cities.")}</p>`;
+      return;
+    }
+    if (place.at?.[0] !== lon || place.at?.[1] !== lat) return;
+    const c = countryAt(lon, lat), city = nearestCity(lon, lat), tz = zoneFor(city, c);
+    place.c = c;
+    outline.show(c);
+    const t = Date.now();
+    const clock = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", ...(tz ? { timeZone: tz } : { timeZone: "UTC" }) });
+    // Without a time zone: solar time, the UTC offset the longitude gives (15° an hour).
+    const solar = tz ? 0 : Math.round(lon / 15) * 3600e3;
+    const day = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: tz || "UTC" });
+    const sun = sunTimes(lon, lat, t);
+    const sunLine = sun.rise == null && sun.set == null
+      ? (sun.now > 0 ? tr("Midnattssol: sola går ikke ned de neste to døgnene", "Midnight sun: the Sun does not set in the next two days") : tr("Mørketid: sola står ikke opp de neste to døgnene", "Polar night: the Sun does not rise in the next two days"))
+      : [[sun.rise, tr("opp", "rises")], [sun.set, tr("ned", "sets")]].filter(([ms]) => ms != null).sort((a, b) => a[0] - b[0])
+        .map(([ms, what]) => `${what} ${clock(ms + solar)}${day(ms + solar) !== day(t + solar) ? ` ${tr("i morgen", "tomorrow")}` : ""}`).join(" · ");
+    const nearCity = city && city.km < 3000 ? `${tr("Nærmeste by", "Nearest city")}: <b>${esc(city.name)}</b>${city.capital ? ` <span class="muted">(${tr("hovedstad", "capital")})</span>` : ""}, ${nf.format(Math.round(city.km))} km${city.big && city.big.km < 1500 ? ` · ${tr("nærmeste storby", "nearest big city")} ${esc(city.big.name)}, ${nf.format(Math.round(city.big.km))} km` : ""}` : "";
+    let wx = "";
+    try {
+      await weather.load();
+      const w = weather.sample(lon, lat, Math.max(weather.range[0], Math.min(weather.range[1], simNow())));
+      wx = `${fmtT(w.T)} · ${tr("vind", "wind")} ${fmtWind(Math.hypot(w.u, w.v))}${w.rain >= 0.1 ? ` · ${fmtRain(w.rain)}` : ""}`;
+    } catch {
+      /* no weather: leave it out */
+    }
+    if (place.at?.[0] !== lon || place.at?.[1] !== lat) return;
+    placeEl.innerHTML = `<button type="button" class="close" data-place="close" aria-label="${tr("Lukk", "Close")}">×</button>
+      <div class="kicker">${tr("Stedet", "The place")} · ${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}</div>
+      <h3>${c ? `${flag(c.iso)} ${esc(countryName(c))}` : tr("Havet", "The sea")}</h3>
+      ${nearCity ? `<p>${nearCity}</p>` : ""}
+      <dl class="facts">
+        <dt>${tr("Klokka der", "Local time")}</dt><dd>${clock(t + solar)}${tz ? ` <span class="muted">${esc(tz.replace(/_/g, " "))}</span>` : ` <span class="muted">${tr("omtrent, etter sola", "roughly, by the Sun")}</span>`}</dd>
+        <dt>${tr("Sola nå", "The Sun now")}</dt><dd>${sun.now > -0.833 ? tr(`oppe, ${nf.format(Math.round(sun.now))}° over horisonten`, `up, ${nf.format(Math.round(sun.now))}° above the horizon`) : tr(`nede, ${nf.format(Math.round(-sun.now))}° under horisonten`, `down, ${nf.format(Math.round(-sun.now))}° below the horizon`)}</dd>
+        <dt>${tr("Sola neste døgn", "The Sun next")}</dt><dd>${sunLine}</dd>
+        ${wx ? `<dt>${tr("Været nå", "Weather now")}</dt><dd>${wx} <span class="muted">GFS</span></dd>` : ""}
+      </dl>
+      <div class="row"><button type="button" class="btn" data-place="observer">${tr("Bruk som min posisjon", "Use as my location")}</button><button type="button" class="btn ghost" data-place="fly">${tr("Fly hit", "Fly here")}</button></div>`;
+  }
+  function closePlace() {
+    place.at = place.c = null;
+    placeEl.hidden = pinEl.hidden = true;
+    outline.show(null);
+  }
+  placeEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-place]");
+    if (!b || !place.at) return;
+    const [lon, lat] = place.at;
+    if (b.dataset.place === "close") return closePlace();
+    if (b.dataset.place === "fly") return scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 1.9, 1800);
+    if (b.dataset.place === "observer") {
+      const city = nearestCity(lon, lat);
+      state.observer = { lat, lon, navn: city && city.km < 60 ? city.name : `${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}` };
+      scene.setMarker(lon, lat);
+      overheadLoop();
+      if (state.mode === "vaer") weatherRefresh(true);
+      if (state.mode === "norge") tonightLoad(true);
+      b.textContent = tr("Er nå din posisjon", "Now your location");
+      b.disabled = true;
+    }
+  });
+  // The pin on the place, placed each frame; hidden behind the Earth.
+  const pinV = new THREE.Vector3(), pinC = new THREE.Vector3();
+  function drawPin() {
+    if (!place.at || placeEl.hidden) return;
+    pinV.copy(lonLat(place.at[0], place.at[1], 1.006));
+    scene.earth.localToWorld(pinV);
+    pinC.copy(scene.camera.position).sub(pinV);
+    const front = pinC.dot(pinV) > 0;
+    pinV.project(scene.camera);
+    pinEl.hidden = !front;
+    if (front) pinEl.style.transform = `translate(${((pinV.x + 1) / 2) * scene.width}px, ${((1 - pinV.y) / 2) * scene.height}px)`;
+  }
+
   const nice = (i) => {
     const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
     return (EN ? w?.en : w?.nb || w?.en) || D.navn[i];
@@ -1382,6 +1489,7 @@ async function main() {
   canvas.addEventListener("pointerleave", () => {
     hoverXY = null;
     tip.hidden = true;
+    outline.show(place.c);
   });
   canvas.addEventListener("pointerup", (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
@@ -1390,12 +1498,16 @@ async function main() {
       const ev = events.pick(e.clientX - r.left, e.clientY - r.top);
       if (ev >= 0) return showEvent(ev);
       const k = quakes.pick(e.clientX - r.left, e.clientY - r.top);
-      if (k >= 0) showQuake(k);
+      if (k >= 0) return showQuake(k);
+      const ll = lonLatAt(scene, e.clientX - r.left, e.clientY - r.top);
+      if (ll) openPlace(ll[0], ll[1]);
       return;
     }
     const i = scene.pick(e.clientX - r.left, e.clientY - r.top, 12);
-    if (i >= 0) select(i, false);
-    else if (state.selected >= 0 && !state.following) select(-1);
+    if (i >= 0) return select(i, false);
+    if (state.selected >= 0 && !state.following) select(-1);
+    const ll = PLACE_MODES.includes(state.mode) && state.selected < 0 && lonLatAt(scene, e.clientX - r.left, e.clientY - r.top);
+    if (ll) openPlace(ll[0], ll[1]);
   });
   function hover() {
     if (!hoverXY || !last) return;
@@ -1422,6 +1534,7 @@ async function main() {
       const k = quakes.pick(hoverXY.x - r.left, hoverXY.y - r.top);
       canvas.style.cursor = k >= 0 ? "pointer" : "grab";
       tip.hidden = k < 0;
+      if (k < 0 && placeHover(hoverXY.x - r.left, hoverXY.y - r.top)) canvas.style.cursor = "pointer";
       if (k >= 0) {
         const q = quakes.list[k];
         tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
@@ -1433,6 +1546,7 @@ async function main() {
     canvas.style.cursor = i >= 0 ? "pointer" : "grab";
     if (i < 0) {
       tip.hidden = true;
+      if (placeHover(hoverXY.x - r.left, hoverXY.y - r.top)) canvas.style.cursor = "pointer";
       return;
     }
     tip.hidden = false;
@@ -1662,6 +1776,7 @@ async function main() {
     crashFrame(now);
     const eclT = state.mode === "formork" ? ecl.frame(now) : null;
     quakes.frame(now);
+    drawPin();
     events.frame(now);
     scene.frame(now);
     if (state.selected >= 0) {

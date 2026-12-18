@@ -72,6 +72,14 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   til kilden. Knappene øverst i panelet (Alle, Jordskjelv, Branner, Vulkaner, Stormer,
   Isfjell) velger hva kloden og lista viser, og kloden snur seg mot det du velger. Kode i
   `docs/js/jordanaa.js`. Lenke: `#modus=naa`, eller for eksempel `#modus=naa&vis=volcanoes`.
+- **Hva er hvor.** Hold musa over kloden, så lyser landet under den opp i gult med navnet.
+  Klikk hvor som helst på jorda (utenom en satellitt eller et skjelv), så får du et kort om
+  stedet: landet med flagg, nærmeste by og storby, klokka der (byens tidssone), om sola er oppe,
+  når den står opp og går ned (eller midnattssol og mørketid), og været akkurat nå fra GFS.
+  «Bruk som min posisjon» gjør stedet til ditt for passeringer, himmelen i kveld og været.
+  Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
+  `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
+  Kode i `docs/js/steder.js`.
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.
@@ -707,6 +715,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
 | Naturhendelser (nivå 1, hentes live) | [NASA EONET](https://eonet.gsfc.nasa.gov/) v3, åpne hendelser siste 30 dager | Offentlig (NASA) |
+| Land og byer til stedskortet (nivå 1) | [Natural Earth](https://www.naturalearthdata.com/) 1:50m, admin 0 countries og populated places | Offentlig eiendom |
 | Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer, landegrenser og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |
