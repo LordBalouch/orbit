@@ -24,6 +24,22 @@ const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFra
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const GROUP_COLORS = ["#22d3ee", "#a78bfa", "#f59e0b", "#cbd5e1"];
+/* «Svermer»: the big constellations, each in its own colour, and the rest of the geostationary
+   belt. [family in the data, colour, owner, what it is for]. */
+const FAMS = [
+  ["Starlink", "#22d3ee", "SpaceX (USA)", ["Internett fra lav bane, til hjem, skip, fly og telefoner.", "Internet from low orbit, for homes, ships, planes and phones."]],
+  ["OneWeb", "#a78bfa", "Eutelsat (UK/FR)", ["Internett fra lav bane, mest til bedrifter, fly og skip.", "Internet from low orbit, mostly for businesses, planes and ships."]],
+  ["Kuiper", "#f472b6", "Amazon (USA)", ["Internett fra lav bane, under oppbygging.", "Internet from low orbit, being built."]],
+  ["Qianfan", "#fb7185", "Shanghai Spacesail (CN)", ["Kinesisk internett fra lav bane, under oppbygging.", "Chinese internet from low orbit, being built."]],
+  ["Guowang", "#f97316", "China SatNet (CN)", ["Kinas statlige internettsverm, under oppbygging.", "China's state internet constellation, being built."]],
+  ["Iridium", "#34d399", "Iridium (USA)", ["Satellittelefon over hele jorda, også polene.", "Satellite phones all over the Earth, the poles too."]],
+  ["Globalstar", "#a3e635", "Globalstar (USA)", ["Satellittelefon og nødmeldinger fra mobiltelefoner.", "Satellite phones and emergency texts from mobile phones."]],
+  ["GPS", "#facc15", "US Space Force", ["Navigasjon: den første og mest brukte.", "Navigation: the first and most used."]],
+  ["GLONASS", "#ef4444", "Roskosmos (RU)", ["Russisk navigasjon.", "Russian navigation."]],
+  ["Galileo", "#60a5fa", "EU", ["Europeisk navigasjon, den mest nøyaktige for alle.", "European navigation, the most accurate open to all."]],
+  ["BeiDou", "#c084fc", "CNSA (CN)", ["Kinesisk navigasjon, også i geostasjonær bane.", "Chinese navigation, also in geostationary orbit."]],
+];
+const GEO_COLOR = "#fde68a";
 const EVENTS = ["fengyun", "kollisjon", "kosmos1408"];
 const EVENT_COLORS = { fengyun: "#fb7185", kollisjon: "#f59e0b", kosmos1408: "#a78bfa" };
 const DIM = "#475569";
@@ -171,10 +187,19 @@ async function main() {
   // ---------- filters ----------
   const state = { mode: "aktive", hidden: new Set(), owner: null, alt: null, box: null, years: null, event: null, selected: -1, following: false, observer: OSLO };
   const inMode = (i) => (state.mode === "rusk" ? !!D.hendelse[i] : !D.hendelse[i]);
+  // Which constellation each object belongs to: an index in FAMS, FAMS.length for the rest of
+  // the geostationary belt, or -1.
+  const famOf = new Int8Array(n).fill(-1);
+  for (let i = 0; i < n; i++) {
+    const k = FAMS.findIndex((f) => f[0] === D.familie[i]);
+    famOf[i] = k >= 0 ? k : D.bane[i] === "GEO" ? FAMS.length : -1;
+  }
+  const famHidden = new Set();
   function pass(i, except) {
     if (!inMode(i)) return false;
     if (state.mode === "norge" && D.eier[i] !== "NOR") return false;
     if (state.mode === "aktive" && except !== "group" && state.hidden.has(D.gruppe[i])) return false;
+    if (state.mode === "svermer" && except !== "group" && famHidden.has(famOf[i])) return false;
     if (state.mode === "rusk" && except !== "group" && state.event && D.hendelse[i] !== state.event) return false;
     if (except !== "owner" && state.owner && D.eier[i] !== state.owner) return false;
     const h = D.hoyde[i];
@@ -190,6 +215,9 @@ async function main() {
     if (state.mode === "rusk") {
       return { series: EVENTS.map((k) => ({ name: meta.hendelser[k].navn, color: EVENT_COLORS[k] })), seriesOf: (i) => (D.hendelse[i] ? EVENTS.indexOf(D.hendelse[i]) : -1) };
     }
+    if (state.mode === "svermer") {
+      return { series: [...FAMS.map(([name, color]) => ({ name, color })), { name: tr("Geostasjonære", "Geostationary"), color: GEO_COLOR }], seriesOf: (i) => (D.hendelse[i] ? -1 : famOf[i]) };
+    }
     return { series: meta.grupper.map((g, k) => ({ name: g, color: state.mode === "norge" ? NOR_COLOR : GROUP_COLORS[k] })), seriesOf: (i) => (D.hendelse[i] ? -1 : state.mode === "norge" ? (D.eier[i] === "NOR" ? D.gruppe[i] : -1) : D.gruppe[i]) };
   }
 
@@ -202,6 +230,10 @@ async function main() {
       } else if (state.mode === "norge") {
         c = D.hendelse[i] ? DIM : D.eier[i] === "NOR" ? NOR_COLOR : GROUP_COLORS[D.gruppe[i]];
         s = D.hendelse[i] ? 0 : D.eier[i] === "NOR" ? 8 : 2.2;
+      } else if (state.mode === "svermer") {
+        const k = famOf[i];
+        c = D.hendelse[i] ? DIM : k < 0 ? "#334155" : k === FAMS.length ? GEO_COLOR : FAMS[k][1];
+        s = D.hendelse[i] ? 0 : k < 0 ? 1.4 : k === 0 ? 2.2 : 4.4;
       } else if (state.mode === "vaer" || state.mode === "hvaom") {
         c = state.mode === "hvaom" ? "#64748b" : "#94a3b8";
         s = D.hendelse[i] ? 0 : 1.3;
@@ -251,6 +283,9 @@ async function main() {
         const e = meta.hendelser[k];
         return `<button type="button" class="lg" data-event="${k}" aria-pressed="${!state.event || state.event === k}"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<span>${nf.format(e.vist)}</span></button>`;
       }).join("");
+    } else if (state.mode === "svermer") {
+      box.innerHTML = [...FAMS.map(([name, color], k) => [k, name, color]), [FAMS.length, tr("Geostasjonære", "Geostationary"), GEO_COLOR]]
+        .map(([k, name, color]) => `<button type="button" class="lg" data-fam="${k}" aria-pressed="${!famHidden.has(k)}"><i style="background:${color}"></i>${esc(name)}<span>${nf.format(famCount[k])}</span></button>`).join("");
     } else if (state.mode === "vaer") {
       box.innerHTML = weatherLegend();
     } else if (state.mode === "hvaom") {
@@ -279,6 +314,10 @@ async function main() {
     } else if (b.dataset.group) {
       const k = Number(b.dataset.group);
       state.hidden.has(k) ? state.hidden.delete(k) : state.hidden.add(k);
+    } else if (b.dataset.fam != null) {
+      const k = Number(b.dataset.fam);
+      famHidden.has(k) ? famHidden.delete(k) : famHidden.add(k);
+      if (state.mode === "svermer" && state.selected < 0) famPanel();
     } else if (b.dataset.event) {
       state.event = state.event === b.dataset.event ? null : b.dataset.event;
       side();
@@ -328,6 +367,7 @@ async function main() {
     crash.setVisible(mode === "hvaom");
     ecl.setVisible(mode === "formork");
     twilight.setVisible(mode === "lys");
+    geoRing.visible = mode === "svermer";
     nowFilter();
     if (mode === "naa" || mode === "lys") scene.points.visible = false;
     paint();
@@ -350,6 +390,10 @@ async function main() {
     } else if (mode === "naa") {
       scene.setMarker(null);
       enterNow();
+    } else if (mode === "svermer") {
+      scene.setMarker(null);
+      // Far enough out to see the navigation satellites and the geostationary ring, a little above the equator.
+      scene.flyTo(new THREE.Vector3(0.25, 0.42, 1).normalize(), 17, 1800);
     } else if (mode === "lys") {
       scene.setMarker(state.observer.lon, state.observer.lat);
       loadPlaces().then(() => state.mode === "lys" && state.selected < 0 && lightPanel(), () => {});
@@ -688,8 +732,49 @@ async function main() {
     if (state.mode === "formork") return eclPanel();
     if (state.mode === "naa") return nowPanel();
     if (state.mode === "lys") return lightPanel();
+    if (state.mode === "svermer") return famPanel();
     panel.hidden = true;
   }
+
+  // ---------- constellations ----------
+  const famCount = new Array(FAMS.length + 1).fill(0), famHeights = FAMS.map(() => []).concat([[]]);
+  for (let i = 0; i < n; i++) {
+    if (famOf[i] < 0 || D.hendelse[i]) continue;
+    famCount[famOf[i]]++;
+    famHeights[famOf[i]].push(D.hoyde[i]);
+  }
+  const famHeight = famHeights.map((h) => (h.sort((a, b) => a - b), h.length ? h[h.length >> 1] : 0));
+  function famPanel() {
+    panel.hidden = false;
+    const rows = [...FAMS.map(([name, color, owner, what], k) => [k, name, color, owner, tr(...what)]),
+      [FAMS.length, tr("Det geostasjonære beltet", "The geostationary belt"), GEO_COLOR, tr("mange land", "many countries"), tr("35 786 km over ekvator går de rundt like fort som jorda snurrer og står stille på himmelen: TV, vær og kommunikasjon.", "At 35,786 km above the equator they go round as fast as the Earth turns and stand still in the sky: TV, weather and communications.")]];
+    panel.innerHTML = `<div class="kicker">${tr("Svermer i bane", "Constellations in orbit")}</div><h2>${tr("Hvem som har hva, og hvor høyt", "Who has what, and how high")}</h2>
+      <p class="muted">${tr("Hver sverm har sin farge, resten er dempet. Klikk en for å vise bare den, klikk igjen for alle. Navigasjonssatellittene går rundt 20 000 km opp, så kloden er langt unna.", "Each constellation has its colour, the rest are dimmed. Click one to show only it, again for all. The navigation satellites go round some 20,000 km up, so the globe is far away.")}</p>
+      <div class="fams">${rows.map(([k, name, color, owner, what]) => `<button type="button" class="fam${famHidden.has(k) ? " off" : ""}" data-fam-solo="${k}">
+        <i style="background:${color}"></i><b>${esc(name)}</b><span class="mono">${nf.format(famCount[k])}</span>
+        <small>${esc(owner)} · ${tr("rundt", "about")} ${nf.format(Math.round(famHeight[k] / 10) * 10)} km</small><small class="muted">${esc(what)}</small></button>`).join("")}</div>
+      <p class="note">${tr("Antallet er aktive satellitter i katalogen fra CelesTrak nå. Høyden er midtverdien for svermen.", "The counts are active satellites in the CelesTrak catalogue now. The height is the median for the constellation.")}</p>`;
+  }
+  function famSolo(k) {
+    // Showing only one hides the others and the satellites outside the constellations (-1).
+    const all = FAMS.length + 1, solo = famHidden.size === all && !famHidden.has(k);
+    famHidden.clear();
+    if (!solo) for (let j = -1; j < all; j++) if (j !== k) famHidden.add(j);
+    famPanel();
+    apply();
+  }
+  // The geostationary belt as a faint ring, 6.62 Earth radii out in the plane of the equator.
+  const geoRing = (() => {
+    const pts = [];
+    for (let k = 0; k <= 256; k++) {
+      const f = (k / 256) * 2 * Math.PI;
+      pts.push(new THREE.Vector3(Math.cos(f) * 6.618, 0, Math.sin(f) * 6.618));
+    }
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: GEO_COLOR, transparent: true, opacity: 0.28, depthWrite: false }));
+    l.visible = false;
+    scene.scene.add(l);
+    return l;
+  })();
 
   function eventsPanel() {
     panel.hidden = false;
@@ -713,6 +798,8 @@ async function main() {
       apply();
       return;
     }
+    const fam = e.target.closest("[data-fam-solo]");
+    if (fam) return famSolo(Number(fam.dataset.famSolo));
     const pick = e.target.closest("[data-pick]");
     if (pick) select(Number(pick.dataset.pick), true);
     const wx = e.target.closest("[data-wx]");
@@ -1330,7 +1417,7 @@ async function main() {
   });
 
   // ---------- what is where: the country under the pointer and the place card ----------
-  const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa", "lys"];
+  const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa", "lys", "svermer"];
   const outline = new CountryOutline(scene);
   const track = new GroundTrack(scene);
   const cities = new CityLabels(scene, $("#cities"));
@@ -2012,7 +2099,7 @@ async function main() {
 
   // Links: #modus=rusk, #velg=25544 (NORAD number). The address follows what is locked.
   const params = new URLSearchParams(location.hash.slice(1));
-  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork", "naa", "lys"].includes(params.get("modus"))) setMode(params.get("modus"));
+  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork", "naa", "lys", "svermer"].includes(params.get("modus"))) setMode(params.get("modus"));
   const want = D.norad.indexOf(Number(params.get("velg")));
   if (want >= 0) {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
