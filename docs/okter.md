@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (formiddag, etter PR #44)
+Sist oppdatert: 2026-12-18 (formiddag, etter PR #45)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -403,8 +403,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - [x] **F. Utsikt** (PR #44). `VIEWS` og `view(k)` i `main.js`, knapper nederst i «Lag».
     `moonDirection(ms)` i `scene.js` (Meeus, største ledd, med `.km`). Sjekket mot tre
     solformørkelser (0,4–0,8° geosentrisk, som ventet). Kan brukes til G (punktet under Månen).
-  - [ ] **G. Lys og årstider:** skumringssonene, punktet der sola og Månen står rett over,
-    midnattssol og mørketid.
+  - [x] **G. «Lys»** (PR #45, `#modus=lys`, `docs/js/lys.js`). `Twilight` har ringene
+    (−0,833/6/12/18°) i en gruppe i verdensrommet som dreies mot sola, breddegradslinjer for
+    mørketid/midnattssol og DOM-merkene `.subpt` (husk `.subpt[hidden]{display:none}`, ellers
+    overstyrer flex `hidden`). `under(v, ms)` gir lon/lat under en retning; `moonPhase`,
+    `nextSeason` (halvering på solas lengde), `dayLength`. `lightPanel()` i `main.js`, fornyes
+    hvert 2. s.
   - [ ] **H. Konstellasjonene i farger:** Starlink, GPS, Galileo, GLONASS, BeiDou og det
     geostasjonære beltet.
   - [ ] **I. Hele jorda fra DSCOVR/EPIC** (NASA, åpent API) og astronautbilder hvis det finnes
