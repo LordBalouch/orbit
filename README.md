@@ -80,6 +80,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
   `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
   Kode i `docs/js/steder.js`.
+- **Svermer.** Visningen «Svermer» (`#modus=svermer`) farger de store konstellasjonene hver for
+  seg: Starlink, OneWeb, Kuiper, Qianfan, Guowang, Iridium, Globalstar, GPS, GLONASS, Galileo
+  og BeiDou, og resten av det geostasjonære beltet, med beltet tegnet som en ring 35 786 km over
+  ekvator. Kameraet trekker seg langt ut, så navigasjonssatellittene 20 000 km opp synes.
+  Panelet viser eier, antall, typisk høyde og hva svermen er til; klikk én for å vise bare den.
 - **Lys.** Visningen «Lys» (`#modus=lys`) viser hvor det er dag, natt og skumring akkurat nå:
   ringer rundt punktet der sola står rett over for soloppgang og solnedgang og for borgerlig,
   nautisk og astronomisk skumring (6, 12 og 18° under horisonten), merker der sola og Månen står
