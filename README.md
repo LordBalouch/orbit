@@ -80,6 +80,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
   `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
   Kode i `docs/js/steder.js`.
+- **Lag.** Knappen «Lag» samler det som kan slås av og på: satellittene, landegrensene,
+  kystlinjene, landnavnet under musa, gårsdagens skyer, bylysene, atmosfæren, stjernene og
+  «Kart». Valgene huskes, og «Vis alt» setter alt tilbake.
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.

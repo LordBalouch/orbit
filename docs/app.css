@@ -637,3 +637,9 @@ body[data-mode="naa"] .analysis, body[data-mode="naa"] #legend { display: none; 
 .place-card .close { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--text-2); font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
 .place-card .close:hover { color: var(--text); }
 .place-pin { position: fixed; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fde047; box-shadow: 0 0 10px #fde047; z-index: 8; pointer-events: none; }
+/* The layers menu (level 1). */
+.layers { top: 112px; right: 24px; width: 250px; padding: 12px 14px; z-index: 12; background: rgba(6, 11, 22, 0.95); }
+.layers .switch { display: flex; align-items: center; gap: 9px; padding: 5px 2px; font-size: 13px; cursor: pointer; color: var(--text); }
+.layers .switch input { accent-color: #22d3ee; width: 15px; height: 15px; margin: 0; cursor: pointer; }
+.layers .btn { margin-top: 8px; }
+#toggle-layers[aria-expanded="true"] { color: var(--accent); border-color: rgba(34, 211, 238, 0.6); background: rgba(34, 211, 238, 0.1); }

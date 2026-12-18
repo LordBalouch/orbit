@@ -120,11 +120,11 @@ export class OrbitScene {
     };
     this.earthMat = new THREE.ShaderMaterial({
       uniforms: { uSun: { value: this.sun }, uDay: { value: load("img/jorda/dag.jpg") }, uSat: { value: load("img/jorda/i-gaar.jpg") },
-        uNight: { value: load("img/jorda/natt.jpg") }, uReady: { value: 0 }, uMap: { value: 0 } },
+        uNight: { value: load("img/jorda/natt.jpg") }, uReady: { value: 0 }, uMap: { value: 0 }, uClouds: { value: 1 }, uLights: { value: 1 } },
       vertexShader: `varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){ vO = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
           gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady; uniform float uMap;
+      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady; uniform float uMap; uniform float uClouds; uniform float uLights;
         varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){
           vec3 n = normalize(vN), o = normalize(vO), v = normalize(cameraPosition - vW);
@@ -143,7 +143,7 @@ export class OrbitScene {
           vec3 ground = pow(texture2D(uDay, uv).rgb, vec3(2.2));
           vec3 sat = pow(texture2D(uSat, uv).rgb, vec3(2.2));
           float bright = dot(sat, vec3(.3, .5, .2));
-          float has = smoothstep(0.002, 0.012, bright) * (1. - uMap);
+          float has = smoothstep(0.002, 0.012, bright) * (1. - uMap) * uClouds;
           vec3 surf = mix(ground, sat, has);
           float cloud = has * smoothstep(0.18, 0.6, bright);
           float sea = smoothstep(0.02, 0.0, ground.r + ground.g * .5 - ground.b * .6) * (1. - cloud);
@@ -152,7 +152,7 @@ export class OrbitScene {
           // The sea a little bluer and the land a little brighter, so the two are easy to tell apart.
           surf = mix(surf * 1.12, surf * vec3(.7, .88, 1.3) + vec3(.002, .006, .018), sea);
           vec3 lit = surf * mix((0.04 + 0.95 * max(d, 0.)) * 0.66, 0.36 + 0.08 * max(d, 0.), uMap);
-          vec3 lights = pow(texture2D(uNight, uv).rgb, vec3(2.2)) * vec3(1., .7, .38) * 1.6 * (1. - cloud * .85);
+          vec3 lights = pow(texture2D(uNight, uv).rgb, vec3(2.2)) * vec3(1., .7, .38) * 1.6 * (1. - cloud * .85) * uLights;
           vec3 c = lit * day + lights * (1. - day) + vec3(1., .85, .6) * glint * .22;
           c += vec3(.9, .32, .08) * .035 * (1. - smoothstep(0., .14, abs(d))) * (1. - uMap);
           c += vec3(.22, .5, 1.) * rim * (.08 + .5 * day) * .55;
@@ -211,6 +211,21 @@ export class OrbitScene {
     this.norway.renderOrder = 13;
     this.earth.add(this.norway);
     this._lines();
+    // Lines made after the layers menu was read keep its choice.
+    for (const k of ["grenser", "kyst"]) if (this.layerState?.[k] === false) this.setLayer(k, false);
+  }
+
+  /* The layers menu: what of the Earth itself is drawn. Satellites are the page's business (the
+     modes show and hide them too). */
+  setLayer(name, on) {
+    (this.layerState ??= {})[name] = on;
+    const u = this.earthMat.uniforms;
+    if (name === "skyer") u.uClouds.value = on ? 1 : 0;
+    else if (name === "lys") u.uLights.value = on ? 1 : 0;
+    else if (name === "grenser") for (const l of [this.borders, this.borderEdge]) l && (l.visible = on);
+    else if (name === "kyst") this.coast && (this.coast.visible = on);
+    else if (name === "atmosfaere") this.atmo.visible = on;
+    else if (name === "stjerner") this.stars.visible = on;
   }
 
   /* «Kart»: the Blue Marble without yesterday's clouds, evenly lit, with stronger lines. */
