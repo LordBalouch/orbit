@@ -80,6 +80,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
   `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
   Kode i `docs/js/steder.js`.
+- **Lys.** Visningen «Lys» (`#modus=lys`) viser hvor det er dag, natt og skumring akkurat nå:
+  ringer rundt punktet der sola står rett over for soloppgang og solnedgang og for borgerlig,
+  nautisk og astronomisk skumring (6, 12 og 18° under horisonten), merker der sola og Månen står
+  rett over, og breddegradene der midnattssola og mørketida begynner i dag. Panelet viser
+  månefasen, hvor lang dagen er der du er og hvor mye den endrer seg til i morgen, og neste
+  jevndøgn eller solverv. Alt regnes ut i nettleseren fra klokka (`docs/js/lys.js`); spol tiden
+  for å se skumringen gli over kloden.
 - **Bynavn.** Når du zoomer inn mot kloden, kommer bynavnene fram: de største først, og flere
   jo nærmere du er. Byene midt i bildet går foran dem ute ved kanten, hovedsteder (gul prikk)
   kommer litt før andre byer på samme størrelse, og ingen navn legger seg over hverandre. Byene
