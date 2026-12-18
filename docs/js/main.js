@@ -324,8 +324,7 @@ async function main() {
     space.setVisible(mode === "vaer");
     crash.setVisible(mode === "hvaom");
     ecl.setVisible(mode === "formork");
-    quakes.setVisible(mode === "naa");
-    events.setVisible(mode === "naa");
+    nowFilter();
     if (mode === "naa") scene.points.visible = false;
     paint();
     apply();
@@ -838,7 +837,11 @@ async function main() {
   // ---------- the Earth now: earthquakes (USGS) ----------
   const quakes = new Quakes(scene);
   const events = new Events(scene);
-  const quakeSt = { sel: -1, ev: -1, err: null, loading: null, evErr: null };
+  const quakeSt = { sel: -1, ev: -1, err: null, loading: null, evErr: null, show: "alle" };
+  {
+    const v = new URLSearchParams(location.hash.slice(1)).get("vis");
+    if (v === "skjelv" || EV_KINDS[v]) quakeSt.show = v;
+  }
   function enterNow() {
     if (!quakes.when || Date.now() - quakes.when > 5 * 60e3) nowLoad();
     nowPanel();
@@ -891,36 +894,95 @@ async function main() {
       <dt>${tr("Sted", "Location")}</dt><dd>${nf1.format(Math.abs(e.lat))}° ${e.lat >= 0 ? "N" : "S"}, ${nf1.format(Math.abs(e.lon))}° ${e.lon >= 0 ? tr("Ø", "E") : tr("V", "W")}</dd></dl>
       ${e.src ? `<div class="row"><a class="btn ghost" href="${esc(e.src)}" target="_blank" rel="noopener">${tr("Kilden", "Source")} ↗</a></div>` : ""}</div>`;
   }
-  function eventsSection() {
+  /* The tabs: everything, the earthquakes, or one kind of event. They choose what the globe
+     shows as well as the panel. */
+  const showsQuakes = () => quakeSt.show === "alle" || quakeSt.show === "skjelv";
+  function nowFilter() {
+    const on = state.mode === "naa";
+    quakes.setVisible(on && showsQuakes());
+    events.setVisible(on && quakeSt.show !== "skjelv");
+    events.setKinds(quakeSt.show === "alle" ? null : EV_KINDS[quakeSt.show] || null);
+  }
+  function nowTabs() {
+    const E2 = events.list;
+    const tab = (id, icon, label, n) => `<button type="button" class="nowtab" data-show="${id}" aria-pressed="${quakeSt.show === id}">${icon}${label}${n != null ? ` <small>${nf.format(n)}</small>` : ""}</button>`;
+    return `<div class="nowtabs">${tab("alle", "", tr("Alle", "All"))}${tab("skjelv", `<i class="qdot" style="background:#fb7185"></i>`, tr("Jordskjelv", "Earthquakes"), quakes.list.length)}${Object.entries(EV_KINDS)
+      .map(([id, K]) => [id, K, E2.filter((e) => e.kind === K).length]).filter(([, , n]) => n)
+      .map(([id, K, n]) => tab(id, `<i class="evi k${K.k}" style="color:${K.color}"></i>`, EN ? K.tab[1] : K.tab[0], n)).join("")}</div>`;
+  }
+  function quakesSection(withHead) {
+    const L = quakes.list;
+    if (!L.length) return `<p class="muted">${quakeSt.err ? tr(`Fikk ikke hentet jordskjelvene fra USGS (${esc(quakeSt.err)}). Prøver igjen om fem minutter.`, `Could not fetch the earthquakes from the USGS (${esc(quakeSt.err)}). Trying again in five minutes.`) : tr("Henter jordskjelvene fra USGS …", "Fetching the earthquakes from the USGS …")}</p>`;
+    const order = L.map((q, k) => k);
+    const biggest = [...order].sort((a, b) => L[b].m - L[a].m).slice(0, withHead ? 5 : 8);
+    const newest = [...order].sort((a, b) => L[b].t - L[a].t).slice(0, withHead ? 4 : 6);
+    return `${withHead ? `<h3 class="nowhead"><i class="qdot" style="background:#fb7185"></i>${tr("Jordskjelv", "Earthquakes")} <span class="muted">· USGS · ${tr("siste sju døgn", "last seven days")}</span></h3>` : ""}
+      <div class="qlegend">${DEPTHS.map((d) => `<span><i class="qdot" style="background:${d.color}"></i>${EN ? d.en : d.no}</span>`).join("")}<span class="muted">${tr("Større prikk er sterkere skjelv. Ringene: siste døgn og M 6 eller mer.", "A bigger dot is a stronger quake. Rings: the last day and M 6 or more.")}</span></div>
+      <div class="kicker" style="margin-top:10px">${tr("De største", "The largest")}</div><ul class="list quakes">${biggest.map(quakeRow).join("")}</ul>
+      <div class="kicker" style="margin-top:10px">${tr("De nyeste", "The newest")}</div><ul class="list quakes">${newest.map(quakeRow).join("")}</ul>`;
+  }
+  function eventsSection(K, withHead) {
     const E2 = events.list;
     if (!E2.length) return quakeSt.evErr ? `<p class="muted small">${tr("Fikk ikke hentet hendelsene fra NASA EONET.", "Could not fetch the events from NASA EONET.")}</p>` : "";
-    const counts = Object.values(EV_KINDS).map((K) => [K, E2.filter((e) => e.kind === K).length]).filter(([, c]) => c);
-    const order = E2.map((e, k) => k).sort((a, b) => E2[a].kind.k - E2[b].kind.k || E2[b].t - E2[a].t);
-    return `<div class="kicker" style="margin-top:14px">${tr("Andre hendelser nå", "Other events now")} · NASA EONET</div>
-      <div class="qlegend">${counts.map(([K, c]) => `<span><i class="evi k${K.k}" style="color:${K.color}"></i>${nf.format(c)} ${EN ? K.many[1] : K.many[0]}</span>`).join("")}</div>
-      <ul class="list quakes">${order.map(eventRow).join("")}</ul>`;
+    const kinds = K ? [K] : Object.values(EV_KINDS);
+    return kinds.map((K2) => {
+      const rows = E2.map((e, k) => k).filter((k) => E2[k].kind === K2).sort((a, b) => E2[b].t - E2[a].t);
+      if (!rows.length) return "";
+      return `${withHead ? `<h3 class="nowhead"><i class="evi k${K2.k}" style="color:${K2.color}"></i>${EN ? K2.tab[1] : K2.tab[0]} <span class="muted">· NASA EONET · ${nf.format(rows.length)}</span></h3>` : ""}
+        <ul class="list quakes">${rows.map(eventRow).join("")}</ul>`;
+    }).join("");
   }
+  const NOW_TITLE = {
+    alle: ["Jorda akkurat nå", "The Earth right now"], skjelv: ["Jordskjelv siste sju døgn", "Earthquakes in the last seven days"],
+    wildfires: ["Skogbranner som brenner nå", "Wildfires burning now"], volcanoes: ["Vulkaner i utbrudd", "Volcanoes erupting"],
+    severeStorms: ["Tropiske stormer nå", "Tropical storms now"], seaLakeIce: ["Store isfjell som driver", "Large icebergs adrift"],
+  };
   function nowPanel() {
     panel.hidden = false;
-    const L = quakes.list;
-    if (!L.length) {
-      panel.innerHTML = `<div class="kicker">${tr("Jorda nå", "The Earth now")}</div><h2>${tr("Jordskjelv siste sju døgn", "Earthquakes in the last seven days")}</h2>
-        <p class="muted">${quakeSt.err ? tr(`Fikk ikke hentet jordskjelvene fra USGS (${esc(quakeSt.err)}). Prøver igjen om fem minutter.`, `Could not fetch the earthquakes from the USGS (${esc(quakeSt.err)}). Trying again in five minutes.`) : tr("Henter jordskjelvene fra USGS …", "Fetching the earthquakes from the USGS …")}</p>`;
-      return;
-    }
-    const day = L.filter((q) => Date.now() - q.t < 864e5).length;
-    const order = L.map((q, k) => k);
-    const biggest = [...order].sort((a, b) => L[b].m - L[a].m).slice(0, 8);
-    const newest = [...order].sort((a, b) => L[b].t - L[a].t).slice(0, 6);
-    const top = L[biggest[0]];
-    panel.innerHTML = `<div class="kicker">${tr("Jorda nå", "The Earth now")} · USGS</div><h2>${tr("Jordskjelv siste sju døgn, og det som brenner, blåser og flyter", "Earthquakes of the last week, and what burns, blows and drifts")}</h2>
-      <div class="live"><div><span>${tr("Siste 7 døgn", "Last 7 days")}</span><b>${nf.format(L.length)}</b></div><div><span>${tr("Siste døgn", "Last day")}</span><b>${nf.format(day)}</b></div><div><span>${tr("Størst", "Largest")}</span><b>${mag(top.m)}</b></div></div>
+    const L = quakes.list, E2 = events.list, show = quakeSt.show, K = EV_KINDS[show];
+    const title = NOW_TITLE[show] || NOW_TITLE.alle;
+    const src = show === "skjelv" ? "USGS" : K ? "NASA EONET" : "USGS · NASA EONET";
+    let live;
+    if (show === "skjelv" && L.length) {
+      const day = L.filter((q) => Date.now() - q.t < 864e5).length, top = Math.max(...L.map((q) => q.m));
+      live = [[tr("Siste 7 døgn", "Last 7 days"), nf.format(L.length)], [tr("Siste døgn", "Last day"), nf.format(day)], [tr("Størst", "Largest"), mag(top)]];
+    } else if (K) {
+      const mine = E2.filter((e) => e.kind === K), newest = Math.max(...mine.map((e) => e.t));
+      live = [[tr("Åpne nå", "Open now"), nf.format(mine.length)], [tr("Sist meldt", "Last report"), mine.length ? ago(newest) : "–"]];
+    } else live = [[tr("Jordskjelv", "Earthquakes"), nf.format(L.length)], [tr("Branner, vulkaner, stormer, is", "Fires, volcanoes, storms, ice"), nf.format(E2.length)]];
+    const body = show === "skjelv" ? quakesSection(false) : K ? eventsSection(K, false) : quakesSection(true) + eventsSection(null, true);
+    const note = show === "skjelv" || show === "alle" ? tr("Jordskjelvene er fra U.S. Geological Survey: alle fra M 2,5 over hele verden, oppdatert hvert femte minutt her. Hvert trinn opp på skalaen er omtrent 32 ganger mer energi. Stedsnavnene er USGS sine, på engelsk. ", "The earthquakes are from the U.S. Geological Survey: every one from M 2.5 worldwide, refreshed here every five minutes. Each step up the scale is about 32 times more energy. ") : "";
+    const note2 = show !== "skjelv" ? tr("Hendelsene er dem NASA følger i EONET og som fortsatt er åpne fra de siste 30 dagene.", "The events are the ones NASA tracks in EONET that are still open from the last 30 days.")
+      + (show === "wildfires" || show === "alle" ? tr(" «Prescribed fire» er planlagt brenning for å hindre større branner.", " A prescribed fire is a planned burn to prevent bigger fires.") : "") : "";
+    panel.innerHTML = `<div class="kicker">${tr("Jorda nå", "The Earth now")} · ${src}</div><h2>${tr(...title)}</h2>
+      ${nowTabs()}
+      <div class="live">${live.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
       <div id="quake">${quakeSt.sel >= 0 ? quakeCard(quakeSt.sel) : quakeSt.ev >= 0 ? eventCard(quakeSt.ev) : ""}</div>
-      <div class="qlegend">${DEPTHS.map((b) => `<span><i class="qdot" style="background:${b.color}"></i>${EN ? b.en : b.no}</span>`).join("")}<span class="muted">${tr("Større prikk er sterkere skjelv. Ringene: siste døgn og M 6 eller mer.", "A bigger dot is a stronger quake. Rings: the last day and M 6 or more.")}</span></div>
-      <div class="kicker" style="margin-top:12px">${tr("De største", "The largest")}</div><ul class="list quakes">${biggest.map(quakeRow).join("")}</ul>
-      <div class="kicker" style="margin-top:12px">${tr("De nyeste", "The newest")}</div><ul class="list quakes">${newest.map(quakeRow).join("")}</ul>
-      ${eventsSection()}
-      <p class="note">${tr("Fra U.S. Geological Survey: alle skjelv fra M 2,5 over hele verden, oppdatert hvert femte minutt her. Hvert trinn opp på skalaen er omtrent 32 ganger mer energi. Stedsnavnene er USGS sine, på engelsk.", "From the U.S. Geological Survey: every quake from M 2.5 worldwide, refreshed here every five minutes. Each step up the scale is about 32 times more energy.")}</p>`;
+      ${body}
+      <p class="note">${note}${note2}</p>`;
+  }
+  function setShow(id) {
+    quakeSt.show = id;
+    if (quakeSt.sel >= 0 && !showsQuakes()) {
+      quakeSt.sel = -1;
+      quakes.select(-1);
+    }
+    if (quakeSt.ev >= 0 && (id === "skjelv" || (EV_KINDS[id] && events.list[quakeSt.ev].kind !== EV_KINDS[id]))) {
+      quakeSt.ev = -1;
+      events.select(-1);
+    }
+    const h = new URLSearchParams(location.hash.slice(1));
+    id === "alle" ? h.delete("vis") : h.set("vis", id);
+    window.history.replaceState(null, "", `#${h}`);
+    nowFilter();
+    nowPanel();
+    // Turn the globe towards the events of that kind (the middle of them).
+    const K = EV_KINDS[id], mine = K ? events.list.filter((e) => e.kind === K) : [];
+    if (mine.length) {
+      const c = new THREE.Vector3();
+      for (const e of mine) c.add(lonLat(e.lon, e.lat));
+      if (c.length() > 0.2 * mine.length) scene.flyTo(scene.earth.localToWorld(c.normalize()), mine.length === 1 ? 2.2 : 3.4, 1600);
+    }
   }
   function showEvent(k) {
     const e = events.list[k];
@@ -948,6 +1010,8 @@ async function main() {
     if (b && state.mode === "naa") showQuake(Number(b.dataset.quake));
     const ev = e.target.closest("[data-event]");
     if (ev && state.mode === "naa") showEvent(Number(ev.dataset.event));
+    const t = e.target.closest("[data-show]");
+    if (t && state.mode === "naa") setShow(t.dataset.show);
   });
 
   // ---------- in the sky tonight ----------

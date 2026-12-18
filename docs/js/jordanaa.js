@@ -117,19 +117,19 @@ export class Quakes {
    behind them, icebergs pale blue squares. */
 export const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
 export const KINDS = {
-  wildfires: { k: 0, color: "#fb923c", no: "Skogbrann", en: "Wildfire", many: ["skogbranner", "wildfires"] },
-  volcanoes: { k: 1, color: "#ef4444", no: "Vulkan", en: "Volcano", many: ["vulkaner", "volcanoes"] },
-  severeStorms: { k: 2, color: "#f8fafc", no: "Storm", en: "Storm", many: ["stormer", "storms"] },
-  seaLakeIce: { k: 3, color: "#a5f3fc", no: "Isfjell", en: "Iceberg", many: ["isfjell", "icebergs"] },
+  wildfires: { k: 0, color: "#fb923c", no: "Skogbrann", en: "Wildfire", tab: ["Branner", "Wildfires"] },
+  volcanoes: { k: 1, color: "#ef4444", no: "Vulkan", en: "Volcano", tab: ["Vulkaner", "Volcanoes"] },
+  severeStorms: { k: 2, color: "#f8fafc", no: "Storm", en: "Storm", tab: ["Stormer", "Storms"] },
+  seaLakeIce: { k: 3, color: "#a5f3fc", no: "Isfjell", en: "Iceberg", tab: ["Isfjell", "Icebergs"] },
 };
 const EV_VERT = `
-attribute float kind; attribute float idx; uniform float uScale; uniform float uSel;
+attribute float kind; attribute float idx; uniform float uScale; uniform float uSel; uniform float uOnly;
 varying float vKind; varying float vFade; varying float vSel; varying vec3 vColor; attribute vec3 color;
 void main() {
   vKind = kind; vColor = color; vSel = abs(idx - uSel) < 0.5 ? 1.0 : 0.0;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vFade = smoothstep(-0.02, 0.12, dot(normalize(normalMatrix * position), normalize(-mv.xyz)));
-  gl_PointSize = (vSel > 0.5 ? 26.0 : 14.0) * uScale;
+  gl_PointSize = uOnly >= 0.0 && abs(kind - uOnly) > 0.5 ? 0.0 : (vSel > 0.5 ? 26.0 : 14.0) * uScale;
   gl_Position = projectionMatrix * mv;
 }`;
 const EV_FRAG = `
@@ -158,8 +158,9 @@ export class Events {
     scene.earth.add(this.group);
     this.mat = new THREE.ShaderMaterial({
       vertexShader: EV_VERT, fragmentShader: EV_FRAG, transparent: true, depthTest: false, depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uScale: { value: Math.min(2, window.devicePixelRatio || 1) }, uSel: { value: -1 } },
+      uniforms: { uTime: { value: 0 }, uScale: { value: Math.min(2, window.devicePixelRatio || 1) }, uSel: { value: -1 }, uOnly: { value: -1 } },
     });
+    this.only = null;
     this.points = new THREE.Points(new THREE.BufferGeometry(), this.mat);
     this.points.renderOrder = 15;
     this.points.frustumCulled = false;
@@ -213,6 +214,12 @@ export class Events {
   setVisible(on) {
     this.group.visible = on;
   }
+  // Only one kind (an entry of KINDS), or all of them (null). The storm tracks go with the storms.
+  setKinds(K) {
+    this.only = K;
+    this.mat.uniforms.uOnly.value = K ? K.k : -1;
+    this.tracks.visible = !K || K.k === 2;
+  }
   select(k) {
     this.mat.uniforms.uSel.value = k;
   }
@@ -221,7 +228,7 @@ export class Events {
   }
   pick(x, y, radius = 11) {
     if (!this.group.visible || !this.list.length) return -1;
-    return nearestOnEarth(this.scene, this.points.geometry.attributes.position.array, this.list.length, x, y, () => radius);
+    return nearestOnEarth(this.scene, this.points.geometry.attributes.position.array, this.list.length, x, y, (k) => (!this.only || this.list[k].kind === this.only ? radius : 0));
   }
 }
 
@@ -231,12 +238,14 @@ function nearestOnEarth(scene, pos, n, x, y, radius) {
   const cam = scene.camera, w = scene.width, h = scene.height, v = new THREE.Vector3(), toCam = new THREE.Vector3();
   let best = -1, bestD = Infinity;
   for (let k = 0; k < n; k++) {
+    const r = radius(k);
+    if (!r) continue;
     v.set(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
     scene.earth.localToWorld(v);
     toCam.copy(cam.position).sub(v);
     if (toCam.dot(v) <= 0) continue;
     v.project(cam);
-    const r = radius(k), d = ((((v.x + 1) / 2) * w - x) ** 2 + (((1 - v.y) / 2) * h - y) ** 2) / (r * r);
+    const d = ((((v.x + 1) / 2) * w - x) ** 2 + (((1 - v.y) / 2) * h - y) ** 2) / (r * r);
     if (d < 1 && d < bestD) {
       bestD = d;
       best = k;

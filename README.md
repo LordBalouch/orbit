@@ -69,7 +69,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   til USGS. I samme visning er hendelsene NASA følger akkurat nå (EONET, åpne fra de siste
   30 dagene): skogbranner (oransje ruter), vulkaner (røde trekanter), tropiske stormer (hvite
   ringer med sporet de har gått) og store isfjell (lyseblå firkanter), hver med kort og lenke
-  til kilden. Kode i `docs/js/jordanaa.js`. Lenke: `#modus=naa`.
+  til kilden. Knappene øverst i panelet (Alle, Jordskjelv, Branner, Vulkaner, Stormer,
+  Isfjell) velger hva kloden og lista viser, og kloden snur seg mot det du velger. Kode i
+  `docs/js/jordanaa.js`. Lenke: `#modus=naa`, eller for eksempel `#modus=naa&vis=volcanoes`.
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.
