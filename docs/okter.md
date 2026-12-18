@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (formiddag, etter PR #42)
+Sist oppdatert: 2026-12-18 (formiddag, etter PR #44)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -396,8 +396,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 - **Plan E–K, avtalt 2026-12-18 (formiddag).** Brukeren sa «kjør alle neste stegene»: resten
   av idélista for nivå 1 over, i små PR-er som publiseres hver for seg, med øktnotatet
   oppdatert etter hver. Rekkefølgen:
-  - [ ] **E. Bynavn** som dukker opp når du zoomer inn (byene i `steder.json`, flest folk først).
-  - [ ] **F. Kameravalg:** over Norge, over Nordpolen, fra sola, fra Månen.
+  - [x] **E. Bynavn** (PR #43). `CityLabels` i `steder.js`: HTML-merker i `#cities`, fra
+    2,2 jordradier og nærmere. Kandidatene rangeres etter folketall × (vendt mot kamera)²,
+    hovedsteder ×4, og legges grådig uten overlapp (maks 48). `cityName` gir norske navn
+    (`NB_CITY`), også i stedskortet. Laget «byer» i «Lag».
+  - [x] **F. Utsikt** (PR #44). `VIEWS` og `view(k)` i `main.js`, knapper nederst i «Lag».
+    `moonDirection(ms)` i `scene.js` (Meeus, største ledd, med `.km`). Sjekket mot tre
+    solformørkelser (0,4–0,8° geosentrisk, som ventet). Kan brukes til G (punktet under Månen).
   - [ ] **G. Lys og årstider:** skumringssonene, punktet der sola og Månen står rett over,
     midnattssol og mørketid.
   - [ ] **H. Konstellasjonene i farger:** Starlink, GPS, Galileo, GLONASS, BeiDou og det
