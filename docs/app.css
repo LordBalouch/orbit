@@ -630,3 +630,10 @@ body[data-mode="naa"] .analysis, body[data-mode="naa"] #legend { display: none; 
 .nowtab[aria-pressed="true"] small { color: #a5f3fc; }
 .nowhead { display: flex; align-items: center; gap: 2px; margin: 18px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; }
 .nowhead .muted { font-weight: 400; font-size: 11.5px; margin-left: 6px; }
+/* The place card (level 1): click anywhere on the Earth. */
+.place-card { left: 50%; bottom: 74px; transform: translateX(-50%); width: min(400px, calc(100vw - 32px)); padding: 14px 16px 6px; z-index: 10; }
+.place-card h3 { font-size: 18px; margin: 4px 0 6px; }
+.place-card p { margin: 0 0 8px; font-size: 12.5px; color: var(--text-2); }
+.place-card .close { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--text-2); font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
+.place-card .close:hover { color: var(--text); }
+.place-pin { position: fixed; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fde047; box-shadow: 0 0 10px #fde047; z-index: 8; pointer-events: none; }
