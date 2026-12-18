@@ -1233,7 +1233,7 @@ async function main() {
   const place = { at: null, c: null };
   // Hovering over the Earth (nothing else under the pointer): the country lights up, with its name.
   function placeHover(x, y) {
-    if (!PLACE_MODES.includes(state.mode)) return false;
+    if (!PLACE_MODES.includes(state.mode) || !layers.land) return false;
     const ll = lonLatAt(scene, x, y);
     if (!ll) {
       outline.show(place.c);
@@ -1716,7 +1716,63 @@ async function main() {
   try {
     if (localStorage.getItem("orbit-kart") === "1") setMap(true);
   } catch {}
-  mapBtn.addEventListener("click", () => setMap(!scene.mapMode));
+  mapBtn.addEventListener("click", () => {
+    setMap(!scene.mapMode);
+    layersMenu();
+  });
+  /* «Lag»: one menu for what is drawn: the satellites, the lines, the clouds, the lights at night,
+     the air, the stars, the countries under the pointer, and the map look. Remembered. */
+  const LAYERS = [
+    ["sat", "Satellitter", "Satellites"], ["grenser", "Landegrenser", "Borders"], ["kyst", "Kystlinjer", "Coastlines"],
+    ["land", "Landnavn under musa", "Country under the pointer"], ["skyer", "Gårsdagens skyer", "Yesterday's clouds"],
+    ["lys", "Bylys om natten", "City lights at night"], ["atmosfaere", "Atmosfæren", "The atmosphere"], ["stjerner", "Stjernene", "The stars"],
+  ];
+  const layers = Object.fromEntries(LAYERS.map(([k]) => [k, true]));
+  try {
+    Object.assign(layers, JSON.parse(localStorage.getItem("orbit-lag") || "{}"));
+  } catch {}
+  const layersEl = $("#layers"), layersBtn = $("#toggle-layers");
+  function setLayer(k, on) {
+    layers[k] = on;
+    if (k === "sat") scene.points.visible = on && !["formork", "naa", "historie"].includes(state.mode);
+    else if (k === "land") outline.show(on ? place.c : null);
+    else scene.setLayer(k, on);
+    try {
+      localStorage.setItem("orbit-lag", JSON.stringify(layers));
+    } catch {}
+  }
+  for (const [k] of LAYERS) if (!layers[k]) setLayer(k, false);
+  function layersMenu() {
+    layersEl.innerHTML = `<div class="kicker">${tr("Lag", "Layers")}</div>${LAYERS.map(([k, no, en]) => `<label class="switch"><input type="checkbox" data-layer="${k}"${layers[k] ? " checked" : ""}><span>${tr(no, en)}</span></label>`).join("")}
+      <label class="switch"><input type="checkbox" data-layer="kart"${scene.mapMode ? " checked" : ""}><span>${tr("Kart: uten skyer, jevnt lys", "Map: no clouds, even light")}</span></label>
+      <button type="button" class="btn ghost small" data-layer-reset>${tr("Vis alt", "Show all")}</button>`;
+  }
+  layersBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    layersEl.hidden = !layersEl.hidden;
+    layersBtn.setAttribute("aria-expanded", String(!layersEl.hidden));
+    if (layersEl.hidden) return;
+    layersMenu();
+    const r = layersBtn.getBoundingClientRect();
+    Object.assign(layersEl.style, { top: `${r.bottom + 8}px`, right: `${Math.max(8, window.innerWidth - r.right)}px` });
+  });
+  layersEl.addEventListener("change", (e) => {
+    const k = e.target.dataset.layer;
+    if (k === "kart") setMap(e.target.checked);
+    else if (k) setLayer(k, e.target.checked);
+  });
+  layersEl.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-layer-reset]")) return;
+    for (const [k] of LAYERS) setLayer(k, true);
+    setMap(false);
+    layersMenu();
+  });
+  document.addEventListener("click", (e) => {
+    if (!layersEl.hidden && !layersEl.contains(e.target) && e.target !== layersBtn) {
+      layersEl.hidden = true;
+      layersBtn.setAttribute("aria-expanded", "false");
+    }
+  });
   $("#toggle-analysis").addEventListener("click", () => {
     const open = document.body.classList.toggle("no-analysis");
     $("#toggle-analysis").setAttribute("aria-pressed", String(!open));
@@ -1777,6 +1833,7 @@ async function main() {
     const eclT = state.mode === "formork" ? ecl.frame(now) : null;
     quakes.frame(now);
     drawPin();
+    if (!layers.sat) scene.points.visible = false;
     events.frame(now);
     scene.frame(now);
     if (state.selected >= 0) {
