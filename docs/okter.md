@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (formiddag, etter PR #45)
+Sist oppdatert: 2026-12-18 (formiddag, etter PR #47)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -409,10 +409,15 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     overstyrer flex `hidden`). `under(v, ms)` gir lon/lat under en retning; `moonPhase`,
     `nextSeason` (halvering på solas lengde), `dayLength`. `lightPanel()` i `main.js`, fornyes
     hvert 2. s.
-  - [ ] **H. Konstellasjonene i farger:** Starlink, GPS, Galileo, GLONASS, BeiDou og det
-    geostasjonære beltet.
-  - [ ] **I. Hele jorda fra DSCOVR/EPIC** (NASA, åpent API) og astronautbilder hvis det finnes
-    en åpen kilde som virker fra nettleseren.
+  - [x] **H. «Svermer»** (PR #46, `#modus=svermer`). `FAMS` (familie, farge, eier, formål) og
+    `famOf` (indeks, `FAMS.length` for resten av GEO, −1 ellers) i `main.js`; `famHidden`,
+    `famPanel`, `famSolo` (skjuler også −1). GEO-ring r 6,618 i `scene.scene`. `#legend` er
+    skjult i denne visningen.
+  - [x] **I. Bilder fra rommet** (PR #47, `docs/js/bilder.js`). EPIC
+    (`epic.gsfc.nasa.gov/api/natural`, CORS åpen) i «Lys»-panelet via `epicBox` som legges inn
+    igjen etter hver nytegning. Astronautbilder fra `images-api.nasa.gov` (CORS åpen), søk
+    «<land> earth observation», filtrert på besetnings-ID-er, i stedskortet. Feilretting:
+    `scene.pick` brukes bare når `scene.points.visible`.
   - [ ] **J. Havet:** havtemperatur og sjøis (ERDDAP i datajobben, som været).
   - [ ] **K. Nære møter** (CelesTrak SOCRATES) og hva som faller ned snart.
   Mobil venter, fly og skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
