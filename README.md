@@ -92,7 +92,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   viser høyde, fart og landet den er over. Esc eller «Gå av» går tilbake til kloden.
 - **Lag.** Knappen «Lag» samler det som kan slås av og på: satellittene, landegrensene,
   kystlinjene, landnavnet under musa, gårsdagens skyer, bylysene, atmosfæren, stjernene og
-  «Kart». Valgene huskes, og «Vis alt» setter alt tilbake.
+  «Kart». Valgene huskes, og «Vis alt» setter alt tilbake. Under «Utsikt» i samme meny flyr
+  kameraet til hele kloden, over Norge, over Nordpolen, fra sola (dagsiden, full) eller fra
+  Månen (siden Månen ser nå, med Månens posisjon fra en kort formel etter Meeus, riktig til
+  omtrent en halv grad).
 - **Kart.** Knappen «Kart» viser kloden uten skyer og jevnt opplyst rundt hele kloden, med
   tydeligere kyster og grenser, så det er lett å se hva som er hva. Valget huskes. Jo nærmere
   bakken du er, desto roligere roterer kloden når du drar, så bakken følger musa.

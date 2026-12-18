@@ -1,7 +1,7 @@
 /* ORBIT, level 1: Earth. Wires the data, the scene, the worker, the HUD and the charts. */
 
 import * as THREE from "three";
-import { OrbitScene, lonLat } from "./scene.js";
+import { OrbitScene, lonLat, sunDirection, moonDirection } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./warp.js";
 import * as T from "./tur.js";
@@ -1824,7 +1824,26 @@ async function main() {
   function layersMenu() {
     layersEl.innerHTML = `<div class="kicker">${tr("Lag", "Layers")}</div>${LAYERS.map(([k, no, en]) => `<label class="switch"><input type="checkbox" data-layer="${k}"${layers[k] ? " checked" : ""}><span>${tr(no, en)}</span></label>`).join("")}
       <label class="switch"><input type="checkbox" data-layer="kart"${scene.mapMode ? " checked" : ""}><span>${tr("Kart: uten skyer, jevnt lys", "Map: no clouds, even light")}</span></label>
-      <button type="button" class="btn ghost small" data-layer-reset>${tr("Vis alt", "Show all")}</button>`;
+      <button type="button" class="btn ghost small" data-layer-reset>${tr("Vis alt", "Show all")}</button>
+      <div class="kicker" style="margin-top:12px">${tr("Utsikt", "View")}</div>
+      <div class="views">${VIEWS.map(([k, no, en]) => `<button type="button" class="btn small" data-view="${k}">${tr(no, en)}</button>`).join("")}</div>`;
+  }
+  /* Where to look from: the whole globe, over Norway, over the North Pole, from the Sun (the
+     day side, full) or from the Moon (the side the Moon sees now). */
+  const VIEWS = [["hele", "Hele kloden", "Whole globe"], ["norge", "Over Norge", "Over Norway"], ["nordpol", "Over Nordpolen", "Over the North Pole"], ["sola", "Fra sola", "From the Sun"], ["maanen", "Fra Månen", "From the Moon"]];
+  function view(k) {
+    if (riding()) rideStop();
+    if (state.following) {
+      state.following = false;
+      scene.follow(-1);
+      $$('[data-act="follow"]').forEach((b) => b.setAttribute("aria-pressed", "false"));
+    }
+    const t = simNow();
+    if (k === "norge") scene.flyTo(scene.earth.localToWorld(lonLat(13, 64)), 1.3, 1600);
+    else if (k === "nordpol") scene.flyTo(new THREE.Vector3(0, 1, 0), 2.2, 1600);
+    else if (k === "sola") scene.flyTo(sunDirection(t), 3.3, 1600);
+    else if (k === "maanen") scene.flyTo(moonDirection(t), 3.3, 1600);
+    else scene.flyTo(new THREE.Vector3(), 4.3, 1600);
   }
   layersBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1841,6 +1860,8 @@ async function main() {
     else if (k) setLayer(k, e.target.checked);
   });
   layersEl.addEventListener("click", (e) => {
+    const v = e.target.closest("[data-view]");
+    if (v) return view(v.dataset.view);
     if (!e.target.closest("[data-layer-reset]")) return;
     for (const [k] of LAYERS) setLayer(k, true);
     setMap(false);

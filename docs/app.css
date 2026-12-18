@@ -659,3 +659,4 @@ body.riding #place, body.riding #place-pin, body.riding #side, body.riding #anal
 .city i { width: 5px; height: 5px; border-radius: 50%; background: rgba(226, 232, 240, .8); box-shadow: 0 0 4px #020617; }
 .city.cap { color: #f8fafc; font-weight: 600; }
 .city.cap i { width: 6px; height: 6px; background: #fde68a; }
+.layers .views { display: flex; flex-wrap: wrap; gap: 6px; }
