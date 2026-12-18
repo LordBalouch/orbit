@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (formiddag, etter PR #47)
+Sist oppdatert: 2026-12-18 (etter PR #48)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -418,7 +418,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     igjen etter hver nytegning. Astronautbilder fra `images-api.nasa.gov` (CORS åpen), søk
     «<land> earth observation», filtrert på besetnings-ID-er, i stedskortet. Feilretting:
     `scene.pick` brukes bare når `scene.points.visible`.
-  - [ ] **J. Havet:** havtemperatur og sjøis (ERDDAP i datajobben, som været).
+  - [x] **J. Havet** (PR #48, `orbit/hav.py`, `docs/js/hav.js`). NOAA Coral Reef Watch
+    `dhw_5km` via PacIOOS ERDDAP (CoastWatch tidsavbrøt herfra), hentet hver halve grad og pakket
+    til 1° i `hav.bin` (3 lag à 180×360: temp `(°C+2)*7`, 255 = land; avvik i tideler med
+    fortegn, −128 = land; is i %, 255 = ingen) med nøkkeltall i `hav.json`. Datajobben har
+    steget «Havet» (`continue-on-error`), og `make hav`. `Ocean` er en egen kule (r 1,0025) i
+    `scene.earth`; havlaget og værlaget utelukker hverandre (`setOcean`). Valg i Vær-panelet
+    (`data-olayer`), og stedskortet har raden «Havet».
   - [ ] **K. Nære møter** (CelesTrak SOCRATES) og hva som faller ned snart.
   Mobil venter, fly og skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
 
