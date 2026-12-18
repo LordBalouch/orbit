@@ -32,6 +32,22 @@ export function sunDirection(ms) {
   return new THREE.Vector3(X, Z, -Y).normalize();
 }
 
+// The Moon's direction in the same frame (low precision: the biggest terms, good to about
+// half a degree), and its distance in kilometres.
+export function moonDirection(ms) {
+  const d = ms / 86400000 + 2440587.5 - 2451545;
+  const L = 218.316 + 13.176396 * d, M = (134.963 + 13.064993 * d) * DEG, F = (93.272 + 13.22935 * d) * DEG;
+  const D = (297.85 + 12.190749 * d) * DEG, Ms = (357.529 + 0.98560028 * d) * DEG;
+  const lam = (L + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(Ms) - 0.114 * Math.sin(2 * F) + 0.059 * Math.sin(2 * D - 2 * M) + 0.057 * Math.sin(2 * D - M - Ms)) * DEG;
+  const bet = (5.128 * Math.sin(F) + 0.281 * Math.sin(M + F) - 0.278 * Math.sin(F - M) + 0.173 * Math.sin(2 * D - F)) * DEG;
+  const eps = (23.439 - 0.0000004 * d) * DEG;
+  const X = Math.cos(bet) * Math.cos(lam), Yc = Math.cos(bet) * Math.sin(lam), Zc = Math.sin(bet);
+  const Y = Yc * Math.cos(eps) - Zc * Math.sin(eps), Z = Yc * Math.sin(eps) + Zc * Math.cos(eps);
+  const v = new THREE.Vector3(X, Z, -Y).normalize();
+  v.km = 385001 - 20905 * Math.cos(M) - 3699 * Math.cos(2 * D - M) - 2956 * Math.cos(2 * D);
+  return v;
+}
+
 export class OrbitScene {
   constructor(canvas, { still = false } = {}) {
     this.still = still;
