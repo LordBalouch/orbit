@@ -14,6 +14,7 @@ import * as E from "./formork.js";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
+import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -326,8 +327,9 @@ async function main() {
     space.setVisible(mode === "vaer");
     crash.setVisible(mode === "hvaom");
     ecl.setVisible(mode === "formork");
+    twilight.setVisible(mode === "lys");
     nowFilter();
-    if (mode === "naa") scene.points.visible = false;
+    if (mode === "naa" || mode === "lys") scene.points.visible = false;
     paint();
     apply();
     if (state.selected < 0) side();
@@ -348,6 +350,11 @@ async function main() {
     } else if (mode === "naa") {
       scene.setMarker(null);
       enterNow();
+    } else if (mode === "lys") {
+      scene.setMarker(state.observer.lon, state.observer.lat);
+      loadPlaces().then(() => state.mode === "lys" && state.selected < 0 && lightPanel(), () => {});
+      // Over where you are, far enough out to see the rings sweep across.
+      scene.flyTo(scene.earth.localToWorld(lonLat(state.observer.lon, Math.max(-50, Math.min(50, state.observer.lat)))), 2.4);
     } else {
       scene.setMarker(null);
     }
@@ -680,6 +687,7 @@ async function main() {
     if (state.mode === "hvaom") return crashPanel();
     if (state.mode === "formork") return eclPanel();
     if (state.mode === "naa") return nowPanel();
+    if (state.mode === "lys") return lightPanel();
     panel.hidden = true;
   }
 
@@ -963,6 +971,47 @@ async function main() {
       ${body}
       <p class="note">${note}${note2}</p>`;
   }
+  // ---------- light and seasons ----------
+  const twilight = new Twilight(scene);
+  const latText = (lat) => `${nf1.format(Math.abs(lat))}° ${lat >= 0 ? "N" : "S"}`;
+  const lonText = (lon) => `${nf1.format(Math.abs(lon))}° ${lon >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
+  const hm = (h) => `${Math.floor(h)} ${tr("t", "h")} ${String(Math.round((h % 1) * 60)).padStart(2, "0")} min`;
+  const overWhat = ([lon, lat]) => {
+    const c = countryAt(lon, lat);
+    return c ? `${flag(c)} ${esc(countryName(c))}` : tr("havet", "the sea");
+  };
+  function lightPanel() {
+    panel.hidden = false;
+    const t = simNow(), sunPt = under(sunDirection(t), t), moonPt = under(moonDirection(t), t), dec = sunPt[1];
+    const ph = moonPhase(t), next = nextSeason(t), days = Math.ceil((next.t - t) / 864e5);
+    const o = state.observer, len = dayLength(o.lat, dec), tomorrow = dayLength(o.lat, under(sunDirection(t + 864e5), t + 864e5)[1]);
+    const diff = Math.round((tomorrow - len) * 60);
+    const st = sunTimes(o.lon, o.lat, t);
+    const clock = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+    const north = dec < 0;
+    const polar = Math.abs(dec) > 0.9
+      ? `<p>${tr("<b>Mørketid</b> (sola står ikke opp i dag)", "<b>Polar night</b> (the Sun does not rise today)")}: ${north ? tr("nord", "north") : tr("sør", "south")} ${tr("for", "of")} ${latText((north ? 1 : -1) * (90 - Math.abs(dec) + 0.833))} <i class="lkey" style="background:#60a5fa"></i><br>
+        ${tr("<b>Midnattssol</b> (sola går ikke ned)", "<b>Midnight sun</b> (the Sun does not set)")}: ${north ? tr("sør", "south") : tr("nord", "north")} ${tr("for", "of")} ${latText((north ? -1 : 1) * (90 - Math.abs(dec) - 0.833))} <i class="lkey" style="background:#fde68a"></i></p>`
+      : `<p>${tr("Nær jevndøgn: dag og natt er omtrent like lange over hele jorda, og ingen steder har midnattssol eller mørketid.", "Close to the equinox: day and night are about as long everywhere, and nowhere has midnight sun or polar night.")}</p>`;
+    const here = len >= 24 ? tr("Sola går ikke ned i dag.", "The Sun does not set today.") : len <= 0 ? tr("Sola står ikke opp i dag.", "The Sun does not rise today.")
+      : `${tr("Dagen er", "The day is")} <b>${hm(len)}</b> ${tr("lang", "long")} (${diff === 0 ? tr("like lang i morgen", "the same tomorrow") : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} min ${tr("i morgen", "tomorrow")}`}).${st.rise && st.set ? ` ${tr("Sola står opp", "Sunrise")} ${clock(st.rise)}, ${tr("går ned", "sunset")} ${clock(st.set)}.` : ""}`;
+    panel.innerHTML = `<div class="kicker">${tr("Lys og årstider", "Light and seasons")}</div><h2>${tr("Dag, natt og skumring", "Day, night and twilight")}</h2>
+      <div class="live"><div><span>${tr("Sola står rett over", "Sun overhead")}</span><b>${latText(sunPt[1])}, ${lonText(sunPt[0])}</b></div>
+        <div><span>${tr("Månen står rett over", "Moon overhead")}</span><b>${latText(moonPt[1])}, ${lonText(moonPt[0])}</b></div>
+        </div>
+      <p>${tr("Sola står rett over", "The Sun is straight above")} ${overWhat(sunPt)}, ${tr("Månen over", "the Moon above")} ${overWhat(moonPt)}. ${tr("Månefase", "Moon phase")}: ${phaseName(ph)}, ${Math.round(ph.lit * 100)} % ${tr("opplyst", "lit")}.</p>
+      <div class="kicker" style="margin-top:12px">${tr("Ringene på kloden", "The rings on the globe")}</div>
+      <ul class="lrings">${RINGS.map(([, c, name, what]) => `<li><i class="lkey" style="background:${c}"></i><b>${tr(...name)}</b> <span class="muted">${tr(...what)}</span></li>`).join("")}</ul>
+      <div class="kicker" style="margin-top:12px">${tr("Midnattssol og mørketid", "Midnight sun and polar night")}</div>
+      ${polar}
+      <div class="kicker" style="margin-top:12px">${tr("Der du er", "Where you are")} · ${esc(o.navn)}</div>
+      <p>${here}</p>
+      <div class="kicker" style="margin-top:12px">${tr("Neste", "Next")}: ${tr(...SEASON_NAMES[next.k])}</div>
+      <p>${new Date(next.t).toLocaleString(LOCALE, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}, ${tr("om", "in")} ${nf.format(days)} ${days === 1 ? tr("dag", "day") : tr("dager", "days")}. ${tr("Sola står da rett over", "The Sun is then straight above")} ${[tr("ekvator", "the equator"), tr("Krepsens vendekrets (23,4° N)", "the Tropic of Cancer (23.4° N)"), tr("ekvator", "the equator"), tr("Steinbukkens vendekrets (23,4° S)", "the Tropic of Capricorn (23.4° S)")][next.k]}.</p>
+      <p class="note">${tr("Alt her er regnet ut i nettleseren fra klokka: sola med en formel som er riktig til en brøkdel av en grad, Månen til omtrent en halv grad. Spol tiden (×1000) for å se skumringen gli over kloden.", "Everything here is worked out in the browser from the clock: the Sun to a fraction of a degree, the Moon to about half a degree. Speed up time (×1000) to watch the twilight sweep across the globe.")}</p>`;
+  }
+  setInterval(() => state.mode === "lys" && state.selected < 0 && !document.hidden && lightPanel(), 2000);
+
   function setShow(id) {
     quakeSt.show = id;
     if (quakeSt.sel >= 0 && !showsQuakes()) {
@@ -1281,7 +1330,7 @@ async function main() {
   });
 
   // ---------- what is where: the country under the pointer and the place card ----------
-  const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa"];
+  const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa", "lys"];
   const outline = new CountryOutline(scene);
   const track = new GroundTrack(scene);
   const cities = new CityLabels(scene, $("#cities"));
@@ -1809,7 +1858,7 @@ async function main() {
   const layersEl = $("#layers"), layersBtn = $("#toggle-layers");
   function setLayer(k, on) {
     layers[k] = on;
-    if (k === "sat") scene.points.visible = on && !["formork", "naa", "historie"].includes(state.mode);
+    if (k === "sat") scene.points.visible = on && !["formork", "naa", "historie", "lys"].includes(state.mode);
     else if (k === "land") outline.show(on ? place.c : null);
     else if (k === "byer") {
       cities.on = on;
@@ -1936,6 +1985,7 @@ async function main() {
     drawPin();
     if (!layers.sat) scene.points.visible = false;
     events.frame(now);
+    twilight.frame(t);
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.
     if (layers.byer && !placesReady() && scene.camera.position.length() < 3.2) loadPlaces().catch(() => {});
@@ -1962,7 +2012,7 @@ async function main() {
 
   // Links: #modus=rusk, #velg=25544 (NORAD number). The address follows what is locked.
   const params = new URLSearchParams(location.hash.slice(1));
-  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork", "naa"].includes(params.get("modus"))) setMode(params.get("modus"));
+  if (["rusk", "norge", "historie", "vaer", "hvaom", "formork", "naa", "lys"].includes(params.get("modus"))) setMode(params.get("modus"));
   const want = D.norad.indexOf(Number(params.get("velg")));
   if (want >= 0) {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
