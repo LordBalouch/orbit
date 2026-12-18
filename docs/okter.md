@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (morgen, etter PR #39)
+Sist oppdatert: 2026-12-18 (formiddag, etter PR #40)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -361,11 +361,22 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     `EV_KINDS`), `setShow`, `nowFilter`, `nowTabs`, `quakesSection` og `eventsSection(K)`.
     `Events.setKinds(K)` er en shader-uniform `uOnly`. Kloden snur seg mot midten av
     hendelsene, og valget står i lenka som `&vis=`.
-  - [ ] **B, neste: stedskortet.** Klikk på kloden (utenom satellitter, skjelv og hendelser)
-    gir land, nærmeste by, lokal tid, sol opp og ned, været (fra vaer.bin, som allerede er
-    lastet i værvisningen) og hva som er over. Hold musa over et land, så lyser det opp. Det
-    trenger landpolygoner: Natural Earth 110m admin 0 countries, bygd til `jorda.json`
-    (`land`), med navn på NO og EN.
+  - [x] **B, stedskortet** (PR #40, merge `cfb4571`).
+    - `orbit/steder.py` bygger `docs/data/steder.json` for hånd: Natural Earth 1:50m med
+      `land` (iso, en, bbox, ringer, forenklet 0,15° og små holdt hele) og `byer` (navn, lon,
+      lat, folketall, tidssone, iso, hovedstad). Den er 690 kB, 250 kB komprimert, og lastes
+      først ved behov.
+    - `docs/js/steder.js` har `countryAt` (bbox og even-odd), `nearestCity`, `zoneFor`,
+      `sunAlt` og `sunTimes` (egen solformel, 2-min skritt), `CountryOutline` (gul
+      `LineSegments2`, r 1,006, `renderOrder` 16) og `lonLatAt` (raycast mot kula).
+    - I `main.js`: `PLACE_MODES`, `placeHover`, `openPlace`, `closePlace`, `drawPin` og
+      `#place`/`#place-pin` i index.html. Klikk på tom klode åpner kortet, og
+      «Bruk som min posisjon» setter `state.observer`.
+    - Norske landnavn kommer fra `Intl.DisplayNames`. Landkoden tas fra `ISO_A2_EH` når
+      `ISO_A2` er −99 (Norge og Frankrike).
+  - [ ] **C, neste: «Lag»-menyen.** Én knapp som samler det som kan slås av og på (satellitter,
+    grenser, kyster, skyer, nattlys, bynavn senere), i stedet for spredte knapper.
+  - [ ] **D: «Sitt på med ISS».**
 
 ## Neste steg
 
@@ -541,7 +552,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#39 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#40 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
