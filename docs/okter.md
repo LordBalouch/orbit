@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (formiddag, etter PR #41)
+Sist oppdatert: 2026-12-18 (formiddag, etter PR #42)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -378,8 +378,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     index.html. I `main.js` ligger `LAYERS`, `layers` (localStorage `orbit-lag`), `setLayer`
     og `layersMenu`. Scenen har fått `setLayer` og jordshaderen `uClouds` og `uLights`.
     `setCoast` bruker valgene på nytt.
-  - [ ] **D, neste: «Sitt på med ISS».** Kamera som følger ISS og ser ned eller fremover,
-    med bakkesporet for de neste rundene og området den ser (horisontsirkelen).
+  - [x] **D, «Sitt på» og bakkespor** (PR #42, gren `sitt-paa`). Planen A–D er ferdig.
+    - Workeren har `ground(i, t)`: lon/lat fra en kvart runde bak til tre runder fram, og
+      `now` er indeksen for nå. `requestGround()` i `main.js` ber om den ved valg og hvert
+      20. sekund.
+    - `GroundTrack` i `steder.js` tegner sporet (gult, svakere bak) og `setSeen`, sirkelen ut
+      til horisonten med vinkel acos(R / (R + h)). Den oppdateres i `dossierLive` fra
+      `liveInfo`.
+    - Scenen har `ride(i, look)` og `_ride()`. «ahead» setter kameraet litt bak og over
+      satellitten og ser 26° ned langs farten; «down» ser rett ned. `scene.vel` settes i
+      frame. Banelinja og loddlinja skjules mens du sitter på.
+    - I `main.js` ligger `rideStart`, `rideStop`, `rideHud` og `#ride` (index.html).
+      `body.riding` skjuler sidepanelene og skalaen. Esc går av først. Knappen «Sitt på»
+      står i målkortet.
+    - Testet i headless Chrome med ISS (`#velg=25544`), på norsk og engelsk, uten feil.
+
+    **Neste:** spør brukeren hva som skal gjøres nå. Ideer som står igjen på nivå 1 er
+    bynavn når man zoomer inn, astronautbilder, havet og stjernebilder. Mobil venter, fly og
+    skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
 
 ## Neste steg
 
