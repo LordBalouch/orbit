@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (etter PR #48)
+Sist oppdatert: 2026-12-18 (etter PR #49, planen E–K er ferdig)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -425,10 +425,25 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     steget «Havet» (`continue-on-error`), og `make hav`. `Ocean` er en egen kule (r 1,0025) i
     `scene.earth`; havlaget og værlaget utelukker hverandre (`setOcean`). Valg i Vær-panelet
     (`data-olayer`), og stedskortet har raden «Havet».
-  - [ ] **K. Nære møter** (CelesTrak SOCRATES) og hva som faller ned snart.
+  - [x] **K. Nære møter** (PR #49, `#modus=moter`, `orbit/moter.py`). Leser starten av
+    `SOCRATES/sort-minRange.csv` (20 MB i alt, sortert på avstand) bare ned til 1 km. Møter som
+    er passert, og par under 1 km/s (flyr side om side), hoppes over. `SPECIAL=DECAYING` gir det
+    som faller; dager igjen er et grovt anslag fra n-dot med skalahøyde 30 km ned til 120 km.
+    Alt havner i `moter.json`, og `kart` sier om objektet finnes i `objekter.json` (steget
+    kjører etter byggingen). I `main.js`: `mt`, `meetPanel`, `meetShow` (setter klokka til TCA
+    −60 s, og `tickHook` venter på en tick for den tiden før `scene.follow`), `meetLeave`,
+    `meetFrame` (to `.meet-mark` og avstanden her og nå, med den minste avstanden vi ser).
+    Lenke: `#modus=moter&mote=A-B`. Testet i headless Chrome på begge språk, uten feil.
+    Med fire dager gamle lokale baner bommet ICEYE-X7/Starlink med ~300 km; med ferske data
+    bør det være noen km.
   Mobil venter, fly og skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
 
 ## Neste steg
+
+- **2026-12-18:** planen E–K er ferdig og publisert (PR #43–#49). Neste økt: sjekk at PR #49
+  er live (`curl …/data/moter.json`, og `meetPanel` i `js/main.js`). Be så brukeren teste
+  E–K og si hva som skal fram videre. Mobil venter, fly og skip venter på proxy-konto, og
+  spill og quiz kommer helt til slutt.
 
 Brukeren sa 2026-12-16 (sen kveld): «vi er langt unna», vi skal gjøre mye mer. Brukeren vil ha
 en **introduksjon** og en forklaring på **hvordan det fungerer**, og spurte om **været** og
@@ -596,6 +611,12 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 - **Chrome 90 kan ikke `:has()` i CSS.** Bruk en klasse i stedet (se `html.doc-html`). Eldre
   regler med `body:has(...)` virker bare i nyere nettlesere.
 - **Introduksjonen vises ikke for roboter** (headless Chrome). Test med `?intro` i adressen.
+- **NOAA CoastWatch ERDDAP** tidsavbrøt fra Mac-en 2026-12-18. PacIOOS ERDDAP har de samme
+  Coral Reef Watch-dataene (`dhw_5km`) og svarer raskt.
+- **SOCRATES** har mange Starlink-par i noen meter med sannsynlighet 1: de flyr side om side
+  (lav relativ fart). Filtrer på relativ fart ≥ 1 km/s.
+- **Python fra python.org på Mac-en** har ikke sertifikater: bruk `.venv/bin/python` (certifi).
+- **BSD `sed` kan ikke `\b`.** Bruk Python for å endre navn.
 
 ## Hvor øktene har kjørt
 
@@ -604,11 +625,18 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
 | 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#41 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
 
+| 2026-12-18 | Mac mini (Apple M4) | `~/kode/orbit` | Planene C–D og E–K: PR #41–#49 (bynavn, utsikt, Lys, Svermer, bilder fra rommet, havet, nære møter). Arbeidsgrenene er pushet. |
+
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-18 (Mac mini, `~/kode/orbit`):** brukeren sa «kjør planC og D», så «kjør alle neste
+  stegene». PR #41–#49 er publisert: kloden tydeligere, «Sitt på» og bakkespor, bynavn,
+  utsikt, «Lys», «Svermer», bilder fra rommet, havet og nære møter. F–J er sjekket live.
+  K deployes ved slutten av økten. Neste: brukeren tester og velger hva som er neste.
 
 - **2026-12-17 (Mac mini, `~/kode/orbit`, ettermiddag):** brukeren testet og ba om saktere
   planeter, tydeligere klode og roligere mus nær bakken. Alt er gjort i PR #31 og #32 (steg 21)
