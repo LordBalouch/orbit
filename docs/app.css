@@ -643,3 +643,12 @@ body[data-mode="naa"] .analysis, body[data-mode="naa"] #legend { display: none; 
 .layers .switch input { accent-color: #22d3ee; width: 15px; height: 15px; margin: 0; cursor: pointer; }
 .layers .btn { margin-top: 8px; }
 #toggle-layers[aria-expanded="true"] { color: var(--accent); border-color: rgba(34, 211, 238, 0.6); background: rgba(34, 211, 238, 0.1); }
+
+/* «Sitt på»: the bar while riding along on a satellite. */
+.ride { left: 50%; bottom: 74px; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); padding: 12px 16px; z-index: 10; }
+.ride .ride-name { display: block; font-size: 18px; margin: 2px 0 8px; }
+.ride-live { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 10px; margin-bottom: 10px; }
+.ride-live span { display: block; font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; }
+.ride-live b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ride .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+body.riding #place, body.riding #place-pin, body.riding #side, body.riding #analysis, body.riding #legend, body.riding .scale { display: none; }

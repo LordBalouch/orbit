@@ -11,7 +11,7 @@ import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
-import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt } from "./steder.js";
+import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 
@@ -1224,11 +1224,66 @@ async function main() {
     flyhere() {
       if (state.selected >= 0) scene.flyTo(scene.point(state.selected), 0.9);
     },
+    ride() { rideStart("ahead"); },
   };
+
+  // ---------- riding along ----------
+  /* «Sitt på»: the camera rides on the locked object, looking ahead along the way it goes or
+     straight down, with a bar that says where it is. Esc or «Gå av» gets off. */
+  const rideEl = $("#ride");
+  const riding = () => scene.rideIndex >= 0;
+  function rideStart(look) {
+    const i = state.selected;
+    if (i < 0) return;
+    if (state.following) {
+      state.following = false;
+      scene.follow(-1);
+      $$('[data-act="follow"]').forEach((b) => b.setAttribute("aria-pressed", "false"));
+    }
+    scene.fly = null;
+    scene.ride(i, look);
+    loadPlaces().then(rideHud, () => {});
+    document.body.classList.add("riding");
+    rideEl.hidden = false;
+    rideHud();
+  }
+  function rideStop() {
+    if (!riding()) return;
+    scene.ride(-1);
+    document.body.classList.remove("riding");
+    rideEl.hidden = true;
+    if (state.selected >= 0) {
+      const p = scene.point(state.selected);
+      if (isFinite(p.x)) scene.flyTo(p.clone().normalize().multiplyScalar(2.6), 2.6, 900);
+    }
+  }
+  function rideHud() {
+    if (!riding()) return;
+    const i = scene.rideIndex, info = liveInfo;
+    let over = "–";
+    if (info) {
+      const c = countryAt(info.lon, info.lat);
+      over = c ? `${flag(c)} ${esc(countryName(c))}` : tr("havet", "the sea");
+    }
+    const look = scene.rideLook;
+    rideEl.innerHTML = `<div class="kicker">${tr("Du sitter på", "You are riding")}</div>
+      <b class="ride-name">${esc(nice(i))}</b>
+      <div class="ride-live"><div><span>${tr("Høyde", "Height")}</span><b>${info ? `${nf.format(Math.round(info.hoyde))} km` : "–"}</b></div>
+        <div><span>${tr("Fart", "Speed")}</span><b>${info ? `${nf.format(Math.round(info.fart * 3600))} ${tr("km/t", "km/h")}` : "–"}</b></div>
+        <div><span>${tr("Over", "Over")}</span><b>${over}</b></div></div>
+      <div class="row"><button type="button" class="btn" data-look="ahead" aria-pressed="${look === "ahead"}">${tr("Fremover", "Ahead")}</button><button type="button" class="btn" data-look="down" aria-pressed="${look === "down"}">${tr("Rett ned", "Straight down")}</button><button type="button" class="btn ghost" data-look="off">${tr("Gå av", "Get off")} <kbd>Esc</kbd></button></div>`;
+  }
+  rideEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-look]");
+    if (!b) return;
+    if (b.dataset.look === "off") rideStop();
+    else rideStart(b.dataset.look);
+  });
 
   // ---------- what is where: the country under the pointer and the place card ----------
   const PLACE_MODES = ["aktive", "rusk", "norge", "vaer", "naa"];
   const outline = new CountryOutline(scene);
+  const track = new GroundTrack(scene);
   const placeEl = $("#place"), pinEl = $("#place-pin");
   const place = { at: null, c: null };
   // Hovering over the Earth (nothing else under the pointer): the country lights up, with its name.
@@ -1345,15 +1400,19 @@ async function main() {
     window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
     scene.setSelected(i);
     if (state.following && i < 0) toggleFollow(false);
+    if (riding() && scene.rideIndex !== i) rideStop();
     liveInfo = null;
     passList = null;
     $("#reticle").hidden = i < 0;
     if (i < 0) {
       scene.setOrbit(null);
+      track.hide();
       side();
       return;
     }
+    track.hide();
     requestOrbit();
+    requestGround();
     requestNow();
     pending.passes = (m) => {
       if (m.i === state.selected) {
@@ -1376,6 +1435,15 @@ async function main() {
     };
     worker.postMessage({ type: "orbit", i, t: simNow() });
   }
+  // The ground track: where it passes over, a quarter turn back and three turns ahead.
+  function requestGround() {
+    const i = state.selected;
+    if (i < 0) return;
+    pending.ground = (m) => {
+      if (m.i === state.selected) track.setTrack(m.pts, m.now);
+    };
+    worker.postMessage({ type: "ground", i, t: simNow() });
+  }
   function requestNow() {
     const i = state.selected;
     if (i < 0) return;
@@ -1383,15 +1451,17 @@ async function main() {
       if (m.i === state.selected) {
         liveInfo = m.info;
         dossierLive();
+        rideHud();
       }
     };
     worker.postMessage({ type: "now", i, t: simNow() });
   }
   setInterval(requestNow, 500);
-  setInterval(() => (clock.warp > 1 ? requestOrbit() : null), 1500);
-  setInterval(requestOrbit, 20000);
+  setInterval(() => (clock.warp > 1 ? (requestOrbit(), requestGround()) : null), 1500);
+  setInterval(() => (requestOrbit(), requestGround()), 20000);
 
   function toggleFollow(on = !state.following) {
+    if (on && riding()) rideStop();
     state.following = on && state.selected >= 0;
     scene.follow(state.following ? state.selected : -1);
     if (!state.following) scene.flyTo(new THREE.Vector3(), 4.3, 1200);
@@ -1433,7 +1503,7 @@ async function main() {
       <h2>${esc(nice(i))}</h2>
       ${nice(i) !== D.navn[i] ? `<div class="muted mono small">${esc(D.navn[i])}</div>` : ""}
       <div class="live" id="live"><div><span>${tr("Høyde nå", "Height now")}</span><b>–</b></div><div><span>${tr("Fart", "Speed")}</span><b>–</b></div><div><span>${tr("Over", "Over")}</span><b>–</b></div></div>
-      <div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">${tr("Følg", "Follow")} <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Let go")} <kbd>Esc</kbd></button></div>
+      <div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">${tr("Følg", "Follow")} <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn" data-act="ride">${tr("Sitt på", "Ride along")}</button><button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Let go")} <kbd>Esc</kbd></button></div>
       <dl class="facts">${rows.map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>
       <div class="kicker" style="margin-top:14px">${tr("Neste passeringer over", "Next passes over")} ${esc(state.observer.navn)}</div>
       <div id="passes" class="passes muted">${tr("Regner ut …", "Working it out …")}</div>
@@ -1467,6 +1537,8 @@ async function main() {
 
   function dossierLive() {
     const live = $("#live");
+    // The ground it can see: out to its horizon, the angle acos(R / (R + h)) from the Earth's centre.
+    if (liveInfo) track.setSeen(liveInfo.lon, liveInfo.lat, Math.acos(6371 / (6371 + Math.max(0, liveInfo.hoyde))) / (Math.PI / 180));
     if (live && liveInfo) {
       const ns = liveInfo.lat >= 0 ? "N" : "S", ew = liveInfo.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
       live.innerHTML = `<div><span>${tr("Høyde nå", "Height now")}</span><b>${nf.format(Math.round(liveInfo.hoyde))} km</b></div>
@@ -1698,6 +1770,7 @@ async function main() {
       backToNow();
     } else if (e.key === "Escape") {
       if (!$("#about").hidden) $("#about").hidden = true;
+      else if (riding()) rideStop();
       else select(-1);
     }
   });
@@ -1825,6 +1898,7 @@ async function main() {
     if (last) {
       const dt = (t - last.t) / 1000;
       const p = last.pos, v = last.vel, out = scene.pos;
+      scene.vel = v;
       for (let k = 0; k < p.length; k++) out[k] = p[k] + v[k] * dt;
       scene.setTime(t, last.gmst + 7.2921159e-5 * dt);
     }
@@ -1837,7 +1911,7 @@ async function main() {
     events.frame(now);
     scene.frame(now);
     if (state.selected >= 0) {
-      const s = scene.screen(state.selected);
+      const s = riding() ? null : scene.screen(state.selected);
       reticle.hidden = !s;
       if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
     }

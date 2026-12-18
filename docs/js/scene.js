@@ -65,6 +65,7 @@ export class OrbitScene {
 
     this.fly = null;
     this.followIndex = -1;
+    this.rideIndex = -1;
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
@@ -522,6 +523,41 @@ export class OrbitScene {
     }
   }
 
+  /* Riding along on object i: the camera sits just behind it, level with the horizon, looking
+     ahead ("ahead") or straight down at the ground ("down"); -1 to get off. `this.vel` is the
+     velocity array the page fills each frame. */
+  ride(i, look = "ahead") {
+    this.rideIndex = i;
+    this.rideLook = look;
+    this.controls.enabled = i < 0;
+    if (i < 0) {
+      this.camera.up.set(0, 1, 0);
+      this.controls.target.set(0, 0, 0);
+      this.controls.minDistance = 1.08;
+      this.camera.position.set(0.9, 1.4, 4.2);
+      this.orbitLine.visible = this.dropLine.visible = this.selected >= 0;
+    }
+  }
+  _ride() {
+    const i = this.rideIndex, p = this.point(i);
+    // The orbit line and the line down to the ground would run through the camera: stripes.
+    this.orbitLine.visible = this.dropLine.visible = false;
+    if (!isFinite(p.x) || !this.vel) return;
+    const up = p.clone().normalize();
+    const v = new THREE.Vector3(this.vel[i * 3], this.vel[i * 3 + 1], this.vel[i * 3 + 2]);
+    const fwd = v.sub(up.clone().multiplyScalar(v.dot(up))).normalize();
+    if (this.rideLook === "down") {
+      this.camera.position.copy(p).addScaledVector(up, 0.002);
+      this.camera.up.copy(fwd);
+      this.controls.target.copy(up);
+    } else {
+      this.camera.position.copy(p).addScaledVector(fwd, -0.004).addScaledVector(up, 0.0012);
+      this.camera.up.copy(up);
+      this.controls.target.copy(p).addScaledVector(fwd, 0.12).addScaledVector(up, -0.06);
+    }
+    this.camera.lookAt(this.controls.target);
+  }
+
   setSelected(i) {
     this.selected = i;
     this.selPoint.visible = i >= 0;
@@ -554,6 +590,11 @@ export class OrbitScene {
       this.dropLine.geometry.attributes.position.needsUpdate = true;
     }
     this.posAttr.needsUpdate = true;
+    if (this.rideIndex >= 0) {
+      this._ride();
+      this.composer.render();
+      return;
+    }
     // Close to the ground a turn of the mouse moves the globe less, so the view stays where it is:
     // about the same ground speed under the cursor at any height.
     if (this.controls.target.lengthSq() < 0.01) {
