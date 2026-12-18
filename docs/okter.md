@@ -393,9 +393,20 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       står i målkortet.
     - Testet i headless Chrome med ISS (`#velg=25544`), på norsk og engelsk, uten feil.
 
-    **Neste:** spør brukeren hva som skal gjøres nå. Ideer som står igjen på nivå 1 er
-    bynavn når man zoomer inn, astronautbilder, havet og stjernebilder. Mobil venter, fly og
-    skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
+- **Plan E–K, avtalt 2026-12-18 (formiddag).** Brukeren sa «kjør alle neste stegene»: resten
+  av idélista for nivå 1 over, i små PR-er som publiseres hver for seg, med øktnotatet
+  oppdatert etter hver. Rekkefølgen:
+  - [ ] **E. Bynavn** som dukker opp når du zoomer inn (byene i `steder.json`, flest folk først).
+  - [ ] **F. Kameravalg:** over Norge, over Nordpolen, fra sola, fra Månen.
+  - [ ] **G. Lys og årstider:** skumringssonene, punktet der sola og Månen står rett over,
+    midnattssol og mørketid.
+  - [ ] **H. Konstellasjonene i farger:** Starlink, GPS, Galileo, GLONASS, BeiDou og det
+    geostasjonære beltet.
+  - [ ] **I. Hele jorda fra DSCOVR/EPIC** (NASA, åpent API) og astronautbilder hvis det finnes
+    en åpen kilde som virker fra nettleseren.
+  - [ ] **J. Havet:** havtemperatur og sjøis (ERDDAP i datajobben, som været).
+  - [ ] **K. Nære møter** (CelesTrak SOCRATES) og hva som faller ned snart.
+  Mobil venter, fly og skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
 
 ## Neste steg
 
