@@ -1,0 +1,1 @@
+{"dag": "2026-12-16", "is_nord_mkm2": 10.24, "is_sor_mkm2": 9.74, "snitt_c": 19.98, "avvik_c": 1.05, "varmest": {"c": 32.8, "lat": -15.03, "lon": 136.03}, "rader": 180, "kolonner": 360, "grader": 1, "lat0": 89.975, "lon0": -179.975, "kilde": "NOAA Coral Reef Watch (5 km, daglig)", "server": "PacIOOS ERDDAP", "hentet": "2026-12-18T11:24:26Z"}

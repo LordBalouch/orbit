@@ -88,6 +88,12 @@ jobs:
         continue-on-error: true
         run: python -m orbit.vaer
 
+      # Level 1: the sea surface temperature and the sea ice (NOAA Coral Reef Watch). If this
+      # fails, the sea in the repository is published.
+      - name: Havet
+        continue-on-error: true
+        run: python -m orbit.hav
+
       # Level 2: what the James Webb telescope is looking at this week. If this fails, the
       # schedule in the repository is published, and the page says when it runs out.
       - name: James Webb
