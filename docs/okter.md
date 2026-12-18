@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-17 (kveld, etter PR #38)
+Sist oppdatert: 2026-12-18 (morgen, etter PR #39)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -356,6 +356,11 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     `eventsSection` og `quakeSt.ev`. Hendelsene lastes på nytt etter 30 min. Importen heter
     `KINDS as EV_KINDS` (trafikk.js har `KINDS`). Analysepanelet og `#legend` skjules i
     `naa` med CSS.
+  - [x] **A3, knapper per type** (PR #39, merge `921683b`). Brukeren ville skille tydeligere
+    mellom skjelv, branner og resten. `quakeSt.show` («alle», «skjelv» eller en nøkkel i
+    `EV_KINDS`), `setShow`, `nowFilter`, `nowTabs`, `quakesSection` og `eventsSection(K)`.
+    `Events.setKinds(K)` er en shader-uniform `uOnly`. Kloden snur seg mot midten av
+    hendelsene, og valget står i lenka som `&vis=`.
   - [ ] **B, neste: stedskortet.** Klikk på kloden (utenom satellitter, skjelv og hendelser)
     gir land, nærmeste by, lokal tid, sol opp og ned, været (fra vaer.bin, som allerede er
     lastet i værvisningen) og hva som er over. Hold musa over et land, så lyser det opp. Det
@@ -536,7 +541,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
 | 2026-12-14 – 2026-12-16 | Mac mini (Apple M4) | `~/kode/lordbb-journal` | Hele ORBIT fram til `tur` ble bygd i én lang økt som var startet i journalmappen. Samtalefilen (222 MB) ligger under journalprosjektet i `~/.claude/projects/`. |
-| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#38 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
+| 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#39 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
