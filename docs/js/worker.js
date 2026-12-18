@@ -57,6 +57,24 @@ function orbit(i, t, steps = 240) {
   return pts;
 }
 
+/* The ground track: the point under object i from a quarter of a revolution back to `revs`
+   revolutions ahead, as [lon, lat, ...] in degrees (the Earth turning under it). */
+function ground(i, t, revs = 3, steps = 720) {
+  const rec = recs[i];
+  if (!rec) return null;
+  const period = ((2 * Math.PI) / rec.no) * 60000, t0 = t - period / 4, span = period * (revs + 0.25);
+  const out = new Float32Array((steps + 1) * 2);
+  for (let k = 0; k <= steps; k++) {
+    const jd = jdOf(t0 + (k / steps) * span);
+    const r = pv(i, jd);
+    if (!r) return null;
+    const g = satellite.eciToGeodetic(r.position, satellite.gstime(jd));
+    out[k * 2] = satellite.degreesLong(g.longitude);
+    out[k * 2 + 1] = satellite.degreesLat(g.latitude);
+  }
+  return { pts: out, now: Math.round((steps * (period / 4)) / span) };
+}
+
 function observer(lat, lon) {
   return { latitude: lat * DEG, longitude: lon * DEG, height: 0.05 };
 }
@@ -174,6 +192,9 @@ onmessage = (e) => {
   } else if (m.type === "orbit") {
     const pts = orbit(m.i, m.t);
     postMessage({ type: "orbit", i: m.i, pts }, pts ? [pts.buffer] : []);
+  } else if (m.type === "ground") {
+    const g = ground(m.i, m.t);
+    postMessage({ type: "ground", i: m.i, pts: g?.pts || null, now: g?.now || 0 }, g ? [g.pts.buffer] : []);
   } else if (m.type === "overhead") {
     postMessage({ type: "overhead", t: m.t, list: overhead(m.t, m.lat, m.lon, m.only) });
   } else if (m.type === "passes") {

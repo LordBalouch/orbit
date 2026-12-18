@@ -80,6 +80,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
   `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
   Kode i `docs/js/steder.js`.
+- **Bakkespor og «Sitt på».** Når et mål er låst, viser kloden bakkesporet (gult: hvor den
+  passerer over de neste tre rundene, svakere bak den) og en turkis sirkel rundt bakken den kan
+  se helt ut til horisonten. «Sitt på» i målkortet setter kameraet på satellitten: «Fremover»
+  ser langs veien den flyr med horisonten foran, «Rett ned» ser bakken rett under. Linja nederst
+  viser høyde, fart og landet den er over. Esc eller «Gå av» går tilbake til kloden.
 - **Lag.** Knappen «Lag» samler det som kan slås av og på: satellittene, landegrensene,
   kystlinjene, landnavnet under musa, gårsdagens skyer, bylysene, atmosfæren, stjernene og
   «Kart». Valgene huskes, og «Vis alt» setter alt tilbake.

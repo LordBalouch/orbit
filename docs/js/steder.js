@@ -142,3 +142,59 @@ export function lonLatAt(scene, x, y) {
   const v = scene.earth.worldToLocal(hit.clone()).normalize();
   return [Math.atan2(-v.z, v.x) / DEG, Math.asin(Math.max(-1, Math.min(1, v.y))) / DEG];
 }
+
+/* The ground track of the locked satellite (where it passes over the next revolutions, dimmer
+   behind it) and the circle of ground it can see (to its horizon), drawn on the Earth. */
+export class GroundTrack {
+  constructor(scene) {
+    this.scene = scene;
+    const mk = (color, width, opacity, order) => {
+      const m = new LineMaterial({ color, linewidth: width, transparent: true, depthWrite: false, opacity });
+      m.resolution.set(scene.width || 1, scene.height || 1);
+      const l = new LineSegments2(new LineSegmentsGeometry(), m);
+      l.renderOrder = order;
+      l.visible = false;
+      scene.earth.add(l);
+      return l;
+    };
+    this.past = mk(0xfde68a, 1.4, 0.35, 13);
+    this.ahead = mk(0xfde68a, 2, 0.85, 13);
+    this.seen = mk(0x67e8f9, 1.6, 0.8, 13);
+  }
+  _set(l, segs) {
+    l.geometry.dispose();
+    l.geometry = new LineSegmentsGeometry().setPositions(segs);
+    l.material.resolution.set(this.scene.width || 1, this.scene.height || 1);
+    l.visible = segs.length > 0;
+  }
+  setTrack(pts, now) {
+    if (!pts) return this.hide();
+    const past = [], ahead = [];
+    for (let k = 0; k + 3 < pts.length; k += 2) {
+      // Across the date line the two points are on either side of the globe: no segment there.
+      if (Math.abs(pts[k] - pts[k + 2]) > 180) continue;
+      const a = lonLat(pts[k], pts[k + 1], 1.0035), b = lonLat(pts[k + 2], pts[k + 3], 1.0035);
+      (k / 2 < now ? past : ahead).push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    this._set(this.past, past);
+    this._set(this.ahead, ahead);
+  }
+  // The circle `angle` degrees (seen from the Earth's centre) round the point under it.
+  setSeen(lon, lat, angle) {
+    const c = lonLat(lon, lat, 1), u = new THREE.Vector3(0, 1, 0).cross(c);
+    if (u.lengthSq() < 1e-6) u.set(1, 0, 0);
+    u.normalize();
+    const w = c.clone().cross(u).normalize(), a = angle * DEG, segs = [];
+    let prev = null;
+    for (let k = 0; k <= 96; k++) {
+      const f = (k / 96) * 2 * Math.PI;
+      const p = c.clone().multiplyScalar(Math.cos(a)).addScaledVector(u, Math.sin(a) * Math.cos(f)).addScaledVector(w, Math.sin(a) * Math.sin(f)).multiplyScalar(1.004);
+      if (prev) segs.push(prev.x, prev.y, prev.z, p.x, p.y, p.z);
+      prev = p;
+    }
+    this._set(this.seen, segs);
+  }
+  hide() {
+    this.past.visible = this.ahead.visible = this.seen.visible = false;
+  }
+}
