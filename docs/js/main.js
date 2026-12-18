@@ -15,6 +15,7 @@ import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTime
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./sprak.js";
 import { epicDay, crewPhotos, photosNote } from "./bilder.js";
+import { Ocean, SEA_STOPS, ANOM_STOPS, ICE_STOPS } from "./hav.js";
 import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -310,6 +311,9 @@ async function main() {
       traffic.toggle(b.dataset.traffic);
     } else if (b.dataset.wlayer) {
       weather.setLayer(weather.layer === b.dataset.wlayer ? "none" : b.dataset.wlayer);
+      if (weather.layer !== "none") ocean.setLayer("none");
+    } else if (b.dataset.olayer) {
+      setOcean(b.dataset.olayer);
     } else if (b.dataset.wind != null) {
       weather.setWind(!weather.wind);
     } else if (b.dataset.group) {
@@ -362,6 +366,7 @@ async function main() {
     $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     document.body.dataset.mode = mode;
     weather.setVisible(mode === "vaer");
+    ocean.setVisible(mode === "vaer");
     scene.setWeatherLines(mode === "vaer" || mode === "naa");
     traffic.setVisible(mode === "norge");
     space.setVisible(mode === "vaer");
@@ -805,6 +810,8 @@ async function main() {
     if (pick) select(Number(pick.dataset.pick), true);
     const wx = e.target.closest("[data-wx]");
     if (wx) weatherFly(wx.dataset.wx);
+    const ol = e.target.closest("[data-olayer]");
+    if (ol) return setOcean(ol.dataset.olayer);
     const veh = e.target.closest("[data-veh]");
     if (veh && traffic.byId.has(veh.dataset.veh)) {
       const [lon, lat] = traffic.where(traffic.byId.get(veh.dataset.veh));
@@ -1276,6 +1283,14 @@ async function main() {
   }
   // ---------- the weather ----------
   const weather = new Weather(scene, { still: STILL });
+  // The sea (hav.js): one of its layers instead of the weather's temperature or rain.
+  const ocean = new Ocean(scene);
+  function setOcean(k) {
+    ocean.setLayer(ocean.layer === k ? "none" : k);
+    if (ocean.layer !== "none") weather.setLayer("none");
+    legend();
+    if (state.mode === "vaer" && state.selected < 0) weatherPanel();
+  }
   const traffic = new Traffic(scene);
   const space = new SpaceWeather(scene);
   let kpChart = null;
@@ -1293,6 +1308,7 @@ async function main() {
   const wxWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const fmtLon = (v) => `${Math.abs(v)}° ${v >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
   async function enterWeather() {
+    ocean.load().then(() => state.mode === "vaer" && state.selected < 0 && weatherPanel(), () => {});
     try {
       await weather.load();
     } catch (err) {
@@ -1318,7 +1334,8 @@ async function main() {
       <button type="button" class="lg" data-wlayer="rain" aria-pressed="${weather.layer === "rain"}"><i style="background:#3b82f6"></i>${tr("Regn", "Rain")}</button>
       <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
       <button type="button" class="lg" data-aurora aria-pressed="${space.show}"><i style="background:#34d399"></i>${tr("Nordlys", "Aurora")}${space.ovation ? `<span>Kp ${space.kpNow().last ? space.kpNow().last.kp.toFixed(1) : "–"}</span>` : ""}</button>
-      ${weather.layer === "temp" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}`;
+      ${weather.layer === "temp" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}
+      ${ocean.layer === "temp" ? scale(SEA_STOPS, " °C") : ocean.layer === "avvik" ? scale(ANOM_STOPS, " °C") : ocean.layer === "is" ? scale(ICE_STOPS, " %") : ""}`;
   }
   function weatherPanel() {
     panel.hidden = false;
@@ -1340,12 +1357,27 @@ async function main() {
       <div class="live"><div><span>${tr("Temperatur", "Temperature")}</span><b>${fmtT(x.T)}</b></div><div><span>${tr("Vind", "Wind")}</span><b>${fmtWind(Math.hypot(x.u, x.v))} ${fromDir(x.u, x.v)}</b></div><div><span>${tr("Regn", "Rain")}</span><b>${fmtRain(x.rain)}</b></div></div>
       <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button><button type="button" class="btn" data-wx="here">${tr("Fly hit", "Fly here")}</button></div>
       ${spaceSection()}
+      ${oceanSection()}
       <div class="kicker" style="margin-top:16px">${tr("Ytterpunktene på jorda nå", "The extremes on Earth now")}</div>
       <ul class="list">${ext.map(([k, name, v]) => `<li><button type="button" data-wx="${k}"><span>${name} · <b>${v}</b></span><small>${place(e[k])}</small></button></li>`).join("")}</ul>
       ${outside ? `<p class="note warn">${tr("Tiden du ser, er utenfor varselet. Været vises slik det er ved nærmeste ende.", "The time shown is outside the forecast. The weather is shown as at the nearest end.")}</p>` : ""}
       ${age >= 2 ? `<p class="note warn">${tr(`Værdataene er ${Math.floor(age)} dager gamle.`, `The weather data is ${Math.floor(age)} days old.`)}</p>` : ""}
       <p class="note">${tr(`Varselet går fra ${esc(wxWhen(t0))} til ${esc(wxWhen(t1))}, i steg på tre timer. Tidsknappene øverst spoler været også: med ×1000 går døgnet på halvannet minutt.`, `The forecast runs from ${esc(wxWhen(t0))} to ${esc(wxWhen(t1))}, in steps of three hours. The time buttons at the top run the weather too: at ×1000 the day passes in a minute and a half.`)}</p>
       <p class="note">${tr(`Strømmene er vinden 10 meter over bakken. De går ${nf.format(SPEEDUP)} ganger fortere enn lufta, så mønsteret synes, men retningen og forskjellene i fart er modellens. Rutenettet er 1,5 grader, rundt 170 km, så byger og vind i fjordene kommer ikke med. Satellittene er dempet.`, `The streams are the wind 10 metres above the ground. They move ${nf.format(SPEEDUP)} times faster than the air, so the pattern shows, but the direction and the differences in speed are the model's. The grid is 1.5 degrees, about 170 km, so showers and wind in the fjords are not in it. The satellites are dimmed.`)}</p>`;
+  }
+  function oceanSection() {
+    const m = ocean.meta;
+    if (!m) return "";
+    const day = new Date(`${m.dag}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+    const sign = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf1.format(Math.abs(v))}`;
+    const btn = (k, no, en) => `<button type="button" class="btn small" data-olayer="${k}" aria-pressed="${ocean.layer === k}">${tr(no, en)}</button>`;
+    return `<div class="kicker" style="margin-top:16px">${tr("Havet", "The sea")} · ${esc(day)}</div>
+      <div class="live"><div><span>${tr("Havflaten i snitt", "Sea surface, average")}</span><b>${nf1.format(m.snitt_c)} °C</b></div>
+        <div><span>${tr("Mot normalen", "Against normal")}</span><b>${sign(m.avvik_c)} °C</b></div>
+        <div><span>${tr("Varmest", "Warmest")}</span><b>${nf1.format(m.varmest.c)} °C</b></div></div>
+      <p>${tr("Havisen dekker", "The sea ice covers")} <b>${nf1.format(m.is_nord_mkm2)}</b> ${tr("millioner km² i nord og", "million km² in the north and")} <b>${nf1.format(m.is_sor_mkm2)}</b> ${tr("i sør.", "in the south.")}</p>
+      <div class="row">${btn("temp", "Havtemperatur", "Sea temperature")}${btn("avvik", "Mot normalen", "Against normal")}${btn("is", "Sjøis", "Sea ice")}</div>
+      <p class="note">${tr("Fra NOAA Coral Reef Watch, satellittmålinger hver dag, 5 km. «Mot normalen» er avviket fra snittet for årstiden 1985–2012; rødt er hav som er varmere enn vanlig. Havisen er arealet med minst 15 % is, regnet på et rutenett på en halv grad, så tallet blir litt lavere enn NSIDC sitt.", "From NOAA Coral Reef Watch, satellite measurements every day, 5 km. «Against normal» is the difference from the average for the time of year 1985–2012; red is sea warmer than usual. The sea ice is the area with at least 15 % ice, counted on a half-degree grid, so the figure comes out a little lower than NSIDC's.")}</p>`;
   }
   function spaceSection() {
     const head = `<div class="kicker" style="margin-top:16px">${tr("Romvær og nordlys nå", "Space weather and aurora now")}</div>`;
@@ -1512,7 +1544,15 @@ async function main() {
     } catch {
       /* no weather: leave it out */
     }
+    let sea = null;
+    try {
+      await ocean.load();
+      sea = ocean.at(lon, lat);
+    } catch {
+      /* no sea data: leave it out */
+    }
     if (place.at?.[0] !== lon || place.at?.[1] !== lat) return;
+    const seaLine = sea ? `${nf1.format(sea.c)} °C${sea.anom != null ? ` (${sea.anom > 0 ? "+" : sea.anom < 0 ? "−" : ""}${nf1.format(Math.abs(sea.anom))} ${tr("mot normalen", "against normal")})` : ""}${sea.ice >= 15 ? ` · ${nf.format(sea.ice)} % ${tr("is", "ice")}` : ""}` : "";
     placeEl.innerHTML = `<button type="button" class="close" data-place="close" aria-label="${tr("Lukk", "Close")}">×</button>
       <div class="kicker">${tr("Stedet", "The place")} · ${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}</div>
       <h3>${c ? `${flag(c.iso)} ${esc(countryName(c))}` : tr("Havet", "The sea")}</h3>
@@ -1522,6 +1562,7 @@ async function main() {
         <dt>${tr("Sola nå", "The Sun now")}</dt><dd>${sun.now > -0.833 ? tr(`oppe, ${nf.format(Math.round(sun.now))}° over horisonten`, `up, ${nf.format(Math.round(sun.now))}° above the horizon`) : tr(`nede, ${nf.format(Math.round(-sun.now))}° under horisonten`, `down, ${nf.format(Math.round(-sun.now))}° below the horizon`)}</dd>
         <dt>${tr("Sola neste døgn", "The Sun next")}</dt><dd>${sunLine}</dd>
         ${wx ? `<dt>${tr("Været nå", "Weather now")}</dt><dd>${wx} <span class="muted">GFS</span></dd>` : ""}
+        ${seaLine ? `<dt>${tr("Havet", "The sea")}</dt><dd>${seaLine} <span class="muted">NOAA</span></dd>` : ""}
       </dl>
       <div class="row"><button type="button" class="btn" data-place="observer">${tr("Bruk som min posisjon", "Use as my location")}</button><button type="button" class="btn ghost" data-place="fly">${tr("Fly hit", "Fly here")}</button></div>
       ${c?.en ? `<div id="place-photos" class="photos"></div>` : ""}`;
