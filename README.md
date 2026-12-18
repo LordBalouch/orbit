@@ -80,6 +80,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
   `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
   Kode i `docs/js/steder.js`.
+- **Bynavn.** Når du zoomer inn mot kloden, kommer bynavnene fram: de største først, og flere
+  jo nærmere du er. Byene midt i bildet går foran dem ute ved kanten, hovedsteder (gul prikk)
+  kommer litt før andre byer på samme størrelse, og ingen navn legger seg over hverandre. Byene
+  er Natural Earths (`steder.json`), med norske navn der byen har et eget norsk navn (Moskva,
+  Wien, Warszawa). Kan slås av under «Lag».
 - **Bakkespor og «Sitt på».** Når et mål er låst, viser kloden bakkesporet (gult: hvor den
   passerer over de neste tre rundene, svakere bak den) og en turkis sirkel rundt bakken den kan
   se helt ut til horisonten. «Sitt på» i målkortet setter kameraet på satellitten: «Fremover»

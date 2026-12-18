@@ -60,6 +60,9 @@ export function km(lon1, lat1, lon2, lat2) {
   const a = Math.sin(((lat2 - lat1) * DEG) / 2) ** 2 + Math.cos(lat1 * DEG) * Math.cos(lat2 * DEG) * Math.sin(((lon2 - lon1) * DEG) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
 }
+// Norwegian names for the cities that have their own in Norwegian; the rest keep Natural Earth's.
+const NB_CITY = { "Moscow": "Moskva", "Vienna": "Wien", "Rome": "Roma", "Athens": "Athen", "Cairo": "Kairo", "Lisbon": "Lisboa", "Prague": "Praha", "Warsaw": "Warszawa", "Brussels": "Brussel", "Milan": "Milano", "Naples": "Napoli", "Turin": "Torino", "Munich": "München", "Mexico City": "Mexico by", "Algiers": "Alger", "Baghdad": "Bagdad", "Tehran": "Teheran", "Bucharest": "Bucuresti", "Belgrade": "Beograd", "Damascus": "Damaskus", "Havana": "Havanna", "Bogota": "Bogotá", "Geneva": "Genève", "Florence": "Firenze", "Venice": "Venezia", "Seville": "Sevilla", "Nicosia": "Nikosia", "The Hague": "Haag", "Hong Kong": "Hongkong", "Ho Chi Minh City": "Ho Chi Minh-byen", "Panama City": "Panama by", "Yerevan": "Jerevan" };
+export const cityName = (n) => (EN ? n : NB_CITY[n] || n);
 // The nearest city, and the nearest big one (over a million) if that is a different one.
 export function nearestCity(lon, lat) {
   if (!data) return null;
@@ -69,8 +72,8 @@ export function nearestCity(lon, lat) {
     if (d < bestD) [best, bestD] = [c, d];
     if (c[3] >= 1e6 && d < bigD) [big, bigD] = [c, d];
   }
-  return best && { name: best[0], lon: best[1], lat: best[2], pop: best[3], tz: best[4], iso: best[5], capital: !!best[6], km: bestD,
-    big: big && big !== best ? { name: big[0], km: bigD } : null };
+  return best && { name: cityName(best[0]), lon: best[1], lat: best[2], pop: best[3], tz: best[4], iso: best[5], capital: !!best[6], km: bestD,
+    big: big && big !== best ? { name: cityName(big[0]), km: bigD } : null };
 }
 // A time zone for the place: the nearest city's if it is in the same country or close by.
 export function zoneFor(city, country) {
@@ -196,5 +199,83 @@ export class GroundTrack {
   }
   hide() {
     this.past.visible = this.ahead.visible = this.seen.visible = false;
+  }
+}
+
+/* City names that come up as you zoom in: the biggest first, then smaller ones as there is
+   room. A name is only placed where it does not run into one already placed, so the closer you
+   are, the more cities you see. Names are Natural Earth's (local spelling in Latin letters);
+   capitals are a little brighter. */
+export class CityLabels {
+  constructor(scene, root, max = 48) {
+    this.scene = scene;
+    this.root = root;
+    this.pool = [];
+    this.max = max;
+    this.local = null;
+    this.on = true;
+    this.tick = 0;
+    this.v = new THREE.Vector3();
+    this.n = new THREE.Vector3();
+  }
+  _el(k) {
+    while (this.pool.length <= k) {
+      const d = document.createElement("div");
+      d.className = "city";
+      d.innerHTML = "<i></i><span></span>";
+      this.root.appendChild(d);
+      this.pool.push({ el: d, name: d.lastChild, key: -1 });
+    }
+    return this.pool[k];
+  }
+  hide(from = 0) {
+    for (let k = from; k < this.pool.length; k++) this.pool[k].el.style.display = "none";
+  }
+  frame() {
+    if (++this.tick % 2) return;
+    const s = this.scene, cam = s.camera.position;
+    const h = cam.length() - 1;
+    // Far out the globe is too small for names; they also give way while flying or riding fast.
+    if (!this.on || !data || h > 2.2) return this.hide();
+    if (!this.local) this.local = data.byer.map((c) => lonLat(c[1], c[2], 1.0));
+    // The smallest city worth a name at this height; close in (under 0.4 Earth radii) all of them.
+    const minPop = h > 1.4 ? 2e6 : h > 0.8 ? 5e5 : h > 0.4 ? 1.5e5 : 0;
+    const m = s.earth.matrixWorld, W = s.width, H = s.height, cand = [];
+    for (let i = 0; i < data.byer.length; i++) {
+      const c = data.byer[i];
+      // Capitals come along a little earlier than other cities of their size.
+      if (c[3] < minPop / 4) break;
+      if (c[3] < minPop && !c[6]) continue;
+      const v = this.v.copy(this.local[i]).applyMatrix4(m);
+      // Facing the camera: the ground normal (here v itself) against the line of sight.
+      const facing = this.n.copy(cam).sub(v).normalize().dot(v);
+      if (facing < 0.15) continue;
+      v.project(s.camera);
+      if (v.z > 1) continue;
+      const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+      if (x < 0 || y < 0 || x > W || y > H) continue;
+      // Big cities first, but the ones facing you before the ones out at the edge of the globe.
+      cand.push({ i, x, y, facing, score: c[3] * (c[6] ? 4 : 1) * facing * facing });
+    }
+    cand.sort((a, b) => b.score - a.score);
+    const boxes = [];
+    let k = 0;
+    for (const { i, x, y, facing } of cand) {
+      if (k >= this.max) break;
+      const c = data.byer[i], name = cityName(c[0]);
+      const box = [x - 5, y - 9, x + name.length * 7 + 14, y + 9];
+      if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      boxes.push(box);
+      const p = this._el(k++);
+      if (p.key !== i) {
+        p.key = i;
+        p.name.textContent = name;
+        p.el.classList.toggle("cap", !!c[6]);
+      }
+      p.el.style.display = "";
+      p.el.style.opacity = Math.min(1, (facing - 0.15) * 5).toFixed(2);
+      p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
+    this.hide(k);
   }
 }

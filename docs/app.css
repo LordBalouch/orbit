@@ -652,3 +652,10 @@ body[data-mode="naa"] .analysis, body[data-mode="naa"] #legend { display: none; 
 .ride-live b { font-size: 15px; font-variant-numeric: tabular-nums; }
 .ride .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 body.riding #place, body.riding #place-pin, body.riding #side, body.riding #analysis, body.riding #legend, body.riding .scale { display: none; }
+
+/* City names on the globe (nivå 1). */
+.cities { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.city { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; margin: -5px 0 0 -3px; white-space: nowrap; font-size: 11.5px; color: rgba(226, 232, 240, .82); text-shadow: 0 0 3px #020617, 0 0 6px #020617; }
+.city i { width: 5px; height: 5px; border-radius: 50%; background: rgba(226, 232, 240, .8); box-shadow: 0 0 4px #020617; }
+.city.cap { color: #f8fafc; font-weight: 600; }
+.city.cap i { width: 6px; height: 6px; background: #fde68a; }
