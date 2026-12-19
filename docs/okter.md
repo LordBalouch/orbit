@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-19 (ombyggingen etter `improvements.md` besluttet)
+Sist oppdatert: 2026-12-19 (ombyggingen: steg 1 og 2 ferdig på grenen `node`)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -460,6 +460,18 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     (2) sidene inn i Astro uendret; (3) JS → TS med engelske navn, fil for fil; (4) datajobben
     → TS; (5) engelske datafiler og nøkler, med aliaser for gamle lenker; (6) CSS-en;
     (7) workflowen bygger med Node og publiserer `dist/`; (8) fallow og opprydding.
+  - **Framdrift på grenen `node`:**
+    - [x] (1) og (2), `bfe66dc` og `bd1e1d8`. Sidene er Astro-sider med `src/layouts/Layout.astro`.
+      Skriptene ligger i `src/scripts` (fortsatt JS med norske navn), CSS-en i
+      `src/styles/app.css`, og data, bilder og fonter i `public/`. three, echarts (5.6.0) og
+      satellite.js (5.0.0) kommer fra npm, og workeren er en ES-modul. `docs/` har bare
+      `okter.md`. Python-jobben skriver til `public/data`, og alle 113 pytest-tester består.
+      Alle tolv sidene er testet i Chrome 90 mot `dist/` uten feil.
+    - Kjør: `npm install`, `npm run dev` (http://127.0.0.1:8770/orbit/), `npm run build` gir
+      `dist/`. `astro preview` i Astro 7 går i bakgrunnen; stopp den med `npx astro preview stop`.
+      Telemetrien til Astro er slått av i npm-skriptene.
+    - Utgangspunkt: oxlint 9 typer feil og ~300 advarsler, fallow 102 døde ting og
+      vedlikeholdbarhet 81,5. Det rettes i (3).
 
 - **2026-12-18:** planen E–K er ferdig og publisert (PR #43–#49). Neste økt: sjekk at PR #49
   er live (`curl …/data/moter.json`, og `meetPanel` i `js/main.js`). Be så brukeren teste
