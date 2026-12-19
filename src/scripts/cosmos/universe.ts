@@ -52,7 +52,7 @@ import {
   writeHash,
   type Label,
   type Selection,
-} from "./page.ts";
+} from "../shared/explorer.ts";
 
 const LEVEL = 7; // the key in warp.ts; on the page it is "Nivå 6"
 const VIEW = 36000;
@@ -136,7 +136,7 @@ async function main() {
   if (STILL) document.body.classList.add("still");
   const [C, galaxyFile, landmarks, quasarBuffer] = await Promise.all([
     getJson<ClusterFile>("cosmos/clusters"),
-    getJson<GalaxyFile>("galakser/store"),
+    getJson<GalaxyFile>("galaxies/survey"),
     getJson<LandmarkFile[]>("cosmos/landmarks"),
     fetch("data/cosmos/quasars.bin").then((r) => {
       if (!r.ok) throw new Error(`quasars: ${r.status}`);

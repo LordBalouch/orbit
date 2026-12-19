@@ -45,7 +45,7 @@ import {
   writeHash,
   type Label,
   type Selection,
-} from "./page.ts";
+} from "../shared/explorer.ts";
 
 const LEVEL = 6; // the key in warp.ts; on the page it is "Nivå 5"
 const CATALOGUES: readonly (Group & { one: string })[] = [
@@ -122,7 +122,7 @@ async function main() {
     getJson<MetaFile>("cosmos/meta"),
     getJson<ClusterFile>("cosmos/clusters"),
     getJson<SuperclusterFile[]>("cosmos/superclusters"),
-    getJson<GalaxyFile>("galakser/store"),
+    getJson<GalaxyFile>("galaxies/survey"),
   ]);
   const hash = new URLSearchParams(location.hash.slice(1));
 

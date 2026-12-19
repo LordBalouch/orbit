@@ -1,10 +1,10 @@
-/* ORBIT levels 5 and 6: what the two pages share, the same as the other levels do it: the side
-   panel's pieces, the story from Wikipedia, the search box, the light's journey, the keys, the
-   pointer and the labels. */
+/* ORBIT levels 4 to 6, the explorers in 3D: what the pages share. The side panel's pieces, the
+   story from Wikipedia, the search box, the light's journey, the keys, the pointer and the
+   labels. */
 
-import { EN, LOCALE, tr } from "../shared/language.ts";
+import { EN, LOCALE, tr } from "./language.ts";
 
-export { PREFERS_STILL as STILL } from "../shared/environment.ts";
+export { PREFERS_STILL as STILL } from "./environment.ts";
 
 export function element<T extends HTMLElement = HTMLElement>(
   selector: string,
@@ -238,40 +238,48 @@ export function setupPanels(charts: () => { resize(): void } | null): void {
 }
 
 // ---------- the light's journey ----------
-const WARPS: readonly (readonly [speed: number, label: string, title: string])[] = EN
-  ? [
-      [0, "❚❚", "Pause (space)"],
-      [0.25, "▶ The light&#39;s journey", "Play the light&#39;s journey (2)"],
-      [0.7, "▶▶", "Faster (3)"],
-    ]
-  : [
-      [0, "❚❚", "Pause (mellomrom)"],
-      [0.25, "▶ Lysets reise", "Spill av lysets reise (2)"],
-      [0.7, "▶▶", "Raskere (3)"],
-    ];
+/** The buttons of the light's journey: pause, play and faster, at the speeds given. */
+const warpButtons = (play: number, faster: number) =>
+  EN
+    ? ([
+        [0, "❚❚", "Pause (space)"],
+        [play, "▶ The light&#39;s journey", "Play the light&#39;s journey (2)"],
+        [faster, "▶▶", "Faster (3)"],
+      ] as const)
+    : ([
+        [0, "❚❚", "Pause (mellomrom)"],
+        [play, "▶ Lysets reise", "Spill av lysets reise (2)"],
+        [faster, "▶▶", "Raskere (3)"],
+      ] as const);
 
-/** The light's journey: a clock in log10 of Gyr, from min to max (all light that has reached
-    us), with the buttons in #warp and the slider #year. */
+/** The light's journey: a clock on a log10 scale of time (Gyr on levels 5 and 6, Myr on level
+    4), from min to max (all light that has reached us), with the buttons in #warp and the slider
+    #year. speeds: play and faster, in log10 units per second. */
 export class LightClock {
   readonly min: number;
   readonly max: number;
-  /** log10 Gyr per second. */
+  /** log10 units per second. */
   speed = 0;
   dragging = false;
   private at: number;
   private since = performance.now();
-  private speedBefore = 0.25;
+  private speedBefore: number;
+  private readonly warps: ReturnType<typeof warpButtons>;
 
-  constructor(min: number, max: number) {
+  constructor(min: number, max: number, speeds: readonly [number, number] = [0.25, 0.7]) {
     this.min = min;
     this.max = max;
     this.at = max;
+    this.speedBefore = speeds[0];
+    this.warps = warpButtons(...speeds);
     const warp = element("#warp");
     warp.innerHTML =
-      WARPS.map(
-        ([speed, label, title]) =>
-          `<button type="button" data-w="${speed}" title="${title}">${label}</button>`,
-      ).join("") +
+      this.warps
+        .map(
+          ([speed, label, title]) =>
+            `<button type="button" data-w="${speed}" title="${title}">${label}</button>`,
+        )
+        .join("") +
       `<button type="button" data-all title="${tr("Vis alt lys som har nådd oss (A)", "Show all the light that has reached us (A)")}">${tr("ALT", "ALL")}</button>`;
     warp.addEventListener("click", (e) => {
       const button = (e.target as Element).closest<HTMLElement>("button");
@@ -322,21 +330,23 @@ export class LightClock {
   }
 
   toggle(): void {
-    this.setSpeed(this.speed === 0 ? this.speedBefore || 0.25 : 0);
+    this.setSpeed(this.speed === 0 ? this.speedBefore : 0);
   }
 
   /** Keys 1, 2 and 3. */
   key(k: number): void {
-    this.setSpeed(WARPS[k - 1][0]);
+    this.setSpeed(this.warps[k - 1][0]);
   }
 }
 
-/** Keys shared by both pages. */
+/** Keys shared by the pages. first(event) sees each key before the shared ones, and returns
+    true when it has dealt with it. */
 export function setupKeys(handlers: {
   search: Search;
   clock: LightClock;
   follow(): void;
   escape(): void;
+  first?(event: KeyboardEvent): boolean;
 }): void {
   const about = element("#about");
   window.addEventListener("keydown", (e) => {
@@ -348,6 +358,7 @@ export function setupKeys(handlers: {
     }
     if ((e.target as Element).closest("input[type=search], textarea")) return;
     const key = e.key.toLowerCase();
+    if (handlers.first?.(e)) return;
     if (e.key === "/") {
       e.preventDefault();
       handlers.search.open();
@@ -381,8 +392,10 @@ export function setupPointer<S extends Selection>(options: {
   tipOf(selection: S): readonly [string, string];
   select(selection: S | null, fly?: boolean): void;
   state: { selection: S | null; following: boolean };
+  /** Whether picking is on (it is not while a simulation runs). */
+  enabled?(): boolean;
 }): () => void {
-  const { pick, tipOf, select, state } = options;
+  const { pick, tipOf, select, state, enabled = () => true } = options;
   const canvas = element("#gl");
   const tip = element("#tip");
   let down: { x: number; y: number } | null = null;
@@ -398,14 +411,14 @@ export function setupPointer<S extends Selection>(options: {
     tip.hidden = true;
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (!down || !enabled() || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const r = canvas.getBoundingClientRect();
     const found = pick(e.clientX - r.left, e.clientY - r.top, 8);
     if (found && !sameSelection(found, state.selection)) select(found, true);
     else if (!found && state.selection && !state.following) select(null);
   });
   return function hover() {
-    if (!hoverAt) return;
+    if (!hoverAt || !enabled()) return;
     const r = canvas.getBoundingClientRect();
     const found = pick(hoverAt.x - r.left, hoverAt.y - r.top, 6);
     canvas.style.cursor = found ? "pointer" : "grab";

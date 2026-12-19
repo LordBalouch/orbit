@@ -97,7 +97,7 @@ export const RUNGS: readonly Rung[] = [
     far: 1.3e8,
     color: "#fde68a",
     level: 4,
-    href: `galaxies.html#velg=${encodeURIComponent("Andromedagalaksen")}`,
+    href: `galaxies.html#select=${encodeURIComponent("Andromeda Galaxy")}`,
   },
   {
     key: "supernovae",
@@ -113,7 +113,7 @@ export const RUNGS: readonly Rung[] = [
     far: 3.2e10,
     color: "#f472b6",
     level: 4,
-    href: "galaxies.html#modus=store",
+    href: "galaxies.html#mode=survey",
   },
   {
     key: "ruler",

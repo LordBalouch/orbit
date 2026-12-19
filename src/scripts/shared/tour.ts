@@ -168,7 +168,7 @@ export const STEPS: readonly Step[] = [
   ),
   step(
     4,
-    "store",
+    "survey",
     tr(
       "43 507 galakser ut til 2 milliarder lysår: hoper, vegger og tomrom.",
       "43,507 galaxies out to 2 billion light years: clusters, walls and voids.",

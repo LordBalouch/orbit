@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · galaksene: nabolaget vårt og 43 000 galakser ut til to milliarder lysår" titleEn="ORBIT · the galaxies: our neighbourhood and 43,000 galaxies out to two billion light years" description="Nabogalaksene med målte avstander, og universets store struktur fra 2MASS Redshift Survey, i 3D i nettleseren. Se hvor langt lyset har reist, og hva som skjedde på jorda da det dro." descriptionEn="The nearby galaxies with measured distances, and the large-scale structure of the universe from the 2MASS Redshift Survey, in 3D in the browser. See how far the light has travelled, and what was happening on Earth when it set out." bodyAttrs={{ "data-mode": "nabo", "class": "level-sol level-galakser" }} warp>
+<Layout title="ORBIT · galaksene: nabolaget vårt og 43 000 galakser ut til to milliarder lysår" titleEn="ORBIT · the galaxies: our neighbourhood and 43,000 galaxies out to two billion light years" description="Nabogalaksene med målte avstander, og universets store struktur fra 2MASS Redshift Survey, i 3D i nettleseren. Se hvor langt lyset har reist, og hva som skjedde på jorda da det dro." descriptionEn="The nearby galaxies with measured distances, and the large-scale structure of the universe from the 2MASS Redshift Survey, in 3D in the browser. See how far the light has travelled, and what was happening on Earth when it set out." bodyAttrs={{ "data-mode": "nearby", "class": "level-sol level-galaxies" }} warp>
 <canvas id="gl" aria-label="Galaksene rundt Melkeveien. Dra for å rotere, rull for å zoome, klikk en galakse for å fly dit." data-en-aria-label="The galaxies round the Milky Way. Drag to rotate, scroll to zoom, click a galaxy to fly there."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p>Laster 44 000 galakser …</p></div>
@@ -22,8 +22,8 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-    <button type="button" data-mode="nabo" aria-pressed="true" data-en="The neighbourhood">Nabolaget</button>
-    <button type="button" data-mode="store" aria-pressed="false" data-en="The big picture">Det store bildet</button>
+    <button type="button" data-mode="nearby" aria-pressed="true" data-en="The neighbourhood">Nabolaget</button>
+    <button type="button" data-mode="survey" aria-pressed="false" data-en="The big picture">Det store bildet</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
@@ -38,18 +38,18 @@ import LevelNav from "../components/LevelNav.astro";
 
 <section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
   <div class="a-head"><div class="kicker" data-en="Analysis · drag in a chart to select">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
-  <div class="chart-box" data-for="nabo"><h3 data-en="Hubble&amp;#39;s law &lt;span&gt;speed against distance, km/s&lt;/span&gt;">Hubbles lov <span>fart mot avstand, km/s</span></h3><div id="c-hubble" class="chart tall"></div>
+  <div class="chart-box" data-for="nearby"><h3 data-en="Hubble&amp;#39;s law &lt;span&gt;speed against distance, km/s&lt;/span&gt;">Hubbles lov <span>fart mot avstand, km/s</span></h3><div id="c-hubble" class="chart tall"></div>
     <p class="note" data-en="The further away, the faster the galaxies recede: the universe is expanding. The dashed line is 70 km/s per megaparsec. Nearest us, gravity holds the Local Group together. Beyond 36 million light years the points flatten out, because the catalogue only includes galaxies closer than that or moving slower than about 600 km/s.">Jo lenger unna, jo fortere fjerner galaksene seg: universet utvider seg. Den stiplede linja er 70 km/s per megaparsec. Nærmest oss holder tyngdekraften Den lokale gruppen sammen. Lenger ut enn 36 millioner lysår flater punktene ut fordi katalogen bare tar med galakser som er nærmere enn det eller beveger seg saktere enn omtrent 600 km/s.</p></div>
-  <div class="chart-box" data-for="nabo"><h3 data-en="Distance &lt;span&gt;million light years&lt;/span&gt;">Avstand <span>millioner lysår</span></h3><div id="c-ndist" class="chart"></div></div>
-  <div class="chart-box" data-for="nabo"><h3 data-en="Types <span>click to select</span>">Typer <span>klikk for å velge</span></h3><div id="c-ntypes" class="chart"></div></div>
-  <div class="chart-box" data-for="nabo"><h3 data-en="Size &lt;span id=&quot;size-note&quot;&gt;thousand light years&lt;/span&gt;">Størrelse <span id="size-note">tusen lysår</span></h3><div id="c-size" class="chart"></div>
+  <div class="chart-box" data-for="nearby"><h3 data-en="Distance &lt;span&gt;million light years&lt;/span&gt;">Avstand <span>millioner lysår</span></h3><div id="c-near-distance" class="chart"></div></div>
+  <div class="chart-box" data-for="nearby"><h3 data-en="Types <span>click to select</span>">Typer <span>klikk for å velge</span></h3><div id="c-near-types" class="chart"></div></div>
+  <div class="chart-box" data-for="nearby"><h3 data-en="Size &lt;span id=&quot;size-note&quot;&gt;thousand light years&lt;/span&gt;">Størrelse <span id="size-note">tusen lysår</span></h3><div id="c-size" class="chart"></div>
     <p class="note" data-en="Most nearby galaxies are dwarfs a few thousand light years across. The Milky Way and Andromeda are among the biggest.">De fleste nabogalaksene er dverger på noen få tusen lysår. Melkeveien og Andromeda er blant de største.</p></div>
-  <div class="chart-box" data-for="store"><h3 data-en="The sky &lt;span&gt;galactic longitude and latitude&lt;/span&gt;">Himmelen <span>galaktisk lengde og bredde</span></h3><div id="c-sky" class="chart tall"></div>
+  <div class="chart-box" data-for="survey"><h3 data-en="The sky &lt;span&gt;galactic longitude and latitude&lt;/span&gt;">Himmelen <span>galaktisk lengde og bredde</span></h3><div id="c-sky" class="chart tall"></div>
     <p class="note" data-en="The empty band along the middle is not empty space. It is the Milky Way&amp;#39;s dust and stars, hiding the galaxies behind.">Det tomme båndet langs midten er ikke tomt rom. Det er Melkeveiens støv og stjerner, som skjuler galaksene bak.</p></div>
-  <div class="chart-box" data-for="store"><h3 data-en="Light travel time &lt;span&gt;million years&lt;/span&gt;">Lysets reisetid <span>millioner år</span></h3><div id="c-fdist" class="chart"></div>
+  <div class="chart-box" data-for="survey"><h3 data-en="Light travel time &lt;span&gt;million years&lt;/span&gt;">Lysets reisetid <span>millioner år</span></h3><div id="c-survey-time" class="chart"></div>
     <p class="note" data-en="The peaks are clusters and walls of galaxies. Further out, only the brightest galaxies are bright enough for the survey.">Toppene er hoper og vegger av galakser. Lenger ut blir bare de lyseste galaksene sterke nok for kartleggingen.</p></div>
-  <div class="chart-box" data-for="store"><h3 data-en="Types <span>click to select</span>">Typer <span>klikk for å velge</span></h3><div id="c-ftypes" class="chart"></div></div>
-  <div class="chart-box" data-for="store"><h3 data-en="Luminosity &lt;span&gt;absolute magnitude in the infrared, lower is brighter&lt;/span&gt;">Lysstyrke <span>absolutt størrelse i infrarødt, lavere er lysere</span></h3><div id="c-lum" class="chart"></div></div>
+  <div class="chart-box" data-for="survey"><h3 data-en="Types <span>click to select</span>">Typer <span>klikk for å velge</span></h3><div id="c-survey-types" class="chart"></div></div>
+  <div class="chart-box" data-for="survey"><h3 data-en="Luminosity &lt;span&gt;absolute magnitude in the infrared, lower is brighter&lt;/span&gt;">Lysstyrke <span>absolutt størrelse i infrarødt, lavere er lysere</span></h3><div id="c-luminosity" class="chart"></div></div>
 </section>
 
 <footer class="hud hud-bl">
@@ -90,5 +90,5 @@ import LevelNav from "../components/LevelNav.astro";
 </Layout>
 
 <script>
-  import "../scripts/galakser/main.js";
+  import "../scripts/galaxies/main.ts";
 </script>

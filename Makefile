@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galaxies galaxies-fetch galaxies-build svarte svarte-fetch svarte-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -35,13 +35,13 @@ stjerner-build:
 stjerner: stjerner-fetch stjerner-build
 
 # Level 4.
-galakser-fetch:
-	$(PY) -m orbit.galakser fetch
+galaxies-fetch:
+	node pipeline/galaxies.ts fetch
 
-galakser-build:
-	$(PY) -m orbit.galakser build
+galaxies-build:
+	node pipeline/galaxies.ts build
 
-galakser: galakser-fetch galakser-build
+galaxies: galaxies-fetch galaxies-build
 
 # The black holes: S stars, black holes in the Milky Way and other galaxies, and the mergers.
 svarte-fetch:

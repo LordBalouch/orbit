@@ -58,7 +58,7 @@ export interface MetaFile {
   superclusters: number;
 }
 
-/** The galaxies of level 4 (galakser/store.json): galactic Mpc for H0 = 70, and cz (km/s). */
+/** The galaxies of level 4 (galaxies/survey.json): galactic Mpc for H0 = 70, and cz (km/s). */
 export interface GalaxyFile {
   x: number[];
   y: number[];

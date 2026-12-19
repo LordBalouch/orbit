@@ -7,7 +7,7 @@
    comes from, painted with the WMAP map. */
 
 import * as THREE from "three";
-import { GalaxyScene } from "../galakser/scene.js";
+import { GalaxyScene } from "../galaxies/scene.ts";
 
 interface Lines {
   object: THREE.LineSegments;

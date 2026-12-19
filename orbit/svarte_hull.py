@@ -29,8 +29,8 @@ import urllib.parse
 import urllib.request
 
 from .fetch import _CTX, ROOT, UA, get
-from .galakser import rows_of, vizier
 from .stjerner import GAIA_TAP, _rot, galactic, unit
+from .vizier import rows_of, vizier
 
 RAW = ROOT / "data" / "raw" / "svarte_hull"
 OUT = ROOT / "public" / "data" / "svarte_hull"

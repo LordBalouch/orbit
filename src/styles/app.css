@@ -111,6 +111,7 @@ div.lg { cursor: default; }
 .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
 .kicker { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
 .kicker .muted { letter-spacing: 0.04em; text-transform: none; }
+.kicker.spaced, .row.spaced { margin-top: 12px; }
 .panel h2 { font-size: 19px; line-height: 1.25; margin: 6px 0 4px; font-weight: 650; letter-spacing: -0.01em; }
 .panel h3 { font-size: 13.5px; margin: 6px 0; font-weight: 600; }
 
@@ -312,14 +313,14 @@ body.sky .scale, body.sky .edge { display: none; }
 .site-card p { margin: 0 0 8px; }
 
 /* level 4: the galaxies */
-.level-galakser[data-mode="nabo"] .chart-box[data-for="store"],
-.level-galakser[data-mode="store"] .chart-box[data-for="nabo"] { display: none; }
+.level-galaxies[data-mode="nearby"] .chart-box[data-for="survey"],
+.level-galaxies[data-mode="survey"] .chart-box[data-for="nearby"] { display: none; }
 .level-clusters[data-mode="clusters"] .chart-box[data-for="superclusters"],
 .level-clusters[data-mode="superclusters"] .chart-box[data-for="clusters"] { display: none; }
-.level-galakser .side .sub { font-size: 11px; color: var(--text-3); margin: -4px 0 10px; }
-.level-galakser .label { background: rgba(2, 4, 10, 0.55); padding: 0 4px; border-radius: 3px; }
-.level-galakser .label.dwarf { font-size: 9.5px; opacity: 0.75; }
-.level-galakser #c-hubble, .level-galakser #c-sky { height: 190px; }
+.level-galaxies .side .sub { font-size: 11px; color: var(--text-3); margin: -4px 0 10px; }
+.level-galaxies .label { background: rgba(2, 4, 10, 0.55); padding: 0 4px; border-radius: 3px; }
+.level-galaxies .label.dwarf { font-size: 9.5px; opacity: 0.75; }
+.level-galaxies #c-hubble, .level-galaxies #c-sky { height: 190px; }
 
 /* level 1: the time machine */
 body[data-mode="historie"] .chart-box:not(.hist), body[data-mode="historie"] #chips, body[data-mode="historie"] .shown { display: none; }
