@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "24.19.5",
     "@types/three": "^0.183.1",
     "astro": "^7.5.2",
     "fallow": "^3.59.1",

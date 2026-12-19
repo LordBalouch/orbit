@@ -1,0 +1,541 @@
+/* ORBIT, theme: the cosmic calendar. The history of the universe as one year, on a line that
+   ends at midnight on New Year's Eve, today. Zooming in towards midnight goes from billions of
+   years to the last few hundred: all of written history fits in the last eleven seconds.
+
+   The layout: today is at the right edge, the past to the left. The zoom is the log10 of how many
+   years the screen spans; an event is in focus when it is a third of the way in from the left. */
+
+import { arrival, setupNav, warpReady } from "../shared/warp.ts";
+import { EN, LOCALE, tr } from "../shared/language.ts";
+import {
+  AGE_OF_UNIVERSE,
+  LEGACY_EVENT_KEYS,
+  MONTH_DAYS,
+  YEARS_PER_SECOND,
+  YEAR_SECONDS,
+  calendarDate,
+  calendarEvents,
+  secondsBeforeMidnight,
+  type CalendarDate,
+  type EventKind,
+} from "./timeline.ts";
+
+const LEVEL = 9;
+const EVENTS = calendarEvents(EN);
+const KINDS: Record<EventKind, { label: string; color: string }> = {
+  cosmos: { label: tr("Universet", "The universe"), color: "#c4b5fd" },
+  earth: { label: tr("Jorda", "The Earth"), color: "#22d3ee" },
+  life: { label: tr("Livet", "Life"), color: "#4ade80" },
+  human: { label: tr("Menneskene", "People"), color: "#fbbf24" },
+};
+const MONTHS = EN
+  ? [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ]
+  : [
+      "januar",
+      "februar",
+      "mars",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "desember",
+    ];
+const SHORT_MONTHS = MONTHS.map((m) => m.slice(0, 3));
+
+// ---------- the zoom ----------
+const FOCUS = 2 / 3; // an event in focus is this far from the right edge, as a share of the span
+const ZOOM_MAX = Math.log10(AGE_OF_UNIVERSE * 1.05);
+const ZOOM_MIN = Math.log10(90);
+const clampZoom = (z: number) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+const zoomOf = (i: number) => clampZoom(Math.log10(EVENTS[i].age / FOCUS));
+
+// ---------- formatting ----------
+const fmt = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
+const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const fmt2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const twoDigits = (n: number) => String(n).padStart(2, "0");
+
+function agoText(years: number): string {
+  if (years >= 1e9)
+    return tr(
+      `for ${fmt.format(years / 1e9)} milliarder år siden`,
+      `${fmt.format(years / 1e9)} billion years ago`,
+    );
+  if (years >= 1e6)
+    return tr(
+      `for ${fmt.format(years / 1e6)} millioner år siden`,
+      `${fmt.format(years / 1e6)} million years ago`,
+    );
+  const n = fmt.format(Math.round(years));
+  return tr(`for ${n} år siden`, `${n} years ago`);
+}
+
+function shortAgo(years: number): string {
+  if (years >= 1e9)
+    return tr(`${fmt.format(years / 1e9)} mrd. år`, `${fmt.format(years / 1e9)} bn yr`);
+  if (years >= 1e6)
+    return tr(`${fmt.format(years / 1e6)} mill. år`, `${fmt.format(years / 1e6)}M yr`);
+  if (years >= 1e4)
+    return tr(`${fmt.format(years / 1e3)} 000 år`, `${fmt.format(years / 1e3)}k yr`);
+  const n = fmt.format(Math.round(years));
+  return tr(`${n} år`, `${n} yr`);
+}
+
+const dayText = (date: CalendarDate, months = MONTHS) =>
+  EN ? `${date.day} ${months[date.month]}` : `${date.day}. ${months[date.month]}`;
+
+/** The time of day, as precise as it needs to be this close to midnight. */
+function clockText(time: number, before: number): string {
+  const h = Math.floor(time / 3600);
+  const m = Math.floor((time % 3600) / 60);
+  const s = time % 60;
+  if (before > 3600) return `${twoDigits(h)}:${twoDigits(m)}`;
+  if (before > 60) return `${twoDigits(h)}:${twoDigits(m)}:${twoDigits(Math.floor(s))}`;
+  return `${twoDigits(h)}:${twoDigits(m)}:${fmt2.format(Math.min(59.99, s)).padStart(5, "0")}`;
+}
+
+function whenText(age: number): string {
+  const date = calendarDate(age);
+  const before = secondsBeforeMidnight(age);
+  if (before > 2 * 86400) return dayText(date);
+  const clock = clockText(date.time, before);
+  return tr(`${dayText(date)} kl. ${clock}`, `${dayText(date)}, ${clock}`);
+}
+
+/** How long before midnight, in calendar time. */
+function beforeText(age: number): string {
+  const s = secondsBeforeMidnight(age);
+  if (s >= 2 * 86400)
+    return tr(
+      `${fmt1.format(s / 86400)} dager før midnatt nyttårsaften`,
+      `${fmt1.format(s / 86400)} days before midnight on New Year's Eve`,
+    );
+  if (s >= 2 * 3600)
+    return tr(
+      `${fmt1.format(s / 3600)} timer før midnatt`,
+      `${fmt1.format(s / 3600)} hours before midnight`,
+    );
+  if (s >= 120)
+    return tr(
+      `${fmt1.format(s / 60)} minutter før midnatt`,
+      `${fmt1.format(s / 60)} minutes before midnight`,
+    );
+  return tr(`${fmt2.format(s)} sekunder før midnatt`, `${fmt2.format(s)} seconds before midnight`);
+}
+
+/** How much the line spans, in years and in calendar time. */
+function spanText(zoom: number): string {
+  const years = 10 ** zoom;
+  const s = years / YEARS_PER_SECOND;
+  const calendar =
+    s >= 2 * 86400
+      ? tr(`${fmt.format(s / 86400)} dager`, `${fmt.format(s / 86400)} days`)
+      : s >= 7200
+        ? tr(`${fmt.format(s / 3600)} timer`, `${fmt.format(s / 3600)} hours`)
+        : s >= 120
+          ? tr(`${fmt.format(s / 60)} minutter`, `${fmt.format(s / 60)} minutes`)
+          : tr(`${fmt.format(s)} sekunder`, `${fmt.format(s)} seconds`);
+  return tr(
+    `Linja viser ${shortAgo(years).replace(" år", "")} år, ${calendar} i kalenderen`,
+    `The line shows ${shortAgo(years)}, ${calendar} in the calendar`,
+  );
+}
+
+// ---------- the page ----------
+function element<T extends HTMLElement = HTMLElement>(selector: string): T {
+  const found = document.querySelector<T>(selector);
+  if (!found) throw new Error(`Missing ${selector}`);
+  return found;
+}
+const canvas = element<HTMLCanvasElement>("#gl");
+const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+const slider = element<HTMLInputElement>("#cal-zoom");
+const playButton = element("[data-cal=play]");
+const card = {
+  kicker: element("#cal-kicker"),
+  name: element("#cal-name"),
+  when: element("#cal-when"),
+  ago: element("#cal-ago"),
+  text: element("#cal-text"),
+  relation: element("#cal-rel"),
+};
+const widthLabel = element("#cal-width");
+
+let width = 0;
+let height = 0;
+let pixelRatio = 1;
+function resize(): void {
+  pixelRatio = Math.min(devicePixelRatio || 1, 2);
+  width = innerWidth;
+  height = innerHeight;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+}
+
+// ---------- drawing ----------
+const STARS = Array.from({ length: 260 }, (_, k) => ({
+  x: ((k * 7919) % 1000) / 1000,
+  y: ((k * 104729) % 997) / 997,
+  alpha: 0.2 + ((k * 31) % 7) / 10,
+}));
+const RIGHT_MARGIN = 70; // px from the right edge of the screen to midnight
+const leftEdge = () => (width > 900 ? 380 : 16); // the card covers the left of the screen
+const MONO_FONT = "11px JetBrains Mono, ui-monospace, monospace";
+const LABEL_FONT = "600 13px Inter, system-ui, sans-serif";
+
+interface Tick {
+  /** Calendar seconds from 1 January. */
+  at: number;
+  label: string;
+  /** A label without a tick mark (month names sit in the middle of the month). */
+  labelOnly?: boolean;
+}
+type TickUnit = "day" | "hour" | "min" | "sec" | "sub";
+const TICK_STEPS: readonly (readonly [number, TickUnit])[] = [
+  [86400 * 10, "day"],
+  [86400 * 5, "day"],
+  [86400 * 2, "day"],
+  [86400, "day"],
+  [3600 * 12, "hour"],
+  [3600 * 6, "hour"],
+  [3600 * 3, "hour"],
+  [3600, "hour"],
+  [1800, "min"],
+  [600, "min"],
+  [300, "min"],
+  [120, "min"],
+  [60, "min"],
+  [30, "sec"],
+  [10, "sec"],
+  [5, "sec"],
+  [2, "sec"],
+  [1, "sec"],
+  [0.5, "sub"],
+  [0.2, "sub"],
+  [0.1, "sub"],
+  [0.05, "sub"],
+];
+
+function tickLabel(before: number, unit: TickUnit): string {
+  if (before === 0) return tr("midnatt", "midnight");
+  const date = calendarDate(Math.max(0, before - 1e-3) * YEARS_PER_SECOND);
+  const timeOfDay = (86400 - (before % 86400)) % 86400;
+  const hh = Math.floor(timeOfDay / 3600 + 1e-9);
+  const mm = Math.floor((timeOfDay % 3600) / 60 + 1e-9);
+  const ss = Math.round(timeOfDay % 60) % 60;
+  switch (unit) {
+    case "day":
+      return dayText(date, SHORT_MONTHS);
+    case "hour":
+      return hh === 0 ? dayText(date, SHORT_MONTHS) : `${twoDigits(hh)}:00`;
+    case "min":
+      return `${twoDigits(hh)}:${twoDigits(mm)}`;
+    case "sec":
+      return `${twoDigits(hh)}:${twoDigits(mm)}:${twoDigits(ss)}`;
+    default:
+      return `${fmt2.format(60 - before)} s`;
+  }
+}
+
+/** Month boundaries with the name in the middle of the month, or days, hours, minutes or seconds,
+    at most nine across. */
+function ticks(spanSeconds: number): Tick[] {
+  const out: Tick[] = [];
+  if (spanSeconds > 60 * 86400) {
+    // Every month, or every second month when the screen is narrow.
+    const every = spanSeconds > 200 * 86400 && width < 1100 ? 2 : 1;
+    let start = 0;
+    MONTH_DAYS.forEach((days, month) => {
+      out.push({ at: start, label: "" });
+      if (month % every === 0)
+        out.push({ at: start + days * 43200, label: SHORT_MONTHS[month], labelOnly: true });
+      start += days * 86400;
+    });
+    return out;
+  }
+  const [step, unit] =
+    [...TICK_STEPS].reverse().find(([s]) => spanSeconds / s <= 9) ?? TICK_STEPS[0];
+  for (let n = 0; n * step <= spanSeconds * 1.001; n++) {
+    const before = n * step;
+    out.push({ at: YEAR_SECONDS - before, label: tickLabel(before, unit) });
+  }
+  return out;
+}
+
+interface Hit {
+  index: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+let hits: Hit[] = [];
+
+function drawBackground(): void {
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.fillStyle = "#02040a";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#cbd5e1";
+  for (const star of STARS) {
+    ctx.globalAlpha = star.alpha * 0.5;
+    ctx.fillRect(star.x * width, star.y * height, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** The line, brighter towards today, ending in a dot at midnight. */
+function drawLine(right: number, cy: number): void {
+  const gradient = ctx.createLinearGradient(0, 0, right, 0);
+  gradient.addColorStop(0, "rgba(196,181,253,0.15)");
+  gradient.addColorStop(1, "rgba(34,211,238,0.85)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, cy - 1, right, 2);
+  ctx.fillStyle = "#f0fbff";
+  ctx.beginPath();
+  ctx.arc(right, cy, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = "600 12px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(tr("I dag", "Today"), right, cy - 14);
+}
+
+/** Calendar ticks above the line, the same moments in real years below. */
+function drawTicks(
+  spanSeconds: number,
+  xOf: (age: number) => number,
+  right: number,
+  cy: number,
+): void {
+  ctx.font = MONO_FONT;
+  for (const tick of ticks(spanSeconds)) {
+    const age = (YEAR_SECONDS - tick.at) * YEARS_PER_SECOND;
+    const x = xOf(age);
+    if (x < 8 || x > right + 1) continue;
+    ctx.fillStyle = "rgba(159,179,200,0.35)";
+    if (!tick.labelOnly) ctx.fillRect(Math.round(x), cy - 6, 1, 12);
+    if (age === 0 || !tick.label) continue;
+    ctx.fillStyle = "#9fb3c8";
+    ctx.fillText(tick.label, x, cy + 26);
+    ctx.fillStyle = "#5f7186";
+    ctx.fillText(shortAgo(age), x, cy + 42);
+  }
+}
+
+const LABEL_ROWS = [-70, -118, -166, 124, 172];
+
+/** The events: a dot on the line, and a label above or below, the one in focus first; a label
+    that would overlap one already placed is left out. */
+function drawEvents(xOf: (age: number) => number, left: number, right: number, cy: number): void {
+  const shown = EVENTS.map((event, index) => ({ event, index, x: xOf(event.age) })).filter(
+    (q) => q.x > -20 && q.x < right + 20,
+  );
+  for (const { event, index, x } of shown) {
+    ctx.fillStyle = KINDS[event.kind].color;
+    ctx.beginPath();
+    ctx.arc(x, cy, index === focus ? 6 : 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const order = [...shown].sort(
+    (a, b) => Number(b.index === focus) - Number(a.index === focus) || b.x - a.x,
+  );
+  const placed: { row: number; x: number; w: number }[] = [];
+  hits = [];
+  for (const { event, index, x } of order) {
+    const when = whenText(event.age);
+    ctx.font = MONO_FONT;
+    const whenWidth = ctx.measureText(when).width;
+    ctx.font = LABEL_FONT;
+    const w = Math.max(ctx.measureText(event.name).width, whenWidth, 70) + 14;
+    const lx = Math.max(left + w / 2, Math.min(width - w / 2 - 8, x));
+    const row = LABEL_ROWS.find(
+      (r) => !placed.some((p) => p.row === r && Math.abs(p.x - lx) < (p.w + w) / 2 + 6),
+    );
+    if (row === undefined || x < left - 10) continue;
+    placed.push({ row, x: lx, w });
+    const y = cy + row;
+    const color = KINDS[event.kind].color;
+    ctx.strokeStyle = index === focus ? color : "rgba(159,179,200,0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, cy + (row < 0 ? -6 : 6));
+    ctx.lineTo(lx, row < 0 ? y + 6 : y - 16);
+    ctx.stroke();
+    ctx.fillStyle = index === focus ? "#f0fbff" : "#cfdceb";
+    ctx.fillText(event.name, lx, y);
+    ctx.font = MONO_FONT;
+    ctx.fillStyle = color;
+    ctx.fillText(when, lx, y - 16);
+    hits.push({ index, x: lx, y: y - 8, w, h: 34 }, { index, x, y: cy, w: 16, h: 16 });
+  }
+}
+
+function draw(zoom: number): void {
+  const span = 10 ** zoom;
+  const left = leftEdge();
+  const right = width - RIGHT_MARGIN;
+  const pxPerYear = (right - left) / span;
+  const xOf = (age: number) => right - age * pxPerYear;
+  const cy = Math.round(height * 0.55);
+  drawBackground();
+  drawLine(right, cy);
+  drawTicks(span / YEARS_PER_SECOND, xOf, right, cy);
+  drawEvents(xOf, left, right, cy);
+}
+
+// ---------- state ----------
+let zoom = ZOOM_MAX;
+let target = zoom;
+let playing = false;
+let focus = 0;
+let pinned = -1;
+let last = performance.now();
+let shownCard = -1;
+
+function nearest(z: number): number {
+  let best = 0;
+  EVENTS.forEach((_, i) => {
+    if (Math.abs(zoomOf(i) - z) <= Math.abs(zoomOf(best) - z)) best = i;
+  });
+  return best;
+}
+
+function showCard(index: number): void {
+  focus = index;
+  if (index === shownCard) return;
+  shownCard = index;
+  const event = EVENTS[index];
+  card.kicker.textContent = KINDS[event.kind].label;
+  card.name.textContent = event.name;
+  card.when.textContent = whenText(event.age);
+  card.ago.textContent = agoText(event.age);
+  card.text.textContent = event.text;
+  card.relation.textContent = tr(
+    `Hvis universets historie var ett år, skjedde dette ${beforeText(event.age)}.`,
+    `If the history of the universe were one year, this happened ${beforeText(event.age)}.`,
+  );
+  const hash = new URLSearchParams(location.hash.slice(1));
+  hash.delete("hendelse");
+  hash.set("event", event.key);
+  history.replaceState(null, "", `#${hash}`);
+}
+
+function frame(now: number): void {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (playing) {
+    target = Math.max(ZOOM_MIN, target - dt * ((ZOOM_MAX - ZOOM_MIN) / 60));
+    if (target <= ZOOM_MIN) setPlaying(false);
+  }
+  zoom += (target - zoom) * Math.min(1, dt * 6);
+  draw(zoom);
+  slider.value = String(Math.round(((ZOOM_MAX - zoom) / (ZOOM_MAX - ZOOM_MIN)) * 1000));
+  showCard(pinned >= 0 ? pinned : nearest(zoom));
+  widthLabel.textContent = spanText(zoom);
+  requestAnimationFrame(frame);
+}
+
+function goTo(index: number): void {
+  setPlaying(false);
+  pinned = Math.max(0, Math.min(EVENTS.length - 1, index));
+  target = zoomOf(pinned);
+}
+
+function unpin(): void {
+  pinned = -1;
+}
+
+function setPlaying(on: boolean): void {
+  playing = on;
+  if (on) unpin();
+  if (on && target <= ZOOM_MIN + 0.01) zoom = target = ZOOM_MAX;
+  playButton.textContent = on
+    ? "❚❚ Pause"
+    : tr("▶ Fra Big Bang til i dag", "▶ From the Big Bang to today");
+}
+
+// ---------- input ----------
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    setPlaying(false);
+    unpin();
+    target = clampZoom(target + e.deltaY * 0.0025);
+  },
+  { passive: false },
+);
+canvas.addEventListener("click", (e) => {
+  const hit = hits.find(
+    (q) => Math.abs(e.clientX - q.x) <= q.w / 2 && Math.abs(e.clientY - q.y) <= q.h / 2,
+  );
+  if (hit) goTo(hit.index);
+});
+slider.addEventListener("input", () => {
+  setPlaying(false);
+  unpin();
+  target = zoom = ZOOM_MAX - (Number(slider.value) / 1000) * (ZOOM_MAX - ZOOM_MIN);
+});
+element(".cal-bar").addEventListener("click", (e) => {
+  const button = (e.target as Element).closest<HTMLElement>("[data-cal]");
+  if (!button) return;
+  if (button.dataset.cal === "play") setPlaying(!playing);
+  else goTo(focus + (button.dataset.cal === "next" ? 1 : -1));
+});
+addEventListener("keydown", (e) => {
+  const from = e.target as Element;
+  if (from.closest?.("input, textarea") && from !== slider) return;
+  if (e.key === "ArrowRight") goTo(focus + 1);
+  else if (e.key === "ArrowLeft") goTo(focus - 1);
+  else if (e.key === " ") {
+    e.preventDefault();
+    setPlaying(!playing);
+  }
+});
+const about = element("#about");
+element("#open-about").addEventListener("click", () => {
+  about.hidden = false;
+});
+about.addEventListener("click", (e) => {
+  const from = e.target as Element;
+  if (from === about || from.closest("[data-close]")) about.hidden = true;
+});
+addEventListener("resize", resize);
+
+// ---------- start ----------
+resize();
+arrival(LEVEL);
+setupNav(LEVEL);
+const hash = new URLSearchParams(location.hash.slice(1));
+const wanted = hash.get("event") ?? hash.get("hendelse") ?? "";
+const wantedIndex = EVENTS.findIndex((e) => e.key === (LEGACY_EVENT_KEYS[wanted] ?? wanted));
+if (wantedIndex >= 0) {
+  pinned = wantedIndex;
+  zoom = target = zoomOf(wantedIndex);
+}
+requestAnimationFrame(frame);
+warpReady();
+declare global {
+  interface Window {
+    __calendar?: unknown;
+  }
+}
+window.__calendar = { EVENTS, zoomOf, goTo };
