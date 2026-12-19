@@ -30,7 +30,17 @@
       "warn",
       {
         "allow": [
-          "__orbit"
+          "__orbit",
+          "__theories",
+          "__sol",
+          "__stars",
+          "__galaxies",
+          "__clusters",
+          "__universe",
+          "__blackHoles",
+          "__sizes",
+          "__calendar",
+          "__ladder"
         ]
       }
     ]
