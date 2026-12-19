@@ -467,6 +467,26 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       satellite.js (5.0.0) kommer fra npm, og workeren er en ES-modul. `docs/` har bare
       `okter.md`. Python-jobben skriver til `public/data`, og alle 113 pytest-tester består.
       Alle tolv sidene er testet i Chrome 90 mot `dist/` uten feil.
+    - [x] Delte moduler i TypeScript (`193f913`): `src/scripts/shared/*.ts` med engelske navn
+      (`language.ts`, `warp.ts`, `tour.ts`, `sound.ts`, `share.ts`, `intro.ts`, `pages.ts` …).
+      Sidene har engelske navn (`solar-system.html`, `stars.html` …), og `src/pages/[legacy].astro`
+      lager omdirigeringer fra de gamle (`sol.html` → `solar-system.html`, med `?` og `#`).
+      Menyen er `src/components/LevelNav.astro` fra `PAGES` i `pages.ts`. Lagringsnøklene heter
+      `orbit-language`, `orbit-sound`, `orbit-tour`; de gamle norske leses fortsatt.
+    - [x] Område for område, hvert med TS, vitest og engelske nøkler i lenkene (gamle virker):
+      teorier (`94413a9`, `#wormholes`, gammel `#ormehull`), kalenderen (`64d74d2`,
+      `#event=asteroid`, gammel `#hendelse=asteroiden`), avstandsstigen (`6558a37`,
+      `#rung=cepheids`, gammel `#trinn=cefeider`) og størrelser (`3b0f2d6`, `#thing=earth`,
+      gammel `#ting=jorda`). Testkrokene heter `window.__theories`, `__calendar`, `__ladder`,
+      `__sizes`. vitest: 19 tester. Pytest-testene for disse er fjernet.
+    - [ ] Neste: hopene og universet (`kosmos/*`, `orbit/kosmos.py`), så galakser, svarte hull,
+      stjerner, solsystemet og til slutt jorda (`main.js` deles opp). Hvert område: Python-delen
+      av datajobben skrives om til TS under `pipeline/`, datafilene og nøklene får engelske navn,
+      og gamle `#velg=`/`#modus=` virker via en tabell. Avstandsstigen lenker fortsatt med de
+      norske `#velg=` til de andre sidene; bytt når de er gjort om.
+    - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
+      ved 1400 px bredde, også på den gamle siden), mer data lagret lokalt, workflows over til
+      Node, README og Makefile, fallow, fjern Python. Publiser til slutt: PR `node` → `main`.
     - Kjør: `npm install`, `npm run dev` (http://127.0.0.1:8770/orbit/), `npm run build` gir
       `dist/`. `astro preview` i Astro 7 går i bakgrunnen; stopp den med `npx astro preview stop`.
       Telemetrien til Astro er slått av i npm-skriptene.
