@@ -1,0 +1,515 @@
+/* ORBIT, theme: sizes. Things in space side by side at true scale, from a person to the
+   observable universe: 27 powers of ten in one zoom.
+
+   The layout: the things stand in a row, smallest first, each with its left edge about 1.5 of
+   its own sizes from the left edge of the screen (or further, to keep clear of the one before).
+   Zooming scales round that left edge, so as the view widens, each thing slides towards it and
+   shrinks, and the next one comes in from the right. A thing fills a third of the width when
+   it is in focus. The zoom is the log10 of how many metres the screen spans. */
+
+import { LOCALE, tr } from "../shared/language.ts";
+
+export const LIGHT_YEAR = 9.4607e15; // m
+export const AU = 1.495978707e11; // m
+const SUN_RADIUS = 6.957e8; // m
+const SUN_MASS = 1.98892e30; // kg
+
+/** The diameter of a black hole's horizon, 4GM/c², in metres. */
+export const horizonDiameter = (solarMasses: number): number =>
+  (4 * 6.6743e-11 * solarMasses * SUN_MASS) / 299792458 ** 2;
+
+export type ThingKind =
+  | "rock"
+  | "human"
+  | "iss"
+  | "rocket"
+  | "neutron"
+  | "planet"
+  | "star"
+  | "bh"
+  | "galaxy"
+  | "region";
+
+export interface Thing {
+  key: string;
+  kind: ThingKind;
+  /** Across, in metres. */
+  size: number;
+  name: string;
+  color: string;
+  text: string;
+  /** The distance from the anchor to its left edge, in metres. */
+  left: number;
+}
+
+/** key, kind, size (m), name in Norwegian and English, colour, text in Norwegian and English. */
+type Row = readonly [string, ThingKind, number, string, string, string, string, string];
+
+const ROWS: readonly Row[] = [
+  [
+    "debris",
+    "rock",
+    0.1,
+    "En rusbit på 10 cm",
+    "A 10 cm piece of debris",
+    "#94a3b8",
+    "Det minste som spores i bane rundt jorda. Den treffer med opptil 15 km/s, med kraften til en bilbombe.",
+    "The smallest thing tracked in orbit round the Earth. It hits at up to 15 km/s, with the force of a car bomb.",
+  ],
+  [
+    "person",
+    "human",
+    1.75,
+    "Et menneske",
+    "A person",
+    "#e2ecf7",
+    "Målestokken for resten.",
+    "The yardstick for the rest.",
+  ],
+  [
+    "chelyabinsk",
+    "rock",
+    19,
+    "Tsjeljabinsk-meteoren",
+    "The Chelyabinsk meteor",
+    "#a8a29e",
+    "Sprakk 30 km over Russland i 2013. Trykkbølgen knuste vinduer i seks byer.",
+    "Burst 30 km above Russia in 2013. The blast broke windows in six towns.",
+  ],
+  [
+    "iss",
+    "iss",
+    109,
+    "Den internasjonale romstasjonen",
+    "The International Space Station",
+    "#cbd5e1",
+    "Det største mennesker har bygd i rommet: 109 meter med solpaneler, som en fotballbane.",
+    "The largest thing people have built in space: 109 metres of solar panels, like a football pitch.",
+  ],
+  [
+    "starship",
+    "rocket",
+    121,
+    "Starship",
+    "Starship",
+    "#d1d5db",
+    "Den høyeste raketten som er bygd, 121 meter med boosteren.",
+    "The tallest rocket ever built, 121 metres with its booster.",
+  ],
+  [
+    "apophis",
+    "rock",
+    340,
+    "Apophis",
+    "Apophis",
+    "#a8a29e",
+    "Passerer jorda 13. april 2029, nærmere enn de geostasjonære satellittene.",
+    "Passes the Earth on 13 April 2029, closer than the geostationary satellites.",
+  ],
+  [
+    "bennu",
+    "rock",
+    490,
+    "Bennu",
+    "Bennu",
+    "#78716c",
+    "OSIRIS-REx hentet støv fra den til jorda i 2023.",
+    "OSIRIS-REx brought dust from it back to Earth in 2023.",
+  ],
+  [
+    "67p",
+    "rock",
+    4100,
+    "Komet 67P",
+    "Comet 67P",
+    "#57534e",
+    "Rosetta gikk i bane rundt den i to år, og Philae landet på den.",
+    "Rosetta orbited it for two years, and Philae landed on it.",
+  ],
+  [
+    "chicxulub",
+    "rock",
+    10000,
+    "Dinosaur-asteroiden",
+    "The dinosaur asteroid",
+    "#a8a29e",
+    "Rundt 10 km. Traff Mexico for 66 millioner år siden og laget Chicxulub-krateret.",
+    "About 10 km. Hit Mexico 66 million years ago and made the Chicxulub crater.",
+  ],
+  [
+    "neutron-star",
+    "neutron",
+    2.4e4,
+    "En nøytronstjerne",
+    "A neutron star",
+    "#bfdbfe",
+    "Mer masse enn sola, presset sammen til en kule på størrelse med en by.",
+    "More mass than the Sun, squeezed into a ball the size of a city.",
+  ],
+  [
+    "phobos",
+    "rock",
+    22533,
+    "Fobos",
+    "Phobos",
+    "#a8a29e",
+    "Den største av Mars' to små måner. Den nærmer seg Mars og blir revet i stykker om rundt 50 millioner år.",
+    "The larger of Mars' two small moons. It is closing in on Mars and will be torn apart in about 50 million years.",
+  ],
+  [
+    "arrokoth",
+    "rock",
+    36000,
+    "Arrokoth",
+    "Arrokoth",
+    "#c2410c",
+    "Det fjerneste noen sonde har besøkt, 44 AU fra sola. To klumper som har smeltet sammen.",
+    "The most distant thing any spacecraft has visited, 44 AU from the Sun. Two lumps stuck together.",
+  ],
+  [
+    "ceres",
+    "planet",
+    939400,
+    "Ceres",
+    "Ceres",
+    "#9ca3af",
+    "Det største i asteroidebeltet, en dvergplanet.",
+    "The largest thing in the asteroid belt, a dwarf planet.",
+  ],
+  [
+    "pluto",
+    "planet",
+    2376600,
+    "Pluto",
+    "Pluto",
+    "#d6c3a5",
+    "Mindre enn månen vår. New Horizons fant et hjerte av nitrogenis.",
+    "Smaller than our Moon. New Horizons found a heart of nitrogen ice.",
+  ],
+  [
+    "moon",
+    "planet",
+    3474800,
+    "Månen",
+    "The Moon",
+    "#d4d4d8",
+    "En firedel av jorda i diameter.",
+    "A quarter of the Earth across.",
+  ],
+  [
+    "mercury",
+    "planet",
+    4879400,
+    "Merkur",
+    "Mercury",
+    "#a8a29e",
+    "Den minste planeten, nesten uten luft.",
+    "The smallest planet, with almost no air.",
+  ],
+  [
+    "mars",
+    "planet",
+    6779000,
+    "Mars",
+    "Mars",
+    "#c2410c",
+    "Halvparten av jorda i diameter.",
+    "Half the Earth across.",
+  ],
+  [
+    "earth",
+    "planet",
+    12742000,
+    "Jorda",
+    "The Earth",
+    "#3b82f6",
+    "12 742 km. Satellittene på nivå 1 går i et tynt skall rundt den.",
+    "12,742 km. The satellites on level 1 go round it in a thin shell.",
+  ],
+  [
+    "sirius-b",
+    "star",
+    1.17e7,
+    "Sirius B, en hvit dverg",
+    "Sirius B, a white dwarf",
+    "#e0f2fe",
+    "Restene av en stjerne: sola sin masse på størrelse med jorda.",
+    "What is left of a star: the Sun's mass in the size of the Earth.",
+  ],
+  [
+    "neptune",
+    "planet",
+    49528000,
+    "Neptun",
+    "Neptune",
+    "#3b5bdb",
+    "Fire ganger jorda.",
+    "Four times the Earth.",
+  ],
+  [
+    "jupiter",
+    "planet",
+    139820000,
+    "Jupiter",
+    "Jupiter",
+    "#d9a066",
+    "Elleve ganger jorda. Alle de andre planetene får plass inni den.",
+    "Eleven times the Earth. All the other planets would fit inside it.",
+  ],
+  [
+    "proxima",
+    "star",
+    0.1542 * 2 * SUN_RADIUS,
+    "Proxima Centauri",
+    "Proxima Centauri",
+    "#f87171",
+    "Den nærmeste stjernen etter sola, en rød dverg bare litt større enn Jupiter.",
+    "The nearest star after the Sun, a red dwarf only a little larger than Jupiter.",
+  ],
+  [
+    "sun",
+    "star",
+    2 * SUN_RADIUS,
+    "Sola",
+    "The Sun",
+    "#fde047",
+    "109 ganger jorda. Over en million jorder får plass inni.",
+    "109 times the Earth. Over a million Earths would fit inside.",
+  ],
+  [
+    "sgr-a",
+    "bh",
+    horizonDiameter(4.3e6),
+    "Sagittarius A*",
+    "Sagittarius A*",
+    "#fb923c",
+    "Det svarte hullet i sentrum av Melkeveien: fire millioner solmasser innenfor en horisont 18 ganger sola.",
+    "The black hole at the centre of the Milky Way: four million solar masses inside a horizon 18 times the Sun.",
+  ],
+  [
+    "rigel",
+    "star",
+    78.9 * 2 * SUN_RADIUS,
+    "Rigel",
+    "Rigel",
+    "#bfdbfe",
+    "Den blå kjempen i Orion, 79 ganger sola.",
+    "The blue giant in Orion, 79 times the Sun.",
+  ],
+  [
+    "earth-orbit",
+    "region",
+    2 * AU,
+    "Jordas bane",
+    "The Earth's orbit",
+    "#22d3ee",
+    "300 millioner km på tvers.",
+    "300 million km across.",
+  ],
+  [
+    "betelgeuse",
+    "star",
+    764 * 2 * SUN_RADIUS,
+    "Betelgeuse",
+    "Betelgeuse",
+    "#fb923c",
+    "Den røde kjempen i Orion. Satt der sola er, ville den nådd forbi Mars.",
+    "The red giant in Orion. Put where the Sun is, it would reach past Mars.",
+  ],
+  [
+    "solar-system",
+    "region",
+    2 * 30.07 * AU,
+    "Solsystemet ut til Neptun",
+    "The Solar System out to Neptune",
+    "#22d3ee",
+    "60 AU. Lyset bruker åtte timer på tvers.",
+    "60 AU. Light takes eight hours to cross it.",
+  ],
+  [
+    "m87",
+    "bh",
+    horizonDiameter(6.5e9),
+    "M87*",
+    "M87*",
+    "#fb923c",
+    "Det første svarte hullet som ble avbildet, i 2019: 6,5 milliarder solmasser. Hele solsystemet får plass i horisonten.",
+    "The first black hole to be imaged, in 2019: 6.5 billion solar masses. The whole Solar System would fit inside its horizon.",
+  ],
+  [
+    "ton-618",
+    "bh",
+    horizonDiameter(6.6e10),
+    "TON 618",
+    "TON 618",
+    "#fb923c",
+    "Et av de tyngste svarte hullene vi kjenner, rundt 66 milliarder solmasser (usikkert).",
+    "One of the heaviest black holes known, about 66 billion solar masses (uncertain).",
+  ],
+  [
+    "lmc",
+    "galaxy",
+    32200 * LIGHT_YEAR,
+    "Den store magellanske sky",
+    "The Large Magellanic Cloud",
+    "#c4b5fd",
+    "En liten nabogalakse, synlig med øynene fra den sørlige halvkula.",
+    "A small neighbouring galaxy, visible to the eye from the southern hemisphere.",
+  ],
+  [
+    "milky-way",
+    "galaxy",
+    100000 * LIGHT_YEAR,
+    "Melkeveien",
+    "The Milky Way",
+    "#e9d5ff",
+    "Rundt 100 000 lysår på tvers, med et par hundre milliarder stjerner. Sola er 27 000 lysår fra sentrum.",
+    "About 100,000 light years across, with a couple of hundred billion stars. The Sun is 27,000 light years from the centre.",
+  ],
+  [
+    "andromeda",
+    "galaxy",
+    152000 * LIGHT_YEAR,
+    "Andromedagalaksen",
+    "The Andromeda Galaxy",
+    "#ddd6fe",
+    "Vår store nabo, på vei mot oss. De nyeste målingene gir omtrent 50 % sjanse for at de to smelter sammen innen ti milliarder år.",
+    "Our big neighbour, heading our way. The newest measurements give about a 50 % chance that the two merge within ten billion years.",
+  ],
+  [
+    "local-group",
+    "region",
+    1e7 * LIGHT_YEAR,
+    "Den lokale gruppen",
+    "The Local Group",
+    "#a78bfa",
+    "Melkeveien, Andromeda og over 80 små galakser.",
+    "The Milky Way, Andromeda and over 80 small galaxies.",
+  ],
+  [
+    "laniakea",
+    "region",
+    5.2e8 * LIGHT_YEAR,
+    "Laniakea",
+    "Laniakea",
+    "#a78bfa",
+    "Superhopen vi hører til: 100 000 galakser som strømmer mot det samme punktet.",
+    "The supercluster we belong to: 100,000 galaxies flowing towards the same point.",
+  ],
+  [
+    "universe",
+    "region",
+    9.3e10 * LIGHT_YEAR,
+    "Det observerbare universet",
+    "The observable universe",
+    "#f472b6",
+    "93 milliarder lysår på tvers: så langt lyset har nådd oss fra, siden Big Bang, mens rommet utvidet seg.",
+    "93 billion light years across: as far as light has reached us from since the Big Bang, while space expanded.",
+  ],
+];
+
+/** Keys from before the site was in English, still found in old links. */
+export const LEGACY_THING_KEYS: Readonly<Record<string, string>> = {
+  rusk: "debris",
+  menneske: "person",
+  tsjeljabinsk: "chelyabinsk",
+  noytron: "neutron-star",
+  fobos: "phobos",
+  maanen: "moon",
+  merkur: "mercury",
+  jorda: "earth",
+  siriusb: "sirius-b",
+  neptun: "neptune",
+  sola: "sun",
+  sgra: "sgr-a",
+  jordbanen: "earth-orbit",
+  solsystemet: "solar-system",
+  ton618: "ton-618",
+  melkeveien: "milky-way",
+  lokale: "local-group",
+  universet: "universe",
+};
+
+export const KIND_LABELS: Record<ThingKind, string> = {
+  rock: tr("Stein og is", "Rock and ice"),
+  human: tr("Målestokk", "Yardstick"),
+  iss: tr("Romfart", "Spaceflight"),
+  rocket: tr("Romfart", "Spaceflight"),
+  neutron: tr("Stjernerest", "Stellar remnant"),
+  planet: tr("Planet og måne", "Planet and moon"),
+  star: tr("Stjerne", "Star"),
+  bh: tr("Svart hull", "Black hole"),
+  galaxy: tr("Galakse", "Galaxy"),
+  region: tr("Område", "Region"),
+};
+
+const OWN_SIZES_FROM_ANCHOR = 1.5;
+const GAP = 1.12; // the next thing starts no closer than this many of this thing's sizes
+
+/** The things, smallest first, placed in a row. */
+export function layOut(english: boolean): Thing[] {
+  const things = ROWS.map(([key, kind, size, nameNo, nameEn, color, textNo, textEn]) => ({
+    key,
+    kind,
+    size,
+    name: english ? nameEn : nameNo,
+    color,
+    text: english ? textEn : textNo,
+    left: 0,
+  })).sort((a, b) => a.size - b.size);
+  let edge = 0;
+  for (const thing of things) {
+    thing.left = Math.max(OWN_SIZES_FROM_ANCHOR * thing.size, edge);
+    edge = thing.left + thing.size * GAP;
+  }
+  return things;
+}
+
+export interface ZoomRange {
+  min: number;
+  max: number;
+  /** The zoom at which a thing is in focus. */
+  focusOn: (i: number) => number;
+}
+
+/** From three people across to the whole row. A thing is in focus with its right edge at four
+    fifths of the width, so it fills about a third of it, or more of it when the thing before has
+    pushed it to the right. */
+export function zoomRange(things: readonly Thing[]): ZoomRange {
+  const last = things[things.length - 1];
+  const min = Math.log10(things[1].size * 3);
+  const max = Math.log10(last.left + last.size * 1.08);
+  const focusOn = (i: number) => {
+    const thing = things[i];
+    const span = thing === last ? last.left + last.size * 1.08 : (thing.left + thing.size) / 0.8;
+    return Math.max(min, Math.min(max, Math.log10(span)));
+  };
+  return { min, max, focusOn };
+}
+
+const fmt = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 4 });
+const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+
+/** A length in metres, in the unit that suits it. */
+export function sizeText(m: number): string {
+  if (m < 1) return `${fmt.format(m * 100)} cm`;
+  if (m < 1e4) return `${fmt.format(m)} m`;
+  if (m < 1e9) return `${fmt.format(m / 1000)} km`;
+  if (m < 0.05 * LIGHT_YEAR) {
+    if (m >= 1e12) return `${fmt.format(m / AU)} AU`;
+    return tr(`${fmt.format(m / 1e9)} millioner km`, `${fmt.format(m / 1e9)} million km`);
+  }
+  const ly = m / LIGHT_YEAR;
+  if (ly < 1e6) return tr(`${fmt.format(ly)} lysår`, `${fmt.format(ly)} light years`);
+  if (ly < 1e9)
+    return tr(
+      `${fmt.format(ly / 1e6)} millioner lysår`,
+      `${fmt.format(ly / 1e6)} million light years`,
+    );
+  return tr(
+    `${fmt.format(ly / 1e9)} milliarder lysår`,
+    `${fmt.format(ly / 1e9)} billion light years`,
+  );
+}
+
+export const timesText = (x: number): string => (x < 10 ? fmt1.format(x) : fmt.format(x));
