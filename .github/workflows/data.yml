@@ -108,7 +108,7 @@ jobs:
 
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
-        run: python -m orbit.svarte_hull kollisjoner
+        run: node pipeline/black-holes.ts mergers
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

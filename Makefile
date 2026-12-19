@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galaxies galaxies-fetch galaxies-build svarte svarte-fetch svarte-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -44,13 +44,13 @@ galaxies-build:
 galaxies: galaxies-fetch galaxies-build
 
 # The black holes: S stars, black holes in the Milky Way and other galaxies, and the mergers.
-svarte-fetch:
-	$(PY) -m orbit.svarte_hull fetch
+black-holes-fetch:
+	node pipeline/black-holes.ts fetch
 
-svarte-build:
-	$(PY) -m orbit.svarte_hull build
+black-holes-build:
+	node pipeline/black-holes.ts build
 
-svarte: svarte-fetch svarte-build
+black-holes: black-holes-fetch black-holes-build
 
 # Levels 5 and 6, the clusters and the observable universe. The quasar catalogue is 43 MB.
 cosmos-fetch:

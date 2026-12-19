@@ -1,12 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "vitest"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
@@ -16,12 +10,7 @@
     "browser": true,
     "es2022": true
   },
-  "ignorePatterns": [
-    "dist/**",
-    ".astro/**",
-    "public/**",
-    "node_modules/**"
-  ],
+  "ignorePatterns": ["dist/**", ".astro/**", "public/**", "node_modules/**"],
   "rules": {
     "unicorn/no-array-sort": "off",
     "unicorn/no-array-reverse": "off",
@@ -42,16 +31,22 @@
           "__calendar",
           "__ladder",
           "_Glon",
-          "_Glat"
+          "_Glat",
+          "_RA",
+          "_DE"
         ]
+      }
+    ],
+    "vitest/expect-expect": [
+      "error",
+      {
+        "assertFunctionNames": ["expect", "expect*"]
       }
     ]
   },
   "overrides": [
     {
-      "files": [
-        "pipeline/**"
-      ],
+      "files": ["pipeline/**"],
       "rules": {
         "no-await-in-loop": "off"
       }

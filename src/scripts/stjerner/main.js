@@ -79,8 +79,11 @@ async function main() {
   const [meta, named, exo, bin] = await Promise.all([get("meta.json"), get("navn.json"), get("eksoplaneter.json"), get("stjerner.bin", "bin")]);
   const params = new URLSearchParams(location.hash.slice(1));
   // The black holes of the Milky Way (shown with the black-hole button), and Sagittarius A*.
-  const [bhNear, bhCentre] = await Promise.all(["naer", "sentrum"].map((f) => fetch(`data/svarte_hull/${f}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
-  const BH = (bhNear || []).concat(bhCentre ? [{ navn: "Sagittarius A*", wiki: "Sagittarius A*", d: bhCentre.sgr.R0, masse: bhCentre.sgr.masse, p: bhCentre.sgr.p,
+  // Read from level 5's English files, with the keys this page still uses until it moves to TypeScript.
+  const [bhNear, bhCentre] = await Promise.all(["nearby", "centre"].map((f) => fetch(`data/black-holes/${f}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  const BH_SLAG = { dormant: "sovende", "x-ray": "røntgen" };
+  const BH = (bhNear || []).map((b) => ({ navn: b.name, katalog: b.catalogue, wiki: b.wiki, d: b.distance, omtrent: b.approximate, masse: b.mass, p: b.position, kilde: b.source, slag: BH_SLAG[b.kind] }))
+    .concat(bhCentre ? [{ navn: "Sagittarius A*", wiki: "Sagittarius A*", d: bhCentre.sagittarius.distance, masse: bhCentre.sagittarius.mass, p: bhCentre.sagittarius.position,
     kilde: "Gillessen mfl. 2017", slag: "supermassivt" }] : []);
   const NB = BH.length;
 
@@ -1115,7 +1118,7 @@ async function main() {
     release: () => select(null),
     system: (b) => goTo({ kind: "sys", k: Number(b.dataset.k) }),
     star: (b) => goTo({ kind: "star", k: Number(b.dataset.k) }),
-    bhpage: () => W.warpTo(5, 3, "#velg=Sgr%20A*"),
+    bhpage: () => W.warpTo(5, 3, "#select=Sgr%20A*"),
     sky: () => enterSky(state.sel),
     skyexit: () => exitSky(),
     lines: (b) => {

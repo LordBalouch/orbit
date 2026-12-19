@@ -447,12 +447,12 @@ html:not(.warp-in) .warp-title.on { transition-delay: 500ms; }
 .level-stjerner .label.bubble { color: #5eead4; }
 .btn.bh[aria-pressed="true"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.6); background: rgba(251, 146, 60, 0.12); }
 .label.bh { color: #fdba74; background: rgba(2, 4, 10, 0.62); padding: 0 4px; border-radius: 3px; }
-.level-svarte[data-mode="sentrum"] .chart-box[data-for="kollisjoner"],
-.level-svarte[data-mode="kollisjoner"] .chart-box[data-for="sentrum"] { display: none; }
-.level-svarte .side .sub { font-size: 11px; color: var(--text-3); margin: -4px 0 10px; }
-.level-svarte .label { background: rgba(2, 4, 10, 0.55); padding: 0 4px; border-radius: 3px; }
-.level-svarte .status[data-state="sim"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.5); background: rgba(251, 146, 60, 0.1); }
-.level-svarte .analysis { top: 240px; }
+.level-black-holes[data-mode="centre"] .chart-box[data-for="mergers"],
+.level-black-holes[data-mode="mergers"] .chart-box[data-for="centre"] { display: none; }
+.level-black-holes .side .sub { font-size: 11px; color: var(--text-3); margin: -4px 0 10px; }
+.level-black-holes .label { background: rgba(2, 4, 10, 0.55); padding: 0 4px; border-radius: 3px; }
+.level-black-holes .status[data-state="sim"] { color: #fb923c; border-color: rgba(251, 146, 60, 0.5); background: rgba(251, 146, 60, 0.1); }
+.level-black-holes .analysis { top: 240px; }
 .side .sound { border: 1px solid rgba(251, 146, 60, 0.35); background: rgba(251, 146, 60, 0.06); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
 .side .sound .kicker { color: #fb923c; }
 .side .sound .row { margin-top: 8px; }

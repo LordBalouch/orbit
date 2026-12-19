@@ -39,6 +39,7 @@ import type { Range } from "../shared/linked-charts.ts";
 import { type FilterKey, GalaxyCharts, type Group, type Rectangle } from "./charts.ts";
 import { END, SIDEWAYS, CollisionView } from "./collision-view.ts";
 import type { Vector } from "./collision.ts";
+import type { CentreFile, GalaxyHole } from "../black-holes/data.ts";
 import type { ClusterLabel, GalaxyMeta, NearbyGalaxy, SurveyColumns } from "./data.ts";
 import { GalaxyScene } from "./scene.ts";
 import {
@@ -106,55 +107,26 @@ const METHOD: Record<string, string> = EN
     };
 
 // ---------- the black holes (level 5's files) ----------
-/** Black holes with measured masses in other galaxies, as data/svarte_hull/galakser.json has
-    them, and Sagittarius A* from sentrum.json. */
-interface HoleRow {
-  navn: string;
-  wiki?: string;
-  d: number;
-  logM: number;
-  grense: boolean;
-  metode: string;
-  p: Vector;
-}
-interface CentreFile {
-  sgr: { R0: number; masse: number; p: Vector };
-}
-interface Hole {
-  /** The galaxy it is in (Norwegian name), or Sagittarius A*. */
-  name: string;
-  wiki: string;
-  /** Mpc */
-  distance: number;
-  logMass: number;
-  upperLimit: boolean;
-  method: string;
-  position: Vector;
-}
-const holeFile = <T>(file: string) => getJson<T>(`svarte_hull/${file}`).catch(() => null);
+/** Black holes with measured masses in other galaxies, from level 5's galaxies.json, and
+    Sagittarius A* from its centre.json. */
+type Hole = GalaxyHole;
+const holeFile = <T>(file: string) => getJson<T>(`black-holes/${file}`).catch(() => null);
 async function loadHoles(): Promise<Hole[]> {
   const [far, centre] = await Promise.all([
-    holeFile<HoleRow[]>("galakser"),
-    holeFile<CentreFile>("sentrum"),
+    holeFile<GalaxyHole[]>("galaxies"),
+    holeFile<CentreFile>("centre"),
   ]);
-  const holes: Hole[] = (far ?? []).map((b) => ({
-    name: b.navn,
-    wiki: b.wiki ?? "",
-    distance: b.d,
-    logMass: b.logM,
-    upperLimit: b.grense,
-    method: b.metode,
-    position: b.p,
-  }));
+  const holes: Hole[] = far ?? [];
   if (centre) {
+    const { sagittarius } = centre;
     holes.unshift({
       name: "Sagittarius A*",
       wiki: "Sagittarius A*",
-      distance: centre.sgr.R0 / 1e6,
-      logMass: Math.log10(centre.sgr.masse),
+      distance: sagittarius.distance / 1e6,
+      logMass: Math.log10(sagittarius.mass),
       upperLimit: false,
       method: "stars",
-      position: centre.sgr.p.map((x) => x / 1e6) as Vector,
+      position: sagittarius.position.map((x) => x / 1e6) as Vector,
     });
   }
   return holes;
@@ -978,7 +950,7 @@ async function main() {
     "holes-page": () => {
       const centre = state.selection?.kind === "hole" && state.selection.k === 0;
       // The black-hole page still reads the Norwegian key.
-      warpTo(5, LEVEL, centre ? "#velg=Sgr%20A*" : "");
+      warpTo(5, LEVEL, centre ? "#select=Sgr%20A*" : "");
     },
     collide: () => setCollision(true),
     play: () => collision.play(!collision.running),

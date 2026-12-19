@@ -24,6 +24,13 @@ export function vizierRows(text: string): VizierRow[] {
   });
 }
 
+/** A number from a catalogue, or null when it is blank or not a number. */
+export function numberOf(text: string | undefined | null): number | null {
+  if (text === undefined || text === null || text.trim() === "") return null;
+  const value = Number(text);
+  return Number.isFinite(value) ? value : null;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A VizieR table as tab-separated text, from the first mirror that answers in full. */

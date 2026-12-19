@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · svarte hull: stjernene rundt Sagittarius A* og kollisjonene vi har hørt" titleEn="ORBIT · black holes: the stars round Sagittarius A* and the mergers we have heard" description="Det svarte hullet i sentrum av Melkeveien med de målte banene til stjernene rundt det, og lyset som bøyes. Og 282 sammenstøt mellom svarte hull målt med gravitasjonsbølger, med lyden av signalet." descriptionEn="The black hole at the centre of the Milky Way with the measured orbits of the stars round it, and the bending light. And 282 black-hole mergers measured with gravitational waves, with the sound of the signal." bodyAttrs={{ "data-mode": "sentrum", "class": "level-sol level-svarte" }} warp>
+<Layout title="ORBIT · svarte hull: stjernene rundt Sagittarius A* og kollisjonene vi har hørt" titleEn="ORBIT · black holes: the stars round Sagittarius A* and the mergers we have heard" description="Det svarte hullet i sentrum av Melkeveien med de målte banene til stjernene rundt det, og lyset som bøyes. Og 282 sammenstøt mellom svarte hull målt med gravitasjonsbølger, med lyden av signalet." descriptionEn="The black hole at the centre of the Milky Way with the measured orbits of the stars round it, and the bending light. And 282 black-hole mergers measured with gravitational waves, with the sound of the signal." bodyAttrs={{ "data-mode": "centre", "class": "level-sol level-black-holes" }} warp>
 <canvas id="gl" aria-label="Det svarte hullet i sentrum av Melkeveien og stjernene rundt det. Dra for å rotere, rull for å zoome, klikk en stjerne for å fly dit." data-en-aria-label="The black hole at the centre of the Milky Way and the stars round it. Drag to rotate, scroll to zoom, click a star to fly there."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading the black holes …">Laster de svarte hullene …</p></div>
@@ -22,8 +22,8 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-    <button type="button" data-mode="sentrum" aria-pressed="true">Sagittarius A*</button>
-    <button type="button" data-mode="kollisjoner" aria-pressed="false" data-en="Mergers">Kollisjoner</button>
+    <button type="button" data-mode="centre" aria-pressed="true">Sagittarius A*</button>
+    <button type="button" data-mode="mergers" aria-pressed="false" data-en="Mergers">Kollisjoner</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
@@ -37,17 +37,17 @@ import LevelNav from "../components/LevelNav.astro";
 
 <section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
   <div class="a-head"><div class="kicker" data-en="Analysis · click a point to lock on to it">Analyse · klikk et punkt for å låse det</div></div>
-  <div class="chart-box" data-for="sentrum"><h3 data-en="Distance to the hole &lt;span id=&quot;track-note&quot;&gt;AU&lt;/span&gt;">Avstand til hullet <span id="track-note">AU</span></h3><div id="c-track" class="chart"></div>
+  <div class="chart-box" data-for="centre"><h3 data-en="Distance to the hole &lt;span id=&quot;track-note&quot;&gt;AU&lt;/span&gt;">Avstand til hullet <span id="track-note">AU</span></h3><div id="c-track" class="chart"></div>
     <p class="note" data-en="Computed from the orbit. Dashed: when the star is closest.">Regnet fra banen. Stiplet: når stjernen er nærmest.</p></div>
-  <div class="chart-box" data-for="sentrum"><h3 data-en="The orbits &lt;span&gt;period and closest distance, AU&lt;/span&gt;">Banene <span>omløpstid og nærmeste avstand, AU</span></h3><div id="c-orbits" class="chart tall"></div>
+  <div class="chart-box" data-for="centre"><h3 data-en="The orbits &lt;span&gt;period and closest distance, AU&lt;/span&gt;">Banene <span>omløpstid og nærmeste avstand, AU</span></h3><div id="c-orbits" class="chart tall"></div>
     <p class="note" data-en="Blue: young, hot stars. Orange: older, cool ones. Pluto&amp;#39;s distance from the Sun is 39.5 AU.">Blå: unge, varme stjerner. Oransje: eldre, kalde. Plutos avstand fra sola er 39,5 AU.</p></div>
-  <div class="chart-box" data-for="sentrum"><h3 data-en="Fastest &lt;span&gt;top speed, per cent of the speed of light&lt;/span&gt;">Raskest <span>toppfart, prosent av lysfarten</span></h3><div id="c-speed" class="chart tall"></div></div>
-  <div class="chart-box" data-for="kollisjoner"><h3 data-en="The masses &lt;span&gt;the lighter against the heavier, solar masses&lt;/span&gt;">Massene <span>den letteste mot den tyngste, solmasser</span></h3><div id="c-masses" class="chart tall"></div>
+  <div class="chart-box" data-for="centre"><h3 data-en="Fastest &lt;span&gt;top speed, per cent of the speed of light&lt;/span&gt;">Raskest <span>toppfart, prosent av lysfarten</span></h3><div id="c-speed" class="chart tall"></div></div>
+  <div class="chart-box" data-for="mergers"><h3 data-en="The masses &lt;span&gt;the lighter against the heavier, solar masses&lt;/span&gt;">Massene <span>den letteste mot den tyngste, solmasser</span></h3><div id="c-masses" class="chart tall"></div>
     <p class="note" data-en="Below about three solar masses they are neutron stars, not black holes.">Under omtrent tre solmasser er det nøytronstjerner, ikke svarte hull.</p></div>
-  <div class="chart-box" data-for="kollisjoner"><h3 data-en="Discoveries per year &lt;span&gt;the detectors keep getting better&lt;/span&gt;">Funn per år <span>detektorene blir stadig bedre</span></h3><div id="c-years" class="chart"></div>
+  <div class="chart-box" data-for="mergers"><h3 data-en="Discoveries per year &lt;span&gt;the detectors keep getting better&lt;/span&gt;">Funn per år <span>detektorene blir stadig bedre</span></h3><div id="c-years" class="chart"></div>
     <p class="note" data-en="No discoveries in the years without observing runs.">Ingen funn i årene uten måleperioder.</p></div>
-  <div class="chart-box" data-for="kollisjoner"><h3 data-en="How long the waves travelled &lt;span&gt;billion years&lt;/span&gt;">Hvor lenge bølgene reiste <span>milliarder år</span></h3><div id="c-travel" class="chart"></div></div>
-  <div class="chart-box" data-for="kollisjoner"><h3 data-en="Mass that became waves &lt;span&gt;solar masses&lt;/span&gt;">Masse som ble til bølger <span>solmasser</span></h3><div id="c-energy" class="chart"></div>
+  <div class="chart-box" data-for="mergers"><h3 data-en="How long the waves travelled &lt;span&gt;billion years&lt;/span&gt;">Hvor lenge bølgene reiste <span>milliarder år</span></h3><div id="c-travel" class="chart"></div></div>
+  <div class="chart-box" data-for="mergers"><h3 data-en="Mass that became waves &lt;span&gt;solar masses&lt;/span&gt;">Masse som ble til bølger <span>solmasser</span></h3><div id="c-energy" class="chart"></div>
     <p class="note" data-en="About 5 % of the mass disappears as energy in the gravitational waves.">Omtrent 5 % av massen forsvinner som energi i gravitasjonsbølgene.</p></div>
 </section>
 
@@ -91,5 +91,5 @@ import LevelNav from "../components/LevelNav.astro";
 </Layout>
 
 <script>
-  import "../scripts/svarte/main.js";
+  import "../scripts/black-holes/main.ts";
 </script>

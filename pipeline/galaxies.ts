@@ -20,7 +20,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { ensureDir, round, sizesIn, writeJson } from "./shared/files.ts";
 import { DATA_DIR, RAW_DIR } from "./shared/paths.ts";
 import { galacticXyz } from "./shared/sky.ts";
-import { vizier, vizierRows } from "./shared/vizier.ts";
+import { numberOf, vizier, vizierRows } from "./shared/vizier.ts";
 import type {
   ClusterLabel,
   GalaxyMeta,
@@ -198,13 +198,6 @@ export function lookbackMyr(cz: number): number {
     (KM_PER_MPC / HUBBLE / SECONDS_PER_MYR) *
     integrate((x) => 1 / ((1 + x) * expansion(x)), cz / LIGHT_SPEED_KMS)
   );
-}
-
-/** A number from the catalogue, or null when it is blank. */
-function numberOf(text: string | undefined): number | null {
-  if (text === undefined || text.trim() === "") return null;
-  const value = Number(text);
-  return Number.isFinite(value) ? value : null;
 }
 
 export function buildNearby(rows: Record<string, string>[]): NearbyGalaxy[] {
