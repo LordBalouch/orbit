@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · det observerbare universet: 46 milliarder lysår i alle retninger" titleEn="ORBIT · the observable universe: 46 billion light years in every direction" description="Hele det observerbare universet i 3D i nettleseren: galaksene, hopene og 150 000 kvasarer i riktig avstand, og bakgrunnsstrålingen fra da universet var 372 000 år gammelt ytterst." descriptionEn="The whole observable universe in 3D in the browser: the galaxies, the clusters and 150,000 quasars at the right distance, with the background radiation from when the universe was 372,000 years old at the edge." bodyAttrs={{ "data-mode": "alt", "class": "level-sol level-galakser level-univers" }} warp>
+<Layout title="ORBIT · det observerbare universet: 46 milliarder lysår i alle retninger" titleEn="ORBIT · the observable universe: 46 billion light years in every direction" description="Hele det observerbare universet i 3D i nettleseren: galaksene, hopene og 150 000 kvasarer i riktig avstand, og bakgrunnsstrålingen fra da universet var 372 000 år gammelt ytterst." descriptionEn="The whole observable universe in 3D in the browser: the galaxies, the clusters and 150,000 quasars at the right distance, with the background radiation from when the universe was 372,000 years old at the edge." bodyAttrs={{ "data-mode": "all", "class": "level-sol level-galakser level-universe" }} warp>
 <canvas id="gl" aria-label="Det observerbare universet. Dra for å rotere, rull for å zoome, klikk et landemerke eller en kvasar for å fly dit." data-en-aria-label="The observable universe. Drag to rotate, scroll to zoom, click a landmark or a quasar to fly there."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading the universe …">Laster universet …</p></div>
@@ -22,9 +22,9 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Lag" data-en-aria-label="Layers">
-    <button type="button" data-layer="gal" aria-pressed="true" data-en="Galaxies">Galakser</button>
-    <button type="button" data-layer="hop" aria-pressed="true" data-en="Clusters">Hoper</button>
-    <button type="button" data-layer="qso" aria-pressed="true" data-en="Quasars">Kvasarer</button>
+    <button type="button" data-layer="galaxies" aria-pressed="true" data-en="Galaxies">Galakser</button>
+    <button type="button" data-layer="clusters" aria-pressed="true" data-en="Clusters">Hoper</button>
+    <button type="button" data-layer="quasars" aria-pressed="true" data-en="Quasars">Kvasarer</button>
     <button type="button" data-layer="cmb" aria-pressed="true" data-en="Background radiation">Bakgrunnsstrålingen</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
@@ -88,5 +88,5 @@ import LevelNav from "../components/LevelNav.astro";
 </Layout>
 
 <script>
-  import "../scripts/kosmos/universet.js";
+  import "../scripts/cosmos/universe.ts";
 </script>

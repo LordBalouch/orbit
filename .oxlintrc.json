@@ -40,9 +40,21 @@
           "__blackHoles",
           "__sizes",
           "__calendar",
-          "__ladder"
+          "__ladder",
+          "_Glon",
+          "_Glat"
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "pipeline/**"
+      ],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    }
+  ]
 }

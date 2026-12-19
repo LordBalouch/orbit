@@ -6,7 +6,7 @@
 import { arrival, setupNav, warpReady, warpTo } from "../shared/warp.ts";
 import { EN, tr } from "../shared/language.ts";
 import type { Bilingual } from "../shared/pages.ts";
-import { H0, comoving, lookback } from "../kosmos/kosmologi.js";
+import { HUBBLE, comoving, lookback } from "../cosmos/cosmology.ts";
 import {
   LANDMARKS,
   LEGACY_RUNG_KEYS,
@@ -139,7 +139,7 @@ function redshiftOutput(): string {
     `Lyset er strukket <b>${stretch} %</b>. Galaksen er nå <b>${now}</b> unna, og lyset har vært <b>${travel} år</b> på vei.`,
     `The light is stretched by <b>${stretch} %</b>. The galaxy is now <b>${now}</b> away, and the light has travelled for <b>${travel} years</b>.`,
   );
-  const hubble = shortLightYears(hubbleLy(z, H0));
+  const hubble = shortLightYears(hubbleLy(z, HUBBLE));
   if (z < 0.1)
     text += muted(tr(`Hubbles lov alene gir ${hubble}.`, `Hubble's law alone gives ${hubble}.`));
   if (z > 1100)

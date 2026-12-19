@@ -105,7 +105,7 @@ export const RUNGS: readonly Rung[] = [
     far: 1e10,
     color: "#fb923c",
     level: 6,
-    href: `clusters.html#velg=${encodeURIComponent("Comahopen")}`,
+    href: `clusters.html#select=${encodeURIComponent("Coma Cluster")}`,
   },
   {
     key: "redshift",
@@ -121,7 +121,7 @@ export const RUNGS: readonly Rung[] = [
     far: 4.6e10,
     color: "#c4b5fd",
     level: 7,
-    href: "universe.html#velg=bakgrunnsstralingen",
+    href: "universe.html#select=cmb",
   },
 ];
 

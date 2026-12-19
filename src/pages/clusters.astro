@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · hopene: 6 700 galaksehoper og 600 superhoper i 3D" titleEn="ORBIT · the clusters: 6,700 galaxy clusters and 600 superclusters in 3D" description="Galaksehopene med målt masse, fra røntgenlyset og fra Planck, og superhopene de ligger i, i 3D i nettleseren. Se hvor tunge de er, og hvor langt lyset fra dem har reist." descriptionEn="The galaxy clusters with measured masses, from their X-ray light and from Planck, and the superclusters they lie in, in 3D in the browser. See how heavy they are, and how far their light has travelled." bodyAttrs={{ "data-mode": "hoper", "class": "level-sol level-galakser level-hoper" }} warp>
+<Layout title="ORBIT · hopene: 6 700 galaksehoper og 600 superhoper i 3D" titleEn="ORBIT · the clusters: 6,700 galaxy clusters and 600 superclusters in 3D" description="Galaksehopene med målt masse, fra røntgenlyset og fra Planck, og superhopene de ligger i, i 3D i nettleseren. Se hvor tunge de er, og hvor langt lyset fra dem har reist." descriptionEn="The galaxy clusters with measured masses, from their X-ray light and from Planck, and the superclusters they lie in, in 3D in the browser. See how heavy they are, and how far their light has travelled." bodyAttrs={{ "data-mode": "clusters", "class": "level-sol level-galakser level-clusters" }} warp>
 <canvas id="gl" aria-label="Galaksehopene rundt oss. Dra for å rotere, rull for å zoome, klikk en hop for å fly dit." data-en-aria-label="The galaxy clusters round us. Drag to rotate, scroll to zoom, click a cluster to fly there."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading 6,700 galaxy clusters …">Laster 6 700 galaksehoper …</p></div>
@@ -22,8 +22,8 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-    <button type="button" data-mode="hoper" aria-pressed="true" data-en="Galaxy clusters">Galaksehoper</button>
-    <button type="button" data-mode="superhoper" aria-pressed="false" data-en="Superclusters">Superhoper</button>
+    <button type="button" data-mode="clusters" aria-pressed="true" data-en="Galaxy clusters">Galaksehoper</button>
+    <button type="button" data-mode="superclusters" aria-pressed="false" data-en="Superclusters">Superhoper</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
@@ -37,15 +37,15 @@ import LevelNav from "../components/LevelNav.astro";
 
 <section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
   <div class="a-head"><div class="kicker" data-en="Analysis · drag in a chart to select">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
-  <div class="chart-box" data-for="hoper"><h3 data-en="Mass and distance &lt;span&gt;10¹⁴ solar masses&lt;/span&gt;">Masse og avstand <span>10¹⁴ solmasser</span></h3><div id="c-mz" class="chart tall"></div>
+  <div class="chart-box" data-for="clusters"><h3 data-en="Mass and distance &lt;span&gt;10¹⁴ solar masses&lt;/span&gt;">Masse og avstand <span>10¹⁴ solmasser</span></h3><div id="c-mz" class="chart tall"></div>
     <p class="note" data-en="Far out we see only the heaviest clusters: the lighter ones are too faint. Planck (blue) finds heavy clusters far away, because the shadow a cluster casts in the background radiation does not fade with distance.">Langt ute ser vi bare de tyngste hopene: de lettere er for svake. Planck (blått) finner tunge hoper langt unna, fordi skyggen en hop kaster i bakgrunnsstrålingen ikke blir svakere med avstanden.</p></div>
-  <div class="chart-box" data-for="hoper"><h3 data-en="Mass &lt;span&gt;solar masses, logarithmic&lt;/span&gt;">Masse <span>solmasser, logaritmisk</span></h3><div id="c-mass" class="chart"></div>
+  <div class="chart-box" data-for="clusters"><h3 data-en="Mass &lt;span&gt;solar masses, logarithmic&lt;/span&gt;">Masse <span>solmasser, logaritmisk</span></h3><div id="c-mass" class="chart"></div>
     <p class="note" data-en="There are many light clusters and few heavy ones. The Milky Way with its dark matter weighs about 10¹² solar masses, a quarter of the lightest bar.">Det finnes mange lette hoper og få tunge. Melkeveien med mørk materie veier omtrent 10¹² solmasser, en fjerdedel av den letteste søylen.</p></div>
-  <div class="chart-box" data-for="hoper"><h3 data-en="Light travel time &lt;span&gt;billion years&lt;/span&gt;">Lysets reisetid <span>milliarder år</span></h3><div id="c-time" class="chart"></div></div>
-  <div class="chart-box" data-for="hoper"><h3 data-en="Found with &lt;span&gt;click to select&lt;/span&gt;">Funnet med <span>klikk for å velge</span></h3><div id="c-kat" class="chart"></div></div>
-  <div class="chart-box" data-for="superhoper"><h3 data-en="Clusters in each supercluster &lt;span&gt;number of Abell clusters&lt;/span&gt;">Hoper i hver superhop <span>antall Abell-hoper</span></h3><div id="c-srich" class="chart"></div>
+  <div class="chart-box" data-for="clusters"><h3 data-en="Light travel time &lt;span&gt;billion years&lt;/span&gt;">Lysets reisetid <span>milliarder år</span></h3><div id="c-time" class="chart"></div></div>
+  <div class="chart-box" data-for="clusters"><h3 data-en="Found with &lt;span&gt;click to select&lt;/span&gt;">Funnet med <span>klikk for å velge</span></h3><div id="c-kat" class="chart"></div></div>
+  <div class="chart-box" data-for="superclusters"><h3 data-en="Clusters in each supercluster &lt;span&gt;number of Abell clusters&lt;/span&gt;">Hoper i hver superhop <span>antall Abell-hoper</span></h3><div id="c-srich" class="chart"></div>
     <p class="note" data-en="Most superclusters are pairs and small groups. The biggest have 20 to 40 clusters.">De fleste superhopene er par og små grupper. De største har 20 til 40 hoper.</p></div>
-  <div class="chart-box" data-for="superhoper"><h3 data-en="Size and distance &lt;span&gt;the largest distance between two clusters in the supercluster&lt;/span&gt;">Størrelse og avstand <span>største avstand mellom to hoper i superhopen</span></h3><div id="c-ssize" class="chart tall"></div></div>
+  <div class="chart-box" data-for="superclusters"><h3 data-en="Size and distance &lt;span&gt;the largest distance between two clusters in the supercluster&lt;/span&gt;">Størrelse og avstand <span>største avstand mellom to hoper i superhopen</span></h3><div id="c-ssize" class="chart tall"></div></div>
 </section>
 
 <footer class="hud hud-bl">
@@ -87,5 +87,5 @@ import LevelNav from "../components/LevelNav.astro";
 </Layout>
 
 <script>
-  import "../scripts/kosmos/hoper.js";
+  import "../scripts/cosmos/clusters.ts";
 </script>

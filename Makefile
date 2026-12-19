@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -53,13 +53,13 @@ svarte-build:
 svarte: svarte-fetch svarte-build
 
 # Levels 5 and 6, the clusters and the observable universe. The quasar catalogue is 43 MB.
-kosmos-fetch:
-	$(PY) -m orbit.kosmos fetch
+cosmos-fetch:
+	node pipeline/cosmos.ts fetch
 
-kosmos-build:
-	$(PY) -m orbit.kosmos build
+cosmos-build:
+	node pipeline/cosmos.ts build
 
-kosmos: kosmos-fetch kosmos-build
+cosmos: cosmos-fetch cosmos-build
 
 # Level 1: wind, temperature and rain over the Earth from GFS, for the next day.
 vaer:

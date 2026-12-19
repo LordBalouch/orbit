@@ -46,7 +46,11 @@ interface TextStyle {
 
 /** A 2D context with the few shapes the drawings use. */
 export class Painter {
-  constructor(readonly ctx: CanvasRenderingContext2D) {}
+  readonly ctx: CanvasRenderingContext2D;
+
+  constructor(ctx: CanvasRenderingContext2D) {
+    this.ctx = ctx;
+  }
 
   text(
     s: string,
