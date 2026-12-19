@@ -8,9 +8,9 @@ import { lin } from "../sol/scene.js";
 import { UniversCharts } from "./charts.js";
 import * as K from "./kosmologi.js";
 import * as U from "./felles.js";
-import * as W from "../warp.js";
-import * as T from "../tur.js";
-import { tr, EN, cite } from "../sprak.js";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
+import { tr, EN, cite } from "../shared/language.ts";
 
 const { $, $$, esc, nf, same } = U;
 const LEVEL = 7; // the key in warp.js; on the page it is "Nivå 6"
@@ -312,7 +312,7 @@ async function main() {
       select({ kind, k: Number(k) }, true);
     }
     const act = e.target.closest("[data-act]");
-    if (act) ({ follow: () => toggleFollow(), release: () => select(null), hoper: () => W.go(6, LEVEL, `#velg=${encodeURIComponent(nameOf(state.sel))}`) })[act.dataset.act]?.();
+    if (act) ({ follow: () => toggleFollow(), release: () => select(null), hoper: () => W.warpTo(6, LEVEL, `#velg=${encodeURIComponent(nameOf(state.sel))}`) })[act.dataset.act]?.();
   });
 
   // ---------- pointer, search, keys ----------
@@ -423,8 +423,8 @@ async function main() {
   requestAnimationFrame(frame);
 
   if (!params.get("velg")) scene.flyTo([0, 0, 0], VIEW, arrived ? 5200 : 3200);
-  W.ready();
-  T.setup(LEVEL, {
+  W.warpReady();
+  T.setupTour(LEVEL, {
     home() {
       if (state.sel) select(null);
       scene.flyTo([0, 0, 0], VIEW, 5200);

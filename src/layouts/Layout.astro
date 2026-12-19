@@ -13,7 +13,15 @@ interface Props {
   /** Pages you can warp to: fade in when the warp from the page before is still running. */
   warp?: boolean;
 }
-const { title, titleEn, description, descriptionEn, htmlClass, bodyAttrs = {}, warp = false } = Astro.props;
+const {
+  title,
+  titleEn,
+  description,
+  descriptionEn,
+  htmlClass,
+  bodyAttrs = {},
+  warp = false,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -21,16 +29,14 @@ const { title, titleEn, description, descriptionEn, htmlClass, bodyAttrs = {}, w
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {
-      warp && (
-        <script is:inline>
-          try {
-            var w = JSON.parse(sessionStorage.getItem("orbit-warp") || "null");
-            if (w && Date.now() - w.t < 15000) document.documentElement.classList.add("warp-in");
-          } catch (e) {}
-        </script>
-      )
-    }
+    {warp && (
+      <script is:inline>
+        try {
+          var w = JSON.parse(sessionStorage.getItem("orbit-warp") || "null");
+          if (w && Date.now() - w.t < 15000) document.documentElement.classList.add("warp-in");
+        } catch (e) {}
+      </script>
+    )}
     <title data-en={titleEn}>{title}</title>
     <meta name="description" content={description} data-en-content={descriptionEn} />
     <link rel="icon" href="favicon.svg" />

@@ -3,11 +3,11 @@
    moves, a control with real numbers, and a link to where it shows in ORBIT. On the right, the
    ladder: how far each method reaches, on a logarithmic scale, overlapping the one below. */
 
-import * as W from "./warp.js";
+import * as W from "./shared/warp.ts";
 import * as S from "./stigen-tall.js";
 import * as K from "./sol/kepler.js";
 import * as Cos from "./kosmos/kosmologi.js";
-import { tr, EN, LOCALE } from "./sprak.js";
+import { tr, EN, LOCALE } from "./shared/language.ts";
 
 const LEVEL = 10;
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -620,7 +620,7 @@ $(".lad-card").addEventListener("click", (e) => {
   else if (a === "pulse") state.pulse = performance.now() / 1000;
   else if (a === "see") {
     const r = RUNGS[state.k], i = r.href.indexOf("#");
-    W.go(r.to, LEVEL, i >= 0 ? r.href.slice(i) : "", "in");
+    W.warpTo(r.to, LEVEL, i >= 0 ? r.href.slice(i) : "", "in");
   }
 });
 $(".lad-card").addEventListener("input", (e) => {
@@ -663,5 +663,5 @@ W.setupNav(LEVEL);
 const want = RUNGS.findIndex((r) => r.key === new URLSearchParams(location.hash.slice(1)).get("trinn"));
 go(want >= 0 ? want : 0);
 requestAnimationFrame(frame);
-W.ready();
+W.warpReady();
 window.__lad = { state, go, RUNGS, S };

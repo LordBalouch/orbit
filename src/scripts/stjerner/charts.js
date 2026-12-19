@@ -3,7 +3,7 @@
    chart filters the scene and the other charts. */
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
-import { tr, EN, LOCALE } from "../sprak.js";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 
 import * as echarts from "echarts";
 const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });

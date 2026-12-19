@@ -4,7 +4,7 @@
    vehicles heard from in the last FRESH_MS are shown. */
 
 import * as THREE from "three";
-import { tr } from "./sprak.js";
+import { tr } from "./shared/language.ts";
 
 const URL = "https://api.entur.io/realtime/v2/vehicles/graphql";
 const POLL_MS = 20000, FRESH_MS = 15 * 60e3, MAX = 3000, DEG = Math.PI / 180;

@@ -5,7 +5,7 @@
    Distances are comoving: where an object is now. Its light left when it was much closer, and
    has travelled for the lookback time. */
 
-import { tr, EN, LOCALE } from "../sprak.js";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 
 export const C_KMS = 299792.458;
 export const H0 = 67.66;

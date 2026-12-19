@@ -7,9 +7,9 @@ import { lin } from "../sol/scene.js";
 import { HoperCharts } from "./charts.js";
 import * as K from "./kosmologi.js";
 import * as U from "./felles.js";
-import * as W from "../warp.js";
-import * as T from "../tur.js";
-import { tr, EN } from "../sprak.js";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
+import { tr, EN } from "../shared/language.ts";
 
 const { $, $$, esc, nf, nf1, nfs, same } = U;
 const LEVEL = 6; // the key in warp.js; on the page it is "Nivå 5"
@@ -480,8 +480,8 @@ async function main() {
   requestAnimationFrame(frame);
 
   if (!params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
-  W.ready();
-  T.setup(LEVEL, {
+  W.warpReady();
+  T.setupTour(LEVEL, {
     home() {
       if (state.sel) select(null);
       if (state.mode !== "hoper") setMode("hoper", false);

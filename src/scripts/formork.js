@@ -17,7 +17,7 @@
 import * as THREE from "three";
 import { lonLat, sunDirection } from "./scene.js";
 import * as K from "./sol/kepler.js";
-import { tr, EN, LOCALE } from "./sprak.js";
+import { tr, EN, LOCALE } from "./shared/language.ts";
 
 const DEG = Math.PI / 180, RE = 6378.137;
 export const gmstOf = (ms) => ((((280.46061837 + 360.98564736629 * (K.jdOf(ms) - 2451545)) % 360) + 360) % 360) * DEG;

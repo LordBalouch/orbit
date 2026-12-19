@@ -6,7 +6,7 @@
    nowcast, not a forecast for the days the clock can run to. */
 
 import * as THREE from "three";
-import { tr, LOCALE } from "./sprak.js";
+import { tr, LOCALE } from "./shared/language.ts";
 import { base, axis, MONO } from "./charts.js";
 
 const SWPC = "https://services.swpc.noaa.gov";

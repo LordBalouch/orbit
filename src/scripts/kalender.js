@@ -5,9 +5,9 @@
    The layout: today is at the right edge, the past to the left. The zoom is how many years the
    screen spans; an event is in focus when it is a third of the way in from the left. */
 
-import * as W from "./warp.js";
+import * as W from "./shared/warp.ts";
 import * as C from "./kalender-tid.js";
-import { tr, EN, LOCALE } from "./sprak.js";
+import { tr, EN, LOCALE } from "./shared/language.ts";
 
 const EVENTS = C.events(EN);
 const KIND = { cosmos: [tr("Universet", "The universe"), "#c4b5fd"], earth: [tr("Jorda", "The Earth"), "#22d3ee"],
@@ -285,5 +285,5 @@ if (want >= 0) {
   z = target = zOf(want);
 }
 requestAnimationFrame(frame);
-W.ready();
+W.warpReady();
 window.__cal = { EVENTS, zOf, go, C };

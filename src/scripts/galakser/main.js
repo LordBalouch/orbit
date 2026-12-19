@@ -6,10 +6,10 @@
 import { GalaxyScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { GalaxyCharts } from "./charts.js";
-import * as W from "../warp.js";
-import * as T from "../tur.js";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
 import * as K from "./kollisjon.js";
-import { tr, EN, LOCALE } from "../sprak.js";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -572,7 +572,7 @@ async function main() {
       select({ kind, k: Number(k) }, true);
     }
     const act = e.target.closest("[data-act]");
-    if (act) ({ follow: () => toggleFollow(), release: () => select(null), bhpage: () => W.go(5, 4, state.sel?.kind === "bh" && state.sel.k === 0 ? "#velg=Sgr%20A*" : ""),
+    if (act) ({ follow: () => toggleFollow(), release: () => select(null), bhpage: () => W.warpTo(5, 4, state.sel?.kind === "bh" && state.sel.k === 0 ? "#velg=Sgr%20A*" : ""),
       collide: () => setCollide(true), play: () => collidePlay(!col.run), restart: () => collideReset(true), exit: () => setCollide(false),
       auto: () => ((col.auto = true), collidePanel()), vt: () => setCollide(true, Number(act.dataset.vt)) })[act.dataset.act]?.();
   });
@@ -972,8 +972,8 @@ async function main() {
   requestAnimationFrame(frame);
 
   if (!params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
-  W.ready();
-  T.setup(4, {
+  W.warpReady();
+  T.setupTour(4, {
     home() {
       if (state.sel) select(null);
       if (state.mode !== "nabo") setMode("nabo", false);

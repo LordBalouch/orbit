@@ -53,12 +53,12 @@ export const H0_PLANCK = [67.4, 0.5];
 
 // The rungs: the distances each method reaches (light years) and where to see it in ORBIT.
 export const RUNGS = [
-  { key: "laser", lo: 3.8e-8, hi: 3e-3, color: "#22d3ee", to: 2, href: `sol.html#velg=${encodeURIComponent("Månen")}&landing=apollo-15` },
-  { key: "parallakse", lo: 4, hi: 3e4, color: "#a5f3fc", to: 3, href: `stjerner.html#velg=${encodeURIComponent("Proxima Centauri")}` },
-  { key: "cefeider", lo: 3e3, hi: 1.3e8, color: "#fde68a", to: 4, href: `galakser.html#velg=${encodeURIComponent("Andromedagalaksen")}` },
-  { key: "supernovaer", lo: 2e7, hi: 1e10, color: "#fb923c", to: 6, href: `hoper.html#velg=${encodeURIComponent("Comahopen")}` },
-  { key: "rodforskyvning", lo: 3e7, hi: 3.2e10, color: "#f472b6", to: 4, href: "galakser.html#modus=store" },
-  { key: "bakgrunnen", lo: 5e8, hi: 4.6e10, color: "#c4b5fd", to: 7, href: "universet.html#velg=bakgrunnsstralingen" },
+  { key: "laser", lo: 3.8e-8, hi: 3e-3, color: "#22d3ee", to: 2, href: `solar-system.html#velg=${encodeURIComponent("Månen")}&landing=apollo-15` },
+  { key: "parallakse", lo: 4, hi: 3e4, color: "#a5f3fc", to: 3, href: `stars.html#velg=${encodeURIComponent("Proxima Centauri")}` },
+  { key: "cefeider", lo: 3e3, hi: 1.3e8, color: "#fde68a", to: 4, href: `galaxies.html#velg=${encodeURIComponent("Andromedagalaksen")}` },
+  { key: "supernovaer", lo: 2e7, hi: 1e10, color: "#fb923c", to: 6, href: `clusters.html#velg=${encodeURIComponent("Comahopen")}` },
+  { key: "rodforskyvning", lo: 3e7, hi: 3.2e10, color: "#f472b6", to: 4, href: "galaxies.html#modus=store" },
+  { key: "bakgrunnen", lo: 5e8, hi: 4.6e10, color: "#c4b5fd", to: 7, href: "universe.html#velg=bakgrunnsstralingen" },
 ];
 
 // Things to measure against, on the ladder (light years).

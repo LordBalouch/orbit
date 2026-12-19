@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
 ---
 
 <Layout title="ORBIT · svarte hull: stjernene rundt Sagittarius A* og kollisjonene vi har hørt" titleEn="ORBIT · black holes: the stars round Sagittarius A* and the mergers we have heard" description="Det svarte hullet i sentrum av Melkeveien med de målte banene til stjernene rundt det, og lyset som bøyes. Og 282 sammenstøt mellom svarte hull målt med gravitasjonsbølger, med lyden av signalet." descriptionEn="The black hole at the centre of the Milky Way with the measured orbits of the stars round it, and the bending light. And 282 black-hole mergers measured with gravitational waves, with the sound of the signal." bodyAttrs={{ "data-mode": "sentrum", "class": "level-sol level-svarte" }} warp>
@@ -13,7 +14,7 @@ import Layout from "../layouts/Layout.astro";
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · Black holes&lt;/small&gt;"><b>ORBIT</b><small>Tema · Svarte hull</small></div></div>
-  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" aria-current="page" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <LevelNav current="black-holes" />
   <div class="clockline"><span id="status" class="status" data-state="live" data-en="TODAY">I DAG</span><span id="clock" class="mono"></span></div>
   <div id="warp" class="seg" role="group" aria-label="Tid" data-en-aria-label="Time"></div>
   <div class="timeline"><input id="year" type="range" aria-label="Tid" data-en-aria-label="Time"><span id="year-label" class="mono"></span></div>

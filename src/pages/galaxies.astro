@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
 ---
 
 <Layout title="ORBIT · galaksene: nabolaget vårt og 43 000 galakser ut til to milliarder lysår" titleEn="ORBIT · the galaxies: our neighbourhood and 43,000 galaxies out to two billion light years" description="Nabogalaksene med målte avstander, og universets store struktur fra 2MASS Redshift Survey, i 3D i nettleseren. Se hvor langt lyset har reist, og hva som skjedde på jorda da det dro." descriptionEn="The nearby galaxies with measured distances, and the large-scale structure of the universe from the 2MASS Redshift Survey, in 3D in the browser. See how far the light has travelled, and what was happening on Earth when it set out." bodyAttrs={{ "data-mode": "nabo", "class": "level-sol level-galakser" }} warp>
@@ -13,7 +14,7 @@ import Layout from "../layouts/Layout.astro";
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Level 4 · The galaxies&lt;/small&gt;"><b>ORBIT</b><small>Nivå 4 · Galaksene</small></div></div>
-  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" aria-current="page" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <LevelNav current="galaxies" />
   <div class="clockline"><span id="status" class="status" data-state="live" data-en="TODAY">I DAG</span><span id="clock" class="mono"></span></div>
   <div id="warp" class="seg" role="group" aria-label="Lysets reise" data-en-aria-label="The light’s journey"></div>
   <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist" data-en-aria-label="How long the light has travelled"><span id="year-label" class="mono"></span></div>

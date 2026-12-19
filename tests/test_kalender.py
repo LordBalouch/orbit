@@ -49,7 +49,8 @@ def test_events_come_in_order_and_have_both_languages():
 
 
 def test_every_page_links_to_the_calendar():
-    pages = [p for p in (ROOT / "src" / "pages").glob("*.astro")]
+    pages = [p for p in (ROOT / "src" / "pages").glob("*.astro") if not p.name.startswith("[")]
     assert len(pages) >= 11
     for p in pages:
-        assert 'href="kalender.html"' in p.read_text(), p.name
+        assert "<LevelNav" in p.read_text(), p.name
+    assert 'href: "calendar.html"' in (ROOT / "src" / "scripts" / "shared" / "pages.ts").read_text()

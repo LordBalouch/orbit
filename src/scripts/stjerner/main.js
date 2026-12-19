@@ -5,9 +5,9 @@
 import { KMS_PC_YR, StarScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { HR, StarCharts } from "./charts.js";
-import * as W from "../warp.js";
-import * as T from "../tur.js";
-import { tr, cite, EN, LOCALE } from "../sprak.js";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
+import { tr, cite, EN, LOCALE } from "../shared/language.ts";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -1115,7 +1115,7 @@ async function main() {
     release: () => select(null),
     system: (b) => goTo({ kind: "sys", k: Number(b.dataset.k) }),
     star: (b) => goTo({ kind: "star", k: Number(b.dataset.k) }),
-    bhpage: () => W.go(5, 3, "#velg=Sgr%20A*"),
+    bhpage: () => W.warpTo(5, 3, "#velg=Sgr%20A*"),
     sky: () => enterSky(state.sel),
     skyexit: () => exitSky(),
     lines: (b) => {
@@ -1405,8 +1405,8 @@ async function main() {
 
   // Links: #modus=planeter, #velg=Sirius | sys:TRAPPIST-1 | Sola.
   if (!STILL && !params.get("velg")) scene.flyTo([0, 0, 0], MODE_VIEW[state.mode], arrived ? 4200 : 2400);
-  W.ready();
-  T.setup(3, {
+  W.warpReady();
+  T.setupTour(3, {
     home() {
       if (state.sel) select(null);
       if (state.mode !== "stjerner") setMode("stjerner", false);

@@ -1,7 +1,7 @@
 /* ORBIT levels 5 and 6: what the two pages share, the same as the other levels do it: the side
    panel's pieces, the story from Wikipedia, the search box, the light's journey and the keys. */
 
-import { tr, EN, LOCALE } from "../sprak.js";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 
 export const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const $ = (s, el = document) => el.querySelector(s);

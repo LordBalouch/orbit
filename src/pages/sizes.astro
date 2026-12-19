@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
 ---
 
 <Layout title="ORBIT · størrelser: fra et menneske til det observerbare universet, side om side" titleEn="ORBIT · sizes: from a person to the observable universe, side by side" description="Alt i ekte forhold, side om side: et menneske, ISS, asteroider, måner, planeter, sola, kjempestjerner, svarte hull, galakser og hele det observerbare universet. 27 tierpotenser i én zoom." descriptionEn="Everything at true scale, side by side: a person, the ISS, asteroids, moons, planets, the Sun, giant stars, black holes, galaxies and the whole observable universe. 27 powers of ten in one zoom." bodyAttrs={{ "class": "level-sizes" }} warp>
@@ -7,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · Sizes&lt;/small&gt;"><b>ORBIT</b><small>Tema · Størrelser</small></div></div>
-  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" aria-current="page" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <LevelNav current="sizes" />
 </header>
 
 <div class="hud hud-tr">

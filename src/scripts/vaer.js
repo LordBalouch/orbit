@@ -9,7 +9,7 @@
 
 import * as echarts from "echarts";
 import * as THREE from "three";
-import { tr, LOCALE } from "./sprak.js";
+import { tr, LOCALE } from "./shared/language.ts";
 import { base, axis, nf, MONO } from "./charts.js";
 
 const DEG = Math.PI / 180;

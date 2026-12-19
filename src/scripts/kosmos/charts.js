@@ -4,7 +4,7 @@
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
 import { binIn } from "../stjerner/charts.js";
-import { tr, LOCALE } from "../sprak.js";
+import { tr, LOCALE } from "../shared/language.ts";
 
 import * as echarts from "echarts";
 const nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });

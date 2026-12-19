@@ -1,0 +1,22 @@
+---
+/* The menu of levels and themes at the top of every page. */
+import { PAGES, type PageKey } from "../scripts/shared/pages.ts";
+
+interface Props {
+  current?: PageKey;
+}
+const { current } = Astro.props;
+---
+
+<nav class="levels" aria-label="Nivå" data-en-aria-label="Level">
+  {PAGES.map((page) => (
+    <a
+      href={page.href}
+      class={page.navClass}
+      aria-current={page.key === current ? "page" : undefined}
+      data-en={page.nav[1]}
+    >
+      {page.nav[0]}
+    </a>
+  ))}
+</nav>

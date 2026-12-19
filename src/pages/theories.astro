@@ -1,11 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
 ---
 
 <Layout title="ORBIT · teorier: universets skjebne, mørk materie, multiverset og mer" titleEn="ORBIT · theories: the fate of the universe, dark matter, the multiverse and more" description="Teorier om universet som har fått mye oppmerksomhet, tegnet så de kan forstås, og merket med hva som er målt, hva som er regnet ut og hva som bare er en idé." descriptionEn="Theories about the universe that have drawn a lot of attention, drawn so they can be understood, and marked with what is measured, what is worked out and what is only an idea." htmlClass="doc-html" bodyAttrs={{ "class": "doc-page th-page" }}>
 <header class="doc-head">
   <a class="brand" href="./"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small data-en="Theme · Theories">Tema · Teorier</small></div></a>
-  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" aria-current="page" data-en="Theories">Teorier</a></nav>
+  <LevelNav current="theories" />
 </header>
 <main class="doc">
 <section class="doc-hero">

@@ -2,10 +2,10 @@
    marked as measured, worked out (fysikk.js) or only an illustration, and each idea with how
    solid it is. */
 
-import { tr, button, LOCALE } from "../sprak.js";
+import { tr, addLanguageButton, LOCALE } from "../shared/language.ts";
 import { fate, newton, mond, dark, flamm, H0_MEASURED } from "./fysikk.js";
 
-button();
+addLanguageButton();
 const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 const KIND = {

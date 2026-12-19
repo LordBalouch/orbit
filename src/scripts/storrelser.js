@@ -7,8 +7,8 @@
    shrinks, and the next one comes in from the right. A thing fills a third of the width when
    it is in focus. */
 
-import * as W from "./warp.js";
-import { tr, EN, LOCALE } from "./sprak.js";
+import * as W from "./shared/warp.ts";
+import { tr, EN, LOCALE } from "./shared/language.ts";
 
 const LY = 9.4607e15, AU = 1.495978707e11, RSUN = 6.957e8, MSUN = 1.98892e30;
 const horizon = (msun) => (4 * 6.6743e-11 * msun * MSUN) / 299792458 ** 2; // diameter 4GM/c²
@@ -344,5 +344,5 @@ W.setupNav(8);
 const want = THINGS.findIndex((t) => t.key === new URLSearchParams(location.hash.slice(1)).get("ting"));
 if (want >= 0) z = target = zOf(want);
 requestAnimationFrame(frame);
-W.ready();
+W.warpReady();
 window.__sizes = { THINGS, zOf, go };

@@ -4,8 +4,8 @@ import * as echarts from "echarts";
 import * as THREE from "three";
 import { OrbitScene, lonLat, sunDirection, moonDirection } from "./scene.js";
 import { Charts } from "./charts.js";
-import * as W from "./warp.js";
-import * as T from "./tur.js";
+import * as W from "./shared/warp.ts";
+import * as T from "./shared/tour.ts";
 import { Tonight, candidates, compass, planetName } from "./ikveld.js";
 import { SpaceWeather, kpText, kpColor, sunHeight } from "./romvaer.js";
 import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
@@ -14,7 +14,7 @@ import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
-import { tr, EN, LOCALE, WIKI } from "./sprak.js";
+import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
 import { epicDay, crewPhotos, photosNote } from "./bilder.js";
 import { Ocean, SEA_STOPS, ANOM_STOPS, ICE_STOPS } from "./hav.js";
 import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
@@ -160,8 +160,8 @@ async function main() {
           if (eo.sel) setTimeout(() => eclShow(eo.sel, true), 60);
         } else if (!STILL) scene.flyTo(new THREE.Vector3(), 4.3, 2600);
         else scene.camera.position.set(1.2, 1.6, 3.9);
-        W.ready();
-        T.setup(1, {
+        W.warpReady();
+        T.setupTour(1, {
           home() {
             if (state.mode !== "aktive") setMode("aktive");
             select(-1);

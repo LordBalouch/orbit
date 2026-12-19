@@ -3,7 +3,7 @@
    in a chart sets a filter; the globe and the other charts follow. */
 
 import * as echarts from "echarts";
-import { tr, LOCALE } from "./sprak.js";
+import { tr, LOCALE } from "./shared/language.ts";
 
 export const nf = new Intl.NumberFormat(LOCALE);
 export const TEXT = "#9fb3c8", LINE = "rgba(148,180,220,0.14)", MONO = "JetBrains Mono, ui-monospace, monospace";

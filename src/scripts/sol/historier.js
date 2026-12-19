@@ -4,7 +4,7 @@
 
    Each chapter: [date (UTC), view distance (AU), time speed (seconds a second), Norwegian, English]. */
 
-import { tr, EN } from "../sprak.js";
+import { tr, EN } from "../shared/language.ts";
 
 const DAY = 86400;
 export const STORIES = [

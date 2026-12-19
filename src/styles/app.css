@@ -545,7 +545,7 @@ body:has(.tour.on) .hint, body:has(.edge button) .hint { display: none; }
   .keys, .choices { grid-template-columns: 1fr; }
 }
 
-/* the page about ORBIT (om.html): a document that scrolls, in the same style */
+/* the page about ORBIT (about.html): a document that scrolls, in the same style */
 html:not([lang="en"]) article[lang="en"], html[lang="en"] article[lang="nb"] { display: none; }
 html.doc-html, html.doc-html body { height: auto; overflow: auto; }
 body.doc-page { background: radial-gradient(ellipse at 70% -10%, rgba(34, 211, 238, 0.10), transparent 55%), radial-gradient(ellipse at 0% 30%, rgba(99, 102, 241, 0.08), transparent 50%), var(--bg); font-size: 15px; line-height: 1.65; }

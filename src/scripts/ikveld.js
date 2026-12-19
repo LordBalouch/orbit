@@ -5,7 +5,7 @@
    6 degrees below again in the morning. */
 
 import * as K from "./sol/kepler.js";
-import { tr } from "./sprak.js";
+import { tr } from "./shared/language.ts";
 
 const DEG = Math.PI / 180, EPS = 23.4392911 * DEG, STEP = 10 * 60e3;
 const SEEN = ["Merkur", "Venus", "Mars", "Jupiter", "Saturn"];

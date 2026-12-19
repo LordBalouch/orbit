@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { sunDirection, moonDirection } from "./scene.js";
 import { gmstOf } from "./formork.js";
-import { tr } from "./sprak.js";
+import { tr } from "./shared/language.ts";
 
 const DEG = Math.PI / 180;
 // The rings, as the angle from the point under the Sun: the Sun on the horizon (with the bend of

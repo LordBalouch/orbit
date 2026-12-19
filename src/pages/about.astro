@@ -1,11 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
 ---
 
 <Layout title="Slik virker ORBIT" titleEn="How ORBIT works" description="Hva ORBIT er, hvor dataene kommer fra, og hvordan alt regnes ut i nettleseren." descriptionEn="What ORBIT is, where the data comes from, and how it is all worked out in the browser." htmlClass="doc-html" bodyAttrs={{ "class": "doc-page" }}>
 <header class="doc-head">
   <a class="brand" href="./"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small data-en="How it works">Slik virker det</small></div></a>
-  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <LevelNav current="about" />
 </header>
 
 <main class="doc">
@@ -24,12 +25,12 @@ import Layout from "../layouts/Layout.astro";
   <p>Hvert nivå er hundrevis til millioner av ganger større enn det forrige. Rull ut forbi kanten av et nivå, så hopper du videre til neste. Rull inn, så kommer du tilbake. Skalaen nederst på skjermen viser hvor bred skjermen er, fra kilometer til milliarder lysår.</p>
   <div class="level-cards">
     <a href="./"><img src="img/aktive.jpg" alt="" loading="lazy"><b>1 Jorda</b><em>40 000 km</em><span>Rundt 18 000 satellitter og ruskbiter, live. Klikk en for å se hva den er og når den passerer over deg. Tidsmaskinen viser alt som har vært i bane siden Sputnik i 1957.</span></a>
-    <a href="sol.html"><img src="img/sol-voyager.jpg" alt="" loading="lazy"><b>2 Solsystemet</b><em>1 lysdøgn</em><span>Planetene og månene, 39 700 asteroider og kometer, og de virkelige banene til 16 romsonder. NASAs lister over det som kommer nær jorda.</span></a>
-    <a href="stjerner.html"><img src="img/stjerner-trappist.jpg" alt="" loading="lazy"><b>3 Stjernene</b><em>326 lysår</em><span>262 000 stjerner målt av romteleskopet Gaia, i sine ekte posisjoner og farger, og alle 6 477 kjente eksoplaneter.</span></a>
-    <a href="galakser.html"><img src="img/galakser-store.jpg" alt="" loading="lazy"><b>4 Galaksene</b><em>2 milliarder lysår</em><span>Nabogalaksene, hver med sin målte avstand, og 43 507 galakser i hoper, vegger og tomrom.</span></a>
-    <a href="hoper.html"><img src="img/hoper-shapley.jpg" alt="" loading="lazy"><b>5 Hopene</b><em>13 milliarder lysår</em><span>6 689 galaksehoper og 601 superhoper, med Laniakea, vår egen superhop, og Shapley-superhopen.</span></a>
-    <a href="universet.html"><img src="img/universet.jpg" alt="" loading="lazy"><b>6 Universet</b><em>46 milliarder lysår</em><span>Det observerbare universet: 150 000 kvasarer, de fjerneste kjente galaksene, og bakgrunnsstrålingen fra Big Bang ytterst.</span></a>
-    <a href="svarte-hull.html" class="bh"><img src="img/svarte-sgr.jpg" alt="" loading="lazy"><b>Svarte hull</b><em>tema</em><span>Det svarte hullet i sentrum av Melkeveien med stjernene som går rundt det, og 282 kollisjoner målt med gravitasjonsbølger, som du kan høre.</span></a>
+    <a href="solar-system.html"><img src="img/sol-voyager.jpg" alt="" loading="lazy"><b>2 Solsystemet</b><em>1 lysdøgn</em><span>Planetene og månene, 39 700 asteroider og kometer, og de virkelige banene til 16 romsonder. NASAs lister over det som kommer nær jorda.</span></a>
+    <a href="stars.html"><img src="img/stjerner-trappist.jpg" alt="" loading="lazy"><b>3 Stjernene</b><em>326 lysår</em><span>262 000 stjerner målt av romteleskopet Gaia, i sine ekte posisjoner og farger, og alle 6 477 kjente eksoplaneter.</span></a>
+    <a href="galaxies.html"><img src="img/galakser-store.jpg" alt="" loading="lazy"><b>4 Galaksene</b><em>2 milliarder lysår</em><span>Nabogalaksene, hver med sin målte avstand, og 43 507 galakser i hoper, vegger og tomrom.</span></a>
+    <a href="clusters.html"><img src="img/hoper-shapley.jpg" alt="" loading="lazy"><b>5 Hopene</b><em>13 milliarder lysår</em><span>6 689 galaksehoper og 601 superhoper, med Laniakea, vår egen superhop, og Shapley-superhopen.</span></a>
+    <a href="universe.html"><img src="img/universet.jpg" alt="" loading="lazy"><b>6 Universet</b><em>46 milliarder lysår</em><span>Det observerbare universet: 150 000 kvasarer, de fjerneste kjente galaksene, og bakgrunnsstrålingen fra Big Bang ytterst.</span></a>
+    <a href="black-holes.html" class="bh"><img src="img/svarte-sgr.jpg" alt="" loading="lazy"><b>Svarte hull</b><em>tema</em><span>Det svarte hullet i sentrum av Melkeveien med stjernene som går rundt det, og 282 kollisjoner målt med gravitasjonsbølger, som du kan høre.</span></a>
   </div>
 </section>
 
@@ -49,7 +50,7 @@ import Layout from "../layouts/Layout.astro";
     <li><b>Tiden:</b> hvert nivå har sin egen klokke. Rundt jorda går den i sanntid og kan spoles tusen ganger fortere. I solsystemet går den år for år, for stjernene hundretusener av år, og lenger ut viser den lysets reise: hva som hadde nådd oss til hver tid.</li>
     <li><b>Grafene</b> til høyre henger sammen med bildet. Dra i en graf for å velge et utvalg, så viser bildet bare det.</li>
     <li><b>Turen</b> (▶ Ta turen) flyr deg gjennom alle nivåene med en kort tekst ved hvert stopp. Du kan pause, hoppe videre eller avslutte.</li>
-    <li><b>Lenker</b> går rett til et mål, for eksempel <a href="galakser.html#velg=Andromedagalaksen">galakser.html#velg=Andromedagalaksen</a> eller <a href="hoper.html#velg=Comahopen">hoper.html#velg=Comahopen</a>. Adressen oppdateres når du velger, så du kan dele den.</li>
+    <li><b>Lenker</b> går rett til et mål, for eksempel <a href="galaxies.html#velg=Andromedagalaksen">galaxies.html#velg=Andromedagalaksen</a> eller <a href="clusters.html#velg=Comahopen">clusters.html#velg=Comahopen</a>. Adressen oppdateres når du velger, så du kan dele den.</li>
   </ul>
 </section>
 
@@ -134,12 +135,12 @@ import Layout from "../layouts/Layout.astro";
   <p>Each level is hundreds to millions of times bigger than the last. Scroll out past the edge of a level and you jump to the next. Scroll in and you come back. The scale at the bottom of the screen shows how wide the screen is, from kilometres to billions of light years.</p>
   <div class="level-cards">
     <a href="./"><img src="img/aktive.jpg" alt="" loading="lazy"><b>1 Earth</b><em>40,000 km</em><span>Some 18,000 satellites and pieces of debris, live. Click one to see what it is and when it passes over you. The time machine shows everything that has been in orbit since Sputnik in 1957.</span></a>
-    <a href="sol.html"><img src="img/sol-voyager.jpg" alt="" loading="lazy"><b>2 The Solar System</b><em>1 light day</em><span>The planets and moons, 39,700 asteroids and comets, and the real paths of 16 spacecraft. NASA's lists of what comes close to the Earth.</span></a>
-    <a href="stjerner.html"><img src="img/stjerner-trappist.jpg" alt="" loading="lazy"><b>3 The Stars</b><em>326 light years</em><span>262,000 stars measured by the Gaia space telescope, in their real positions and colours, and all 6,477 known exoplanets.</span></a>
-    <a href="galakser.html"><img src="img/galakser-store.jpg" alt="" loading="lazy"><b>4 The Galaxies</b><em>2 billion light years</em><span>The neighbouring galaxies, each at its measured distance, and 43,507 galaxies in clusters, walls and voids.</span></a>
-    <a href="hoper.html"><img src="img/hoper-shapley.jpg" alt="" loading="lazy"><b>5 The Clusters</b><em>13 billion light years</em><span>6,689 galaxy clusters and 601 superclusters, with Laniakea, our own supercluster, and the Shapley Supercluster.</span></a>
-    <a href="universet.html"><img src="img/universet.jpg" alt="" loading="lazy"><b>6 The Universe</b><em>46 billion light years</em><span>The observable universe: 150,000 quasars, the most distant galaxies known, and the background radiation from the Big Bang at the edge.</span></a>
-    <a href="svarte-hull.html" class="bh"><img src="img/svarte-sgr.jpg" alt="" loading="lazy"><b>Black holes</b><em>theme</em><span>The black hole at the centre of the Milky Way with the stars that orbit it, and 282 mergers measured in gravitational waves, which you can listen to.</span></a>
+    <a href="solar-system.html"><img src="img/sol-voyager.jpg" alt="" loading="lazy"><b>2 The Solar System</b><em>1 light day</em><span>The planets and moons, 39,700 asteroids and comets, and the real paths of 16 spacecraft. NASA's lists of what comes close to the Earth.</span></a>
+    <a href="stars.html"><img src="img/stjerner-trappist.jpg" alt="" loading="lazy"><b>3 The Stars</b><em>326 light years</em><span>262,000 stars measured by the Gaia space telescope, in their real positions and colours, and all 6,477 known exoplanets.</span></a>
+    <a href="galaxies.html"><img src="img/galakser-store.jpg" alt="" loading="lazy"><b>4 The Galaxies</b><em>2 billion light years</em><span>The neighbouring galaxies, each at its measured distance, and 43,507 galaxies in clusters, walls and voids.</span></a>
+    <a href="clusters.html"><img src="img/hoper-shapley.jpg" alt="" loading="lazy"><b>5 The Clusters</b><em>13 billion light years</em><span>6,689 galaxy clusters and 601 superclusters, with Laniakea, our own supercluster, and the Shapley Supercluster.</span></a>
+    <a href="universe.html"><img src="img/universet.jpg" alt="" loading="lazy"><b>6 The Universe</b><em>46 billion light years</em><span>The observable universe: 150,000 quasars, the most distant galaxies known, and the background radiation from the Big Bang at the edge.</span></a>
+    <a href="black-holes.html" class="bh"><img src="img/svarte-sgr.jpg" alt="" loading="lazy"><b>Black holes</b><em>theme</em><span>The black hole at the centre of the Milky Way with the stars that orbit it, and 282 mergers measured in gravitational waves, which you can listen to.</span></a>
   </div>
 </section>
 
@@ -159,7 +160,7 @@ import Layout from "../layouts/Layout.astro";
     <li><b>Time:</b> each level has its own clock. Round the Earth it runs in real time and can go a thousand times faster. In the Solar System it moves year by year, for the stars hundreds of thousands of years, and further out it shows the journey of the light: what had reached us at each time.</li>
     <li><b>The charts</b> on the right are linked to the view. Drag in a chart to select, and the view shows only that.</li>
     <li><b>The tour</b> (▶ Take the tour) flies you through all the levels with a short caption at each stop. You can pause, skip ahead or stop.</li>
-    <li><b>Links</b> go straight to a target, for example <a href="galakser.html#velg=Andromedagalaksen">galakser.html#velg=Andromedagalaksen</a> or <a href="hoper.html#velg=Comahopen">hoper.html#velg=Comahopen</a>. The address changes as you choose, so you can share it.</li>
+    <li><b>Links</b> go straight to a target, for example <a href="galaxies.html#velg=Andromedagalaksen">galaxies.html#velg=Andromedagalaksen</a> or <a href="clusters.html#velg=Comahopen">clusters.html#velg=Comahopen</a>. The address changes as you choose, so you can share it.</li>
   </ul>
 </section>
 
@@ -235,11 +236,12 @@ import Layout from "../layouts/Layout.astro";
 </Layout>
 
 <script>
-  import { button } from "../scripts/sprak.js";
-  button();
+  import { addLanguageButton } from "../scripts/shared/language.ts";
+  import { writeTour } from "../scripts/shared/tour-state.ts";
+  addLanguageButton();
   // «Take the tour» starts the tour on level 1, the way the button there does.
   document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => {
-    try { sessionStorage.setItem("orbit-tur", JSON.stringify({ step: 0 })); } catch {}
+    writeTour({ step: 0 });
     location.href = "./";
   }));
 </script>

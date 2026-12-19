@@ -4,9 +4,9 @@
 import { SolScene, lin } from "./scene.js";
 import { SolCharts } from "./charts.js";
 import * as K from "./kepler.js";
-import * as W from "../warp.js";
-import * as T from "../tur.js";
-import { tr, EN, LOCALE } from "../sprak.js";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 import { openImpact } from "./nedslag-vis.js";
 import * as St from "./historier.js";
 import { LANDINGS, local } from "./landinger.js";
@@ -1504,8 +1504,8 @@ async function main() {
   // Links: #modus=planeter|sonder, #velg=Jupiter | -31 (spacecraft) | 20000001 (SPK-ID).
   if (["planeter", "sonder", "naer"].includes(params.get("modus"))) setMode(params.get("modus"), !params.get("velg"));
   else if (!STILL) scene.flyTo([0, 0, 0], MODE_VIEW.smaa, arrived ? 3800 : 2400);
-  W.ready();
-  T.setup(2, {
+  W.warpReady();
+  T.setupTour(2, {
     home() {
       if (state.sel) select(null);
       if (state.mode !== "smaa") setMode("smaa", false);

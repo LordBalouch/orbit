@@ -2,7 +2,7 @@
    ../nedslag.js) and drawn as rings round Oslo on a map. The map is azimuthal equidistant
    round Oslo, so every ring is a true distance, however large. */
 
-import { tr, EN, LOCALE } from "../sprak.js";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 import { impact, blastRadius, entrySpeed, LEVELS } from "../nedslag.js";
 
 const nf = new Intl.NumberFormat(LOCALE);

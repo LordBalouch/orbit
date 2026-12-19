@@ -9,10 +9,10 @@ import { HoleScene } from "./scene.js";
 import { lin } from "../sol/scene.js";
 import { HoleCharts, STAR_COLORS, TYPE_COLORS, TYPE_NAMES } from "./charts.js";
 import * as F from "./fysikk.js";
-import * as W from "../warp.js";
-import * as T from "../tur.js";
-import { tr, EN, LOCALE } from "../sprak.js";
-import * as L from "../lyd.js";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
+import { tr, EN, LOCALE } from "../shared/language.ts";
+import * as L from "../shared/sound.ts";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -806,8 +806,8 @@ async function main() {
     else if (!STILL) scene.flyTo([0, 0, 0], MODE_VIEW.sentrum, arrived ? 4200 : 2400);
   } else if (!STILL) scene.flyTo([0, 0, 0], M.a0 * 3.2, arrived ? 4200 : 2400);
   else scene.camera.position.set(0, M.a0, M.a0 * 2.6);
-  W.ready();
-  T.setup(5, {
+  W.warpReady();
+  T.setupTour(5, {
     home() {
       if (state.mode !== "sentrum") setMode("sentrum", false);
       if (state.sel) select(null);

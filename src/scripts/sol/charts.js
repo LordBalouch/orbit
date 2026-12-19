@@ -2,7 +2,7 @@
    pass every filter except its own, and selecting in a chart filters the scene and the others. */
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
-import { tr, LOCALE } from "../sprak.js";
+import { tr, LOCALE } from "../shared/language.ts";
 
 import * as echarts from "echarts";
 const nf2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });

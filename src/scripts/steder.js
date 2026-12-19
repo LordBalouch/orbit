@@ -8,7 +8,7 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { lonLat } from "./scene.js";
-import { EN } from "./sprak.js";
+import { EN } from "./shared/language.ts";
 
 const DEG = Math.PI / 180;
 let data = null, loading = null;

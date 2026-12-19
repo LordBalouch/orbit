@@ -1,0 +1,33 @@
+---
+/* The pages' old Norwegian addresses (sol.html, stjerner.html, …): each leads on to the page's
+   new address, keeping the query and the hash, so links people have shared still work. */
+import type { GetStaticPaths } from "astro";
+import { LEGACY_PAGES } from "../scripts/shared/pages.ts";
+
+export const getStaticPaths = (() =>
+  Object.entries(LEGACY_PAGES).map(([old, target]) => ({
+    params: { legacy: old.replace(/\.html$/, "") },
+    props: { target },
+  }))) satisfies GetStaticPaths;
+
+const { target } = Astro.props;
+---
+
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>ORBIT</title>
+    <link rel="canonical" href={target} />
+    <script is:inline define:vars={{ target }}>
+      location.replace(target + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <p>
+      <a href={target}>ORBIT</a>
+    </p>
+  </body>
+</html>

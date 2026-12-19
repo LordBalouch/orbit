@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
 ---
 
 <Layout title="ORBIT · avstandsstigen: hvordan vi vet hvor langt unna ting er" titleEn="ORBIT · the distance ladder: how we know how far away things are" description="Seks trinn fra Månen til kanten av det synlige universet: laserekko, parallakse, Cepheider, supernovaer, rødforskyvning og bakgrunnsstrålingen. Hvert trinn står på det under." descriptionEn="Six rungs from the Moon to the edge of the visible universe: laser echoes, parallax, Cepheids, supernovae, redshift and the background radiation. Each rung stands on the one below." bodyAttrs={{ "class": "level-sizes level-ladder" }} warp>
@@ -7,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
 
 <header class="hud hud-tl">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · The distance ladder&lt;/small&gt;"><b>ORBIT</b><small>Tema · Avstandsstigen</small></div></div>
-  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" aria-current="page" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <LevelNav current="distances" />
 </header>
 
 <div class="hud hud-tr">

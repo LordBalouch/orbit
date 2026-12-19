@@ -63,5 +63,5 @@ def test_the_rungs_overlap_and_climb():
     pages = {p.stem + ".html" for p in (ROOT / "src" / "pages").glob("*.astro")}
     for r in rungs:
         assert r["href"].split("#")[0] in pages
-    nav = (ROOT / "src" / "pages" / "index.astro").read_text()
-    assert 'href="avstander.html"' in nav
+    nav = (ROOT / "src" / "scripts" / "shared" / "pages.ts").read_text()
+    assert 'href: "distances.html"' in nav

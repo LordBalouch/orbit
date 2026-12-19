@@ -3,7 +3,7 @@
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
 import { lookbackMyr, nextPericentre, orbitSpeed, sStar } from "./fysikk.js";
-import { tr, EN, LOCALE } from "../sprak.js";
+import { tr, EN, LOCALE } from "../shared/language.ts";
 
 import * as echarts from "echarts";
 const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });

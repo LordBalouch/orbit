@@ -5,7 +5,7 @@
    - Photos astronauts have taken of a country, from NASA's image library. Only the crew photos
      are kept (ids such as iss040e071527, sts066-110-041 or SL3-33-156); the library's search is
      by words, so not every picture is exactly of that place. */
-import { tr } from "./sprak.js";
+import { tr } from "./shared/language.ts";
 
 let epic = null;
 // The latest day of EPIC pictures, oldest first: { url, t, lat, lon, km }.
