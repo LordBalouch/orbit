@@ -479,11 +479,25 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       `#rung=cepheids`, gammel `#trinn=cefeider`) og størrelser (`3b0f2d6`, `#thing=earth`,
       gammel `#ting=jorda`). Testkrokene heter `window.__theories`, `__calendar`, `__ladder`,
       `__sizes`. vitest: 19 tester. Pytest-testene for disse er fjernet.
-    - [ ] Neste: hopene og universet (`kosmos/*`, `orbit/kosmos.py`), så galakser, svarte hull,
-      stjerner, solsystemet og til slutt jorda (`main.js` deles opp). Hvert område: Python-delen
-      av datajobben skrives om til TS under `pipeline/`, datafilene og nøklene får engelske navn,
-      og gamle `#velg=`/`#modus=` virker via en tabell. Avstandsstigen lenker fortsatt med de
-      norske `#velg=` til de andre sidene; bytt når de er gjort om.
+    - [x] Hopene og universet (`82e77fc`): sidene i `src/scripts/cosmos/` (TS), og datajobben
+      i Node: `node pipeline/cosmos.ts fetch|build` (`make cosmos`). Den ga nøyaktig de samme
+      hopene, superhopene, landemerkene og tallene som Python-jobben; bare kvasarutvalget er
+      trukket på nytt (annen tilfeldighetsgenerator). Felles for datajobben: `pipeline/shared/`
+      (`http.ts` med klientnavnet `orbit-data`, `vizier.ts`, `sky.ts`, `files.ts`, `random.ts`,
+      `paths.ts`). Kosmologien er én modul, `src/scripts/cosmos/cosmology.ts`, brukt av både
+      sidene og datajobben. Data: `public/data/cosmos/` med engelske nøkler, rådata i
+      `data/raw/cosmos/` (flyttet lokalt fra `kosmos`). Lenker: `#select=Coma Cluster`,
+      `#mode=superclusters`, `#select=cmb`, `#select=quasar:500`; gamle `#velg=`/`#modus=`
+      virker. Node kjører TS selv, men bare «erasable» syntaks (ingen enum, ingen
+      parameteregenskaper); `erasableSyntaxOnly` er på i `tsconfig.json`. vitest: 25 tester.
+    - [ ] Neste: galakser (`galakser/*`, `orbit/galakser.py`, test_galakser, test_kollisjon),
+      så svarte hull, stjerner, solsystemet og til slutt jorda (`main.js` deles opp). Hvert
+      område som over. Sidene for hopene og universet leser fortsatt `data/galakser/store.json`
+      og bruker `galakser/scene.js`, `sol/scene.js`, `charts.js` og `stjerner/charts.js`; flytt
+      stiene når de områdene gjøres om. Avstandsstigen lenker fortsatt med `#velg=` til
+      solsystemet, stjernene og galaksene.
+    - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
+      Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
     - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
       ved 1400 px bredde, også på den gamle siden), mer data lagret lokalt, workflows over til
       Node, README og Makefile, fallow, fjern Python. Publiser til slutt: PR `node` → `main`.
