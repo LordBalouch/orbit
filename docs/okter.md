@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-18 (etter PR #49, planen E–K er ferdig)
+Sist oppdatert: 2026-12-19 (ombyggingen etter `improvements.md` besluttet)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -439,6 +439,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   Mobil venter, fly og skip venter på proxy-konto, og spill og quiz kommer helt til slutt.
 
 ## Neste steg
+
+- **Ombyggingen etter `improvements.md` (besluttet 2026-12-19).** Brukeren skrev en plan i
+  `improvements.md` og sa «start implementing improvements.md tasks». Svarene på Claudes spørsmål:
+  - **three.js blir** (PixiJS er 2D og ville fjernet all 3D). PixiJS tas bare inn der noe er
+    rent 2D og har nytte av det, ellers ikke.
+  - **Alt over til Node/TypeScript**, også datajobben (Python-modulene i `orbit/` og pytest
+    skrives om til TypeScript med vitest).
+  - **Engelske navn overalt:** filer, variabler, funksjoner, datafiler og nøklene i dem.
+    Adressene blir engelske, men gamle lenker (`#modus=…`, `#velg=…`, `sol.html` osv.) skal
+    fortsatt virke. Teksten på siden er fortsatt norsk og engelsk.
+  - **Alt på én gren** (`node`), publisert samlet til slutt. Grenen pushes ofte (det
+    publiserer ingenting), og dette notatet oppdateres på `main` underveis.
+  - Ellers fra planen: Astro (statiske sider, GitHub Pages kan ikke kjøre SSR), oxlint og
+    oxfmt, vitest, ren moderne CSS uten `!important`, mer data lagret lokalt (hentet én gang
+    om dagen), og fallow (fallow-rs) mot død kode, duplisering og kompleksitet.
+  - Fortsatt gjeldende: three.js 0.183.2 og brukerens Chrome 90. Byggemålet må være
+    `chrome90`, og CSS-en må virke der (Lightning CSS kan senke nesting o.l.).
+  - Rekkefølgen på grenen: (1) Node-skall med Astro, TS, oxlint/oxfmt, vitest og fallow;
+    (2) sidene inn i Astro uendret; (3) JS → TS med engelske navn, fil for fil; (4) datajobben
+    → TS; (5) engelske datafiler og nøkler, med aliaser for gamle lenker; (6) CSS-en;
+    (7) workflowen bygger med Node og publiserer `dist/`; (8) fallow og opprydding.
 
 - **2026-12-18:** planen E–K er ferdig og publisert (PR #43–#49). Neste økt: sjekk at PR #49
   er live (`curl …/data/moter.json`, og `meetPanel` i `js/main.js`). Be så brukeren teste
