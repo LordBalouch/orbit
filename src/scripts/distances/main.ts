@@ -1,0 +1,403 @@
+/* ORBIT, theme: the distance ladder. How we know how far away things are, in six rungs from a
+   laser echo off the Moon to the ruler in the background radiation. Each rung has a drawing that
+   moves, a control with real numbers, and a link to where it shows in ORBIT. On the right, the
+   ladder: how far each method reaches, on a logarithmic scale, overlapping the one below. */
+
+import { arrival, setupNav, warpReady, warpTo } from "../shared/warp.ts";
+import { EN, tr } from "../shared/language.ts";
+import type { Bilingual } from "../shared/pages.ts";
+import { H0, comoving, lookback } from "../kosmos/kosmologi.js";
+import {
+  LANDMARKS,
+  LEGACY_RUNG_KEYS,
+  PARSEC_LY,
+  RUNGS,
+  SUPERNOVA_MAGNITUDE,
+  V1,
+  apparentMagnitude,
+  coinKm,
+  distanceLy,
+  echoSeconds,
+  hubbleLy,
+  leavitt,
+  parallaxArcsec,
+  sunsOf,
+  type RungKey,
+} from "./ladder.ts";
+import { RUNG_TEXT } from "./rung-text.ts";
+import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
+import {
+  DRAWINGS,
+  PARALLAX_FURTHEST,
+  PARALLAX_NEAREST,
+  Painter,
+  moonKm,
+  moonSurfaceKm,
+  type Box,
+  type LadderState,
+} from "./drawings.ts";
+
+const LEVEL = 10;
+const pick = (words: Bilingual) => words[EN ? 1 : 0];
+const SEE: Record<number, string> = {
+  2: tr("Se Månen på nivå 2", "See the Moon on level 2"),
+  3: tr("Se Proxima på nivå 3", "See Proxima on level 3"),
+  4: tr("Se det på nivå 4", "See it on level 4"),
+  6: tr("Se Comahopen på nivå 5", "See the Coma Cluster on level 5"),
+  7: tr("Se bakgrunnsstrålingen på nivå 6", "See the background radiation on level 6"),
+};
+
+const state: LadderState = {
+  rung: 0,
+  pulseAt: -1e9,
+  parallaxLy: PARALLAX_NEAREST,
+  cepheidDays: V1.days,
+  supernovaLy: 1e9,
+  redshift: 0.023,
+};
+
+// ---------- the controls: a slider on 0 to 1000 for each rung, mapped on a log scale ----------
+interface Control {
+  label: Bilingual;
+  toSlider: () => number;
+  fromSlider: (v: number) => void;
+  output: () => string;
+}
+
+const logScale = (from: number, to: number) => ({
+  value: (v: number) => from * (to / from) ** (v / 1000),
+  slider: (x: number) => Math.round((1000 * Math.log10(x / from)) / Math.log10(to / from)),
+});
+const PARALLAX_SCALE = logScale(PARALLAX_NEAREST, PARALLAX_FURTHEST);
+const CEPHEID_SCALE = logScale(1, 100);
+const SUPERNOVA_SCALE = logScale(1e7, 1e10);
+const REDSHIFT_SCALE = logScale(0.001, 12);
+const muted = (s: string) => `<br><span class="muted">${s}</span>`;
+
+function parallaxOutput(): string {
+  const ly = state.parallaxLy;
+  const arcsec = parallaxArcsec(ly);
+  const km = fmt.format(coinKm(arcsec));
+  const text = tr(
+    `<b>${shortLightYears(ly)}</b> unna: den vingler <b>${arcText(arcsec)}</b> til hver side, like lite som en mynt på 2 cm sett fra <b>${km} km</b>.`,
+    `<b>${shortLightYears(ly)}</b> away: it wobbles <b>${arcText(arcsec)}</b> to each side, as small as a 2 cm coin seen from <b>${km} km</b>.`,
+  );
+  const limit = tr(
+    "Her er Gaia på grensen av det den klarer for klare stjerner.",
+    "Here Gaia is at the limit of what it can do for bright stars.",
+  );
+  return text + (ly > 5000 ? muted(limit) : "");
+}
+
+function cepheidOutput(): string {
+  const days = fmt1.format(state.cepheidDays);
+  const suns = fmt.format(sunsOf(leavitt(state.cepheidDays)));
+  const v1 = shortLightYears(distanceLy(V1.magnitude, leavitt(V1.days)));
+  return (
+    tr(
+      `${days} dager: den lyser som <b>${suns} soler</b>.`,
+      `${days} days: it shines like <b>${suns} Suns</b>.`,
+    ) +
+    muted(
+      tr(
+        `V1 i Andromeda: 31,4 dager, men ser ut som størrelsesklasse 19,1. Det gir ${v1}.`,
+        `V1 in Andromeda: 31.4 days, but looks like magnitude 19.1. That gives ${v1}.`,
+      ),
+    )
+  );
+}
+
+function supernovaOutput(): string {
+  const m = apparentMagnitude(SUPERNOVA_MAGNITUDE, state.supernovaLy);
+  const fainter = 10 ** (0.4 * (m - 6));
+  const away = shortLightYears(state.supernovaLy);
+  const text = tr(
+    `<b>${away}</b> unna ser den ut som størrelsesklasse <b>${fmt1.format(m)}</b>`,
+    `<b>${away}</b> away it looks like magnitude <b>${fmt1.format(m)}</b>`,
+  );
+  if (fainter <= 1) return `${text}.`;
+  const times = fmt.format(fainter);
+  return (
+    text +
+    tr(
+      `, ${times} ganger svakere enn de svakeste stjernene du ser med øyet.`,
+      `, ${times} times fainter than the faintest stars you can see by eye.`,
+    )
+  );
+}
+
+function redshiftOutput(): string {
+  const z = state.redshift;
+  const now = shortLightYears(comoving(z) * PARSEC_LY * 1e6);
+  const back = lookback(z);
+  const stretch = fmt.format(z * 100);
+  const travel =
+    back >= 1
+      ? tr(`${fmt.format(back)} milliarder`, `${fmt.format(back)} billion`)
+      : tr(`${fmt.format(back * 1000)} millioner`, `${fmt.format(back * 1000)} million`);
+  let text = tr(
+    `Lyset er strukket <b>${stretch} %</b>. Galaksen er nå <b>${now}</b> unna, og lyset har vært <b>${travel} år</b> på vei.`,
+    `The light is stretched by <b>${stretch} %</b>. The galaxy is now <b>${now}</b> away, and the light has travelled for <b>${travel} years</b>.`,
+  );
+  const hubble = shortLightYears(hubbleLy(z, H0));
+  if (z < 0.1)
+    text += muted(tr(`Hubbles lov alene gir ${hubble}.`, `Hubble's law alone gives ${hubble}.`));
+  if (z > 1100)
+    text += muted(
+      tr(
+        "Lenger kan vi ikke se: dette er bakgrunnsstrålingen.",
+        "We cannot see further: this is the background radiation.",
+      ),
+    );
+  return text;
+}
+
+const CONTROLS: Partial<Record<RungKey, Control>> = {
+  parallax: {
+    label: ["Avstand til stjernen", "Distance to the star"],
+    toSlider: () => PARALLAX_SCALE.slider(state.parallaxLy),
+    fromSlider: (v) => (state.parallaxLy = PARALLAX_SCALE.value(v)),
+    output: parallaxOutput,
+  },
+  cepheids: {
+    label: ["Takten", "The beat"],
+    toSlider: () => CEPHEID_SCALE.slider(state.cepheidDays),
+    fromSlider: (v) => (state.cepheidDays = CEPHEID_SCALE.value(v)),
+    output: cepheidOutput,
+  },
+  supernovae: {
+    label: ["Avstand til galaksen", "Distance to the galaxy"],
+    toSlider: () => SUPERNOVA_SCALE.slider(state.supernovaLy),
+    fromSlider: (v) => (state.supernovaLy = SUPERNOVA_SCALE.value(v)),
+    output: supernovaOutput,
+  },
+  redshift: {
+    label: ["Rødforskyvningen z", "The redshift z"],
+    toSlider: () => REDSHIFT_SCALE.slider(state.redshift),
+    fromSlider: (v) => (state.redshift = REDSHIFT_SCALE.value(v)),
+    output: redshiftOutput,
+  },
+};
+
+function laserControl(): string {
+  const centres = moonKm();
+  return `<button type="button" class="btn primary" data-lad="pulse">${tr("Send en laserpuls", "Fire a laser pulse")}</button>
+    <div class="lad-out mono">${tr("Månen akkurat nå", "The Moon right now")}: <b>${fmt0.format(Math.round(centres))} km</b> ${tr("midt til midt", "centre to centre")}.<br>
+    ${tr("Ekkoet kommer etter", "The echo returns after")} <b>${fmt2.format(echoSeconds(moonSurfaceKm(centres)))} s</b>.</div>`;
+}
+
+function controlHtml(key: RungKey): string {
+  if (key === "laser") return laserControl();
+  const control = CONTROLS[key];
+  if (!control) return "";
+  return `<label class="lad-lab">${pick(control.label)}<input type="range" min="0" max="1000" value="${control.toSlider()}" data-input></label><div class="lad-out mono" id="lad-out"></div>`;
+}
+
+// ---------- the page ----------
+function element<T extends HTMLElement = HTMLElement>(selector: string): T {
+  const found = document.querySelector<T>(selector);
+  if (!found) throw new Error(`Missing ${selector}`);
+  return found;
+}
+const canvas = element<HTMLCanvasElement>("#gl");
+const painter = new Painter(canvas.getContext("2d") as CanvasRenderingContext2D);
+const { ctx } = painter;
+const cardElement = element(".lad-card");
+const steps = element("#lad-steps");
+const view = {
+  kicker: element("#lad-kicker"),
+  name: element("#lad-name"),
+  range: element("#lad-range"),
+  text: element("#lad-text"),
+  control: element("#lad-ctl"),
+  note: element("#lad-note"),
+  see: element("#lad-see"),
+  previous: element<HTMLButtonElement>('[data-lad="prev"]'),
+  next: element<HTMLButtonElement>('[data-lad="next"]'),
+};
+
+let width = 0;
+let height = 0;
+let pixelRatio = 1;
+function resize(): void {
+  pixelRatio = Math.min(2, devicePixelRatio || 1);
+  width = innerWidth;
+  height = innerHeight;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+}
+
+const LADDER_WIDTH = 300;
+const WIDE = 900;
+/** Where the drawing goes: between the card and the ladder. */
+function drawingBox(): Box {
+  const card = cardElement.getBoundingClientRect();
+  const x = width > WIDE ? card.right + 30 : 20;
+  const x1 = width > WIDE ? width - LADDER_WIDTH - 20 : width - 20;
+  return { x, y: 150, w: Math.max(200, x1 - x), h: Math.max(200, height - 150 - 140) };
+}
+
+// ---------- the ladder ----------
+const LOG_MIN = -8.5;
+const LOG_MAX = 11;
+const COLUMN_WIDTH = 18;
+let rungBoxes: Box[] = [];
+
+function drawLadder(): void {
+  if (width <= WIDE) {
+    rungBoxes = [];
+    return;
+  }
+  const x = width - LADDER_WIDTH + 10;
+  const y0 = 150;
+  const y1 = height - 130;
+  const Y = (ly: number) => y1 - ((Math.log10(ly) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * (y1 - y0);
+  const axis = x + 120;
+  painter.line(axis, y0, axis, y1, "rgba(148,163,184,0.35)");
+  painter.text(tr("hvor langt hver metode rekker", "how far each method reaches"), x, y0 - 14, {
+    size: 10.5,
+  });
+  for (const [ly, name] of LANDMARKS) {
+    const y = Y(ly);
+    ctx.fillStyle = "rgba(148,163,184,0.7)";
+    ctx.fillRect(axis - 4, y, 8, 1);
+    painter.text(pick(name), axis - 8, y + 4, { align: "right", size: 10.5 });
+  }
+  rungBoxes = RUNGS.map((rung, k) => {
+    const cx = axis + 12 + k * (COLUMN_WIDTH + 6);
+    const top = Y(rung.far);
+    const bottom = Y(rung.near);
+    const on = k === state.rung;
+    ctx.fillStyle = rung.color;
+    ctx.globalAlpha = on ? 0.95 : 0.35;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx, top, COLUMN_WIDTH, bottom - top, 5);
+    else ctx.rect(cx, top, COLUMN_WIDTH, bottom - top);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    painter.text(String(k + 1), cx + COLUMN_WIDTH / 2, bottom + 14, {
+      align: "center",
+      size: 11,
+      color: on ? "#fff" : "#64748b",
+    });
+    return { x: cx - 3, y: top, w: COLUMN_WIDTH + 6, h: bottom - top + 18 };
+  });
+}
+
+const rungAt = (px: number, py: number) =>
+  rungBoxes.findIndex((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
+
+// ---------- the card ----------
+function showOutput(): void {
+  const out = document.querySelector("#lad-out");
+  const control = CONTROLS[RUNGS[state.rung].key];
+  if (out && control) out.innerHTML = control.output();
+}
+
+function showCard(): void {
+  const rung = RUNGS[state.rung];
+  const words = RUNG_TEXT[rung.key];
+  view.kicker.textContent = tr(
+    `Trinn ${state.rung + 1} av ${RUNGS.length}`,
+    `Rung ${state.rung + 1} of ${RUNGS.length}`,
+  );
+  view.name.textContent = pick(words.name);
+  view.name.style.color = rung.color;
+  view.range.textContent = `${pick(words.reach)} · ${shortLightYears(rung.near)} – ${shortLightYears(rung.far)}`;
+  view.text.innerHTML = words.text[EN ? 1 : 0].map((p) => `<p>${p}</p>`).join("");
+  view.control.innerHTML = controlHtml(rung.key);
+  view.note.textContent = pick(words.note);
+  view.see.textContent = `${SEE[rung.level]} ›`;
+  view.previous.disabled = state.rung === 0;
+  view.next.disabled = state.rung === RUNGS.length - 1;
+  showOutput();
+  [...steps.children].forEach((b, k) => b.setAttribute("aria-selected", String(k === state.rung)));
+  const hash = new URLSearchParams(location.hash.slice(1));
+  hash.delete("trinn");
+  hash.set("rung", rung.key);
+  history.replaceState(null, "", `#${hash}`);
+}
+
+function goTo(k: number): void {
+  state.rung = Math.max(0, Math.min(RUNGS.length - 1, k));
+  if (state.rung === 0) state.pulseAt = performance.now() / 1000 + 0.6;
+  showCard();
+}
+
+// ---------- input ----------
+steps.innerHTML = RUNGS.map(
+  (rung, k) =>
+    `<button type="button" class="btn" role="tab" data-k="${k}"><i style="background:${rung.color}"></i>${k + 1} ${pick(RUNG_TEXT[rung.key].short)}</button>`,
+).join("");
+steps.addEventListener("click", (e) => {
+  const button = (e.target as Element).closest<HTMLElement>("[data-k]");
+  if (button) goTo(Number(button.dataset.k));
+});
+cardElement.addEventListener("click", (e) => {
+  const button = (e.target as Element).closest<HTMLElement>("[data-lad]");
+  const action = button?.dataset.lad;
+  if (action === "prev") goTo(state.rung - 1);
+  else if (action === "next") goTo(state.rung + 1);
+  else if (action === "pulse") state.pulseAt = performance.now() / 1000;
+  else if (action === "see") {
+    const rung = RUNGS[state.rung];
+    const at = rung.href.indexOf("#");
+    warpTo(rung.level, LEVEL, at >= 0 ? rung.href.slice(at) : "", "in");
+  }
+});
+cardElement.addEventListener("input", (e) => {
+  const input = e.target as HTMLInputElement;
+  if (!("input" in input.dataset)) return;
+  CONTROLS[RUNGS[state.rung].key]?.fromSlider(Number(input.value));
+  showOutput();
+});
+canvas.addEventListener("click", (e) => {
+  const k = rungAt(e.clientX, e.clientY);
+  if (k >= 0) goTo(k);
+});
+canvas.addEventListener("mousemove", (e) => {
+  canvas.style.cursor = rungAt(e.clientX, e.clientY) >= 0 ? "pointer" : "default";
+});
+addEventListener("keydown", (e) => {
+  if ((e.target as Element).closest?.("input, textarea")) return;
+  if (e.key === "ArrowUp" || e.key === "ArrowRight") goTo(state.rung + 1);
+  else if (e.key === "ArrowDown" || e.key === "ArrowLeft") goTo(state.rung - 1);
+  else return;
+  e.preventDefault();
+});
+const about = element("#about");
+element("#open-about").addEventListener("click", () => {
+  about.hidden = false;
+});
+about.addEventListener("click", (e) => {
+  const from = e.target as Element;
+  if (from === about || from.closest("[data-close]")) about.hidden = true;
+});
+addEventListener("resize", resize);
+
+function frame(now: number): void {
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  DRAWINGS[RUNGS[state.rung].key](painter, drawingBox(), now / 1000, state);
+  drawLadder();
+  requestAnimationFrame(frame);
+}
+
+// ---------- start ----------
+resize();
+arrival(LEVEL);
+setupNav(LEVEL);
+const hash = new URLSearchParams(location.hash.slice(1));
+const wanted = hash.get("rung") ?? hash.get("trinn") ?? "";
+const wantedIndex = RUNGS.findIndex((r) => r.key === (LEGACY_RUNG_KEYS[wanted] ?? wanted));
+goTo(Math.max(0, wantedIndex));
+requestAnimationFrame(frame);
+warpReady();
+declare global {
+  interface Window {
+    __ladder?: unknown;
+  }
+}
+window.__ladder = { state, goTo, RUNGS };
