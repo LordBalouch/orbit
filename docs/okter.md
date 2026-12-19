@@ -502,11 +502,21 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       `shared/linked-charts.ts`. CSS-klassen er `level-galaxies`. Testkroken heter
       `window.__galaxies`. `orbit/svarte_hull.py` henter VizieR-hjelperne fra `orbit/vizier.py`
       til svarte hull flyttes. vitest: 35 tester.
-    - [ ] Neste: svarte hull (`svarte/*`, `orbit/svarte_hull.py`, `orbit/vizier.py`,
-      test_svarte_hull), så stjerner, solsystemet og til slutt jorda (`main.js` deles opp).
-      Hvert område som over. Nivå 4 leser fortsatt `data/svarte_hull/{galakser,sentrum}.json`
-      (bare `loadHoles()` i `galaxies/main.ts` må endres) og sender `#velg=Sgr A*` til svarte
-      hull. Nivå 4–6 bruker fortsatt `sol/scene.js`, `charts.js` og `stjerner/charts.js`.
+    - [x] Svarte hull (`d5d2942`): `src/scripts/black-holes/` (TS): `physics.ts`, `scene.ts`,
+      `charts.ts`, `data.ts` og `main.ts`. Datajobben: `node pipeline/black-holes.ts
+      fetch|build|mergers` (`make black-holes`), samme tall som Python (39 stjerner, 34 nære,
+      274 galakser, 282 kollisjoner). Data: `public/data/black-holes/{centre,nearby,galaxies,
+      mergers,meta}.json`; rådata i `data/raw/black-holes/`. Lenker: `#select=S2`,
+      `#select=Sgr A*`, `#mode=mergers&select=GW150914`, `#disk=1`; gamle `modus=kollisjoner`,
+      `velg` og `skive` virker. Testkroken heter `window.__blackHoles`. Nivå 4 leser de nye
+      filene. `stjerner/main.js` leser dem også, men oversetter til de gamle nøklene til siden
+      flyttes. `orbit/svarte_hull.py` og `orbit/vizier.py` er fjernet. I `data.yml` er steget
+      for kollisjoner `node pipeline/black-holes.ts mergers`, men workflowen trenger fortsatt
+      Node og ny publiseringsmappe (gjøres i workflow-steget). vitest: 44 tester.
+    - [ ] Neste: stjerner (`stjerner/*`, `orbit/stjerner.py`, test_stjerner, test_himmel), så
+      solsystemet (`sol/*`, `orbit/sol.py`, `jwst.py`, testene for sol, dsn, landinger, kloder)
+      og til slutt jorda (`main.js` deles opp). Hvert område som over. Nivå 4–6 bruker
+      fortsatt `sol/scene.js` (`SolScene`, `lin`) og `stjerner/charts.js` (`binIn`).
       Avstandsstigen lenker fortsatt med `#velg=` til solsystemet og stjernene.
     - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
       Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
