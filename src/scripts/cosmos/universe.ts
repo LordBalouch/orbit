@@ -162,7 +162,7 @@ async function main() {
   // ---------- scene ----------
   const scene = new CosmosScene(element("#gl"), { still: STILL, maxDistance: 90000, far: 4e5 });
   scene.setGrid(RINGS_GLY.map((v) => (v * 1000) / MLY_PER_MPC));
-  scene.setCmb("img/kosmos/cmb.jpg", CMB_DISTANCE);
+  scene.setCmb("img/cosmos/cmb.jpg", CMB_DISTANCE);
   scene.setHorizon(HORIZON);
   scene.setGalaxies(
     "galaxies",
