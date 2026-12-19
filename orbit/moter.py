@@ -2,7 +2,7 @@
 from CelesTrak's SOCRATES, and what is about to fall back to Earth, from CelesTrak's list of
 decaying objects.
 
-    python -m orbit.moter      # to docs/data/moter.json
+    python -m orbit.moter      # to public/data/moter.json
 
 SOCRATES works out every approach within 5 km for the next seven days, twice a day, sorted by
 how close. Only the start of the list (about 20 MB in all) is read, down to 1 km. Two objects
@@ -25,8 +25,8 @@ import urllib.request
 
 from .fetch import _CTX, ROOT, UA, get
 
-OUT = ROOT / "docs" / "data" / "moter.json"
-OBJECTS = ROOT / "docs" / "data" / "objekter.json"
+OUT = ROOT / "public" / "data" / "moter.json"
+OBJECTS = ROOT / "public" / "data" / "objekter.json"
 SOCRATES = "https://celestrak.org/SOCRATES/sort-minRange.csv"
 DECAYING = "https://celestrak.org/NORAD/elements/gp.php?SPECIAL=DECAYING&FORMAT=csv"
 MAX_KM = 1.0

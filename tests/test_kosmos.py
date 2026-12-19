@@ -22,7 +22,7 @@ from orbit.kosmos import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "docs" / "data" / "kosmos"
+DATA = ROOT / "public" / "data" / "kosmos"
 
 
 def test_planck_cosmology():
@@ -91,7 +91,7 @@ def test_the_built_files_hang_together():
 def test_the_page_uses_the_same_cosmology():
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "kosmos" / "kosmologi.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "kosmos" / "kosmologi.js").as_uri()
     code = (
         f"import * as K from {json.dumps(url)};"
         "console.log(JSON.stringify([K.AGE, K.HORIZON, K.CMB, K.comoving(1), K.lookback(1),"

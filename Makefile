@@ -73,9 +73,9 @@ hav:
 moter:
 	$(PY) -m orbit.moter
 
-# The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
+# The pages on http://127.0.0.1:8770/orbit/ (Astro's dev server; `npm run build` makes dist/).
 serve:
-	python3 -m http.server 8770 --bind 127.0.0.1 --directory docs
+	npm run dev
 
 test:
 	$(PY) -m pytest

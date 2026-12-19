@@ -1,7 +1,7 @@
 """Level 2, the solar system: download the sources and build the files the page reads.
 
     python -m orbit.sol fetch     # to data/raw/sol/ (not in git)
-    python -m orbit.sol build     # to docs/data/sol/
+    python -m orbit.sol build     # to public/data/sol/
 
 Sources, all open:
 - JPL, "Approximate Positions of the Planets" (Standish): Keplerian elements and their rates for
@@ -30,7 +30,7 @@ from pathlib import Path
 from .fetch import ROOT, get
 
 RAW = ROOT / "data" / "raw" / "sol"
-OUT = ROOT / "docs" / "data" / "sol"
+OUT = ROOT / "public" / "data" / "sol"
 J2000 = 2451545.0
 
 SBDB = "https://ssd-api.jpl.nasa.gov/sbdb_query.api"

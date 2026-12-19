@@ -1,0 +1,245 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Slik virker ORBIT" titleEn="How ORBIT works" description="Hva ORBIT er, hvor dataene kommer fra, og hvordan alt regnes ut i nettleseren." descriptionEn="What ORBIT is, where the data comes from, and how it is all worked out in the browser." htmlClass="doc-html" bodyAttrs={{ "class": "doc-page" }}>
+<header class="doc-head">
+  <a class="brand" href="./"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small data-en="How it works">Slik virker det</small></div></a>
+  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+</header>
+
+<main class="doc">
+
+<!-- ======================= NORSK ======================= -->
+<article lang="nb">
+<section class="doc-hero">
+  <div class="kicker">Slik virker ORBIT</div>
+  <h1>Rommet i seks nivåer, regnet ut i nettleseren din.</h1>
+  <p class="lead">ORBIT tar deg fra satellittene over hodet ditt til kanten av det observerbare universet, i én sammenhengende zoom. Alt du ser, er ekte målinger fra åpne kataloger: NASA, ESA, observatorier og forskningsartikler. Ingenting er filmet eller forhåndsrendret. Posisjonene regnes ut på din egen maskin, mens du ser på.</p>
+  <div class="row"><a class="btn primary" href="./">Åpne ORBIT</a><button type="button" class="btn" data-tour>▶ Ta turen</button></div>
+</section>
+
+<section>
+  <h2>Én zoom, seks nivåer</h2>
+  <p>Hvert nivå er hundrevis til millioner av ganger større enn det forrige. Rull ut forbi kanten av et nivå, så hopper du videre til neste. Rull inn, så kommer du tilbake. Skalaen nederst på skjermen viser hvor bred skjermen er, fra kilometer til milliarder lysår.</p>
+  <div class="level-cards">
+    <a href="./"><img src="img/aktive.jpg" alt="" loading="lazy"><b>1 Jorda</b><em>40 000 km</em><span>Rundt 18 000 satellitter og ruskbiter, live. Klikk en for å se hva den er og når den passerer over deg. Tidsmaskinen viser alt som har vært i bane siden Sputnik i 1957.</span></a>
+    <a href="sol.html"><img src="img/sol-voyager.jpg" alt="" loading="lazy"><b>2 Solsystemet</b><em>1 lysdøgn</em><span>Planetene og månene, 39 700 asteroider og kometer, og de virkelige banene til 16 romsonder. NASAs lister over det som kommer nær jorda.</span></a>
+    <a href="stjerner.html"><img src="img/stjerner-trappist.jpg" alt="" loading="lazy"><b>3 Stjernene</b><em>326 lysår</em><span>262 000 stjerner målt av romteleskopet Gaia, i sine ekte posisjoner og farger, og alle 6 477 kjente eksoplaneter.</span></a>
+    <a href="galakser.html"><img src="img/galakser-store.jpg" alt="" loading="lazy"><b>4 Galaksene</b><em>2 milliarder lysår</em><span>Nabogalaksene, hver med sin målte avstand, og 43 507 galakser i hoper, vegger og tomrom.</span></a>
+    <a href="hoper.html"><img src="img/hoper-shapley.jpg" alt="" loading="lazy"><b>5 Hopene</b><em>13 milliarder lysår</em><span>6 689 galaksehoper og 601 superhoper, med Laniakea, vår egen superhop, og Shapley-superhopen.</span></a>
+    <a href="universet.html"><img src="img/universet.jpg" alt="" loading="lazy"><b>6 Universet</b><em>46 milliarder lysår</em><span>Det observerbare universet: 150 000 kvasarer, de fjerneste kjente galaksene, og bakgrunnsstrålingen fra Big Bang ytterst.</span></a>
+    <a href="svarte-hull.html" class="bh"><img src="img/svarte-sgr.jpg" alt="" loading="lazy"><b>Svarte hull</b><em>tema</em><span>Det svarte hullet i sentrum av Melkeveien med stjernene som går rundt det, og 282 kollisjoner målt med gravitasjonsbølger, som du kan høre.</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>Slik bruker du det</h2>
+  <div class="keys wide">
+    <div><kbd>Dra</kbd><span>snu og roter</span></div>
+    <div><kbd>Rull</kbd><span>zoom, og videre til neste nivå</span></div>
+    <div><kbd>Klikk</kbd><span>lås et mål, fly dit og les om det</span></div>
+    <div><kbd>Esc</kbd><span>slipp målet, to ganger: oversikt</span></div>
+    <div><kbd>⌘K</kbd><span>søk etter et navn</span></div>
+    <div><kbd>Mellomrom</kbd><span>pause og start tiden</span></div>
+    <div><kbd>M</kbd><span>lyd av og på</span></div>
+    <div><kbd>?</kbd><span>introduksjonen igjen</span></div>
+  </div>
+  <ul>
+    <li><b>Tiden:</b> hvert nivå har sin egen klokke. Rundt jorda går den i sanntid og kan spoles tusen ganger fortere. I solsystemet går den år for år, for stjernene hundretusener av år, og lenger ut viser den lysets reise: hva som hadde nådd oss til hver tid.</li>
+    <li><b>Grafene</b> til høyre henger sammen med bildet. Dra i en graf for å velge et utvalg, så viser bildet bare det.</li>
+    <li><b>Turen</b> (▶ Ta turen) flyr deg gjennom alle nivåene med en kort tekst ved hvert stopp. Du kan pause, hoppe videre eller avslutte.</li>
+    <li><b>Lenker</b> går rett til et mål, for eksempel <a href="galakser.html#velg=Andromedagalaksen">galakser.html#velg=Andromedagalaksen</a> eller <a href="hoper.html#velg=Comahopen">hoper.html#velg=Comahopen</a>. Adressen oppdateres når du velger, så du kan dele den.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Hvor dataene kommer fra</h2>
+  <div class="table-wrap"><table class="sources">
+    <thead><tr><th>Nivå</th><th>Hva</th><th>Kilde</th><th>Nytt</th></tr></thead>
+    <tbody>
+      <tr><td>1 Jorda</td><td>Banedata og katalog over alt i bane</td><td>CelesTrak, fra det amerikanske romforsvarets offentlige katalog</td><td>To ganger i døgnet</td></tr>
+      <tr><td></td><td>Jorda i går, skyer og bylys</td><td>NASA GIBS (VIIRS), Blue Marble og Black Marble</td><td>To ganger i døgnet</td></tr>
+      <tr><td></td><td>Operatører, bilder, oppskytinger</td><td>Wikidata, Wikipedia, Launch Library 2</td><td>To ganger i døgnet</td></tr>
+      <tr><td>2 Solsystemet</td><td>Planeter, småplaneter, romsonder, måner</td><td>NASA JPL: planettabellen, Small-Body Database og Horizons</td><td>For hånd</td></tr>
+      <tr><td></td><td>Det som kommer nær jorda</td><td>NASA JPL: Sentry og Close Approach Data</td><td>To ganger i døgnet</td></tr>
+      <tr><td>3 Stjernene</td><td>Stjernene</td><td>ESA Gaia DR3 og Hipparcos, navn fra IAU</td><td>For hånd</td></tr>
+      <tr><td></td><td>Eksoplanetene</td><td>NASA Exoplanet Archive</td><td>To ganger i døgnet</td></tr>
+      <tr><td>4 Galaksene</td><td>Nabogalaksene og det store bildet</td><td>Updated Nearby Galaxy Catalog (Karachentsev mfl. 2013) og 2MASS Redshift Survey (Huchra mfl. 2012)</td><td>For hånd</td></tr>
+      <tr><td>5 Hopene</td><td>Galaksehoper og superhoper</td><td>MCXC (røntgen), Planck PSZ2 og Main SuperCluster Catalogue (Chow-Martínez mfl. 2014)</td><td>For hånd</td></tr>
+      <tr><td>6 Universet</td><td>Kvasarer, landemerker, bakgrunnsstrålingen</td><td>SDSS DR16Q, oppdagelsesartiklene, NASA WMAP</td><td>For hånd</td></tr>
+      <tr><td>Svarte hull</td><td>S-stjernene, svarte hull, kollisjonene</td><td>Gillessen mfl. 2017, BlackCAT, van den Bosch 2016, LIGO, Virgo og KAGRA (GWOSC)</td><td>Kollisjonene to ganger i døgnet</td></tr>
+    </tbody>
+  </table></div>
+  <p>Katalogene hentes med små Python-programmer og gjøres om til kompakte filer som nettleseren leser. En jobb på GitHub henter de ferske dataene klokka 03.23 og 15.23 UTC, sjekker at de er komplette, og publiserer siden på nytt. Ser de nye dataene ufullstendige ut, beholdes de forrige, og blir dataene mer enn tre dager gamle, sier siden selv fra. Tekstene fra Wikipedia hentes direkte når du låser et mål.</p>
+</section>
+
+<section>
+  <h2>Hvordan det regnes ut</h2>
+  <ul>
+    <li><b>Satellittene:</b> banedataene beskriver hver bane med noen få tall. Nettleseren regner ut hvor alle 18 000 objektene er, mange ganger i sekundet, med SGP4, samme modell som banedataene er laget for. Det skjer i en egen tråd, så bildet ikke hakker. Passeringene over deg regnes ut fra der du er.</li>
+    <li><b>Planetene og romsondene:</b> planetene følger JPLs baneelementer, og stemmer med JPL Horizons til omtrent en tusendel av avstanden fra sola. Romsondenes baner er hentet fra Horizons og tynnet ut, så linjene aldri avviker mer enn 30 000 km fra den ekte banen.</li>
+    <li><b>Stjernene:</b> Gaia har målt posisjon, avstand og bevegelse over himmelen for hver stjerne. Av det lager ORBIT et 3D-kart, og tidslinja flytter hver stjerne langs sin målte bevegelse.</li>
+    <li><b>Galaksene og lenger ut:</b> avstanden regnes fra rødforskyvningen, hvor mye lyset er strukket på veien. Nær oss er det Hubbles lov. Lenger ut brukes Planck-satellittens målinger av hvordan universet har utvidet seg, og det gir både hvor langt unna tingene er nå, og hvor lenge lyset har vært på vei.</li>
+    <li><b>Svarte hull:</b> stjernene rundt Sagittarius A* går i sine målte baner. Lyset bak hullet bøyes etter Einsteins formel. Kollisjonene spilles av fra de målte massene, og lyden er signalet slik det kom fram til jorda. Du kan flytte det to oktaver opp for å høre det bedre.</li>
+  </ul>
+  <p>Regnestykkene testes automatisk mot JPL Horizons, publiserte tall og vanlige kosmologikalkulatorer hver gang koden endres.</p>
+</section>
+
+<section>
+  <h2>Hva som er ekte, og hva som er pynt</h2>
+  <div class="two">
+    <div><h3>Ekte</h3><ul>
+      <li>Posisjoner, baner, avstander og antall</li>
+      <li>Størrelsene i solsystemet (zoomer du inn, er planetene i riktig størrelse)</li>
+      <li>Fargene på stjernene, regnet fra Gaias målinger</li>
+      <li>Jorda slik satellittene så den i går</li>
+      <li>Kartet over bakgrunnsstrålingen fra WMAP</li>
+    </ul></div>
+    <div><h3>Pynt</h3><ul>
+      <li>Bakgrunnsstjernene på nivå 1 og på siden om svarte hull</li>
+      <li>Melkeveien på nivå 4, en skisse i riktig størrelse</li>
+      <li>Solas overflate, kometenes haler og ringen rundt det svarte hullet</li>
+      <li>Warp-overgangen mellom nivåene, og romlyden</li>
+      <li>Fargene på bakgrunnsstrålingen er skrudd opp: forskjellene er bare noen hundretusendeler av en grad</li>
+    </ul></div>
+  </div>
+  <p>Effektene forandrer aldri dataene. Der noe er forenklet, står det i «Om dataene» på hvert nivå.</p>
+</section>
+
+<section>
+  <h2>Teknologien</h2>
+  <ul>
+    <li><b>Statiske filer</b> på GitHub Pages. Ingen server regner noe for deg, og alt kjører i nettleseren.</li>
+    <li><b>three.js og WebGL</b> tegner på skjermkortet ditt, med egne shadere for sola, lysbøyningen og bakgrunnsstrålingen. <b>ECharts</b> tegner grafene, og <b>satellite.js</b> regner satellittbanene.</li>
+    <li><b>Lyden</b> lages i nettleseren med Web Audio. Det finnes ingen lydfiler.</li>
+    <li><b>Python</b> henter og bygger dataene, testet med pytest. <b>GitHub Actions</b> henter ferske data og publiserer.</li>
+    <li><b>Ingen sporing og ingen informasjonskapsler.</b> ORBIT husker bare valgene dine (lyd, språk, introduksjonen) i din egen nettleser.</li>
+  </ul>
+  <p>Kildekoden er åpen: <a href="https://github.com/LordBalouch/orbit">github.com/LordBalouch/orbit</a>.</p>
+</section>
+</article>
+
+<!-- ======================= ENGLISH ======================= -->
+<article lang="en">
+<section class="doc-hero">
+  <div class="kicker">How ORBIT works</div>
+  <h1>Space in six levels, worked out in your browser.</h1>
+  <p class="lead">ORBIT takes you from the satellites over your head to the edge of the observable universe, in one continuous zoom. Everything you see is real measurements from open catalogues: NASA, ESA, observatories and research papers. Nothing is filmed or pre-rendered. The positions are worked out on your own computer, while you watch.</p>
+  <div class="row"><a class="btn primary" href="./">Open ORBIT</a><button type="button" class="btn" data-tour>▶ Take the tour</button></div>
+</section>
+
+<section>
+  <h2>One zoom, six levels</h2>
+  <p>Each level is hundreds to millions of times bigger than the last. Scroll out past the edge of a level and you jump to the next. Scroll in and you come back. The scale at the bottom of the screen shows how wide the screen is, from kilometres to billions of light years.</p>
+  <div class="level-cards">
+    <a href="./"><img src="img/aktive.jpg" alt="" loading="lazy"><b>1 Earth</b><em>40,000 km</em><span>Some 18,000 satellites and pieces of debris, live. Click one to see what it is and when it passes over you. The time machine shows everything that has been in orbit since Sputnik in 1957.</span></a>
+    <a href="sol.html"><img src="img/sol-voyager.jpg" alt="" loading="lazy"><b>2 The Solar System</b><em>1 light day</em><span>The planets and moons, 39,700 asteroids and comets, and the real paths of 16 spacecraft. NASA's lists of what comes close to the Earth.</span></a>
+    <a href="stjerner.html"><img src="img/stjerner-trappist.jpg" alt="" loading="lazy"><b>3 The Stars</b><em>326 light years</em><span>262,000 stars measured by the Gaia space telescope, in their real positions and colours, and all 6,477 known exoplanets.</span></a>
+    <a href="galakser.html"><img src="img/galakser-store.jpg" alt="" loading="lazy"><b>4 The Galaxies</b><em>2 billion light years</em><span>The neighbouring galaxies, each at its measured distance, and 43,507 galaxies in clusters, walls and voids.</span></a>
+    <a href="hoper.html"><img src="img/hoper-shapley.jpg" alt="" loading="lazy"><b>5 The Clusters</b><em>13 billion light years</em><span>6,689 galaxy clusters and 601 superclusters, with Laniakea, our own supercluster, and the Shapley Supercluster.</span></a>
+    <a href="universet.html"><img src="img/universet.jpg" alt="" loading="lazy"><b>6 The Universe</b><em>46 billion light years</em><span>The observable universe: 150,000 quasars, the most distant galaxies known, and the background radiation from the Big Bang at the edge.</span></a>
+    <a href="svarte-hull.html" class="bh"><img src="img/svarte-sgr.jpg" alt="" loading="lazy"><b>Black holes</b><em>theme</em><span>The black hole at the centre of the Milky Way with the stars that orbit it, and 282 mergers measured in gravitational waves, which you can listen to.</span></a>
+  </div>
+</section>
+
+<section>
+  <h2>How to use it</h2>
+  <div class="keys wide">
+    <div><kbd>Drag</kbd><span>turn and rotate</span></div>
+    <div><kbd>Scroll</kbd><span>zoom, and on to the next level</span></div>
+    <div><kbd>Click</kbd><span>lock a target, fly there and read about it</span></div>
+    <div><kbd>Esc</kbd><span>let go of the target, twice: overview</span></div>
+    <div><kbd>⌘K</kbd><span>search for a name</span></div>
+    <div><kbd>Space</kbd><span>pause and start time</span></div>
+    <div><kbd>M</kbd><span>sound on and off</span></div>
+    <div><kbd>?</kbd><span>the introduction again</span></div>
+  </div>
+  <ul>
+    <li><b>Time:</b> each level has its own clock. Round the Earth it runs in real time and can go a thousand times faster. In the Solar System it moves year by year, for the stars hundreds of thousands of years, and further out it shows the journey of the light: what had reached us at each time.</li>
+    <li><b>The charts</b> on the right are linked to the view. Drag in a chart to select, and the view shows only that.</li>
+    <li><b>The tour</b> (▶ Take the tour) flies you through all the levels with a short caption at each stop. You can pause, skip ahead or stop.</li>
+    <li><b>Links</b> go straight to a target, for example <a href="galakser.html#velg=Andromedagalaksen">galakser.html#velg=Andromedagalaksen</a> or <a href="hoper.html#velg=Comahopen">hoper.html#velg=Comahopen</a>. The address changes as you choose, so you can share it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where the data comes from</h2>
+  <div class="table-wrap"><table class="sources">
+    <thead><tr><th>Level</th><th>What</th><th>Source</th><th>Updated</th></tr></thead>
+    <tbody>
+      <tr><td>1 Earth</td><td>Orbits and catalogue of everything in orbit</td><td>CelesTrak, from the US Space Force's public catalogue</td><td>Twice a day</td></tr>
+      <tr><td></td><td>The Earth yesterday, clouds and city lights</td><td>NASA GIBS (VIIRS), Blue Marble and Black Marble</td><td>Twice a day</td></tr>
+      <tr><td></td><td>Operators, pictures, launches</td><td>Wikidata, Wikipedia, Launch Library 2</td><td>Twice a day</td></tr>
+      <tr><td>2 Solar System</td><td>Planets, small bodies, spacecraft, moons</td><td>NASA JPL: the planet table, the Small-Body Database and Horizons</td><td>By hand</td></tr>
+      <tr><td></td><td>What comes close to the Earth</td><td>NASA JPL: Sentry and Close Approach Data</td><td>Twice a day</td></tr>
+      <tr><td>3 Stars</td><td>The stars</td><td>ESA Gaia DR3 and Hipparcos, names from the IAU</td><td>By hand</td></tr>
+      <tr><td></td><td>The exoplanets</td><td>NASA Exoplanet Archive</td><td>Twice a day</td></tr>
+      <tr><td>4 Galaxies</td><td>The neighbours and the big picture</td><td>Updated Nearby Galaxy Catalog (Karachentsev et al. 2013) and 2MASS Redshift Survey (Huchra et al. 2012)</td><td>By hand</td></tr>
+      <tr><td>5 Clusters</td><td>Galaxy clusters and superclusters</td><td>MCXC (X-ray), Planck PSZ2 and the Main SuperCluster Catalogue (Chow-Martínez et al. 2014)</td><td>By hand</td></tr>
+      <tr><td>6 Universe</td><td>Quasars, landmarks, the background radiation</td><td>SDSS DR16Q, the discovery papers, NASA WMAP</td><td>By hand</td></tr>
+      <tr><td>Black holes</td><td>The S stars, black holes, the mergers</td><td>Gillessen et al. 2017, BlackCAT, van den Bosch 2016, LIGO, Virgo and KAGRA (GWOSC)</td><td>Mergers twice a day</td></tr>
+    </tbody>
+  </table></div>
+  <p>Small Python programs download the catalogues and turn them into compact files the browser reads. A job on GitHub fetches the fresh data at 03:23 and 15:23 UTC, checks that it is complete, and publishes the site again. If the new data looks incomplete, the old is kept, and if the data gets more than three days old, the site says so. The texts from Wikipedia are fetched live when you lock a target.</p>
+</section>
+
+<section>
+  <h2>How it is worked out</h2>
+  <ul>
+    <li><b>The satellites:</b> the orbital data describes each orbit with a handful of numbers. The browser works out where all 18,000 objects are, many times a second, with SGP4, the model the data is made for. It runs in a separate thread, so the view does not stutter. The passes over you are worked out from where you are.</li>
+    <li><b>The planets and spacecraft:</b> the planets follow JPL's orbital elements and agree with JPL Horizons to about a thousandth of their distance from the Sun. The spacecraft paths come from Horizons, thinned so the lines never stray more than 30,000 km from the real path.</li>
+    <li><b>The stars:</b> Gaia measured the position, distance and motion across the sky of every star. From that, ORBIT makes a 3D map, and the timeline moves each star along its measured motion.</li>
+    <li><b>The galaxies and beyond:</b> the distance comes from the redshift, how much the light was stretched on the way. Close by, that is Hubble's law. Further out, ORBIT uses the Planck satellite's measurements of how the universe has expanded, which give both how far away things are now and how long the light has been travelling.</li>
+    <li><b>Black holes:</b> the stars round Sagittarius A* move in their measured orbits. The light behind the hole bends by Einstein's formula. The mergers are played from the measured masses, and the sound is the signal as it reached the Earth. You can shift it up two octaves to hear it better.</li>
+  </ul>
+  <p>The calculations are tested automatically against JPL Horizons, published figures and standard cosmology calculators every time the code changes.</p>
+</section>
+
+<section>
+  <h2>What is real, and what is decoration</h2>
+  <div class="two">
+    <div><h3>Real</h3><ul>
+      <li>Positions, orbits, distances and counts</li>
+      <li>The sizes in the Solar System (zoom in, and the planets are their true size)</li>
+      <li>The colours of the stars, from Gaia's measurements</li>
+      <li>The Earth as the satellites saw it yesterday</li>
+      <li>The map of the background radiation from WMAP</li>
+    </ul></div>
+    <div><h3>Decoration</h3><ul>
+      <li>The background stars on level 1 and on the black hole page</li>
+      <li>The Milky Way on level 4, a sketch of the right size</li>
+      <li>The surface of the Sun, the comet tails and the ring round the black hole</li>
+      <li>The warp between levels, and the space sound</li>
+      <li>The colours of the background radiation are turned up: the differences are only a few hundred-thousandths of a degree</li>
+    </ul></div>
+  </div>
+  <p>The effects never change the data. Where something is simplified, «About the data» on each level says so.</p>
+</section>
+
+<section>
+  <h2>The technology</h2>
+  <ul>
+    <li><b>Static files</b> on GitHub Pages. No server works anything out for you; it all runs in the browser.</li>
+    <li><b>three.js and WebGL</b> draw on your graphics card, with custom shaders for the Sun, the bending of light and the background radiation. <b>ECharts</b> draws the charts, and <b>satellite.js</b> computes the satellite orbits.</li>
+    <li><b>The sound</b> is made in the browser with Web Audio. There are no sound files.</li>
+    <li><b>Python</b> fetches and builds the data, tested with pytest. <b>GitHub Actions</b> fetches fresh data and publishes.</li>
+    <li><b>No tracking and no cookies.</b> ORBIT only remembers your choices (sound, language, the introduction) in your own browser.</li>
+  </ul>
+  <p>The source code is open: <a href="https://github.com/LordBalouch/orbit">github.com/LordBalouch/orbit</a>.</p>
+</section>
+</article>
+
+</main>
+<footer class="doc-foot"><a href="./" data-en="← Back to ORBIT">← Tilbake til ORBIT</a></footer>
+</Layout>
+
+<script>
+  import { button } from "../scripts/sprak.js";
+  button();
+  // «Take the tour» starts the tour on level 1, the way the button there does.
+  document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => {
+    try { sessionStorage.setItem("orbit-tur", JSON.stringify({ step: 0 })); } catch {}
+    location.href = "./";
+  }));
+</script>

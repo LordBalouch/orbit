@@ -17,7 +17,7 @@ from orbit.sol import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-SOL = ROOT / "docs" / "data" / "sol"
+SOL = ROOT / "public" / "data" / "sol"
 
 TABLE = """<h4>Table 1</h4><pre>
                a              e               I                L            long.peri.      long.node.
@@ -125,7 +125,7 @@ def test_craft_facts_come_from_one_item_per_designation():
     }
 
 
-# ---------- the page's own arithmetic (docs/js/sol/kepler.js), against JPL Horizons ----------
+# ---------- the page's own arithmetic (src/scripts/sol/kepler.js), against JPL Horizons ----------
 
 # Heliocentric ecliptic J2000 vectors in AU, from the Horizons API (fetched 2026-12-14).
 HORIZONS = {
@@ -149,7 +149,7 @@ CRAFT = {("Voyager 1", 2444239.7): (-6.5748157875, 2.0778320395, 0.2244570147),
 def run_js(script: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "sol" / "kepler.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "sol" / "kepler.js").as_uri()
     code = f"import * as K from {json.dumps(url)}; import fs from 'node:fs';\n{script}"
     # On stdin, not as an argument: Linux limits one argument to 128 KB.
     out = subprocess.run(

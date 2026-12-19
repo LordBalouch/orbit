@@ -1,0 +1,90 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="ORBIT · hopene: 6 700 galaksehoper og 600 superhoper i 3D" titleEn="ORBIT · the clusters: 6,700 galaxy clusters and 600 superclusters in 3D" description="Galaksehopene med målt masse, fra røntgenlyset og fra Planck, og superhopene de ligger i, i 3D i nettleseren. Se hvor tunge de er, og hvor langt lyset fra dem har reist." descriptionEn="The galaxy clusters with measured masses, from their X-ray light and from Planck, and the superclusters they lie in, in 3D in the browser. See how heavy they are, and how far their light has travelled." bodyAttrs={{ "data-mode": "hoper", "class": "level-sol level-galakser level-hoper" }} warp>
+<canvas id="gl" aria-label="Galaksehopene rundt oss. Dra for å rotere, rull for å zoome, klikk en hop for å fly dit." data-en-aria-label="The galaxy clusters round us. Drag to rotate, scroll to zoom, click a cluster to fly there."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p data-en="Loading 6,700 galaxy clusters …">Laster 6 700 galaksehoper …</p></div>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Level 5 · The clusters&lt;/small&gt;"><b>ORBIT</b><small>Nivå 5 · Hopene</small></div></div>
+  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" aria-current="page" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live" data-en="TODAY">I DAG</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Lysets reise" data-en-aria-label="The light’s journey"></div>
+  <div class="timeline"><input id="year" type="range" aria-label="Hvor lenge lyset har reist" data-en-aria-label="How long the light has travelled"><span id="year-label" class="mono"></span></div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
+    <button type="button" data-mode="hoper" aria-pressed="true" data-en="Galaxy clusters">Galaksehoper</button>
+    <button type="button" data-mode="superhoper" aria-pressed="false" data-en="Superclusters">Superhoper</button>
+  </div>
+  <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn" data-en="Search <kbd>⌘K</kbd>">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true" data-en="Analysis">Analyse</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
+  <div class="a-head"><div class="kicker" data-en="Analysis · drag in a chart to select">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box" data-for="hoper"><h3 data-en="Mass and distance &lt;span&gt;10¹⁴ solar masses&lt;/span&gt;">Masse og avstand <span>10¹⁴ solmasser</span></h3><div id="c-mz" class="chart tall"></div>
+    <p class="note" data-en="Far out we see only the heaviest clusters: the lighter ones are too faint. Planck (blue) finds heavy clusters far away, because the shadow a cluster casts in the background radiation does not fade with distance.">Langt ute ser vi bare de tyngste hopene: de lettere er for svake. Planck (blått) finner tunge hoper langt unna, fordi skyggen en hop kaster i bakgrunnsstrålingen ikke blir svakere med avstanden.</p></div>
+  <div class="chart-box" data-for="hoper"><h3 data-en="Mass &lt;span&gt;solar masses, logarithmic&lt;/span&gt;">Masse <span>solmasser, logaritmisk</span></h3><div id="c-mass" class="chart"></div>
+    <p class="note" data-en="There are many light clusters and few heavy ones. The Milky Way with its dark matter weighs about 10¹² solar masses, a quarter of the lightest bar.">Det finnes mange lette hoper og få tunge. Melkeveien med mørk materie veier omtrent 10¹² solmasser, en fjerdedel av den letteste søylen.</p></div>
+  <div class="chart-box" data-for="hoper"><h3 data-en="Light travel time &lt;span&gt;billion years&lt;/span&gt;">Lysets reisetid <span>milliarder år</span></h3><div id="c-time" class="chart"></div></div>
+  <div class="chart-box" data-for="hoper"><h3 data-en="Found with &lt;span&gt;click to select&lt;/span&gt;">Funnet med <span>klikk for å velge</span></h3><div id="c-kat" class="chart"></div></div>
+  <div class="chart-box" data-for="superhoper"><h3 data-en="Clusters in each supercluster &lt;span&gt;number of Abell clusters&lt;/span&gt;">Hoper i hver superhop <span>antall Abell-hoper</span></h3><div id="c-srich" class="chart"></div>
+    <p class="note" data-en="Most superclusters are pairs and small groups. The biggest have 20 to 40 clusters.">De fleste superhopene er par og små grupper. De største har 20 til 40 hoper.</p></div>
+  <div class="chart-box" data-for="superhoper"><h3 data-en="Size and distance &lt;span&gt;the largest distance between two clusters in the supercluster&lt;/span&gt;">Størrelse og avstand <span>største avstand mellom to hoper i superhopen</span></h3><div id="c-ssize" class="chart tall"></div></div>
+</section>
+
+<footer class="hud hud-bl">
+  <span data-en="&lt;kbd&gt;Drag&lt;/kbd&gt; rotate · &lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;Click&lt;/kbd&gt; fly to and follow · &lt;kbd&gt;Esc&lt;/kbd&gt; release, twice: overview · &lt;kbd&gt;Space&lt;/kbd&gt; light travels · &lt;kbd&gt;A&lt;/kbd&gt; all light · &lt;kbd&gt;M&lt;/kbd&gt; sound"><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> fly til og følg · <kbd>Esc</kbd> slipp, to ganger: oversikt · <kbd>Mellomrom</kbd> lyset reiser · <kbd>A</kbd> alt lys · <kbd>M</kbd> lyd</span>
+  <span class="muted" data-en="Data from VizieR (CDS) · &lt;button type=&quot;button&quot; id=&quot;open-about&quot; class=&quot;link&quot;&gt;About the data&lt;/button&gt;">Data fra VizieR (CDS) · <button type="button" id="open-about" class="link" data-en="About the data">Om dataene</button></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk" data-en-aria-label="Search">
+    <input type="search" placeholder="Søk etter hop eller superhop, for eksempel Coma, Abell 1689 eller Shapley" data-en-placeholder="Search for a cluster or supercluster, for example Coma, Abell 1689 or Shapley" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">×</button>
+    <div class="kicker" data-en="About the data">Om dataene</div>
+    <h2 id="about-h" data-en="What you see, and where it comes from">Hva du ser, og hvor det kommer fra</h2>
+    <p data-en="&lt;b id=&quot;about-n&quot;&gt;&lt;/b&gt; galaxy clusters, &lt;b id=&quot;about-m&quot;&gt;&lt;/b&gt; of them with a measured mass, and &lt;b id=&quot;about-s&quot;&gt;&lt;/b&gt; superclusters."><b id="about-n"></b> galaksehoper, <b id="about-m"></b> av dem med målt masse, og <b id="about-s"></b> superhoper.</p>
+    <h3 data-en="Sources">Kilder</h3>
+    <ul>
+      <li data-en="&lt;b&gt;The X-ray clusters:&lt;/b&gt; MCXC (Piffaretti et al. 2011). The gas between the galaxies in a cluster is so hot that it shines in X-rays. The mass is computed from how brightly it shines."><b>Røntgenhopene:</b> MCXC (Piffaretti mfl. 2011). Gassen mellom galaksene i en hop er så varm at den lyser i røntgen. Massen er regnet fra hvor sterkt den lyser.</li>
+      <li data-en="&lt;b&gt;The Planck clusters:&lt;/b&gt; PSZ2 (Planck Collaboration 2016). A cluster casts a faint shadow in the background radiation, because the hot gas scatters the radiation. The mass is computed from the shadow. Only those not already in MCXC, and with a redshift, are included."><b>Planck-hopene:</b> PSZ2 (Planck-samarbeidet 2016). En hop kaster en svak skygge i bakgrunnsstrålingen, fordi den varme gassen sprer strålingen. Massen er regnet fra skyggen. Bare de som ikke alt er i MCXC, og som har rødforskyvning, er med.</li>
+      <li data-en="&lt;b&gt;The Abell clusters and the superclusters:&lt;/b&gt; MSCC (Chow-Martínez et al. 2014). The Abell clusters were found by counting galaxies on photographs, so they have no measured mass. The superclusters are groups of Abell clusters lying close together, out to redshift 0.15."><b>Abell-hopene og superhopene:</b> MSCC (Chow-Martínez mfl. 2014). Abell-hopene er funnet ved å telle galakser på fotografier, så de har ingen målt masse. Superhopene er grupper av Abell-hoper som ligger tett, ut til rødforskyvning 0,15.</li>
+      <li data-en="&lt;b&gt;The galaxies in the background:&lt;/b&gt; the 2MASS Redshift Survey, as on level 4."><b>Galaksene i bakgrunnen:</b> 2MASS Redshift Survey, som på nivå 4.</li>
+      <li data-en="Everything is fetched from VizieR (CDS, Strasbourg). The text is fetched straight from Wikipedia (CC BY-SA 4.0) when you lock a target.">Alt er hentet fra VizieR (CDS, Strasbourg). Teksten hentes direkte fra Wikipedia (CC BY-SA 4.0) når du låser et mål.</li>
+    </ul>
+    <h3 data-en="Good to know">Verdt å vite</h3>
+    <ul>
+      <li data-en="&lt;b&gt;The distances&lt;/b&gt; are where the clusters are now, computed from the redshift in a flat universe with the Planck values from 2018 (a Hubble constant of 67.7 and 31 % matter). Level 4 uses the round values 70 and 30 %. Here the galaxies from level 4 are converted, so clusters and galaxies lie where they should."><b>Avstandene</b> er der hopene er nå, regnet fra rødforskyvningen i et flatt univers med Planck-verdiene fra 2018 (Hubble-konstant 67,7 og 31 % materie). Nivå 4 bruker de runde verdiene 70 og 30 %. Her er galaksene fra nivå 4 regnet om, så hoper og galakser ligger der de skal.</li>
+      <li data-en="&lt;b&gt;The mass&lt;/b&gt; is what lies inside the radius where the cluster is 500 times denser than the universe on average. Most of it is dark matter. The whole cluster is heavier."><b>Massen</b> er det som er innenfor radien der hopen er 500 ganger tettere enn universet i snitt. Det meste av den er mørk materie. Hele hopen er tyngre.</li>
+      <li data-en="&lt;b&gt;The size&lt;/b&gt; you see when you fly close is that same radius, computed from the mass. The Abell clusters without a mass are drawn with a radius of 3 million light years."><b>Størrelsen</b> du ser når du flyr nær, er den samme radien, regnet fra massen. Abell-hopene uten masse er tegnet med radius 3 millioner lysår.</li>
+      <li data-en="&lt;b&gt;Laniakea,&lt;/b&gt; the supercluster we live in, is not in the catalogue. Its border is found from how the galaxies move, not from where they lie (Tully et al. 2014)."><b>Laniakea,</b> superhopen vi bor i, er ikke i katalogen. Grensen er funnet fra hvordan galaksene beveger seg, ikke fra hvor de ligger (Tully mfl. 2014).</li>
+      <li data-en="&lt;b&gt;The lines&lt;/b&gt; in the superclusters run from each cluster in to the middle of the supercluster. They show what belongs together, not filaments in space."><b>Linjene</b> i superhopene går fra hver hop inn til midten av superhopen. De viser hvem som hører sammen, ikke tråder i rommet.</li>
+    </ul>
+  </div>
+</div>
+</Layout>
+
+<script>
+  import "../scripts/kosmos/hoper.js";
+</script>

@@ -1,4 +1,4 @@
-"""Theories: the worked-out pictures in docs/js/teorier/fysikk.js, run in Node."""
+"""Theories: the worked-out pictures in src/scripts/teorier/fysikk.js, run in Node."""
 
 import json
 import shutil
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def run(body: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "teorier" / "fysikk.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "teorier" / "fysikk.js").as_uri()
     code = f"import * as F from {json.dumps(url)};{body}"
     out = subprocess.run(
         ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True

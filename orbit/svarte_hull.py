@@ -1,7 +1,7 @@
 """The black holes: download the sources and build the files the page reads.
 
     python -m orbit.svarte_hull fetch     # to data/raw/svarte_hull/
-    python -m orbit.svarte_hull build     # to docs/data/svarte_hull/
+    python -m orbit.svarte_hull build     # to public/data/svarte_hull/
 
 Sources, all open:
 - The S stars round Sagittarius A*, the black hole at the centre of the Milky Way: orbits of 40
@@ -33,7 +33,7 @@ from .galakser import rows_of, vizier
 from .stjerner import GAIA_TAP, _rot, galactic, unit
 
 RAW = ROOT / "data" / "raw" / "svarte_hull"
-OUT = ROOT / "docs" / "data" / "svarte_hull"
+OUT = ROOT / "public" / "data" / "svarte_hull"
 
 SSTARS = {"-source": "J/ApJ/837/30/table3", "-out": "Star,f_Star,a,e,i,Omega,w,Tp,Per,SpT,Kmag"}
 # Table 2 and table 3 (masses whose galaxy photometry is incomplete; it has Andromeda).

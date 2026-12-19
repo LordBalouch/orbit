@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="ORBIT · teorier: universets skjebne, mørk materie, multiverset og mer" titleEn="ORBIT · theories: the fate of the universe, dark matter, the multiverse and more" description="Teorier om universet som har fått mye oppmerksomhet, tegnet så de kan forstås, og merket med hva som er målt, hva som er regnet ut og hva som bare er en idé." descriptionEn="Theories about the universe that have drawn a lot of attention, drawn so they can be understood, and marked with what is measured, what is worked out and what is only an idea." htmlClass="doc-html" bodyAttrs={{ "class": "doc-page th-page" }}>
+<header class="doc-head">
+  <a class="brand" href="./"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small data-en="Theme · Theories">Tema · Teorier</small></div></a>
+  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" aria-current="page" data-en="Theories">Teorier</a></nav>
+</header>
+<main class="doc">
+<section class="doc-hero">
+  <div class="kicker" data-en="Theme · Theories">Tema · Teorier</div>
+  <h1 data-en="What we measure, what we work out, and what we only imagine">Det vi måler, det vi regner ut, og det vi bare kan forestille oss</h1>
+  <p class="lead" data-en="The rest of ORBIT is data. This page is about the big ideas: the fate of the universe, the riddle of the Hubble constant, dark matter, the multiverse, many worlds, wormholes and hidden dimensions. Each card says how solid it is, and whether the picture is measured, worked out from the equations, or only an illustration.">Resten av ORBIT er data. Denne siden handler om de store idéene: universets skjebne, gåten om Hubble-konstanten, mørk materie, multiverset, mange verdener, ormehull og skjulte dimensjoner. Hvert kort sier hvor solid idéen er, og om bildet er målt, regnet ut fra likningene eller bare en illustrasjon.</p>
+  <div class="th-legend">
+    <span class="th-badge measured" data-en="Measured">Målt</span><span data-en="the picture is real measurements">bildet er ekte målinger</span>
+    <span class="th-badge computed" data-en="Worked out">Utregnet</span><span data-en="the picture is worked out from the equations">bildet er regnet ut fra likningene</span>
+    <span class="th-badge illustration" data-en="Illustration">Illustrasjon</span><span data-en="the picture only shows the idea">bildet viser bare idéen</span>
+  </div>
+</section>
+<section id="cards" class="th-cards"></section>
+</main>
+<footer class="doc-foot"><a href="./" data-en="← Back to ORBIT">← Tilbake til ORBIT</a></footer>
+</Layout>
+
+<script>
+  import "../scripts/teorier/main.js";
+</script>

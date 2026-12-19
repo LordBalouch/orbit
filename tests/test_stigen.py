@@ -1,4 +1,4 @@
-"""The distance ladder (docs/js/stigen-tall.js): the sums behind each rung, run in node, give
+"""The distance ladder (src/scripts/stigen-tall.js): the sums behind each rung, run in node, give
 the known answers."""
 
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = ROOT / "docs" / "js" / "stigen-tall.js"
+JS = ROOT / "src" / "scripts" / "stigen-tall.js"
 
 
 def run_js(expr: str):
@@ -60,8 +60,8 @@ def test_the_rungs_overlap_and_climb():
     # From parallax up, each rung is calibrated where it overlaps the one below.
     for low, high in zip(rungs[1:], rungs[2:], strict=False):
         assert high["lo"] < low["hi"], (low["key"], high["key"])
-    pages = {p.name for p in (ROOT / "docs").glob("*.html")}
+    pages = {p.stem + ".html" for p in (ROOT / "src" / "pages").glob("*.astro")}
     for r in rungs:
         assert r["href"].split("#")[0] in pages
-    nav = (ROOT / "docs" / "index.html").read_text()
+    nav = (ROOT / "src" / "pages" / "index.astro").read_text()
     assert 'href="avstander.html"' in nav

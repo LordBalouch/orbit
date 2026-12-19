@@ -2,7 +2,7 @@
 the files the pages read.
 
     python -m orbit.kosmos fetch     # to data/raw/kosmos/
-    python -m orbit.kosmos build     # to docs/data/kosmos/
+    python -m orbit.kosmos build     # to public/data/kosmos/
 
 Sources, all open (VizieR, CDS):
 - MCXC (Piffaretti et al. 2011, J/A+A/534/A109): 1 743 galaxy clusters found by their X-rays,
@@ -41,7 +41,7 @@ from .fetch import ROOT
 from .galakser import galactic_xyz, rows_of, vizier
 
 RAW = ROOT / "data" / "raw" / "kosmos"
-OUT = ROOT / "docs" / "data" / "kosmos"
+OUT = ROOT / "public" / "data" / "kosmos"
 
 QUERIES = {
     "mcxc.tsv": {"-source": "J/A+A/534/A109/mcxc", "-out": "MCXC,OName,AName,z,M500,L500,R500", "-out.add": "_Glon,_Glat"},

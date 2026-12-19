@@ -1,7 +1,7 @@
 """Level 4, the galaxies: download the sources and build the files the page reads.
 
     python -m orbit.galakser fetch     # to data/raw/galakser/
-    python -m orbit.galakser build     # to docs/data/galakser/
+    python -m orbit.galakser build     # to public/data/galakser/
 
 Sources, both open (VizieR, CDS):
 - Updated Nearby Galaxy Catalog (Karachentsev, Makarov & Kaisina 2013, J/AJ/145/101): every
@@ -28,7 +28,7 @@ from pathlib import Path
 from .fetch import ROOT, get
 
 RAW = ROOT / "data" / "raw" / "galakser"
-OUT = ROOT / "docs" / "data" / "galakser"
+OUT = ROOT / "public" / "data" / "galakser"
 MIRRORS = [
     "https://vizier.idia.ac.za/viz-bin/asu-tsv",
     "https://vizier.cds.unistra.fr/viz-bin/asu-tsv",

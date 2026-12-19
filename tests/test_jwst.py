@@ -31,7 +31,7 @@ def test_visits_are_read_from_the_schedule():
 
 
 def test_the_data_on_the_page():
-    data = json.loads((ROOT / "docs" / "data" / "jwst.json").read_text())
+    data = json.loads((ROOT / "public" / "data" / "jwst.json").read_text())
     assert data["kilde"].startswith("https://www.stsci.edu/")
     assert len(data["besok"]) > 5
     for v in data["besok"]:

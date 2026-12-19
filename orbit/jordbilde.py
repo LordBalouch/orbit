@@ -2,7 +2,7 @@
 NOAA-20 (or Suomi NPP), from NASA's Global Imagery Browse Services (GIBS), for the globe on
 level 1. Free, no key, and new every day.
 
-    python -m orbit.jordbilde        # to docs/img/jorda/i-gaar.jpg and docs/data/jordbilde.json
+    python -m orbit.jordbilde        # to public/img/jorda/i-gaar.jpg and public/data/jordbilde.json
 
 A day is complete only once the satellites have flown over the whole Earth, so this asks for
 yesterday (UTC), then the day before. A day not yet processed comes back as an almost empty
@@ -17,8 +17,8 @@ import urllib.parse
 
 from .fetch import ROOT, get
 
-OUT_IMG = ROOT / "docs" / "img" / "jorda" / "i-gaar.jpg"
-OUT_META = ROOT / "docs" / "data" / "jordbilde.json"
+OUT_IMG = ROOT / "public" / "img" / "jorda" / "i-gaar.jpg"
+OUT_META = ROOT / "public" / "data" / "jordbilde.json"
 WMS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi"
 LAYERS = [
     ("VIIRS_NOAA20_CorrectedReflectance_TrueColor", "NOAA-20"),

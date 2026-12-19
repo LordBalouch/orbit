@@ -6,3 +6,7 @@ __pycache__/
 .DS_Store
 # Raw downloads are rebuilt with `make fetch`; only the small, derived files are in git.
 data/raw/
+# Node: the packages, Astro's build and its generated types.
+node_modules/
+dist/
+.astro/

@@ -6,7 +6,7 @@ this is run by hand, not in the daily job:
 
     python -m orbit.steder
 
-Writes docs/data/steder.json:
+Writes public/data/steder.json:
 - land: [{iso, en, b: [west, south, east, north], p: [[lon, lat, lon, lat, ...], ...]}], all
   the rings of each country (outer rings and holes; the page counts crossings, so holes work);
 - byer: [[name, lon, lat, population, time zone or "", iso, 1 if capital]].
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from orbit.fetch import NATURAL_EARTH, get
 
-OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "steder.json"
+OUT = Path(__file__).resolve().parent.parent / "public" / "data" / "steder.json"
 
 
 def ring(points: list, step: float) -> list[float]:

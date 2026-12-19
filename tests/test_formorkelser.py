@@ -1,5 +1,5 @@
 """Eclipses and meteor showers on level 1: the NASA tables (orbit/formorkelser.py), the data
-on the page, and the sums in docs/js/formork.js run in node."""
+on the page, and the sums in src/scripts/formork.js run in node."""
 
 import json
 import shutil
@@ -11,7 +11,7 @@ import pytest
 from orbit.formorkelser import parse_lunar, parse_path, parse_solar
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT / "docs" / "data" / "formorkelser.json").read_text())
+DATA = json.loads((ROOT / "public" / "data" / "formorkelser.json").read_text())
 
 SOLAR_ROW = """<tr class="odd">
 <td><a href="../SEplot/SEplot2001/SE2027Aug02T.GIF" target=GLOBE>  2027 Aug 02 </a></td>
@@ -66,10 +66,10 @@ def test_the_data_covers_the_coming_years():
 def run_js(script: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    root = (ROOT / "docs" / "js").as_uri()
+    root = (ROOT / "src" / "scripts").as_uri()
     code = f"""
 import * as K from "{root}/sol/kepler.js";
-const planets = {(ROOT / "docs" / "data" / "sol" / "planeter.json").read_text()};
+const planets = {(ROOT / "public" / "data" / "sol" / "planeter.json").read_text()};
 const earth = planets.find((p) => p.navn === "Jorda");
 {script}"""
     # formork.js imports three; only the pure sums are tested, copied out of the module.
@@ -80,7 +80,7 @@ const earth = planets.find((p) => p.navn === "Jorda");
 
 
 def test_meteor_shower_peaks_fall_on_their_usual_dates():
-    src = (ROOT / "docs" / "js" / "formork.js").read_text()
+    src = (ROOT / "src" / "scripts" / "formork.js").read_text()
     # The functions that need no three.js: the Sun's longitude and the time it reaches a value.
     start, end = src.index("// The Sun's longitude"), src.index("// The next peaks")
     funcs = src[start:end].replace("export function", "function")

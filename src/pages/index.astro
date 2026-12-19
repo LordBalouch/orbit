@@ -1,0 +1,121 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="ORBIT · alt som går i bane rundt jorda, live" titleEn="ORBIT · everything in orbit round the Earth, live" description="Alle sporede satellitter og ruskbiter rundt jorda, i sanntid i nettleseren. Eier, oppskyting og historikk fra åpne kataloger." descriptionEn="Every tracked satellite and piece of debris round the Earth, in real time in the browser. Owner, launch and history from open catalogues." bodyAttrs={{ "data-mode": "aktive", "class": "level-jorda" }} warp>
+<canvas id="gl" aria-label="Jordkloden med satellittene. Dra for å rotere, rull for å zoome, klikk et punkt for å låse det." data-en-aria-label="The globe with the satellites. Drag to rotate, scroll to zoom, click a dot to lock it."></canvas>
+
+<div id="loading" class="loading"><div class="ring"></div><p data-en="Loading orbital data and working out positions …">Laster banedata og regner ut posisjoner …</p></div>
+
+<div id="place" class="place-card panel" hidden></div>
+<div id="layers" class="layers panel" hidden></div>
+<div id="cities" class="cities" aria-hidden="true"></div>
+<div id="place-pin" class="place-pin" hidden aria-hidden="true"></div>
+<div id="reticle" class="reticle" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="ride" class="ride panel" hidden></div>
+<div id="tip" class="tip" hidden></div>
+
+<header class="hud hud-tl">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>ORBIT</b><small data-en="Level 1 · Earth">Nivå 1 · Jorda</small></div></div>
+  <nav class="levels" aria-label="Nivå" data-en-aria-label="Level"><a href="./" aria-current="page" data-en="1 Earth">1 Jorda</a><a href="sol.html" data-en="2 Solar System">2 Solsystemet</a><a href="stjerner.html" data-en="3 Stars">3 Stjernene</a><a href="galakser.html" data-en="4 Galaxies">4 Galaksene</a><a href="hoper.html" data-en="5 Clusters">5 Hopene</a><a href="svarte-hull.html" class="bh" data-en="Black holes">Svarte hull</a><a href="universet.html" data-en="6 Universe">6 Universet</a><a href="storrelser.html" class="sz" data-en="Sizes">Størrelser</a><a href="kalender.html" class="cal" data-en="Calendar">Kalenderen</a><a href="avstander.html" class="lad" data-en="Distances">Avstandene</a><a href="teorier.html" class="th" data-en="Theories">Teorier</a></nav>
+  <div class="clockline"><span id="status" class="status" data-state="live">LIVE</span><span id="clock" class="mono"></span></div>
+  <div id="warp" class="seg" role="group" aria-label="Tid" data-en-aria-label="Time">
+    <button type="button" data-w="0" title="Pause (mellomrom)" data-en-title="Pause (space)" aria-label="Pause">❚❚</button>
+    <button type="button" data-w="1" title="Sanntid (1)" data-en-title="Real time (1)">×1</button>
+    <button type="button" data-w="10" title="Ti ganger fortere (2)" data-en-title="Ten times faster (2)">×10</button>
+    <button type="button" data-w="100" title="Hundre ganger fortere (3)" data-en-title="A hundred times faster (3)">×100</button>
+    <button type="button" data-w="1000" title="Tusen ganger fortere (4)" data-en-title="A thousand times faster (4)">×1000</button>
+    <button type="button" data-now title="Tilbake til nå (N)" data-en-title="Back to now (N)" data-en="NOW">NÅ</button>
+  </div>
+</header>
+
+<div class="hud hud-tr">
+  <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
+    <button type="button" data-mode="aktive" aria-pressed="true" data-en="Active">Aktive</button>
+    <button type="button" data-mode="rusk" aria-pressed="false" data-en="Debris">Rusk</button>
+    <button type="button" data-mode="svermer" aria-pressed="false" data-en="Constellations" title="Starlink, GPS, Galileo og de andre svermene i hver sin farge" data-en-title="Starlink, GPS, Galileo and the other constellations, each in its colour">Svermer</button>
+    <button type="button" data-mode="norge" aria-pressed="false" data-en="Norway">Norge</button>
+    <button type="button" data-mode="vaer" aria-pressed="false" data-en="Weather">Vær</button>
+    <button type="button" data-mode="naa" aria-pressed="false" data-en="Earth now" title="Jordskjelv over hele verden akkurat nå" data-en-title="Earthquakes worldwide right now">Jorda nå</button>
+    <button type="button" data-mode="lys" aria-pressed="false" data-en="Light" title="Dag og natt, skumring, midnattssol og mørketid" data-en-title="Day and night, twilight, midnight sun and polar night">Lys</button>
+    <button type="button" data-mode="historie" aria-pressed="false" data-en="Time machine">Tidsmaskin</button>
+    <button type="button" data-mode="hvaom" aria-pressed="false" data-en="What if?" title="Hva om to objekter kolliderer i bane?" data-en-title="What if two objects collide in orbit?">Hva om?</button>
+    <button type="button" data-mode="moter" aria-pressed="false" data-en="Close calls" title="Nære møter i bane den neste uka, og hva som faller ned snart" data-en-title="Close approaches in orbit over the next week, and what falls down soon">Nære møter</button>
+    <button type="button" data-mode="formork" aria-pressed="false" data-en="Eclipses" title="Formørkelser og stjerneskudd de neste årene" data-en-title="Eclipses and shooting stars in the years ahead">Formørkelser</button>
+  </div>
+  <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
+  <div id="legend" class="legend"></div>
+  <div class="tools">
+    <button type="button" id="open-search" class="btn" data-en="Search <kbd>⌘K</kbd>">Søk <kbd>⌘K</kbd></button>
+    <button type="button" id="toggle-analysis" class="btn" aria-pressed="true" data-en="Analysis">Analyse</button>
+    <button type="button" id="toggle-layers" class="btn" aria-expanded="false" aria-controls="layers" title="Velg hva som vises på kloden" data-en-title="Choose what the globe shows" data-en="Layers">Lag</button>
+    <button type="button" id="toggle-map" class="btn" aria-pressed="false" title="Kloden uten skyer, jevnt opplyst, med tydelige kyster og grenser" data-en-title="The globe without clouds, evenly lit, with clear coasts and borders" data-en="Map">Kart</button>
+  </div>
+</div>
+
+<aside id="side" class="panel side" hidden></aside>
+
+<section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
+  <div class="a-head"><div class="kicker" data-en="Analysis · drag in a chart to select">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
+  <div class="chart-box"><h3 data-en="Height above the ground &lt;span&gt;km, logarithmic&lt;/span&gt;">Høyde over bakken <span>km, logaritmisk</span></h3><div id="c-height" class="chart"></div></div>
+  <div class="chart-box"><h3 data-en="Inclination and height &lt;span&gt;each dot is an object&lt;/span&gt;">Banehelning og høyde <span>hver prikk er et objekt</span></h3><div id="c-scatter" class="chart tall"></div></div>
+  <div class="chart-box"><h3 data-en="Owners &lt;span&gt;click to select&lt;/span&gt;">Eiere <span>klikk for å velge</span></h3><div id="c-owners" class="chart"></div></div>
+  <div class="chart-box wx"><h3 data-en="Temperature by latitude &lt;span&gt;coldest, average and warmest round the Earth now&lt;/span&gt;">Temperatur etter breddegrad <span>kaldest, snitt og varmest rundt jorda nå</span></h3><div id="c-wlat" class="chart"></div>
+    <p class="note" data-en="Dashed: where you are. The pole with winter is far colder than the one with summer, and the coldest is over land.">Stiplet: der du er. Polen som har vinter, er langt kaldere enn den som har sommer, og det kaldeste er over land.</p></div>
+  <div class="chart-box wx"><h3 data-en="The Kp index &lt;span&gt;how unsettled the Earth&#x27;s magnetic field is, measured and forecast&lt;/span&gt;">Kp-indeksen <span>uroen i jordas magnetfelt, målt og varslet</span></h3><div id="c-kp" class="chart"></div>
+    <p class="note" data-en="Every three hours, from NOAA. Pale bars are the forecast. The higher the Kp, the further from the poles the aurora reaches: at Kp 3 it is often over Tromsø, at Kp 6 to 7 it can be seen in Oslo.">Hver tredje time, fra NOAA. Bleke søyler er varselet. Jo høyere Kp, jo lenger fra polene når nordlyset: ved Kp 3 er det ofte over Tromsø, ved Kp 6–7 kan det ses i Oslo.</p></div>
+  <div class="chart-box wx"><h3 data-en="The next day where you are &lt;span&gt;from the model&lt;/span&gt;">Neste døgn der du er <span>fra modellen</span></h3><div id="c-where" class="chart tall"></div></div>
+  <div class="chart-box kx"><h3 data-en="Pieces still in orbit &lt;span&gt;after the collision, at three heights&lt;/span&gt;">Biter som fortsatt er i bane <span>etter kollisjonen, i tre høyder</span></h3><div id="c-crash" class="chart"></div>
+    <p class="note" data-en="Logarithmic time. The dashed yellow line is the time you see. Higher up, the air is thinner, so the pieces stay up much longer.">Logaritmisk tid. Den stiplede gule linjen er tiden du ser. Lenger opp er lufta tynnere, så bitene blir mye lenger.</p></div>
+  <div class="chart-box hist"><h3 data-en="Objects in orbit, 1957 to today &lt;span&gt;the whole catalogue&lt;/span&gt;">Objekter i bane, 1957 til i dag <span>hele katalogen</span></h3><div id="c-history" class="chart"></div>
+    <p class="note" data-en="&lt;span class=&quot;dash&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt; Dashed: the anti-satellite test 2007, the collision 2009 and the anti-satellite test 2021."><span class="dash" aria-hidden="true"></span> Stiplet: antisatellittesten 2007, kollisjonen 2009 og antisatellittesten 2021.</p>
+    <p id="years-note" class="note" hidden data-en="The globe shows only objects in orbit today that were launched in the chosen years. It is not the sky as it looked then.">Kloden viser bare objekter som er i bane i dag og ble skutt opp i de valgte årene. Det er ikke himmelen slik den så ut da.</p></div>
+</section>
+
+<button type="button" id="launch" class="launch" hidden><span class="kicker" data-en="Next launch">Neste oppskyting</span><span id="t-minus" class="mono t"></span><span id="launch-what" class="what"></span></button>
+
+<footer class="hud hud-bl">
+  <span data-en="&lt;kbd&gt;Drag&lt;/kbd&gt; rotate · &lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;Click&lt;/kbd&gt; lock target · &lt;kbd&gt;F&lt;/kbd&gt; follow · &lt;kbd&gt;Space&lt;/kbd&gt; pause · &lt;kbd&gt;1&lt;/kbd&gt;–&lt;kbd&gt;4&lt;/kbd&gt; time · &lt;kbd&gt;M&lt;/kbd&gt; sound"><kbd>Dra</kbd> roter · <kbd>Rull</kbd> zoom · <kbd>Klikk</kbd> lås mål · <kbd>F</kbd> følg · <kbd>Mellomrom</kbd> pause · <kbd>1</kbd>–<kbd>4</kbd> tid · <kbd>M</kbd> lyd</span>
+  <span class="muted" data-en="Orbital data &lt;span id=&quot;data-date&quot;&gt;&lt;/span&gt;&lt;span id=&quot;earth-date&quot;&gt;&lt;/span&gt; · &lt;button type=&quot;button&quot; id=&quot;open-about&quot; class=&quot;link&quot;&gt;About the data&lt;/button&gt;">Banedata <span id="data-date"></span><span id="earth-date"></span> · <button type="button" id="open-about" class="link" data-en="About the data">Om dataene</button></span>
+  <span id="data-old" class="data-old" role="status" hidden></span>
+</footer>
+
+<div id="search" class="overlay" hidden>
+  <div class="dialog search-box" role="dialog" aria-label="Søk" data-en-aria-label="Search">
+    <input type="search" placeholder="Søk etter navn eller NORAD-nummer, for eksempel ISS eller Hubble" data-en-placeholder="Search by name or NORAD number, for example ISS or Hubble" autocomplete="off" spellcheck="false">
+    <ul></ul>
+  </div>
+</div>
+
+<div id="about" class="overlay" hidden>
+  <div class="dialog about" role="dialog" aria-labelledby="about-h">
+    <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">×</button>
+    <div class="kicker" data-en="About the data">Om dataene</div>
+    <h2 id="about-h" data-en="What you see, and where it comes from">Hva du ser, og hvor det kommer fra</h2>
+    <p data-en="The globe shows &lt;b id=&quot;about-count&quot;&gt;&lt;/b&gt; objects: &lt;b id=&quot;about-active&quot;&gt;&lt;/b&gt; active satellites, and the pieces from three events that made debris in orbit. The orbital data was fetched &lt;span id=&quot;about-date&quot;&gt;&lt;/span&gt;. The browser works out where each object is, many times a second, with SGP4, the model the orbital data is made for. No server is involved.">Kloden viser <b id="about-count"></b> objekter: <b id="about-active"></b> aktive satellitter, og bitene fra tre hendelser som laget rusk i bane. Banedataene ble hentet <span id="about-date"></span>. Nettleseren regner ut hvor hvert objekt er, mange ganger i sekundet, med SGP4, samme modell som banedataene er laget for. Ingen server er involvert.</p>
+    <h3 data-en="Sources">Kilder</h3>
+    <ul>
+      <li data-en="&lt;b&gt;Orbital data and catalogue:&lt;/b&gt; CelesTrak (celestrak.org), built on the US Space Force&#x27;s public catalogue. Owner, launch date and site, type and radar cross-section come from the catalogue."><b>Banedata og katalog:</b> CelesTrak (celestrak.org), som bygger på det amerikanske romforsvarets offentlige katalog. Eier, oppskytingsdato og -sted, type og radartverrsnitt kommer fra katalogen.</li>
+      <li data-en="&lt;b&gt;Operator, pictures and articles:&lt;/b&gt; Wikidata (CC0) and Wikipedia (CC BY-SA 4.0). The text is fetched straight from Wikipedia when you lock a target."><b>Operatør, bilder og artikler:</b> Wikidata (CC0) og Wikipedia (CC BY-SA 4.0). Teksten hentes direkte fra Wikipedia når du låser et mål.</li>
+      <li data-en="&lt;b&gt;Launches:&lt;/b&gt; Launch Library 2 from The Space Devs."><b>Oppskytinger:</b> Launch Library 2 fra The Space Devs.</li>
+      <li data-en="&lt;b&gt;Aurora and space weather:&lt;/b&gt; NOAA&#x27;s Space Weather Prediction Center (public domain): the OVATION aurora model, the Kp index and the solar wind, fetched by the browser every ten minutes."><b>Nordlys og romvær:</b> NOAAs Space Weather Prediction Center (offentlig eiendom): nordlysmodellen OVATION, Kp-indeksen og solvinden, hentet av nettleseren hvert tiende minutt.</li>
+      <li data-en="&lt;b&gt;Trains and ferries in Norway:&lt;/b&gt; Entur&#x27;s real-time vehicle positions (NLOD), fetched by the browser every 20 seconds."><b>Tog og ferjer i Norge:</b> sanntidsposisjonene fra Entur (NLOD), hentet av nettleseren hvert 20. sekund.</li>
+      <li data-en="&lt;b&gt;The weather:&lt;/b&gt; the weather model GFS from NOAA, fetched twice a day from ERDDAP at PacIOOS (University of Hawaii), every three hours for the next day, on a 1.5 degree grid. Free to use and share."><b>Været:</b> værmodellen GFS fra NOAA, hentet to ganger i døgnet fra ERDDAP hos PacIOOS (University of Hawaii), hver tredje time det neste døgnet, i et rutenett på 1,5 grader. Fritt å bruke og dele.</li>
+      <li data-en="&lt;b&gt;Coastlines and the border of Norway:&lt;/b&gt; Natural Earth (free)."><b>Kystlinjer og Norges grense:</b> Natural Earth (fritt).</li>
+      <li data-en="&lt;b&gt;The Earth:&lt;/b&gt; the day side is the Earth as the satellite NOAA-20 (or Suomi NPP) saw it yesterday, from NASA GIBS, with that day&#x27;s clouds. Where the picture has no data, as in the polar night, NASA&#x27;s Blue Marble is used. The city lights are NASA&#x27;s Black Marble from 2016. All from NASA, free."><b>Jorda:</b> dagsiden er jorda slik satellitten NOAA-20 (eller Suomi NPP) så den i går, fra NASA GIBS, med skyene den dagen. Der bildet ikke har data, som i polarnatten, brukes NASAs Blue Marble. Bylysene er NASAs Black Marble fra 2016. Alt fra NASA, fritt.</li>
+    </ul>
+    <h3 data-en="Good to know">Verdt å vite</h3>
+    <ul>
+      <li data-en="&lt;b&gt;Accuracy:&lt;/b&gt; the orbital data is fetched again twice a day. The positions are typically right to within a few kilometres when the data is fresh, and get worse the older it is. Run far ahead in time, and they get less precise."><b>Nøyaktighet:</b> banedataene hentes på nytt to ganger i døgnet. Posisjonene stemmer typisk innen noen kilometer når dataene er ferske, og blir dårligere jo eldre de er. Spoler du langt fram i tid, blir de mindre presise.</li>
+      <li data-en="&lt;b&gt;What is missing:&lt;/b&gt; secret satellites are not in the public catalogue, and pieces smaller than about 10 cm are not tracked."><b>Hva som mangler:</b> hemmelige satellitter er ikke med i den offentlige katalogen, og biter mindre enn omtrent 10 cm spores ikke.</li>
+      <li data-en="&lt;b&gt;The chart over time and the time machine:&lt;/b&gt; they are built on the whole catalogue, including objects that have fallen down again. In the time machine, the height and inclination of each dot come from the catalogue, but where on its orbit it was is random."><b>Grafen over tid og tidsmaskinen:</b> de bygger på hele katalogen, også objekter som har falt ned igjen. I tidsmaskinen er høyden og helningen til hver prikk fra katalogen, men hvor på banen den var, er tilfeldig.</li>
+      <li data-en="&lt;b&gt;The colours:&lt;/b&gt; the groups are set from the name in the catalogue (for example STARLINK or NAVSTAR), not by hand for each satellite."><b>Fargene:</b> gruppene er satt ut fra navnet i katalogen (for eksempel STARLINK eller NAVSTAR), ikke for hånd per satellitt.</li>
+      <li data-en="&lt;b&gt;The background stars&lt;/b&gt; are decoration, not real positions. A real star map is on level 3."><b>Bakgrunnsstjernene</b> er pynt, ikke ekte posisjoner. Et ekte stjernekart er et senere nivå.</li>
+    </ul>
+  </div>
+</div>
+</Layout>
+
+<script>
+  import "../scripts/main.js";
+</script>

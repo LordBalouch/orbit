@@ -2,7 +2,7 @@
 for the time of year (marine heatwaves), and the sea ice, from NOAA Coral Reef Watch's daily
 satellite analysis (5 km). The page colours the sea by one of the three, in the weather view.
 
-    python -m orbit.hav        # to docs/data/hav.json and docs/data/hav.bin
+    python -m orbit.hav        # to public/data/hav.json and public/data/hav.bin
 
 The analysis is fetched from ERDDAP at PacIOOS (University of Hawaii) as plain text, every tenth
 point (0.5 degrees), free and without a key. The sea ice extent (the area of sea with at least
@@ -24,8 +24,8 @@ import urllib.parse
 
 from .fetch import ROOT, get
 
-OUT_META = ROOT / "docs" / "data" / "hav.json"
-OUT_BIN = ROOT / "docs" / "data" / "hav.bin"
+OUT_META = ROOT / "public" / "data" / "hav.json"
+OUT_BIN = ROOT / "public" / "data" / "hav.bin"
 SERVER = ("https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km", "PacIOOS ERDDAP")
 VARS = ["CRW_SST", "CRW_SSTANOMALY", "CRW_SEAICE"]
 STRIDE = 10  # of the 0.05 degree grid: 0.5 degrees

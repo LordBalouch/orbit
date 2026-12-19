@@ -1,4 +1,4 @@
-"""The cosmic calendar (docs/js/kalender-tid.js), run in node, and the menu on every page."""
+"""The cosmic calendar (src/scripts/kalender-tid.js), run in node, and the menu on every page."""
 
 import json
 import shutil
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def run_js(script: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "kalender-tid.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "kalender-tid.js").as_uri()
     code = f"import * as C from {json.dumps(url)};\n{script}"
     out = subprocess.run(
         ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True
@@ -49,7 +49,7 @@ def test_events_come_in_order_and_have_both_languages():
 
 
 def test_every_page_links_to_the_calendar():
-    pages = [p for p in (ROOT / "docs").glob("*.html")]
+    pages = [p for p in (ROOT / "src" / "pages").glob("*.astro")]
     assert len(pages) >= 11
     for p in pages:
         assert 'href="kalender.html"' in p.read_text(), p.name

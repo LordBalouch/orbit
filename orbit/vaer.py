@@ -2,7 +2,7 @@
 American weather model GFS (NOAA), every three hours for the next day. The page draws the wind as
 streams and colours the Earth by temperature or rain.
 
-    python -m orbit.vaer        # to docs/data/vaer.json and docs/data/vaer.bin
+    python -m orbit.vaer        # to public/data/vaer.json and public/data/vaer.bin
 
 The model is fetched from ERDDAP at PacIOOS (University of Hawaii), which serves GFS on a
 0.5 degree grid as plain text, with NOAA CoastWatch as a reserve. Every third point is kept, so
@@ -26,8 +26,8 @@ import urllib.parse
 
 from .fetch import ROOT, get
 
-OUT_META = ROOT / "docs" / "data" / "vaer.json"
-OUT_BIN = ROOT / "docs" / "data" / "vaer.bin"
+OUT_META = ROOT / "public" / "data" / "vaer.json"
+OUT_BIN = ROOT / "public" / "data" / "vaer.bin"
 SERVERS = [
     ("https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global", "PacIOOS ERDDAP"),
     ("https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best", "NOAA CoastWatch ERDDAP"),

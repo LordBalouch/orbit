@@ -3,7 +3,7 @@ Espenak, GSFC). Static data: run by hand when the years run out, not in the dail
 
     python -m orbit.formorkelser
 
-Writes docs/data/formorkelser.json: each solar eclipse with its type, time of greatest eclipse,
+Writes public/data/formorkelser.json: each solar eclipse with its type, time of greatest eclipse,
 the longest duration, where it is seen, and the path of the Moon's shadow (northern and southern
 limits and the central line every two minutes); each lunar eclipse with its type, time, how much
 of the Moon is in the Earth's shadow, and where it is seen.
@@ -21,7 +21,7 @@ from pathlib import Path
 from .fetch import get
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "data" / "formorkelser.json"
+OUT = ROOT / "public" / "data" / "formorkelser.json"
 BASE = "https://eclipse.gsfc.nasa.gov"
 YEARS = (2026, 2035)
 DELTA_T = 70  # seconds, TD − UT

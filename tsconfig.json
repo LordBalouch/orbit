@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "node_modules", ".venv"],
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "types": ["vitest/globals"]
+  }
+}

@@ -1,4 +1,4 @@
-"""The surface maps of the globes on level 2: every map named in docs/js/sol/main.js exists,
+"""The surface maps of the globes on level 2: every map named in src/scripts/sol/main.js exists,
 is an equirectangular picture (twice as wide as high), and is credited in the README."""
 
 import re
@@ -6,8 +6,8 @@ import struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAIN = (ROOT / "docs" / "js" / "sol" / "main.js").read_text(encoding="utf-8")
-MAPS = ROOT / "docs" / "img" / "kloder"
+MAIN = (ROOT / "src" / "scripts" / "sol" / "main.js").read_text(encoding="utf-8")
+MAPS = ROOT / "public" / "img" / "kloder"
 
 
 def jpeg_size(path: Path):

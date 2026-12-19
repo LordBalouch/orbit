@@ -1,4 +1,4 @@
-"""NASA's Deep Space Network on level 2 (docs/js/sol/dsn.js): reading a saved DSN Now file in
+"""NASA's Deep Space Network on level 2 (src/scripts/sol/dsn.js): reading a saved DSN Now file in
 node, the way the page reads the live one."""
 
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = ROOT / "docs" / "js" / "sol" / "dsn.js"
+JS = ROOT / "src" / "scripts" / "sol" / "dsn.js"
 NOW = ROOT / "tests" / "data" / "dsn-now.xml"
 
 

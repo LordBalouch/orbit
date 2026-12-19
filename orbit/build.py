@@ -1,4 +1,4 @@
-"""Turn the raw downloads into the small files the page reads (docs/data/).
+"""Turn the raw downloads into the small files the page reads (public/data/).
 
     python -m orbit.build
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .fetch import DEBRIS, RAW, ROOT
 
-OUT = ROOT / "docs" / "data"
+OUT = ROOT / "public" / "data"
 EARTH_RADIUS = 6378.137  # km, WGS-72 as used by SGP4
 MU = 398600.8  # km^3/s^2, WGS-72
 

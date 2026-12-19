@@ -95,7 +95,7 @@ def test_mergers_and_their_kinds():
 def run_js(script: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "svarte" / "fysikk.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "svarte" / "fysikk.js").as_uri()
     code = f"import * as F from {json.dumps(url)};\n{script}"
     out = subprocess.run(
         ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True

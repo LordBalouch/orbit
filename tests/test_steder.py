@@ -1,11 +1,11 @@
-"""The countries and cities for the place card (orbit/steder.py and docs/data/steder.json)."""
+"""The countries and cities for the place card (orbit/steder.py and public/data/steder.json)."""
 
 import json
 from pathlib import Path
 
 from orbit.steder import cities, countries, ring
 
-PUBLISHED = Path(__file__).resolve().parent.parent / "docs" / "data" / "steder.json"
+PUBLISHED = Path(__file__).resolve().parent.parent / "public" / "data" / "steder.json"
 
 
 def inside(rings: list[list[float]], lon: float, lat: float) -> bool:

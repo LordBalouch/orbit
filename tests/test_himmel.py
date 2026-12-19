@@ -1,6 +1,6 @@
 """The sky seen from a star (level 3): the constellation data, the stars it is drawn between,
 and the IAU boundaries that say which constellation a direction is in. The page does the same
-sums in docs/js/stjerner/main.js; here they are checked against what is known."""
+sums in src/scripts/stjerner/main.js; here they are checked against what is known."""
 
 import json
 import math
@@ -10,7 +10,7 @@ from pathlib import Path
 from orbit.stjerner import A_G, unit
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "docs" / "data"
+DATA = ROOT / "public" / "data"
 CONS = json.loads((DATA / "stjernebilder.json").read_text(encoding="utf-8"))["bilder"]
 META = json.loads((DATA / "stjerner" / "meta.json").read_text(encoding="utf-8"))
 NAMES = {name: i for i, name, _ in json.loads((DATA / "stjerner" / "navn.json").read_text())}

@@ -1,7 +1,7 @@
 """Level 3, the stars: download the sources and build the files the page reads.
 
     python -m orbit.stjerner fetch [gaia hipparcos navn fjerne synlige eksoplaneter]   # to data/raw/stjerner/
-    python -m orbit.stjerner build                                      # to docs/data/stjerner/
+    python -m orbit.stjerner build                                      # to public/data/stjerner/
 
 Sources, all open:
 - ESA Gaia DR3: every star within 100 parsecs (parallax of at least 10 mas) whose distance is
@@ -37,7 +37,7 @@ from .fetch import _CTX, ROOT, UA, get
 RAW = ROOT / "data" / "raw" / "stjerner"
 # Hipparcos number -> star index, kept for the twice-daily refresh (the page does not need it).
 HIP_MAP = ROOT / "data" / "stjerner-hip.json"
-OUT = ROOT / "docs" / "data" / "stjerner"
+OUT = ROOT / "public" / "data" / "stjerner"
 
 GAIA_TAP = "https://gea.esac.esa.int/tap-server/tap"
 EXO_TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"

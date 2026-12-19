@@ -1,4 +1,4 @@
-"""«Hva om?» on level 1: the collision model in docs/js/kessler.js, run in Node."""
+"""«Hva om?» on level 1: the collision model in src/scripts/kessler.js, run in Node."""
 
 import json
 import shutil
@@ -14,7 +14,7 @@ YEAR = 365.25 * 86400
 def run(body: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "kessler.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "kessler.js").as_uri()
     code = f"import * as K from {json.dumps(url)};{body}"
     out = subprocess.run(
         ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True
@@ -78,7 +78,7 @@ def test_j2_spreads_the_cloud_round_the_earth():
 def impact(body: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "nedslag.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "nedslag.js").as_uri()
     code = f"import * as N from {json.dumps(url)};{body}"
     out = subprocess.run(
         ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True

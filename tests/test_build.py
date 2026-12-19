@@ -143,7 +143,7 @@ def test_published_earth_has_the_borders_between_countries():
     import json
     from pathlib import Path
 
-    earth = json.loads((Path(__file__).parent.parent / "docs/data/jorda.json").read_text())
+    earth = json.loads((Path(__file__).parent.parent / "public/data/jorda.json").read_text())
     borders = earth["grenser"]
     assert len(borders) > 100
     # The border between Norway and Sweden runs at about 12 degrees east near 60 north.

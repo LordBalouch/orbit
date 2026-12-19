@@ -1,4 +1,4 @@
-"""The collision with Andromeda on level 4 (docs/js/galakser/kollisjon.js), run in node."""
+"""The collision with Andromeda on level 4 (src/scripts/galakser/kollisjon.js), run in node."""
 
 import json
 import shutil
@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-M31 = [-370.67, 612.66, -283.12]  # kpc, as in docs/data/galakser/nabo.json
+M31 = [-370.67, 612.66, -283.12]  # kpc, as in public/data/galakser/nabo.json
 
 
 def run_js(script: str):
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    url = (ROOT / "docs" / "js" / "galakser" / "kollisjon.js").as_uri()
+    url = (ROOT / "src" / "scripts" / "galakser" / "kollisjon.js").as_uri()
     code = f"import * as K from {json.dumps(url)};\nconst m31 = {json.dumps(M31)};\n{script}"
     out = subprocess.run(
         ["node", "--input-type=module"], input=code, capture_output=True, text=True, check=True
@@ -23,7 +23,7 @@ def run_js(script: str):
 
 
 def test_andromeda_is_where_the_catalogue_puts_it():
-    nabo = json.loads((ROOT / "docs" / "data" / "galakser" / "nabo.json").read_text())
+    nabo = json.loads((ROOT / "public" / "data" / "galakser" / "nabo.json").read_text())
     (g,) = [g for g in nabo if g["navn"] == "Andromedagalaksen"]
     assert [g["x"] * 1000, g["y"] * 1000, g["z"] * 1000] == pytest.approx(M31, abs=0.01)
 

@@ -3,7 +3,7 @@ for the panel on level 2. STScI publishes a plain text table each week, about a 
 with every visit: when it starts, how long it lasts, the instrument, the target and its
 category. The page picks the visit going on now.
 
-    python -m orbit.jwst        # to docs/data/jwst.json
+    python -m orbit.jwst        # to public/data/jwst.json
 
 The newest two files are read, so the start of a week is covered even before its file is out.
 """
@@ -15,7 +15,7 @@ import sys
 
 from .fetch import ROOT, get
 
-OUT = ROOT / "docs" / "data" / "jwst.json"
+OUT = ROOT / "public" / "data" / "jwst.json"
 BASE = "https://www.stsci.edu"
 PAGE = f"{BASE}/jwst/science-execution/observing-schedules"
 FILE_RE = re.compile(

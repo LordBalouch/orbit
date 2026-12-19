@@ -1,4 +1,4 @@
-"""The landing sites on the Moon (level 2): the list in docs/js/sol/landinger.js, run in node,
+"""The landing sites on the Moon (level 2): the list in src/scripts/sol/landinger.js, run in node,
 and the sharper map of the Moon that is fetched up close."""
 
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = ROOT / "docs" / "js" / "sol" / "landinger.js"
+JS = ROOT / "src" / "scripts" / "sol" / "landinger.js"
 
 
 def run_js(script: str):
@@ -70,7 +70,7 @@ def jpeg_size(path: Path):
 
 
 def test_the_sharper_moon_map_is_there():
-    path = ROOT / "docs" / "img" / "kloder" / "maanen-4k.jpg"
+    path = ROOT / "public" / "img" / "kloder" / "maanen-4k.jpg"
     assert jpeg_size(path) == (4096, 2048)
     assert path.stat().st_size < 6_000_000
-    assert 'hi: "maanen-4k"' in (ROOT / "docs" / "js" / "sol" / "main.js").read_text()
+    assert 'hi: "maanen-4k"' in (ROOT / "src" / "scripts" / "sol" / "main.js").read_text()
