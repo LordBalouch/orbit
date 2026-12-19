@@ -490,12 +490,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       `#mode=superclusters`, `#select=cmb`, `#select=quasar:500`; gamle `#velg=`/`#modus=`
       virker. Node kjører TS selv, men bare «erasable» syntaks (ingen enum, ingen
       parameteregenskaper); `erasableSyntaxOnly` er på i `tsconfig.json`. vitest: 25 tester.
-    - [ ] Neste: galakser (`galakser/*`, `orbit/galakser.py`, test_galakser, test_kollisjon),
-      så svarte hull, stjerner, solsystemet og til slutt jorda (`main.js` deles opp). Hvert
-      område som over. Sidene for hopene og universet leser fortsatt `data/galakser/store.json`
-      og bruker `galakser/scene.js`, `sol/scene.js`, `charts.js` og `stjerner/charts.js`; flytt
-      stiene når de områdene gjøres om. Avstandsstigen lenker fortsatt med `#velg=` til
-      solsystemet, stjernene og galaksene.
+    - [x] Galaksene (`a43669a`): `src/scripts/galaxies/` (TS): `scene.ts`, `charts.ts`,
+      `collision.ts` (modellen), `collision-view.ts` (visningen), `words.ts`, `data.ts` (typene
+      for filene) og `main.ts`. Datajobben: `node pipeline/galaxies.ts fetch|build`
+      (`make galaxies`), som ga nøyaktig de samme tallene som Python. Data:
+      `public/data/galaxies/{nearby,survey,clusters,meta}.json` med engelske nøkler (`distance`,
+      `diameter`, `velocity`, `group`, `lookback` …); rådata i `data/raw/galaxies/`. Lenker:
+      `#select=Andromeda Galaxy`, `#select=cluster:Coma Cluster`, `#mode=survey`,
+      `#collision=17`, `#holes=1`; gamle `velg`, `modus=store`, `hop:`, `bh:`, `kollisjon` og
+      `svarte` virker. Felles for nivå 4–6: `shared/explorer.ts` (var `cosmos/page.ts`) og
+      `shared/linked-charts.ts`. CSS-klassen er `level-galaxies`. Testkroken heter
+      `window.__galaxies`. `orbit/svarte_hull.py` henter VizieR-hjelperne fra `orbit/vizier.py`
+      til svarte hull flyttes. vitest: 35 tester.
+    - [ ] Neste: svarte hull (`svarte/*`, `orbit/svarte_hull.py`, `orbit/vizier.py`,
+      test_svarte_hull), så stjerner, solsystemet og til slutt jorda (`main.js` deles opp).
+      Hvert område som over. Nivå 4 leser fortsatt `data/svarte_hull/{galakser,sentrum}.json`
+      (bare `loadHoles()` i `galaxies/main.ts` må endres) og sender `#velg=Sgr A*` til svarte
+      hull. Nivå 4–6 bruker fortsatt `sol/scene.js`, `charts.js` og `stjerner/charts.js`.
+      Avstandsstigen lenker fortsatt med `#velg=` til solsystemet og stjernene.
     - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
       Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
     - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
