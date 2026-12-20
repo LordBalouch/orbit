@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data sol sol-fetch sol-build stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -25,14 +25,14 @@ sol-build:
 
 sol: sol-fetch sol-build
 
-# Level 3. The Gaia download takes a few minutes; `stjerner-build` alone rebuilds from it.
-stjerner-fetch:
-	$(PY) -m orbit.stjerner fetch
+# Level 3. The Gaia download takes a few minutes; `stars-build` alone rebuilds from it.
+stars-fetch:
+	node pipeline/stars.ts fetch
 
-stjerner-build:
-	$(PY) -m orbit.stjerner build
+stars-build:
+	node pipeline/stars.ts build
 
-stjerner: stjerner-fetch stjerner-build
+stars: stars-fetch stars-build
 
 # Level 4.
 galaxies-fetch:

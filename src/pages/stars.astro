@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · stjernene: 260 000 nabostjerner og 6 000 eksoplaneter" titleEn="ORBIT · the stars: 260,000 neighbouring stars and 6,000 exoplanets" description="Alle stjernene innenfor 326 lysår, målt av romteleskopet Gaia, og alle kjente planeter rundt andre stjerner, i 3D i nettleseren. Spol tiden hundre tusen år og se stjernene bevege seg." descriptionEn="Every star within 326 light years, measured by the Gaia space telescope, and every known planet round other stars, in 3D in the browser. Run time a hundred thousand years and watch the stars move." bodyAttrs={{ "data-mode": "stjerner", "class": "level-sol level-stjerner" }} warp>
+<Layout title="ORBIT · stjernene: 260 000 nabostjerner og 6 000 eksoplaneter" titleEn="ORBIT · the stars: 260,000 neighbouring stars and 6,000 exoplanets" description="Alle stjernene innenfor 326 lysår, målt av romteleskopet Gaia, og alle kjente planeter rundt andre stjerner, i 3D i nettleseren. Spol tiden hundre tusen år og se stjernene bevege seg." descriptionEn="Every star within 326 light years, measured by the Gaia space telescope, and every known planet round other stars, in 3D in the browser. Run time a hundred thousand years and watch the stars move." bodyAttrs={{ "data-mode": "stars", "class": "level-sol level-stars" }} warp>
 <canvas id="gl" aria-label="Stjernene rundt sola. Dra for å rotere, rull for å zoome, klikk en stjerne for å fly dit." data-en-aria-label="The stars round the Sun. Drag to rotate, scroll to zoom, click a star to fly there."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading 260,000 stars and 6,000 planets …">Laster 260 000 stjerner og 6 000 planeter …</p></div>
@@ -22,8 +22,8 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-    <button type="button" data-mode="stjerner" aria-pressed="true" data-en="Stars">Stjerner</button>
-    <button type="button" data-mode="planeter" aria-pressed="false" data-en="Exoplanets">Eksoplaneter</button>
+    <button type="button" data-mode="stars" aria-pressed="true" data-en="Stars">Stjerner</button>
+    <button type="button" data-mode="planets" aria-pressed="false" data-en="Exoplanets">Eksoplaneter</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
@@ -39,19 +39,19 @@ import LevelNav from "../components/LevelNav.astro";
 
 <section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
   <div class="a-head"><div class="kicker" data-en="Analysis · drag in a chart to select">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
-  <div class="chart-box" data-for="stjerner"><h3 data-en="Colour and brightness &lt;span&gt;the HR diagram: each cell counts stars&lt;/span&gt;">Farge og lysstyrke <span>HR-diagrammet: hver rute teller stjerner</span></h3><div id="c-hr" class="chart tall"></div>
+  <div class="chart-box" data-for="stars"><h3 data-en="Colour and brightness &lt;span&gt;the HR diagram: each cell counts stars&lt;/span&gt;">Farge og lysstyrke <span>HR-diagrammet: hver rute teller stjerner</span></h3><div id="c-hr" class="chart tall"></div>
     <p class="note" data-en="Up is brighter (absolute magnitude in Gaia&amp;#39;s G band), right is redder and cooler. The diagonal is the main sequence, where stars burn hydrogen. Bottom left are the white dwarfs, top right the giants.">Opp er lysere (absolutt størrelse i Gaias G-bånd), til høyre rødere og kaldere. Diagonalen er hovedserien, der stjernene brenner hydrogen. Nede til venstre ligger de hvite dvergene, oppe til høyre kjempene.</p></div>
-  <div class="chart-box" data-for="stjerner"><h3 data-en="Distance &lt;span&gt;light years&lt;/span&gt;">Avstand <span>lysår</span></h3><div id="c-dist" class="chart"></div>
+  <div class="chart-box" data-for="stars"><h3 data-en="Distance &lt;span&gt;light years&lt;/span&gt;">Avstand <span>lysår</span></h3><div id="c-distance" class="chart"></div>
     <p class="note" data-en="There are more stars the further out you go, because the shell is bigger. The last bar covers only 320–326 light years.">Det blir flere stjerner jo lenger ut du går, fordi skallet er større. Den siste søylen dekker bare 320–326 lysår.</p></div>
-  <div class="chart-box" data-for="stjerner"><h3 data-en="Types &lt;span&gt;click to select&lt;/span&gt;">Typer <span>klikk for å velge</span></h3><div id="c-types" class="chart"></div></div>
-  <div class="chart-box" data-for="stjerner"><h3 data-en="Speed &lt;span id=&quot;speed-note&quot;&gt;km/s relative to the Sun&lt;/span&gt;">Fart <span id="speed-note">km/s i forhold til sola</span></h3><div id="c-speed" class="chart"></div>
+  <div class="chart-box" data-for="stars"><h3 data-en="Types &lt;span&gt;click to select&lt;/span&gt;">Typer <span>klikk for å velge</span></h3><div id="c-types" class="chart"></div></div>
+  <div class="chart-box" data-for="stars"><h3 data-en="Speed &lt;span id=&quot;speed-note&quot;&gt;km/s relative to the Sun&lt;/span&gt;">Fart <span id="speed-note">km/s i forhold til sola</span></h3><div id="c-speed" class="chart"></div>
     <p class="note" data-en="The vertical axis is logarithmic. The few fastest are old stars from the Milky Way&amp;#39;s halo, passing through our neighbourhood.">Loddrett akse er logaritmisk. De få raskeste er gamle stjerner fra Melkeveiens halo, på vei gjennom nabolaget vårt.</p></div>
-  <div class="chart-box" data-for="planeter"><h3 data-en="Discoveries per year &lt;span&gt;by method&lt;/span&gt;">Funn per år <span>etter metode</span></h3><div id="c-years" class="chart"></div>
+  <div class="chart-box" data-for="planets"><h3 data-en="Discoveries per year &lt;span&gt;by method&lt;/span&gt;">Funn per år <span>etter metode</span></h3><div id="c-years" class="chart"></div>
     <p class="note" data-en="The peak in 2016 is the Kepler telescope: NASA confirmed 1,284 planets in one day.">Toppen i 2016 er Kepler-teleskopet: NASA bekreftet 1 284 planeter på én dag.</p></div>
-  <div class="chart-box" data-for="planeter"><h3 data-en="Mass and period &lt;span&gt;× Earth and days, both logarithmic&lt;/span&gt;">Masse og omløpstid <span>× jorda og dager, begge logaritmiske</span></h3><div id="c-mp" class="chart tall"></div>
+  <div class="chart-box" data-for="planets"><h3 data-en="Mass and period &lt;span&gt;× Earth and days, both logarithmic&lt;/span&gt;">Masse og omløpstid <span>× jorda og dager, begge logaritmiske</span></h3><div id="c-mass-period" class="chart tall"></div>
     <p class="note" data-en="Only measured masses. The rings are the solar system&amp;#39;s planets. Top left are the “hot Jupiters”, which our system does not have.">Bare målte masser. Ringene er solsystemets planeter. Oppe til venstre ligger de «varme Jupiterne», som ikke finnes hos oss.</p></div>
-  <div class="chart-box" data-for="planeter"><h3 data-en="Method &lt;span&gt;click to select&lt;/span&gt;">Metode <span>klikk for å velge</span></h3><div id="c-methods" class="chart"></div></div>
-  <div class="chart-box" data-for="planeter"><h3 data-en="Radius &lt;span id=&quot;radius-note&quot;&gt;× Earth&lt;/span&gt;">Radius <span id="radius-note">× jorda</span></h3><div id="c-radius" class="chart"></div>
+  <div class="chart-box" data-for="planets"><h3 data-en="Method &lt;span&gt;click to select&lt;/span&gt;">Metode <span>klikk for å velge</span></h3><div id="c-methods" class="chart"></div></div>
+  <div class="chart-box" data-for="planets"><h3 data-en="Radius &lt;span id=&quot;radius-note&quot;&gt;× Earth&lt;/span&gt;">Radius <span id="radius-note">× jorda</span></h3><div id="c-radius" class="chart"></div>
     <p class="note" data-en="The valley around 1.8 × Earth is real: planets between “super-Earths” and “mini-Neptunes” are rare.">Dalen rundt 1,8 × jorda er ekte: planeter mellom «superjorder» og «mini-Neptuner» er sjeldne.</p></div>
 </section>
 
@@ -103,5 +103,5 @@ import LevelNav from "../components/LevelNav.astro";
 </Layout>
 
 <script>
-  import "../scripts/stjerner/main.js";
+  import "../scripts/stars/main.ts";
 </script>

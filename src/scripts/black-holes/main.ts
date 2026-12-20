@@ -8,6 +8,7 @@
 import { lin } from "../sol/scene.js";
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import { duck } from "../shared/sound.ts";
+import { PlayClock } from "../shared/play-clock.ts";
 import { setupTour } from "../shared/tour.ts";
 import { arrival, edges, setupNav, warpReady } from "../shared/warp.ts";
 import {
@@ -227,48 +228,6 @@ const origin = (_: number, out: number[]) => {
 const liveBox = (labels: readonly string[]) =>
   `<div class="live" id="live">${labels.map((c) => `<div><span>${c}</span><b>–</b></div>`).join("")}</div>`;
 
-/** A clock that runs at a speed: years on the centre view, seconds of slow motion on the
-    mergers. A looping clock starts again at the end. */
-class PlayClock {
-  readonly min: number;
-  readonly max: number;
-  readonly now: number;
-  readonly loop: boolean;
-  speed: number;
-  speedBefore = 1;
-  private base: number;
-  private since = performance.now();
-
-  constructor(options: { min: number; max: number; now: number; loop?: boolean }) {
-    this.min = options.min;
-    this.max = options.max;
-    this.now = options.now;
-    this.loop = options.loop ?? false;
-    this.base = options.loop ? 0 : options.now;
-    this.speed = STILL ? 0 : 1;
-  }
-
-  value(): number {
-    const v = this.base + ((performance.now() - this.since) / 1000) * this.speed;
-    if (this.loop && v >= this.max) {
-      this.set(0);
-      return 0;
-    }
-    return Math.min(this.max, Math.max(this.min, v));
-  }
-
-  set(v: number): void {
-    this.base = Math.min(this.max, Math.max(this.min, v));
-    this.since = performance.now();
-  }
-
-  setSpeed(speed: number): void {
-    this.set(this.value());
-    if (speed === 0 && this.speed !== 0) this.speedBefore = this.speed;
-    this.speed = speed;
-  }
-}
-
 /** The merger being shown, worked out once. */
 interface Merger {
   k: number;
@@ -359,8 +318,15 @@ async function main() {
 
   // ---------- clocks ----------
   const clocks: Record<Mode, PlayClock> = {
-    centre: new PlayClock({ min: 1900, max: 2200, now: NOW }),
-    mergers: new PlayClock({ min: 0, max: INSPIRAL + AFTER, now: INSPIRAL - 0.6, loop: true }),
+    centre: new PlayClock({ min: 1900, max: 2200, now: NOW, speed: STILL ? 0 : 1 }),
+    mergers: new PlayClock({
+      min: 0,
+      max: INSPIRAL + AFTER,
+      now: INSPIRAL - 0.6,
+      start: 0,
+      speed: STILL ? 0 : 1,
+      loop: true,
+    }),
   };
   const state = {
     mode: link.mode,

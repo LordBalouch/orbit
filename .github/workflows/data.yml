@@ -67,8 +67,8 @@ jobs:
       - name: Eksoplaneter
         continue-on-error: true
         run: |
-          python -m orbit.stjerner fetch navn eksoplaneter
-          python -m orbit.stjerner planeter
+          node pipeline/stars.ts fetch names exoplanets
+          node pipeline/stars.ts planets
 
       # Level 2: NASA's risk list and close approaches change as new observations come in. If
       # this fails, the lists in the repository are published.

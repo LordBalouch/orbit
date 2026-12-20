@@ -1,7 +1,6 @@
 /* ORBIT levels 5 and 6: the linked charts (see shared/linked-charts.ts). */
 
 import { axis, base, MONO, nf, TEXT } from "../charts.js";
-import { binIn } from "../stjerner/charts.js";
 import { LOCALE, tr } from "../shared/language.ts";
 import {
   type Group,
@@ -10,6 +9,7 @@ import {
   type OnFilter,
   type Pass,
   type Range,
+  binIn,
   binRange,
   emptyCounts,
   logBins,

@@ -52,6 +52,18 @@ export const logBins = (lo: number, hi: number, n: number) =>
   Array.from({ length: n + 1 }, (_, k) =>
     Math.exp(Math.log(lo) + ((Math.log(hi) - Math.log(lo)) * k) / n),
   );
+/** The bin a value falls in, by the bin edges (the first bin below, the last above). */
+export function binIn(edges: readonly number[], x: number): number {
+  if (!(x > edges[0])) return 0;
+  let lo = 0;
+  let hi = edges.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (edges[mid] <= x) lo = mid;
+    else hi = mid;
+  }
+  return Math.min(lo, edges.length - 2);
+}
 export const emptyCounts = (edges: readonly number[]) =>
   Array.from({ length: edges.length - 1 }, () => 0);
 

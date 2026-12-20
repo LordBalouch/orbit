@@ -2,7 +2,6 @@
    and four for the large-scale map. */
 
 import { axis, MONO, nf, TEXT } from "../charts.js";
-import { binIn } from "../stjerner/charts.js";
 import { LOCALE, tr } from "../shared/language.ts";
 import {
   type Group,
@@ -10,6 +9,7 @@ import {
   type OnFilter,
   type Pass,
   type Range,
+  binIn,
   binRange,
   emptyCounts,
   logBins,

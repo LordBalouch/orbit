@@ -89,7 +89,7 @@ export const RUNGS: readonly Rung[] = [
     far: 3e4,
     color: "#a5f3fc",
     level: 3,
-    href: `stars.html#velg=${encodeURIComponent("Proxima Centauri")}`,
+    href: `stars.html#select=${encodeURIComponent("Proxima Centauri")}`,
   },
   {
     key: "cepheids",

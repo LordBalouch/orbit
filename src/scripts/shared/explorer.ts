@@ -394,8 +394,10 @@ export function setupPointer<S extends Selection>(options: {
   state: { selection: S | null; following: boolean };
   /** Whether picking is on (it is not while a simulation runs). */
   enabled?(): boolean;
+  /** Whether a click selects (hovering may still show what is there). */
+  clickable?(): boolean;
 }): () => void {
-  const { pick, tipOf, select, state, enabled = () => true } = options;
+  const { pick, tipOf, select, state, enabled = () => true, clickable = () => true } = options;
   const canvas = element("#gl");
   const tip = element("#tip");
   let down: { x: number; y: number } | null = null;
@@ -411,7 +413,13 @@ export function setupPointer<S extends Selection>(options: {
     tip.hidden = true;
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (!down || !enabled() || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (
+      !down ||
+      !enabled() ||
+      !clickable() ||
+      Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4
+    )
+      return;
     const r = canvas.getBoundingClientRect();
     const found = pick(e.clientX - r.left, e.clientY - r.top, 8);
     if (found && !sameSelection(found, state.selection)) select(found, true);
