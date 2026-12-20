@@ -50,3 +50,7 @@ export const period = (min: number) =>
   min >= 90
     ? `${Math.floor(min / 60)} ${tr("t", "h")} ${Math.round(min % 60)} min`
     : `${nf1.format(min)} min`;
+
+/** The element round the event's target that matches, or null. */
+export const closest = <T extends HTMLElement = HTMLElement>(e: Event, selector: string) =>
+  (e.target as Element | null)?.closest<T>(selector) ?? null;

@@ -525,7 +525,7 @@ export function lines(features: readonly Feature[], step = 0.04): number[][] {
 
 // ---------- launches ----------
 
-interface LaunchRow {
+export interface LaunchRow {
   name?: string;
   net?: string;
   url?: string;
