@@ -18,7 +18,7 @@ import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
 import { GROUPS, EVENTS, EVENT_WORDS, ownerNames, familyName } from "./earth/words.ts";
 import { epicDay, crewPhotos, photosNote } from "./earth/pictures.ts";
 import { Ocean, SEA_STOPS, ANOMALY_STOPS, ICE_STOPS } from "./earth/sea.ts";
-import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
+import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./earth/light.ts";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, el = document) => el.querySelector(s);
