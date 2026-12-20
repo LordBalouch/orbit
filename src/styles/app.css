@@ -260,7 +260,7 @@ body.sky .scale, body.sky .edge { display: none; }
 .side .risk .kicker { color: #fb7185; }
 .side .risk p { margin: 6px 0; font-size: 12.5px; }
 .btn.small { font-size: 10.5px; padding: 2px 7px; }
-.level-sol .seg.big button, .level-jorda .seg.big button { padding-left: 11px; padding-right: 11px; }
+.level-sol .seg.big button, .level-earth .seg.big button { padding-left: 11px; padding-right: 11px; }
 .seg.big button { white-space: nowrap; }
 .label.moon { color: #cbd5e1; }
 /* Landing sites on the Moon (level 2): a ring on the spot and the name beside it. */
@@ -323,18 +323,18 @@ body.sky .scale, body.sky .edge { display: none; }
 .level-galaxies #c-hubble, .level-galaxies #c-sky { height: 190px; }
 
 /* level 1: the time machine */
-body[data-mode="historie"] .chart-box:not(.hist), body[data-mode="historie"] #chips, body[data-mode="historie"] .shown { display: none; }
+body[data-mode="history"] .chart-box:not(.hist), body[data-mode="history"] #chips, body[data-mode="history"] .shown { display: none; }
 .chart-box.wx { display: none; }
-body[data-mode="vaer"] .chart-box.wx { display: block; }
-body[data-mode="vaer"] .chart-box:not(.wx), body[data-mode="vaer"] #chips { display: none; }
-body[data-mode="vaer"] .legend { display: grid; grid-template-columns: 1fr 1fr; }
+body[data-mode="weather"] .chart-box.wx { display: block; }
+body[data-mode="weather"] .chart-box:not(.wx), body[data-mode="weather"] #chips { display: none; }
+body[data-mode="weather"] .legend { display: grid; grid-template-columns: 1fr 1fr; }
 /* level 1: eclipses and meteor showers */
-body[data-mode="formork"] .analysis, body[data-mode="formork"] #toggle-analysis, body[data-mode="formork"] .shown, body[data-mode="formork"] #legend { display: none; }
+body[data-mode="eclipses"] .analysis, body[data-mode="eclipses"] #toggle-analysis, body[data-mode="eclipses"] .shown, body[data-mode="eclipses"] #legend { display: none; }
 .list button[aria-pressed="true"] { background: rgba(34, 211, 238, 0.1); }
 /* level 1: «Hva om?» */
 .chart-box.kx { display: none; }
-body[data-mode="hvaom"] .chart-box.kx { display: block; }
-body[data-mode="hvaom"] .chart-box:not(.kx), body[data-mode="hvaom"] #chips { display: none; }
+body[data-mode="whatif"] .chart-box.kx { display: block; }
+body[data-mode="whatif"] .chart-box:not(.kx), body[data-mode="whatif"] #chips { display: none; }
 .ks h2 { font-size: 17px; line-height: 1.3; margin: 4px 0 10px; }
 .ks .tm-year { font-size: 34px; }
 .ks .row { flex-wrap: wrap; }
@@ -376,7 +376,7 @@ body[data-mode="hvaom"] .chart-box:not(.kx), body[data-mode="hvaom"] #chips { di
 .wx-scale { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 0; padding: 6px 10px 2px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
 .wx-scale i { grid-column: 1 / -1; height: 7px; border-radius: 4px; opacity: 0.85; }
 .wx-scale span:last-child { text-align: right; }
-body[data-mode="historie"] .analysis { top: 200px; bottom: auto; }
+body[data-mode="history"] .analysis { top: 200px; bottom: auto; }
 .tm-year { font-family: var(--mono); font-size: 46px; font-weight: 700; letter-spacing: 0.04em; color: #f0fbff; line-height: 1; margin: 4px 0 2px; text-shadow: 0 0 22px rgba(34, 211, 238, 0.45); }
 .tm-sub { font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
 .tm input[type=range] { width: 100%; margin: 10px 0 4px; accent-color: var(--accent); }
@@ -622,7 +622,7 @@ table.sources td:last-child { white-space: nowrap; color: var(--text-3); }
 .evi.k1 { width: 0; height: 0; background: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; }
 .evi.k2 { background: none; border: 2px solid currentColor; border-radius: 50%; }
 .evi.k3 { transform: scale(0.85); }
-body[data-mode="naa"] .analysis, body[data-mode="naa"] #legend { display: none; }
+body[data-mode="now"] .analysis, body[data-mode="now"] #legend { display: none; }
 .nowtabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 12px; }
 .nowtab { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); background: transparent; color: var(--text-2); font-size: 12.5px; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
 .nowtab:hover { border-color: var(--line-strong); color: var(--text); }
@@ -684,7 +684,7 @@ body.riding #place, body.riding #place-pin, body.riding #side, body.riding #anal
 .fam b { font-size: 13.5px; }
 .fam span { font-size: 12px; }
 .fam small { grid-column: 2 / 4; font-size: 11.5px; }
-body[data-mode="svermer"] #legend { display: none; }
+body[data-mode="constellations"] #legend { display: none; }
 
 /* Pictures from space: astronauts' photos in the place card, the whole Earth from DSCOVR. */
 .photos .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
@@ -712,4 +712,4 @@ body[data-mode="svermer"] #legend { display: none; }
 .meet-mark i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; box-sizing: border-box; }
 .meet-mark.a { color: #22d3ee; }
 .meet-mark.b { color: #f59e0b; }
-body[data-mode="moter"] #legend { display: none; }
+body[data-mode="encounters"] #legend { display: none; }

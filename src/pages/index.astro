@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · alt som går i bane rundt jorda, live" titleEn="ORBIT · everything in orbit round the Earth, live" description="Alle sporede satellitter og ruskbiter rundt jorda, i sanntid i nettleseren. Eier, oppskyting og historikk fra åpne kataloger." descriptionEn="Every tracked satellite and piece of debris round the Earth, in real time in the browser. Owner, launch and history from open catalogues." bodyAttrs={{ "data-mode": "aktive", "class": "level-jorda" }} warp>
+<Layout title="ORBIT · alt som går i bane rundt jorda, live" titleEn="ORBIT · everything in orbit round the Earth, live" description="Alle sporede satellitter og ruskbiter rundt jorda, i sanntid i nettleseren. Eier, oppskyting og historikk fra åpne kataloger." descriptionEn="Every tracked satellite and piece of debris round the Earth, in real time in the browser. Owner, launch and history from open catalogues." bodyAttrs={{ "data-mode": "active", "class": "level-earth" }} warp>
 <canvas id="gl" aria-label="Jordkloden med satellittene. Dra for å rotere, rull for å zoome, klikk et punkt for å låse det." data-en-aria-label="The globe with the satellites. Drag to rotate, scroll to zoom, click a dot to lock it."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading orbital data and working out positions …">Laster banedata og regner ut posisjoner …</p></div>
@@ -32,17 +32,17 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-    <button type="button" data-mode="aktive" aria-pressed="true" data-en="Active">Aktive</button>
-    <button type="button" data-mode="rusk" aria-pressed="false" data-en="Debris">Rusk</button>
-    <button type="button" data-mode="svermer" aria-pressed="false" data-en="Constellations" title="Starlink, GPS, Galileo og de andre svermene i hver sin farge" data-en-title="Starlink, GPS, Galileo and the other constellations, each in its colour">Svermer</button>
-    <button type="button" data-mode="norge" aria-pressed="false" data-en="Norway">Norge</button>
-    <button type="button" data-mode="vaer" aria-pressed="false" data-en="Weather">Vær</button>
-    <button type="button" data-mode="naa" aria-pressed="false" data-en="Earth now" title="Jordskjelv over hele verden akkurat nå" data-en-title="Earthquakes worldwide right now">Jorda nå</button>
-    <button type="button" data-mode="lys" aria-pressed="false" data-en="Light" title="Dag og natt, skumring, midnattssol og mørketid" data-en-title="Day and night, twilight, midnight sun and polar night">Lys</button>
-    <button type="button" data-mode="historie" aria-pressed="false" data-en="Time machine">Tidsmaskin</button>
-    <button type="button" data-mode="hvaom" aria-pressed="false" data-en="What if?" title="Hva om to objekter kolliderer i bane?" data-en-title="What if two objects collide in orbit?">Hva om?</button>
-    <button type="button" data-mode="moter" aria-pressed="false" data-en="Close calls" title="Nære møter i bane den neste uka, og hva som faller ned snart" data-en-title="Close approaches in orbit over the next week, and what falls down soon">Nære møter</button>
-    <button type="button" data-mode="formork" aria-pressed="false" data-en="Eclipses" title="Formørkelser og stjerneskudd de neste årene" data-en-title="Eclipses and shooting stars in the years ahead">Formørkelser</button>
+    <button type="button" data-mode="active" aria-pressed="true" data-en="Active">Aktive</button>
+    <button type="button" data-mode="debris" aria-pressed="false" data-en="Debris">Rusk</button>
+    <button type="button" data-mode="constellations" aria-pressed="false" data-en="Constellations" title="Starlink, GPS, Galileo og de andre svermene i hver sin farge" data-en-title="Starlink, GPS, Galileo and the other constellations, each in its colour">Svermer</button>
+    <button type="button" data-mode="norway" aria-pressed="false" data-en="Norway">Norge</button>
+    <button type="button" data-mode="weather" aria-pressed="false" data-en="Weather">Vær</button>
+    <button type="button" data-mode="now" aria-pressed="false" data-en="Earth now" title="Jordskjelv over hele verden akkurat nå" data-en-title="Earthquakes worldwide right now">Jorda nå</button>
+    <button type="button" data-mode="light" aria-pressed="false" data-en="Light" title="Dag og natt, skumring, midnattssol og mørketid" data-en-title="Day and night, twilight, midnight sun and polar night">Lys</button>
+    <button type="button" data-mode="history" aria-pressed="false" data-en="Time machine">Tidsmaskin</button>
+    <button type="button" data-mode="whatif" aria-pressed="false" data-en="What if?" title="Hva om to objekter kolliderer i bane?" data-en-title="What if two objects collide in orbit?">Hva om?</button>
+    <button type="button" data-mode="encounters" aria-pressed="false" data-en="Close calls" title="Nære møter i bane den neste uka, og hva som faller ned snart" data-en-title="Close approaches in orbit over the next week, and what falls down soon">Nære møter</button>
+    <button type="button" data-mode="eclipses" aria-pressed="false" data-en="Eclipses" title="Formørkelser og stjerneskudd de neste årene" data-en-title="Eclipses and shooting stars in the years ahead">Formørkelser</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
