@@ -7,7 +7,7 @@
 
 import * as THREE from "three";
 import { tr, LOCALE } from "./shared/language.ts";
-import { base, axis, MONO } from "./charts.js";
+import { base, axis, MONO } from "./shared/chart-style.ts";
 
 const SWPC = "https://services.swpc.noaa.gov";
 const REFRESH_MS = 10 * 60e3;

@@ -21,7 +21,7 @@
 
 import * as THREE from "three";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { SolScene, toThree } from "../sol/scene.js";
+import { SolScene, toThree } from "../solar-system/scene.ts";
 import { G_S, SHADOW, PATH_EPS, PATH_LN, lightPaths } from "./physics.ts";
 
 export { toThree };
@@ -196,11 +196,11 @@ export class HoleScene extends SolScene {
     this.composer.insertPass(this.exact, 2);
   }
 
-  _sun(): void {}
-  _ecliptic(): void {}
+  addSun(): void {}
+  addEcliptic(): void {}
   // Decoration: many faint stars, crowded towards the Milky Way's plane (y = 0 here), slightly
   // reddened like the dusty view from the centre.
-  _stars(): void {
+  addStars(): void {
     const n = 14000,
       pos = new Float32Array(n * 3),
       size = new Float32Array(n),

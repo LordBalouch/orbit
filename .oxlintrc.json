@@ -21,7 +21,7 @@
         "allow": [
           "__orbit",
           "__theories",
-          "__sol",
+          "__solarSystem",
           "__stars",
           "__galaxies",
           "__clusters",

@@ -1,6 +1,6 @@
 /* ORBIT levels 5 and 6: the linked charts (see shared/linked-charts.ts). */
 
-import { axis, base, MONO, nf, TEXT } from "../charts.js";
+import { axis, base, MONO, nf, TEXT } from "../shared/chart-style.ts";
 import { LOCALE, tr } from "../shared/language.ts";
 import {
   type Group,

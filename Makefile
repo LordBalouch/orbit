@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data sol sol-fetch sol-build stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -17,13 +17,20 @@ data: fetch build
 
 # Level 2, the solar system: JPL (planets, small bodies, spacecraft) and Wikidata. The result is
 # committed; run it now and then, not on a schedule.
-sol-fetch:
-	$(PY) -m orbit.sol fetch
+solar-system-fetch:
+	node pipeline/solar-system.ts fetch
 
-sol-build:
-	$(PY) -m orbit.sol build
+solar-system-build:
+	node pipeline/solar-system.ts build
 
-sol: sol-fetch sol-build
+solar-system: solar-system-fetch solar-system-build
+
+# Level 2, near Earth (NASA Sentry and CAD) and the James Webb schedule: daily in "Ferske data".
+near:
+	node pipeline/solar-system.ts near
+
+jwst:
+	node pipeline/jwst.ts
 
 # Level 3. The Gaia download takes a few minutes; `stars-build` alone rebuilds from it.
 stars-fetch:

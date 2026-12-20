@@ -6,7 +6,7 @@
    and the sphere that shows how far light has travelled in the time chosen. */
 
 import * as THREE from "three";
-import { SolScene, toThree } from "../sol/scene.js";
+import { SolScene, toThree } from "../solar-system/scene.ts";
 
 export { toThree };
 
@@ -78,9 +78,9 @@ export class GalaxyScene extends SolScene {
   }
 
   // No stars, Sun or ecliptic from level 2 out here.
-  _stars(): void {}
-  _sun(): void {}
-  _ecliptic(): void {}
+  addStars(): void {}
+  addSun(): void {}
+  addEcliptic(): void {}
 
   /** Rings in the plane of the Milky Way (radii in Mpc). */
   setGrid(radii: readonly number[]): void {

@@ -3,7 +3,7 @@
 
    The small bodies are moved on the graphics card: each point carries its orbital elements, and
    the vertex shader solves Kepler's equation for the current time. Planets and spacecraft are
-   placed from JavaScript (kepler.js). */
+   placed from JavaScript (kepler.ts). Levels 3 to 6 and the black holes build on this scene. */
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -12,8 +12,39 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-export const toThree = (p, out = new THREE.Vector3()) => out.set(p[0], p[2], -p[1]);
-const lin = (h) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
+import type { BodySpec } from "./globes.ts";
+
+/** A point in the ecliptic frame: x, y, z (AU). */
+export type Point = ArrayLike<number>;
+
+/** An ecliptic point as a three.js vector (the ecliptic is the horizontal plane). */
+export const toThree = (p: Point, out = new THREE.Vector3()): THREE.Vector3 =>
+  out.set(p[0], p[2], -p[1]);
+/** A colour "#rrggbb" as linear RGB. */
+export const lin = (h: string): number[] =>
+  [1, 3, 5].map((k) => (parseInt(h.slice(k, k + 2), 16) / 255) ** 2.2);
+
+interface Flight {
+  fromT: THREE.Vector3;
+  toT: THREE.Vector3;
+  d0: number;
+  d1: number;
+  dir0: THREE.Vector3;
+  dir1: THREE.Vector3;
+  start: number;
+  ms: number;
+}
+/** The part of the screen to mark things in, px. */
+export interface ScreenBox {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+type Uniforms = Record<string, THREE.IUniform>;
+/** Slow at both ends, fast in the middle (cubic). */
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const uniformsOf = (m: THREE.Material): Uniforms => (m as THREE.ShaderMaterial).uniforms;
 
 // GLSL: position on an ellipse from elements (degrees) and the days since the epoch.
 const KEPLER_GLSL = `
@@ -55,30 +86,91 @@ float snoise(vec3 v){
 }`;
 
 // The mean colour of the photographed part of a map (black is left out), linear.
-function meanColour(img) {
+function meanColour(img: CanvasImageSource): THREE.Color {
   const c = document.createElement("canvas");
   c.width = 64;
   c.height = 32;
-  const x = c.getContext("2d");
+  const x = c.getContext("2d")!;
   x.drawImage(img, 0, 0, 64, 32);
-  const d = x.getImageData(0, 0, 64, 32).data, sum = [0, 0, 0];
+  const d = x.getImageData(0, 0, 64, 32).data;
+  const sum = [0, 0, 0];
   let n = 0;
   for (let k = 0; k < d.length; k += 4) {
     if (Math.max(d[k], d[k + 1], d[k + 2]) < 12) continue;
-    for (let i = 0; i < 3; i++) sum[i] += Math.pow(d[k + i] / 255, 2.2);
+    for (let i = 0; i < 3; i++) sum[i] += (d[k + i] / 255) ** 2.2;
     n++;
   }
-  return new THREE.Color(...sum.map((v) => (n ? v / n : 0.16)));
+  const [r, g, b] = sum.map((v) => (n ? v / n : 0.16));
+  return new THREE.Color(r, g, b);
 }
 
 export class SolScene {
-  constructor(canvas, { still = false } = {}) {
+  readonly still: boolean;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly px: number;
+  readonly scene = new THREE.Scene();
+  readonly camera: THREE.PerspectiveCamera;
+  readonly controls: OrbitControls;
+  readonly composer: EffectComposer;
+  readonly bloom: UnrealBloomPass;
+  /** The Sun in view space, for lighting the globes. */
+  readonly uSunV = { value: new THREE.Vector3() };
+  width = 0;
+  height = 0;
+  fly: Flight | null = null;
+  starField!: THREE.Points;
+  sunPoint!: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  grid?: THREE.Object3D;
+  // The small bodies
+  nSmall = 0;
+  small?: THREE.Points;
+  smallMat?: THREE.ShaderMaterial;
+  private smallCol?: THREE.BufferAttribute;
+  private smallSize?: THREE.BufferAttribute;
+  private smallVis?: THREE.BufferAttribute;
+  // Markers, black holes, orbits, trajectories, links
+  markers?: THREE.Points;
+  markerPos?: THREE.BufferAttribute;
+  markerColor?: THREE.BufferAttribute;
+  markerSize?: THREE.BufferAttribute;
+  holeMarks?: THREE.Points;
+  private holePos?: THREE.BufferAttribute;
+  orbitGroup?: THREE.Group;
+  private orbitLines?: THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial>[];
+  private trajLines?: THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial>[];
+  private selOrbit: THREE.LineLoop | null = null;
+  private links?: THREE.LineSegments;
+  private linkMat?: THREE.ShaderMaterial;
+  private linkPos = new Float32Array(0);
+  private linkT = new Float32Array(0);
+  private linkDir = new Float32Array(0);
+  private linkMax = 0;
+  // The globes
+  bodySpecs?: BodySpec[];
+  bodies?: THREE.Group[];
+  private sunMat?: THREE.ShaderMaterial;
+  private corona?: THREE.Mesh;
+  private coronaMat?: THREE.ShaderMaterial;
+  private texLoader?: THREE.TextureLoader;
+  private mapTick = 0;
+  private bloomBase?: number;
+  private flare?: { box: HTMLElement; parts: HTMLElement[] };
+  // The moons' orbits round their planets
+  private localLines?: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>[];
+  private localColor: THREE.ColorRepresentation = 0;
+  // Scratch vectors
+  private readonly v = new THREE.Vector3();
+
+  constructor(canvas: HTMLElement, { still = false }: { still?: boolean } = {}) {
     this.still = still;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: canvas as HTMLCanvasElement,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearColor(0x02040a, 1);
     this.px = this.renderer.getPixelRatio();
-    this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.0005, 6000);
     this.camera.position.set(0, 3.2, 4.2);
     this.controls = new OrbitControls(this.camera, canvas);
@@ -90,23 +182,20 @@ export class SolScene {
     this.controls.zoomSpeed = 1.1;
     this.controls.zoomToCursor = true;
 
-    this._stars();
-    this._sun();
-    this._ecliptic();
+    this.addStars();
+    this.addSun();
+    this.addEcliptic();
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.5, 0.3);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
-    this.fly = null;
-    this._mapTick = 0;
-    this.uSunV = { value: new THREE.Vector3() }; // the Sun in view space, for lighting the globes
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
 
-  resize() {
+  resize(): void {
     const w = this.renderer.domElement.clientWidth || window.innerWidth;
     const h = this.renderer.domElement.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
@@ -118,63 +207,96 @@ export class SolScene {
   }
 
   // Background stars: decoration, not real positions (the star map is level 3).
-  _stars() {
-    const n = 3000, pos = new Float32Array(n * 3), size = new Float32Array(n);
+  protected addStars(): void {
+    const n = 3000;
+    const pos = new Float32Array(n * 3);
+    const size = new Float32Array(n);
     let seed = 11;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
     for (let i = 0; i < n; i++) {
-      const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 4000, s = Math.sqrt(1 - u * u);
+      const u = rnd() * 2 - 1;
+      const a = rnd() * Math.PI * 2;
+      const r = 4000;
+      const s = Math.sqrt(1 - u * u);
       pos.set([r * s * Math.cos(a), r * u, r * s * Math.sin(a)], i * 3);
-      size[i] = 0.4 + Math.pow(rnd(), 6) * 2.2;
+      size[i] = 0.4 + rnd() ** 6 * 2.2;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-    this.starField = new THREE.Points(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false,
-      uniforms: { uScale: { value: this.px } },
-      vertexShader: `attribute float aSize; uniform float uScale;
+    this.starField = new THREE.Points(
+      g,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uScale: { value: this.px } },
+        vertexShader: `attribute float aSize; uniform float uScale;
         void main(){ gl_PointSize = aSize * uScale; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }`,
-      fragmentShader: `void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+        fragmentShader: `void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
         gl_FragColor = vec4(pow(vec3(.55,.62,.75), vec3(2.2)), .45 * smoothstep(.5, 0., d)); }`,
-    }));
+      }),
+    );
     this.starField.frustumCulled = false;
     this.scene.add(this.starField);
   }
 
   // The Sun: a glow that keeps a fixed size on screen, so it stays visible from far out.
-  _sun() {
-    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3));
-    this.sunPoint = new THREE.Points(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uScale: { value: this.px } },
-      vertexShader: `uniform float uScale; void main(){ gl_PointSize = 44. * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-      fragmentShader: `void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
+  protected addSun(): void {
+    const g = new THREE.BufferGeometry().setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array(3), 3),
+    );
+    this.sunPoint = new THREE.Points(
+      g,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uScale: { value: this.px } },
+        vertexShader: `uniform float uScale; void main(){ gl_PointSize = 44. * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+        fragmentShader: `void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
         float core = smoothstep(.22, .0, d), halo = pow(1. - d, 3.);
         gl_FragColor = vec4(pow(vec3(1., .82, .45), vec3(2.2)) * (core * 2.2 + halo * .9), core + halo * .8); }`,
-    }));
+      }),
+    );
     this.scene.add(this.sunPoint);
   }
 
   // A faint ring grid in the ecliptic plane at 1, 2, 5, 10, 20, 50 and 100 AU.
-  _ecliptic() {
-    const pts = [];
+  protected addEcliptic(): void {
+    const pts: THREE.Vector3[] = [];
     for (const r of [1, 2, 5, 10, 20, 50, 100]) {
       for (let k = 0; k < 256; k++) {
-        const a = (k / 256) * Math.PI * 2, b = ((k + 1) / 256) * Math.PI * 2;
-        pts.push(new THREE.Vector3(r * Math.cos(a), 0, r * Math.sin(a)), new THREE.Vector3(r * Math.cos(b), 0, r * Math.sin(b)));
+        const a = (k / 256) * Math.PI * 2;
+        const b = ((k + 1) / 256) * Math.PI * 2;
+        pts.push(
+          new THREE.Vector3(r * Math.cos(a), 0, r * Math.sin(a)),
+          new THREE.Vector3(r * Math.cos(b), 0, r * Math.sin(b)),
+        );
       }
     }
-    this.grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.28 }));
+    this.grid = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0x1b3a5c, transparent: true, opacity: 0.28 }),
+    );
     this.scene.add(this.grid);
   }
 
   /* Small bodies. el: Float32Array(6n) with a, e, i, node, peri, mean anomaly; ep: epoch in days
      from J2000; colors (3n, linear), sizes (n). */
-  setSmallBodies(n, el, ep, colors, sizes) {
+  setSmallBodies(
+    n: number,
+    el: Float32Array,
+    ep: Float32Array,
+    colors: Float32Array,
+    sizes: Float32Array,
+  ): void {
     this.nSmall = n;
-    const el1 = new Float32Array(n * 3), el2 = new Float32Array(n * 3);
+    const el1 = new Float32Array(n * 3);
+    const el2 = new Float32Array(n * 3);
     for (let k = 0; k < n; k++) {
       el1.set([el[k * 6], el[k * 6 + 1], el[k * 6 + 2]], k * 3);
       el2.set([el[k * 6 + 3], el[k * 6 + 4], el[k * 6 + 5]], k * 3);
@@ -191,8 +313,15 @@ export class SolScene {
     g.setAttribute("aSize", this.smallSize);
     g.setAttribute("aVis", this.smallVis);
     this.smallMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uT: { value: 0 }, uScale: { value: this.px }, uDim: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uT: { value: 0 },
+        uScale: { value: this.px },
+        uDim: { value: 1 },
+        uRes: { value: new THREE.Vector2(1, 1) },
+      },
       vertexShader: `${KEPLER_GLSL}
         attribute vec3 aEl1; attribute vec3 aEl2; attribute float aEp; attribute vec3 aColor; attribute float aSize; attribute float aVis;
         #ifdef COMETS
@@ -241,27 +370,32 @@ export class SolScene {
     this.small.frustumCulled = false;
     this.scene.add(this.small);
   }
-  setSmallColors(c) {
-    this.smallCol.array.set(c);
+  setSmallColors(c: ArrayLike<number>): void {
+    if (!this.smallCol) return;
+    (this.smallCol.array as Float32Array).set(c);
     this.smallCol.needsUpdate = true;
   }
-  setSmallSizes(s) {
-    this.smallSize.array.set(s);
+  setSmallSizes(s: ArrayLike<number>): void {
+    if (!this.smallSize) return;
+    (this.smallSize.array as Float32Array).set(s);
     this.smallSize.needsUpdate = true;
   }
-  setSmallVisible(v) {
-    this.smallVis.array.set(v);
+  setSmallVisible(v: ArrayLike<number>): void {
+    if (!this.smallVis) return;
+    (this.smallVis.array as Float32Array).set(v);
     this.smallVis.needsUpdate = true;
   }
-  setSmallDim(d) {
-    this.smallMat.uniforms.uDim.value = d;
+  setSmallDim(d: number): void {
+    if (this.smallMat) this.smallMat.uniforms.uDim.value = d;
   }
 
   // Planets (and anything else drawn as a bright marker): positions set every frame.
-  setMarkers(colors, sizes) {
+  setMarkers(colors: Float32Array, sizes: Float32Array): void {
     const n = sizes.length;
     const g = new THREE.BufferGeometry();
-    this.markerPos = new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    this.markerPos = new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(
+      THREE.DynamicDrawUsage,
+    );
     g.setAttribute("position", this.markerPos);
     this.markerColor = new THREE.BufferAttribute(colors, 3);
     g.setAttribute("aColor", this.markerColor);
@@ -269,73 +403,97 @@ export class SolScene {
     g.setAttribute("aSize", this.markerSize);
     // Hidden markers have NaN positions; a fixed bounding sphere keeps three.js from measuring them.
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
-    this.markers = new THREE.Points(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uScale: { value: this.px } },
-      vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uScale; varying vec3 vC;
+    this.markers = new THREE.Points(
+      g,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uScale: { value: this.px } },
+        vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uScale; varying vec3 vC;
         void main(){ gl_PointSize = aSize * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); vC = aColor;
           if (position.x != position.x || aSize <= 0.) gl_Position = vec4(2., 2., 2., 1.); }`,
-      fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
+        fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
         float core = smoothstep(.55, .0, d), halo = pow(1. - d, 2.5);
         gl_FragColor = vec4(vC * (core * 1.6 + halo * .6), core + halo * .5); }`,
-    }));
+      }),
+    );
     this.markers.frustumCulled = false;
     this.scene.add(this.markers);
   }
-  setMarker(k, p) {
-    if (p) toThree(p, this._v || (this._v = new THREE.Vector3())).toArray(this.markerPos.array, k * 3);
-    else this.markerPos.array.fill(NaN, k * 3, k * 3 + 3);
+  setMarker(k: number, p: Point | null): void {
+    const array = this.markerPos!.array as Float32Array;
+    if (p) toThree(p, this.v).toArray(array, k * 3);
+    else array.fill(NaN, k * 3, k * 3 + 3);
   }
-  setMarkerColors(c) {
-    this.markerColor.array.set(c);
-    this.markerColor.needsUpdate = true;
+  setMarkerColors(c: ArrayLike<number>): void {
+    (this.markerColor!.array as Float32Array).set(c);
+    this.markerColor!.needsUpdate = true;
   }
-  setMarkerSizes(s) {
-    this.markerSize.array.set(s);
-    this.markerSize.needsUpdate = true;
+  setMarkerSizes(s: ArrayLike<number>): void {
+    (this.markerSize!.array as Float32Array).set(s);
+    this.markerSize!.needsUpdate = true;
+  }
+  /** Size of one marker, px; applied with the next frame. */
+  setMarkerSize(k: number, size: number): void {
+    (this.markerSize!.array as Float32Array)[k] = size;
   }
 
   /* Rings that mark black holes (they give no light of their own): n of them, size in px.
      The black-hole page and levels 3 and 4 use them. */
-  setHoleMarkers(n, size = 22) {
+  setHoleMarkers(n: number, size = 22): void {
     const g = new THREE.BufferGeometry();
-    this.holePos = new THREE.BufferAttribute(new Float32Array(n * 3).fill(NaN), 3).setUsage(THREE.DynamicDrawUsage);
+    this.holePos = new THREE.BufferAttribute(new Float32Array(n * 3).fill(NaN), 3).setUsage(
+      THREE.DynamicDrawUsage,
+    );
     g.setAttribute("position", this.holePos);
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
-    this.holeMarks = new THREE.Points(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uScale: { value: this.px }, uSize: { value: size } },
-      vertexShader: `uniform float uScale; uniform float uSize; void main(){ gl_PointSize = uSize * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+    this.holeMarks = new THREE.Points(
+      g,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uScale: { value: this.px }, uSize: { value: size } },
+        vertexShader: `uniform float uScale; uniform float uSize; void main(){ gl_PointSize = uSize * uScale; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
         if (position.x != position.x) gl_Position = vec4(2., 2., 2., 1.); }`,
-      fragmentShader: `void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
+        fragmentShader: `void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
         float ring = smoothstep(.12, 0., abs(d - .62)), glow = pow(max(0., 1. - d), 2.) * .35;
         gl_FragColor = vec4(vec3(1., .55, .2) * (ring * 1.4 + glow), ring + glow * .5); }`,
-    }));
+      }),
+    );
     this.holeMarks.frustumCulled = false;
     this.scene.add(this.holeMarks);
   }
-  setHoleMarker(k, p) {
-    if (p) toThree(p, this._v || (this._v = new THREE.Vector3())).toArray(this.holePos.array, k * 3);
-    else this.holePos.array.fill(NaN, k * 3, k * 3 + 3);
-    this.holePos.needsUpdate = true;
+  setHoleMarker(k: number, p: Point | null): void {
+    const holes = this.holePos!;
+    if (p) toThree(p, this.v).toArray(holes.array as Float32Array, k * 3);
+    else (holes.array as Float32Array).fill(NaN, k * 3, k * 3 + 3);
+    holes.needsUpdate = true;
   }
 
   // Closed orbits (planets), as lines. orbits: array of Float32Array (x, y, z ecliptic, AU).
-  setOrbits(orbits, color) {
+  setOrbits(orbits: Float32Array[], color: THREE.ColorRepresentation): void {
     if (this.orbitGroup) this.scene.remove(this.orbitGroup);
-    this.orbitGroup = new THREE.Group();
+    const group = new THREE.Group();
     this.orbitLines = orbits.map((pts) => {
-      const line = new THREE.LineLoop(this._geo(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.32 }));
-      this.orbitGroup.add(line);
+      const line = new THREE.LineLoop(
+        this.lineGeometry(pts),
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.32 }),
+      );
+      group.add(line);
       return line;
     });
-    this.scene.add(this.orbitGroup);
+    this.orbitGroup = group;
+    this.scene.add(group);
   }
-  highlightOrbit(k) {
-    this.orbitLines?.forEach((l, j) => (l.material.opacity = j === k ? 0.95 : 0.32));
+  highlightOrbit(k: number): void {
+    this.orbitLines?.forEach((l, j) => {
+      l.material.opacity = j === k ? 0.95 : 0.32;
+    });
   }
 
-  _geo(pts) {
+  protected lineGeometry(pts: ArrayLike<number>): THREE.BufferGeometry {
     const out = new Float32Array(pts.length);
     for (let k = 0; k < pts.length; k += 3) {
       out[k] = pts[k];
@@ -347,9 +505,14 @@ export class SolScene {
 
   /* Spacecraft trajectories: t (days from J2000 per sample) and p (ecliptic x, y, z). The part
      already flown is bright, the rest faint; nothing is drawn before launch. */
-  setTrajectories(craft, color) {
-    this.trajMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  setTrajectories(
+    craft: readonly { t0: number; t: readonly number[]; p: readonly number[] }[],
+    color: THREE.ColorRepresentation,
+  ): void {
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
       uniforms: { uT: { value: 0 }, uColor: { value: new THREE.Color(color) }, uDim: { value: 1 } },
       vertexShader: `attribute float aT; uniform float uT; varying float vAhead;
         void main(){ vAhead = aT - uT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
@@ -357,9 +520,15 @@ export class SolScene {
         void main(){ float a = vAhead > 0. ? 0.12 : 0.5; gl_FragColor = vec4(uColor, a * uDim); }`,
     });
     this.trajLines = craft.map((c) => {
-      const g = this._geo(c.p);
-      g.setAttribute("aT", new THREE.BufferAttribute(new Float32Array(c.t.map((d) => d + c.t0)), 1));
-      const m = this.trajMat.clone();
+      const g = this.lineGeometry(c.p);
+      g.setAttribute(
+        "aT",
+        new THREE.BufferAttribute(
+          Float32Array.from(c.t, (d) => d + c.t0),
+          1,
+        ),
+      );
+      const m = material.clone();
       m.uniforms.uColor.value = new THREE.Color(color);
       const line = new THREE.Line(g, m);
       line.frustumCulled = false;
@@ -367,28 +536,34 @@ export class SolScene {
       return line;
     });
   }
-  setTrajectoryStyle(k, { dim = 1, color = null } = {}) {
-    const m = this.trajLines[k].material;
+  setTrajectoryStyle(
+    k: number,
+    { dim = 1, color = null }: { dim?: number; color?: THREE.ColorRepresentation | null } = {},
+  ): void {
+    const m = this.trajLines![k].material;
     m.uniforms.uDim.value = dim;
     if (color) m.uniforms.uColor.value.set(color);
   }
 
   // The orbit of a selected small body (or null).
-  setSelectedOrbit(pts) {
+  setSelectedOrbit(pts: Float32Array | null): void {
     if (this.selOrbit) {
       this.scene.remove(this.selOrbit);
       this.selOrbit.geometry.dispose();
       this.selOrbit = null;
     }
     if (!pts) return;
-    this.selOrbit = new THREE.LineLoop(this._geo(pts), new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.85 }));
+    this.selOrbit = new THREE.LineLoop(
+      this.lineGeometry(pts),
+      new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.85 }),
+    );
     this.selOrbit.frustumCulled = false;
     this.scene.add(this.selOrbit);
   }
 
   /* Radio links from the Earth to spacecraft (NASA's Deep Space Network): straight lines with
      dashes that run the way the data goes. updateLinks([{ a, b, down }]) with ecliptic ends. */
-  setLinks(max = 40) {
+  setLinks(max = 40): void {
     const geo = new THREE.BufferGeometry();
     this.linkPos = new Float32Array(max * 6);
     this.linkT = new Float32Array(max * 2);
@@ -398,7 +573,9 @@ export class SolScene {
     geo.setAttribute("dir", new THREE.BufferAttribute(this.linkDir, 1));
     geo.setDrawRange(0, 0);
     this.linkMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
       uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(0x67e8f9) } },
       vertexShader: `attribute float t; attribute float dir; varying float vT; varying float vDir;
         void main(){ vT = t; vDir = dir; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
@@ -413,9 +590,10 @@ export class SolScene {
     this.linkMax = max;
     this.scene.add(this.links);
   }
-  updateLinks(list) {
+  updateLinks(list: readonly { a: Point; b: Point; down: boolean }[]): void {
     if (!this.links) return;
-    const n = Math.min(list.length, this.linkMax), v = this._lv || (this._lv = new THREE.Vector3());
+    const n = Math.min(list.length, this.linkMax);
+    const { v } = this;
     for (let i = 0; i < n; i++) {
       const { a, b, down } = list[i];
       this.linkPos.set(toThree(a, v).toArray(), i * 6);
@@ -429,13 +607,13 @@ export class SolScene {
     g.setDrawRange(0, n * 2);
   }
 
-  setTime(daysFromJ2000) {
+  setTime(daysFromJ2000: number): void {
     if (this.smallMat) this.smallMat.uniforms.uT.value = daysFromJ2000;
-    for (const l of this.trajLines || []) l.material.uniforms.uT.value = daysFromJ2000;
+    for (const l of this.trajLines ?? []) l.material.uniforms.uT.value = daysFromJ2000;
   }
 
   // Screen position of an ecliptic point, or null when behind the camera.
-  screen(p) {
+  screen(p: Point): { x: number; y: number } | null {
     const v = toThree(p).project(this.camera);
     if (v.z > 1 || v.z < -1) return null;
     return { x: (v.x * 0.5 + 0.5) * this.width, y: (-v.y * 0.5 + 0.5) * this.height };
@@ -443,13 +621,26 @@ export class SolScene {
 
   /* The nearest of `count` points to the screen point (x, y) within `radius` px; get(k, out)
      fills out with the ecliptic position of point k and returns false to skip it. */
-  nearest(x, y, count, get, radius = 10) {
-    const m = new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
-    const e = m.elements, w2 = this.width / 2, h2 = this.height / 2, p = [0, 0, 0];
-    let best = -1, bestD = radius * radius;
+  nearest(
+    x: number,
+    y: number,
+    count: number,
+    get: (k: number, out: [number, number, number]) => boolean,
+    radius = 10,
+  ): { k: number; d2: number } {
+    const m = new THREE.Matrix4().multiplyMatrices(
+      this.camera.projectionMatrix,
+      this.camera.matrixWorldInverse,
+    );
+    const e = m.elements;
+    const w2 = this.width / 2;
+    const h2 = this.height / 2;
+    const p: [number, number, number] = [0, 0, 0];
+    let best = -1;
+    let bestD = radius * radius;
     for (let k = 0; k < count; k++) {
       if (!get(k, p)) continue;
-      const px = p[0], py = p[2], pz = -p[1];
+      const [px, py, pz] = [p[0], p[2], -p[1]];
       const cw = e[3] * px + e[7] * py + e[11] * pz + e[15];
       if (cw <= 0) continue;
       const sx = ((e[0] * px + e[4] * py + e[8] * pz + e[12]) / cw) * w2 + w2;
@@ -466,11 +657,12 @@ export class SolScene {
   /* Move the camera to look at `target` (ecliptic) from `distance` AU, from the direction `dir`
      (ecliptic) if given, else from about where it is now. It turns towards the target first and closes in on a logarithmic path, so a flight from 7 AU to a planet's
      surface does not rush past everything in the last frame. */
-  flyTo(target, distance, ms = 1800, dir = null) {
+  flyTo(target: Point, distance: number, ms = 1800, dir: Point | null = null): void {
     const t = toThree(target);
     const off = this.camera.position.clone().sub(this.controls.target);
     const d0 = Math.max(off.length(), 1e-9);
-    const dir0 = off.clone().normalize(), dir1 = dir ? toThree(dir).normalize() : dir0.clone();
+    const dir0 = off.clone().normalize();
+    const dir1 = dir ? toThree(dir).normalize() : dir0.clone();
     if (!dir && dir1.y < 0.25) dir1.y = 0.25;
     dir1.normalize();
     if (this.still) {
@@ -478,18 +670,30 @@ export class SolScene {
       this.camera.position.copy(t.clone().add(dir1.multiplyScalar(distance)));
       return;
     }
-    this.fly = { fromT: this.controls.target.clone(), toT: t, d0, d1: distance, dir0, dir1, start: performance.now(), ms };
+    this.fly = {
+      fromT: this.controls.target.clone(),
+      toT: t,
+      d0,
+      d1: distance,
+      dir0,
+      dir1,
+      start: performance.now(),
+      ms,
+    };
   }
 
   /* What the camera turns around. Following a body: zoom goes towards it, no closer than
      `minDistance` (just outside its surface). Free: zoom goes towards the cursor. */
-  setPivot({ minDistance = 1e-4, follow = false } = {}) {
+  setPivot({
+    minDistance = 1e-4,
+    follow = false,
+  }: { minDistance?: number; follow?: boolean } = {}): void {
     this.controls.minDistance = minDistance;
     this.controls.zoomToCursor = !follow;
   }
 
   // Keep the camera's target on a moving point (ecliptic), moving the camera along with it.
-  track(p) {
+  track(p: Point): void {
     const t = toThree(p);
     if (this.fly) {
       this.fly.toT.copy(t);
@@ -510,24 +714,34 @@ export class SolScene {
      atmo?: [colour, strength] for a glow at the edge, haze?: how much of the surface shows
      through a thick haze (Titan), ringMap?: brightness and colour across the rings }].
      The pictures are only fetched when the globe is a few pixels across. */
-  setBodies(list) {
-    const surface = (b) => new THREE.ShaderMaterial({
-      uniforms: {
-        uColor: { value: new THREE.Color(b.color) }, uBands: { value: b.bands || 0 },
-        uMap: { value: null }, uNight: { value: null }, uHas: { value: 0 }, uHasNight: { value: 0 },
-        uTint: { value: new THREE.Color(b.tint || "#ffffff") }, uLon0: { value: (b.mapLon0 || 0) / 360 },
-        uGaps: { value: b.gaps ? 1 : 0 }, uFill: { value: new THREE.Color(0.16, 0.16, 0.16) }, uHaze: { value: b.haze ?? 1 }, uExp: { value: b.exposure || 1 },
-        uAtmo: { value: new THREE.Color(b.atmo?.[0] || "#000000") }, uAtmoK: { value: b.atmo?.[1] || 0 },
-        uSunV: this.uSunV,
-      },
-      // Positions relative to the camera (modelViewMatrix is made on the CPU in double
-      // precision): a moon 5 AU out is only about 1e-5 AU across, too small for float32 in AU.
-      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP;
+  setBodies(list: BodySpec[]): void {
+    const surface = (b: BodySpec) =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(b.color ?? "#ffffff") },
+          uBands: { value: b.bands || 0 },
+          uMap: { value: null },
+          uNight: { value: null },
+          uHas: { value: 0 },
+          uHasNight: { value: 0 },
+          uTint: { value: new THREE.Color(b.tint || "#ffffff") },
+          uLon0: { value: (b.mapLon0 || 0) / 360 },
+          uGaps: { value: b.gaps ? 1 : 0 },
+          uFill: { value: new THREE.Color(0.16, 0.16, 0.16) },
+          uHaze: { value: b.haze ?? 1 },
+          uExp: { value: b.exposure || 1 },
+          uAtmo: { value: new THREE.Color(b.atmo?.[0] || "#000000") },
+          uAtmoK: { value: b.atmo?.[1] || 0 },
+          uSunV: this.uSunV,
+        },
+        // Positions relative to the camera (modelViewMatrix is made on the CPU in double
+        // precision): a moon 5 AU out is only about 1e-5 AU across, too small for float32 in AU.
+        vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP;
         void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz; vUv = uv; vP = normalize(position);
           gl_Position = projectionMatrix * mv; }`,
-      // Lit from the Sun (the origin). Without a picture: a flat colour, with faint bands on the
-      // gas giants. With one: the surface, a soft terminator, and on the Earth the city lights.
-      fragmentShader: `uniform vec3 uColor; uniform float uBands; uniform sampler2D uMap; uniform sampler2D uNight; uniform float uHas; uniform float uHasNight;
+        // Lit from the Sun (the origin). Without a picture: a flat colour, with faint bands on the
+        // gas giants. With one: the surface, a soft terminator, and on the Earth the city lights.
+        fragmentShader: `uniform vec3 uColor; uniform float uBands; uniform sampler2D uMap; uniform sampler2D uNight; uniform float uHas; uniform float uHasNight;
         uniform vec3 uTint; uniform float uLon0; uniform float uGaps; uniform vec3 uFill; uniform float uHaze; uniform float uExp; uniform vec3 uAtmo; uniform float uAtmoK; uniform vec3 uSunV;
         varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP; ${NOISE_GLSL}
         void main(){ vec3 n = normalize(vN), l = normalize(uSunV - vV), v = normalize(-vV);
@@ -558,7 +772,7 @@ export class SolScene {
           col += uAtmo * uAtmoK * rim * smoothstep(-.25, .35, ndl);
           if (uHas < .5) col += c * rim * .6 * smoothstep(-.2, .3, ndl);
           gl_FragColor = vec4(col, 1.); }`,
-    });
+      });
     /* The Sun up close: boiling granules (drawn with noise, not a picture), darker towards the
        edge as the real Sun is (limb darkening), and slowly changing. */
     const sunMat = (this.sunMat = new THREE.ShaderMaterial({
@@ -578,27 +792,47 @@ export class SolScene {
     this.bodies = list.map((b) => {
       const g = new THREE.Group();
       // The sphere's north pole is the group's y axis and longitude 0 its x axis (setBodyAxes).
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(b.r, 96, 48), b.sun ? sunMat : surface(b));
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(b.r, 96, 48),
+        b.sun ? sunMat : surface(b),
+      );
       g.add(sphere);
-      if (b.atmo && b.atmo[2]) {
+      if (b.atmo?.[2]) {
         // A thick atmosphere (Venus, Titan) also glows a little outside the solid edge.
-        const shell = new THREE.Mesh(new THREE.SphereGeometry(b.r * (1 + b.atmo[2]), 64, 32), new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-          uniforms: { uAtmo: { value: new THREE.Color(b.atmo[0]) }, uK: { value: b.atmo[1] }, uSunV: this.uSunV },
-          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz;
+        const shell = new THREE.Mesh(
+          new THREE.SphereGeometry(b.r * (1 + b.atmo[2]), 64, 32),
+          new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+              uAtmo: { value: new THREE.Color(b.atmo[0]) },
+              uK: { value: b.atmo[1] },
+              uSunV: this.uSunV,
+            },
+            vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz;
             gl_Position = projectionMatrix * mv; }`,
-          fragmentShader: `uniform vec3 uAtmo; uniform float uK; uniform vec3 uSunV; varying vec3 vN; varying vec3 vV;
+            fragmentShader: `uniform vec3 uAtmo; uniform float uK; uniform vec3 uSunV; varying vec3 vN; varying vec3 vV;
             void main(){ vec3 n = normalize(vN), l = normalize(uSunV - vV), v = normalize(-vV);
               float mu = max(dot(n, v), 0.), a = pow(1. - mu, 2.5) * smoothstep(-.3, .4, dot(n, l)) * smoothstep(0., .25, mu);
               gl_FragColor = vec4(uAtmo * uK * a, a); }`,
-        }));
+          }),
+        );
         g.add(shell);
       }
       if (b.ring) {
         const [r0, r1] = b.ring;
         const ringMat = new THREE.ShaderMaterial({
-          transparent: true, side: THREE.DoubleSide, depthWrite: false,
-          uniforms: { uColor: { value: new THREE.Color(b.color) }, uR0: { value: r0 }, uR1: { value: r1 }, uMap: { value: null }, uHas: { value: 0 } },
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          uniforms: {
+            uColor: { value: new THREE.Color(b.color ?? "#ffffff") },
+            uR0: { value: r0 },
+            uR1: { value: r1 },
+            uMap: { value: null },
+            uHas: { value: 0 },
+          },
           vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
           // Brightness across the rings: from a picture once it is here, until then the main
           // rings drawn by hand (inner C ring faint, B ring bright, the Cassini division dark, A ring medium).
@@ -619,16 +853,22 @@ export class SolScene {
       g.userData.spec = b;
       if (b.sun) {
         // The corona: the Sun's outer atmosphere, faint streamers out to a few solar radii (drawn).
-        const corona = new THREE.Mesh(new THREE.PlaneGeometry(b.r * 9, b.r * 9), (this.coronaMat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 } },
-          vertexShader: `varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-          fragmentShader: `uniform float uTime; varying vec2 vQ; ${NOISE_GLSL}
-            void main(){ float R = ${(b.r).toExponential(6)}; float r = length(vQ) / R; if (r < .98) discard;
+        const corona = new THREE.Mesh(
+          new THREE.PlaneGeometry(b.r * 9, b.r * 9),
+          (this.coronaMat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: { uTime: { value: 0 } },
+            vertexShader: `varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+            fragmentShader: `uniform float uTime; varying vec2 vQ; ${NOISE_GLSL}
+            void main(){ float R = ${b.r.toExponential(6)}; float r = length(vQ) / R; if (r < .98) discard;
               float a = atan(vQ.y, vQ.x);
               float streak = .55 + .45 * snoise(vec3(cos(a) * 3., sin(a) * 3., uTime * .01)) + .3 * snoise(vec3(cos(a) * 9., sin(a) * 9., uTime * .02));
               float fall = pow(1. / r, 4.5) * (.6 + .8 * max(streak, 0.)) * smoothstep(4.4, 2.5, r);
               gl_FragColor = vec4(pow(vec3(1., .82, .6), vec3(2.2)) * fall * .7, fall); }`,
-        })));
+          })),
+        );
         corona.renderOrder = 2;
         this.corona = corona;
         this.scene.add(corona);
@@ -636,98 +876,122 @@ export class SolScene {
       this.scene.add(g);
       return g;
     });
-    this.bodies.forEach((g, k) => this.setBodyAxes(k, null, list[k].pole || [0, 0, 1]));
+    this.bodies.forEach((_, k) => this.setBodyAxes(k, null, list[k].pole ?? [0, 0, 1]));
     this.texLoader = new THREE.TextureLoader();
   }
-  setBody(k, p) {
+  setBody(k: number, p: Point | null): void {
     const g = this.bodies?.[k];
     if (!g) return;
-    g.visible = !!p;
+    g.visible = Boolean(p);
     if (p) toThree(p, g.position);
-    if (this.corona && g.children[0].material === this.sunMat) this.corona.position.copy(g.position);
+    if (this.corona && (g.children[0] as THREE.Mesh).material === this.sunMat)
+      this.corona.position.copy(g.position);
   }
   /* Turn body k: pole (north) and x (the direction of longitude 0, at right angles to the pole),
      both ecliptic unit vectors. Without x any direction at right angles is taken. */
-  setBodyAxes(k, x, pole) {
+  setBodyAxes(k: number, x: Point | null, pole: Point): void {
     const g = this.bodies?.[k];
     if (!g) return;
-    const P = toThree(pole, this._ap || (this._ap = new THREE.Vector3())).normalize();
-    const X = this._ax || (this._ax = new THREE.Vector3());
+    const P = toThree(pole, this.axisP).normalize();
+    const X = this.axisX;
     if (x) toThree(x, X);
     else X.set(Math.abs(P.y) < 0.9 ? 0 : 1, Math.abs(P.y) < 0.9 ? 1 : 0, 0).cross(P);
     X.addScaledVector(P, -X.dot(P)).normalize();
-    const Z = (this._az || (this._az = new THREE.Vector3())).crossVectors(X, P);
-    g.quaternion.setFromRotationMatrix((this._am || (this._am = new THREE.Matrix4())).makeBasis(X, P, Z));
+    const Z = this.axisZ.crossVectors(X, P);
+    g.quaternion.setFromRotationMatrix(this.axisM.makeBasis(X, P, Z));
   }
+  private readonly axisP = new THREE.Vector3();
+  private readonly axisX = new THREE.Vector3();
+  private readonly axisZ = new THREE.Vector3();
+  private readonly axisM = new THREE.Matrix4();
   /* A point on body k: v is a unit vector in the globe's own frame (y north, x longitude 0).
      Fills out with its ecliptic position and returns the cosine of the angle between the
      ground's upward direction and the line to the camera: above 0 the point faces us. */
-  bodySurface(k, v, out) {
+  bodySurface(k: number, v: Point, out: number[]): number {
     const g = this.bodies?.[k];
     if (!g) return -1;
-    const w = (this._sv || (this._sv = new THREE.Vector3())).set(v[0], v[1], v[2]).applyQuaternion(g.quaternion);
-    const r = g.userData.r;
-    const px = g.position.x + w.x * r, py = g.position.y + w.y * r, pz = g.position.z + w.z * r;
-    out[0] = px; out[1] = -pz; out[2] = py;
-    const cx = this.camera.position.x - px, cy = this.camera.position.y - py, cz = this.camera.position.z - pz;
+    const w = this.v.set(v[0], v[1], v[2]).applyQuaternion(g.quaternion);
+    const r = g.userData.r as number;
+    const px = g.position.x + w.x * r;
+    const py = g.position.y + w.y * r;
+    const pz = g.position.z + w.z * r;
+    out[0] = px;
+    out[1] = -pz;
+    out[2] = py;
+    const cx = this.camera.position.x - px;
+    const cy = this.camera.position.y - py;
+    const cz = this.camera.position.z - pz;
     return (w.x * cx + w.y * cy + w.z * cz) / (Math.hypot(cx, cy, cz) || 1);
   }
   // Fetch the pictures of the globes that have come close enough to need them, and a sharper
   // one (mapHi) once a globe fills much of the screen.
-  _loadMaps() {
-    if (!this.bodies || ++this._mapTick % 10) return;
+  private loadMaps() {
+    const loader = this.texLoader;
+    if (!this.bodies || !loader || ++this.mapTick % 10) return;
+    const prepare = (t: THREE.Texture) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      return t;
+    };
+    const get = (url: string, done: (t: THREE.Texture) => void) =>
+      loader.load(url, (t) => done(prepare(t)));
     this.bodies.forEach((g, k) => {
-      const b = g.userData.spec;
-      if (b.mapHi && g.userData.asked && !g.userData.askedHi && g.visible && this.bodyPixels(k) > 220) {
+      const b = g.userData.spec as BodySpec;
+      const u = uniformsOf((g.children[0] as THREE.Mesh).material as THREE.Material);
+      if (
+        b.mapHi &&
+        g.userData.asked &&
+        !g.userData.askedHi &&
+        g.visible &&
+        this.bodyPixels(k) > 220
+      ) {
         g.userData.askedHi = true;
-        this.texLoader.load(b.mapHi, (t) => {
-          t.colorSpace = THREE.SRGBColorSpace;
-          t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-          const u = g.children[0].material.uniforms;
-          u.uMap.value?.dispose();
-          u.uMap.value = t;
+        loader.load(b.mapHi, (t) => {
+          (u.uMap.value as THREE.Texture | null)?.dispose();
+          u.uMap.value = prepare(t);
           u.uHas.value = 1;
           g.userData.hiDone = true;
         });
       }
       if (!b.map || g.userData.asked || !g.visible || this.bodyPixels(k) < 3) return;
       g.userData.asked = true;
-      const u = g.children[0].material.uniforms;
-      const get = (url, done) => this.texLoader.load(url, (t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-        done(t);
-      });
       get(b.map, (t) => {
-        if (g.userData.hiDone) return t.dispose();
+        if (g.userData.hiDone) {
+          t.dispose();
+          return;
+        }
         u.uMap.value = t;
         u.uHas.value = 1;
-        if (b.gaps) u.uFill.value.copy(meanColour(t.image));
+        if (b.gaps) (u.uFill.value as THREE.Color).copy(meanColour(t.image as CanvasImageSource));
       });
-      if (b.night) get(b.night, (t) => {
-        u.uNight.value = t;
-        u.uHasNight.value = 1;
-      });
-      if (b.ringMap && g.userData.ringMat) get(b.ringMap, (t) => {
-        g.userData.ringMat.uniforms.uMap.value = t;
-        g.userData.ringMat.uniforms.uHas.value = 1;
-      });
+      if (b.night)
+        get(b.night, (t) => {
+          u.uNight.value = t;
+          u.uHasNight.value = 1;
+        });
+      const ringMat = g.userData.ringMat as THREE.ShaderMaterial | undefined;
+      if (b.ringMap && ringMat)
+        get(b.ringMap, (t) => {
+          ringMat.uniforms.uMap.value = t;
+          ringMat.uniforms.uHas.value = 1;
+        });
     });
   }
 
   /* A lens flare when the Sun is on screen: glowing rings along the line from the Sun through the
      middle of the picture, as a camera lens makes them. Only level 2 turns it on. */
-  enableFlare() {
+  enableFlare(): void {
     const box = document.createElement("div");
     box.className = "flare";
     box.setAttribute("aria-hidden", "true");
     box.innerHTML = `<i class="burst"></i>${[0.35, 0.62, 0.9, 1.25, 1.6, 2.1].map((f, k) => `<i class="ghost g${k}" data-f="${f}"></i>`).join("")}`;
     document.body.appendChild(box);
-    this.flare = { box, parts: [...box.children] };
+    this.flare = { box, parts: [...box.children] as HTMLElement[] };
   }
-  _flare() {
+  private updateFlare() {
     const f = this.flare;
-    const v = (this._fv || (this._fv = new THREE.Vector3())).set(0, 0, 0).project(this.camera);
+    if (!f) return;
+    const v = this.v.set(0, 0, 0).project(this.camera);
     const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
     const sunPx = this.pixels([0, 0, 0], 0.00465);
     // Strongest with the Sun near the edge of the picture; gone when its disc fills the screen.
@@ -735,7 +999,10 @@ export class SolScene {
     const a = on ? (0.25 + 0.75 * edge) * Math.max(0, Math.min(1, 1 - (sunPx - 40) / 200)) : 0;
     f.box.style.opacity = a.toFixed(3);
     if (a <= 0) return;
-    const x = (v.x * 0.5 + 0.5) * this.width, y = (-v.y * 0.5 + 0.5) * this.height, cx = this.width / 2, cy = this.height / 2;
+    const x = (v.x * 0.5 + 0.5) * this.width;
+    const y = (-v.y * 0.5 + 0.5) * this.height;
+    const cx = this.width / 2;
+    const cy = this.height / 2;
     for (const el of f.parts) {
       const k = el.dataset.f ? Number(el.dataset.f) : 0;
       el.style.transform = `translate(${x + (cx - x) * k}px, ${y + (cy - y) * k}px) translate(-50%, -50%)`;
@@ -746,83 +1013,103 @@ export class SolScene {
      Sun gets a tail pointing straight away from it, longer the closer it is (drawn: the
      direction is right, the length only roughly; real comets also differ a lot in how active
      they are). */
-  setCometFlags(flags) {
+  setCometFlags(flags: Float32Array): void {
+    if (!this.small || !this.smallMat) return;
     this.small.geometry.setAttribute("aComet", new THREE.BufferAttribute(flags, 1));
     this.smallMat.defines = { COMETS: 1 };
     this.smallMat.needsUpdate = true;
   }
   // How many CSS pixels a length r (AU) at point p (ecliptic) spans on screen.
-  pixels(p, r) {
-    const d = toThree(p, this._pv || (this._pv = new THREE.Vector3())).distanceTo(this.camera.position);
-    return (r / Math.max(d, 1e-12)) * (this.height / 2) / Math.tan((this.camera.fov * Math.PI) / 360);
+  pixels(p: Point, r: number): number {
+    const d = toThree(p, this.v).distanceTo(this.camera.position);
+    return (
+      ((r / Math.max(d, 1e-12)) * (this.height / 2)) / Math.tan((this.camera.fov * Math.PI) / 360)
+    );
   }
 
   /* Lines drawn relative to a moving point (the moons' orbits round their planets): the shape is
      kept small and the line is moved to the planet each frame, so it stays precise up close. */
-  setLocalLines(n, color) {
-    this._localColor = color;
+  setLocalLines(n: number, color: THREE.ColorRepresentation): void {
+    this.localColor = color;
     this.localLines = Array.from({ length: n }, () => {
-      const l = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.4 }));
+      const l = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.4 }),
+      );
       l.frustumCulled = false;
       l.visible = false;
       this.scene.add(l);
       return l;
     });
   }
-  setLocalLine(k, pts) {
-    const l = this.localLines[k];
+  setLocalLine(k: number, pts: Float32Array): void {
+    const l = this.localLines![k];
     l.geometry.dispose();
-    l.geometry = this._geo(pts);
+    l.geometry = this.lineGeometry(pts);
   }
-  placeLocalLine(k, p, visible) {
-    const l = this.localLines[k];
-    l.visible = !!(visible && p);
+  placeLocalLine(k: number, p: Point | null, visible: boolean): void {
+    const l = this.localLines![k];
+    l.visible = Boolean(visible && p);
     if (p) toThree(p, l.position);
   }
   // One moon's orbit drawn bright (picked in the panel's list), or back to the quiet default.
-  styleLocalLine(k, on) {
-    const m = this.localLines[k]?.material;
+  styleLocalLine(k: number, on: boolean): void {
+    const m = this.localLines?.[k]?.material;
     if (!m) return;
-    m.color.set(on ? 0x67e8f9 : this._localColor);
+    m.color.set(on ? 0x67e8f9 : this.localColor);
     m.opacity = on ? 0.95 : 0.4;
   }
 
   /* Where to mark an ecliptic point: where it is if that is inside `box` (the part of the screen
      not under panels, { l, t, r, b } in px), else on the box's edge in its direction, with the
      angle to point an arrow that way. */
-  markOnScreen(p, box) {
-    const v = toThree(p, this._mv || (this._mv = new THREE.Vector3())).applyMatrix4(this.camera.matrixWorldInverse);
-    const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
-    let dx = v.x, dy = -v.y;
+  markOnScreen(
+    p: Point,
+    box: ScreenBox,
+  ): { x: number; y: number; inside: boolean; angle?: number } {
+    const v = toThree(p, this.v).applyMatrix4(this.camera.matrixWorldInverse);
+    const cx = (box.l + box.r) / 2;
+    const cy = (box.t + box.b) / 2;
+    let dx = v.x;
+    let dy = -v.y;
     if (v.z < 0) {
       const q = v.clone().applyMatrix4(this.camera.projectionMatrix);
-      const x = (q.x * 0.5 + 0.5) * this.width, y = (-q.y * 0.5 + 0.5) * this.height;
+      const x = (q.x * 0.5 + 0.5) * this.width;
+      const y = (-q.y * 0.5 + 0.5) * this.height;
       if (x >= box.l && x <= box.r && y >= box.t && y <= box.b) return { x, y, inside: true };
       dx = x - cx;
       dy = y - cy;
     }
     if (Math.hypot(dx, dy) < 1e-12) dy = 1;
-    const k = Math.min((box.r - cx) / Math.max(Math.abs(dx), 1e-12), (box.b - cy) / Math.max(Math.abs(dy), 1e-12));
+    const k = Math.min(
+      (box.r - cx) / Math.max(Math.abs(dx), 1e-12),
+      (box.b - cy) / Math.max(Math.abs(dy), 1e-12),
+    );
     return { x: cx + dx * k, y: cy + dy * k, inside: false, angle: Math.atan2(dy, dx) };
   }
 
   // Distance from the camera to an ecliptic point, in AU.
-  cameraDistance(p) {
-    return toThree(p, this._cd || (this._cd = new THREE.Vector3())).distanceTo(this.camera.position);
+  cameraDistance(p: Point): number {
+    return toThree(p, this.v).distanceTo(this.camera.position);
   }
   // Radius of body k on screen, in CSS pixels.
-  bodyPixels(k) {
+  bodyPixels(k: number): number {
     const g = this.bodies?.[k];
-    if (!g || !g.visible) return 0;
+    if (!g?.visible) return 0;
     const d = g.position.distanceTo(this.camera.position);
-    return d <= g.userData.r ? Infinity : (g.userData.r / Math.sqrt(d * d - g.userData.r ** 2)) * (this.height / 2) / Math.tan((this.camera.fov * Math.PI) / 360);
+    const r = g.userData.r as number;
+    return d <= r
+      ? Infinity
+      : ((r / Math.sqrt(d * d - r ** 2)) * (this.height / 2)) /
+          Math.tan((this.camera.fov * Math.PI) / 360);
   }
 
-  frame(now) {
+  frame(now: number): void {
     if (this.fly) {
-      const f = this.fly, k = Math.min(1, (now - f.start) / f.ms);
-      const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-      const eT = ease(Math.min(1, k * 1.5)), eD = ease(k);
+      const f = this.fly;
+      const k = Math.min(1, (now - f.start) / f.ms);
+      const eT = ease(Math.min(1, k * 1.5));
+      const eD = ease(k);
       this.controls.target.lerpVectors(f.fromT, f.toT, eT);
       const dir = f.dir0.clone().lerp(f.dir1, eT).normalize();
       const d = Math.exp(Math.log(f.d0) + (Math.log(f.d1) - Math.log(f.d0)) * eD);
@@ -831,7 +1118,10 @@ export class SolScene {
     }
     // Near plane follows the distance to what we look at, so a globe a few thousand km across
     // can fill the screen without being clipped, and depth stays precise.
-    const near = Math.min(5e-4, Math.max(1e-8, this.camera.position.distanceTo(this.controls.target) * 0.01));
+    const near = Math.min(
+      5e-4,
+      Math.max(1e-8, this.camera.position.distanceTo(this.controls.target) * 0.01),
+    );
     if (Math.abs(near - this.camera.near) > near * 0.1) {
       this.camera.near = near;
       this.camera.updateProjectionMatrix();
@@ -842,18 +1132,21 @@ export class SolScene {
     this.uSunV.value.set(0, 0, 0).applyMatrix4(this.camera.matrixWorldInverse);
     if (this.sunMat) this.sunMat.uniforms.uTime.value = now / 1000;
     if (this.linkMat) this.linkMat.uniforms.uTime.value = now / 1000;
-    if (this.smallMat) this.smallMat.uniforms.uRes.value.set(this.width * this.px, this.height * this.px);
-    if (this.corona) {
+    if (this.smallMat)
+      this.smallMat.uniforms.uRes.value.set(this.width * this.px, this.height * this.px);
+    if (this.corona && this.coronaMat) {
       this.coronaMat.uniforms.uTime.value = now / 1000;
       this.corona.quaternion.copy(this.camera.quaternion);
     }
-    if (this.flare) this._flare();
-    this._loadMaps();
+    if (this.flare) this.updateFlare();
+    this.loadMaps();
     if (this.sunMat) {
       // Close to the Sun, less glow, so its surface can be seen rather than a white blaze.
       const px = this.pixels([0, 0, 0], 0.00465);
       let big = 0;
-      this.bodies?.forEach((g, j) => g.userData.spec.sun || (big = Math.max(big, this.bodyPixels(j))));
+      this.bodies?.forEach((g, j) => {
+        if (!(g.userData.spec as BodySpec).sun) big = Math.max(big, this.bodyPixels(j));
+      });
       const k = Math.max(0.12, Math.min(1, 1 - (px - 20) / 260));
       this.bloomBase ??= this.bloom.strength;
       this.bloom.strength = this.bloomBase * k;
@@ -865,5 +1158,3 @@ export class SolScene {
     this.composer.render();
   }
 }
-
-export { lin };

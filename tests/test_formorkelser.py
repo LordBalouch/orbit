@@ -68,9 +68,9 @@ def run_js(script: str):
         pytest.skip("node is not installed")
     root = (ROOT / "src" / "scripts").as_uri()
     code = f"""
-import * as K from "{root}/sol/kepler.js";
-const planets = {(ROOT / "public" / "data" / "sol" / "planeter.json").read_text()};
-const earth = planets.find((p) => p.navn === "Jorda");
+import * as K from "{root}/solar-system/kepler.ts";
+const planets = {(ROOT / "public" / "data" / "solar-system" / "planets.json").read_text()};
+const earth = planets.find((p) => p.name === "Earth");
 {script}"""
     # formork.js imports three; only the pure sums are tested, copied out of the module.
     out = subprocess.run(

@@ -3,7 +3,7 @@
    the side panel and the charts. Same controls and look as levels 1 and 2. */
 
 import type { CentreFile, NearbyHole } from "../black-holes/data.ts";
-import { lin } from "../sol/scene.js";
+import { lin } from "../solar-system/scene.ts";
 import {
   type Label,
   Labeller,

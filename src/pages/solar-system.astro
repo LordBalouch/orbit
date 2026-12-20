@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · solsystemet: planeter, 40 000 småplaneter og romsondene" titleEn="ORBIT · the solar system: planets, 40,000 minor planets and the spacecraft" description="Planetene, titusenvis av asteroider, kometer og objekter i Kuiperbeltet, og de virkelige banene til romsondene, regnet ut i nettleseren fra NASA JPLs data." descriptionEn="The planets, tens of thousands of asteroids, comets and Kuiper belt objects, and the real paths of the spacecraft, computed in the browser from NASA JPL data." bodyAttrs={{ "data-mode": "smaa", "class": "level-sol" }} warp>
+<Layout title="ORBIT · solsystemet: planeter, 40 000 småplaneter og romsondene" titleEn="ORBIT · the solar system: planets, 40,000 minor planets and the spacecraft" description="Planetene, titusenvis av asteroider, kometer og objekter i Kuiperbeltet, og de virkelige banene til romsondene, regnet ut i nettleseren fra NASA JPLs data." descriptionEn="The planets, tens of thousands of asteroids, comets and Kuiper belt objects, and the real paths of the spacecraft, computed in the browser from NASA JPL data." bodyAttrs={{ "data-mode": "small", "class": "level-sol" }} warp>
 <canvas id="gl" aria-label="Solsystemet. Dra for å rotere, rull for å zoome, klikk et punkt for å låse det." data-en-aria-label="The solar system. Drag to rotate, scroll to zoom, click a point to lock on to it."></canvas>
 
 <div id="loading" class="loading"><div class="ring"></div><p data-en="Loading the orbits of the planets, minor planets and spacecraft …">Laster banene til planetene, småplanetene og romsondene …</p></div>
@@ -32,10 +32,10 @@ import LevelNav from "../components/LevelNav.astro";
 
 <div class="hud hud-tr">
   <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-    <button type="button" data-mode="smaa" aria-pressed="true" data-en="Minor planets">Småplaneter</button>
-    <button type="button" data-mode="planeter" aria-pressed="false" data-en="Planets">Planeter</button>
-    <button type="button" data-mode="sonder" aria-pressed="false" data-en="Spacecraft">Romsonder</button>
-    <button type="button" data-mode="naer" aria-pressed="false" data-en="Near Earth">Nær jorda</button>
+    <button type="button" data-mode="small" aria-pressed="true" data-en="Minor planets">Småplaneter</button>
+    <button type="button" data-mode="planets" aria-pressed="false" data-en="Planets">Planeter</button>
+    <button type="button" data-mode="spacecraft" aria-pressed="false" data-en="Spacecraft">Romsonder</button>
+    <button type="button" data-mode="near" aria-pressed="false" data-en="Near Earth">Nær jorda</button>
   </div>
   <div class="shown" data-en="Showing &lt;span id=&quot;shown&quot;&gt;&lt;/span&gt;">Viser <span id="shown"></span></div>
   <div id="legend" class="legend"></div>
@@ -49,7 +49,7 @@ import LevelNav from "../components/LevelNav.astro";
 
 <section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
   <div class="a-head"><div class="kicker" data-en="Analysis · drag in a chart to select">Analyse · dra i en graf for å velge</div><div id="chips" class="chips"></div></div>
-  <div class="chart-box"><h3 data-en="Distance from the Sun &lt;span&gt;semi-major axis, AU, logarithmic&lt;/span&gt;">Avstand fra sola <span>store halvakse, AU, logaritmisk</span></h3><div id="c-dist" class="chart"></div>
+  <div class="chart-box"><h3 data-en="Distance from the Sun &lt;span&gt;semi-major axis, AU, logarithmic&lt;/span&gt;">Avstand fra sola <span>store halvakse, AU, logaritmisk</span></h3><div id="c-distance" class="chart"></div>
     <p class="note" data-en="&lt;span class=&quot;dash&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt; Dashed: the Kirkwood gaps, where an asteroid would go round 3, 5/2, 7/3 or 2 times for each time Jupiter goes round. Jupiter has emptied them."><span class="dash" aria-hidden="true"></span> Stiplet: Kirkwood-hullene, der en asteroide ville gått 3, 5/2, 7/3 eller 2 runder for hver runde Jupiter går. Jupiter har tømt dem.</p></div>
   <div class="chart-box"><h3 data-en="Inclination and distance &lt;span&gt;each dot is one object&lt;/span&gt;">Banehelning og avstand <span>hver prikk er et objekt</span></h3><div id="c-scatter" class="chart tall"></div></div>
   <div class="chart-box"><h3 data-en="Groups &lt;span&gt;click to select&lt;/span&gt;">Grupper <span>klikk for å velge</span></h3><div id="c-groups" class="chart"></div></div>
@@ -107,5 +107,5 @@ import LevelNav from "../components/LevelNav.astro";
 </Layout>
 
 <script>
-  import "../scripts/sol/main.js";
+  import "../scripts/solar-system/main.ts";
 </script>

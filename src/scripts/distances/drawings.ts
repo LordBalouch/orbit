@@ -3,7 +3,7 @@
 
 import { tr } from "../shared/language.ts";
 import { PREFERS_STILL } from "../shared/environment.ts";
-import { jdOf, lunarPosition } from "../sol/kepler.js";
+import { jdOf, lunarPosition } from "../solar-system/kepler.ts";
 import {
   AU_KM,
   EARTH_RADIUS_KM,

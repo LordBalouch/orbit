@@ -3,7 +3,7 @@
    microwave background as a shell at 45 billion light years, inside the edge of what light has
    had time to bring us. The clock is the light's journey, back to the Big Bang. */
 
-import { lin } from "../sol/scene.js";
+import { lin } from "../solar-system/scene.ts";
 import { arrival, edges, setupNav, warpReady, warpTo } from "../shared/warp.ts";
 import { setupTour } from "../shared/tour.ts";
 import { EN, cite, tr } from "../shared/language.ts";

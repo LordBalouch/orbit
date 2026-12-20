@@ -1,6 +1,6 @@
 /* ORBIT level 3: names, colours and words for the stars and planets. */
 
-import { lin } from "../sol/scene.js";
+import { lin } from "../solar-system/scene.ts";
 import { fmt } from "../shared/explorer.ts";
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import { LY_PER_PC } from "./catalogue.ts";

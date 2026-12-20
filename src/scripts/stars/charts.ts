@@ -1,7 +1,7 @@
 /* ORBIT level 3: the linked charts (see shared/linked-charts.ts), four for the stars and four
    for the exoplanets. */
 
-import { axis, MONO, nf, TEXT } from "../charts.js";
+import { axis, MONO, nf, TEXT } from "../shared/chart-style.ts";
 import { LOCALE, tr } from "../shared/language.ts";
 import {
   type Group,

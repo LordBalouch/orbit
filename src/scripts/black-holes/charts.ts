@@ -2,7 +2,7 @@
    mergers. Clicking a point or a bar locks that star or merger in the scene. */
 
 import * as echarts from "echarts";
-import { axis, base, MONO, nf, TEXT } from "../charts.js";
+import { axis, base, MONO, nf, TEXT } from "../shared/chart-style.ts";
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import type { MergerColumns, SStar } from "./data.ts";
 import { lookbackMyr, nextPericentre, sStar } from "./physics.ts";

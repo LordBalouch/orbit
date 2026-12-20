@@ -1003,10 +1003,10 @@ async function main() {
   const ecl = new E.Eclipses(scene);
   const eo = { data: null, earth: null, sel: null, loading: null, showers: null };
   function eclLoad() {
-    eo.loading ??= Promise.all([fetch("data/formorkelser.json").then((r) => r.json()), fetch("data/sol/planeter.json").then((r) => r.json())])
+    eo.loading ??= Promise.all([fetch("data/formorkelser.json").then((r) => r.json()), fetch("data/solar-system/planets.json").then((r) => r.json())])
       .then(([d, planets]) => {
         eo.data = d;
-        eo.earth = planets.find((p) => p.navn === "Jorda");
+        eo.earth = planets.find((p) => p.name === "Earth");
       });
     return eo.loading;
   }
@@ -1381,7 +1381,7 @@ async function main() {
     night.key = key;
     night.when = t;
     try {
-      if (!night.tonight) night.tonight = new Tonight(await fetch("data/sol/planeter.json").then((r) => r.json()));
+      if (!night.tonight) night.tonight = new Tonight(await fetch("data/solar-system/planets.json").then((r) => r.json()));
       night.sky = night.tonight.sky(t, o.lat, o.lon);
     } catch (err) {
       night.sky = null;

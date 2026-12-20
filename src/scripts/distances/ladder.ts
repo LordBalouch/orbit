@@ -81,7 +81,7 @@ export const RUNGS: readonly Rung[] = [
     far: 3e-3,
     color: "#22d3ee",
     level: 2,
-    href: `solar-system.html#velg=${encodeURIComponent("Månen")}&landing=apollo-15`,
+    href: `solar-system.html#select=Moon&landing=apollo-15`,
   },
   {
     key: "parallax",

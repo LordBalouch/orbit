@@ -3,7 +3,7 @@
    how far light has come in the time chosen, and what was happening on Earth when the light we
    see from a galaxy set out. */
 
-import { lin } from "../sol/scene.js";
+import { lin } from "../solar-system/scene.ts";
 import { EN, tr } from "../shared/language.ts";
 import { arrival, edges, setupNav, warpReady, warpTo } from "../shared/warp.ts";
 import { setupTour } from "../shared/tour.ts";

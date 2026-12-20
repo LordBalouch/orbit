@@ -5,7 +5,7 @@
      spirals in and merges in slow motion, the waves ripple out, and you can hear it.
    Same controls and look as the levels. */
 
-import { lin } from "../sol/scene.js";
+import { lin } from "../solar-system/scene.ts";
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import { duck } from "../shared/sound.ts";
 import { PlayClock } from "../shared/play-clock.ts";

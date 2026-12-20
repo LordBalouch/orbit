@@ -6,7 +6,7 @@
 
 import * as THREE from "three";
 import { tr, LOCALE } from "./shared/language.ts";
-import { base, axis, MONO } from "./charts.js";
+import { base, axis, MONO } from "./shared/chart-style.ts";
 import { collide, positions, remaining, spread, rates, RE } from "./kessler.js";
 
 const DEG = Math.PI / 180;

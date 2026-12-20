@@ -2,7 +2,7 @@
    its own, and selecting in a chart filters the scene and the other charts. */
 
 import * as echarts from "echarts";
-import { axis, base, MONO, nf, TEXT } from "../charts.js";
+import { axis, base, MONO, nf, TEXT } from "./chart-style.ts";
 import { LOCALE, tr } from "./language.ts";
 
 const fmt2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });

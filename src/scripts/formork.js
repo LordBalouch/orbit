@@ -16,7 +16,7 @@
 
 import * as THREE from "three";
 import { lonLat, sunDirection } from "./scene.js";
-import * as K from "./sol/kepler.js";
+import * as K from "./solar-system/kepler.ts";
 import { tr, EN, LOCALE } from "./shared/language.ts";
 
 const DEG = Math.PI / 180, RE = 6378.137;
@@ -40,7 +40,7 @@ export const SHOWERS = [
 
 // The Sun's longitude (degrees, J2000) seen from the Earth at Julian day jd.
 function solarLongitude(earth, jd) {
-  const e = K.planetPosition(earth.el, jd);
+  const e = K.planetPosition(earth.elements, jd);
   return (((Math.atan2(-e[1], -e[0]) / DEG) % 360) + 360) % 360;
 }
 // The time (ms) after `from` when the Sun reaches longitude `lambda`.
@@ -57,7 +57,7 @@ export function whenLongitude(earth, lambda, from) {
 }
 // How much of the Moon is lit (0 to 1) at ms.
 export function moonLit(earth, ms) {
-  const jd = K.jdOf(ms), m = K.lunarPosition(jd), e = K.planetPosition(earth.el, jd);
+  const jd = K.jdOf(ms), m = K.lunarPosition(jd), e = K.planetPosition(earth.elements, jd);
   const cos = -(m[0] * e[0] + m[1] * e[1] + m[2] * e[2]) / (Math.hypot(...m) * Math.hypot(...e));
   return (1 - cos) / 2;
 }

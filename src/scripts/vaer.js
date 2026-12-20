@@ -10,7 +10,7 @@
 import * as echarts from "echarts";
 import * as THREE from "three";
 import { tr, LOCALE } from "./shared/language.ts";
-import { base, axis, nf, MONO } from "./charts.js";
+import { base, axis, nf, MONO } from "./shared/chart-style.ts";
 
 const DEG = Math.PI / 180;
 export const SPEEDUP = 60000;

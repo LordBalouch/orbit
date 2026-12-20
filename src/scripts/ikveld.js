@@ -4,13 +4,13 @@
    dark). The night is from when the Sun is 6 degrees below the horizon (civil dusk) until it is
    6 degrees below again in the morning. */
 
-import * as K from "./sol/kepler.js";
+import * as K from "./solar-system/kepler.ts";
 import { tr } from "./shared/language.ts";
 
 const DEG = Math.PI / 180, EPS = 23.4392911 * DEG, STEP = 10 * 60e3;
-const SEEN = ["Merkur", "Venus", "Mars", "Jupiter", "Saturn"];
-const NAMES_EN = { Merkur: "Mercury" };
-export const planetName = (n) => tr(n, NAMES_EN[n] || n);
+const SEEN = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
+const NAMES_NO = { Mercury: "Merkur" };
+export const planetName = (n) => tr(NAMES_NO[n] || n, n);
 
 // Greenwich mean sidereal time (radians).
 const gmst = (jd) => (((280.46061837 + 360.98564736629 * (jd - 2451545)) % 360) + 360) % 360 * DEG;
@@ -34,11 +34,11 @@ export function compass(az) {
 export class Tonight {
   constructor(planets) {
     this.planets = planets;
-    this.earth = planets.find((p) => p.navn === "Jorda");
+    this.earth = planets.find((p) => p.name === "Earth");
   }
 
   sun(jd, lat, lon) {
-    const e = K.planetPosition(this.earth.el, jd);
+    const e = K.planetPosition(this.earth.elements, jd);
     return altAz([-e[0], -e[1], -e[2]], jd, lat, lon);
   }
 
@@ -72,18 +72,18 @@ export class Tonight {
       }
       return first == null ? null : { from: first, to: last, ...best };
     };
-    for (const pl of this.planets.filter((x) => SEEN.includes(x.navn))) {
+    for (const pl of this.planets.filter((x) => SEEN.includes(x.name))) {
       const seen = track((jd) => {
-        K.planetPosition(this.earth.el, jd, e);
-        K.planetPosition(pl.el, jd, p);
+        K.planetPosition(this.earth.elements, jd, e);
+        K.planetPosition(pl.elements, jd, p);
         return [p[0] - e[0], p[1] - e[1], p[2] - e[2]];
       });
-      if (seen) out.push({ name: pl.navn, ...seen });
+      if (seen) out.push({ name: pl.name, ...seen });
     }
     const moon = track((jd) => K.lunarPosition(jd));
     if (moon) {
       // How much is lit, from the angle between the Sun and the Moon seen from the Earth.
-      const jd = K.jdOf(moon.t), m = K.lunarPosition(jd), ea = K.planetPosition(this.earth.el, jd);
+      const jd = K.jdOf(moon.t), m = K.lunarPosition(jd), ea = K.planetPosition(this.earth.elements, jd);
       const s = [-ea[0], -ea[1], -ea[2]];
       const cos = (m[0] * s[0] + m[1] * s[1] + m[2] * s[2]) / (Math.hypot(...m) * Math.hypot(...s));
       moon.lit = (1 - cos) / 2;

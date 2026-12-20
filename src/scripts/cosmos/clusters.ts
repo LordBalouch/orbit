@@ -2,7 +2,7 @@
    Planck) and the optical Abell clusters, and the superclusters they gather in. The galaxies of
    level 4 are in the background. The clock is the light's journey, as on level 4. */
 
-import { lin } from "../sol/scene.js";
+import { lin } from "../solar-system/scene.ts";
 import { arrival, edges, setupNav, warpReady } from "../shared/warp.ts";
 import { setupTour } from "../shared/tour.ts";
 import { EN, tr } from "../shared/language.ts";

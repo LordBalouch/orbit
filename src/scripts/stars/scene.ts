@@ -8,7 +8,7 @@
    camera is. */
 
 import * as THREE from "three";
-import { SolScene } from "../sol/scene.js";
+import { SolScene } from "../solar-system/scene.ts";
 
 /** 1 km/s in parsecs per year. */
 export const KMS_PC_YR = 1.0227121650537078e-6;
@@ -74,9 +74,9 @@ export class StarScene extends SolScene {
   }
 
   // Level 2's decorations are not wanted here: the stars are the real thing.
-  _stars(): void {}
-  _sun(): void {}
-  _ecliptic(): void {}
+  addStars(): void {}
+  addSun(): void {}
+  addEcliptic(): void {}
 
   /** Rings in the plane of the Milky Way (radii in parsecs), and a line towards its centre. */
   setGrid(radii: readonly number[]): void {

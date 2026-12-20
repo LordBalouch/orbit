@@ -3,10 +3,8 @@
    in a chart sets a filter; the globe and the other charts follow. */
 
 import * as echarts from "echarts";
-import { tr, LOCALE } from "./shared/language.ts";
-
-export const nf = new Intl.NumberFormat(LOCALE);
-export const TEXT = "#9fb3c8", LINE = "rgba(148,180,220,0.14)", MONO = "JetBrains Mono, ui-monospace, monospace";
+import { tr } from "./shared/language.ts";
+import { axis, base, MONO, nf, TEXT } from "./shared/chart-style.ts";
 
 // Height bins: even steps on a log scale, 150 km to 50 000 km.
 export const EDGES = (() => {
@@ -19,23 +17,6 @@ export function binOf(h) {
   return EDGES.length - 2;
 }
 const km = (x) => (x >= 1000 ? `${nf.format(Math.round(x / 100) * 100)} km` : `${Math.round(x)} km`);
-
-// Shared look, also used by level 2.
-export function base() {
-  return {
-    animation: false,
-    textStyle: { fontFamily: "Inter, system-ui, sans-serif", color: TEXT, fontSize: 11 },
-    grid: { left: 44, right: 12, top: 10, bottom: 26 },
-    tooltip: {
-      trigger: "item", backgroundColor: "rgba(6,12,24,0.94)", borderColor: "rgba(34,211,238,0.35)",
-      textStyle: { color: "#e2ecf7", fontSize: 12 }, extraCssText: "border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);",
-    },
-  };
-}
-export const axis = (extra = {}) => ({
-  axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false },
-  axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO }, splitLine: { lineStyle: { color: LINE } }, ...extra,
-});
 
 export class Charts {
   constructor(el, data, onFilter) {
