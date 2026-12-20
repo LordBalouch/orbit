@@ -11,7 +11,7 @@ import { SpaceWeather, kpText, kpColor, sunHeight } from "./earth/space-weather.
 import { Traffic, KINDS, delayText, vehicleName } from "./earth/traffic.ts";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./earth/weather.ts";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./earth/what-if.ts";
-import * as E from "./formork.js";
+import * as E from "./earth/eclipses.ts";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
@@ -990,7 +990,7 @@ async function main() {
   });
 
   // ---------- eclipses and meteor showers ----------
-  /* The coming eclipses (NASA) and meteor showers (IMO), see formork.js. While one is shown, the
+  /* The coming eclipses (NASA) and meteor showers (IMO), see earth/eclipses.ts. While one is shown, the
      globe runs on the eclipse's own clock and the satellites are hidden. */
   const ecl = new E.Eclipses(scene);
   const eo = { data: null, earth: null, sel: null, loading: null, showers: null };

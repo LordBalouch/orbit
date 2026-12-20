@@ -25,6 +25,12 @@ type Thick = LineSegments2;
 type Flat = THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
 type Plain = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
 
+/** A thick line's width (px) and opacity. */
+function setLine(l: Thick, width: number, opacity: number) {
+  l.material.linewidth = width;
+  l.material.opacity = opacity;
+}
+
 interface Flight {
   from: THREE.Vector3;
   to: THREE.Vector3;
@@ -383,13 +389,9 @@ export class OrbitScene {
   private updateLines() {
     if (!this.coast || !this.borders || !this.borderEdge) return;
     const strong = this.mapMode || this.weatherLines;
-    const set = (l: Thick, width: number, opacity: number) => {
-      l.material.linewidth = width;
-      l.material.opacity = opacity;
-    };
-    set(this.coast, strong ? 2.2 : 1.3, strong ? 0.95 : 0.55);
-    set(this.borders, strong ? 1.8 : 1.1, strong ? 0.9 : 0.4);
-    set(this.borderEdge, strong ? 4.5 : 2.6, strong ? 0.75 : 0.3);
+    setLine(this.coast, strong ? 2.2 : 1.3, strong ? 0.95 : 0.55);
+    setLine(this.borders, strong ? 1.8 : 1.1, strong ? 0.9 : 0.4);
+    setLine(this.borderEdge, strong ? 4.5 : 2.6, strong ? 0.75 : 0.3);
     // The glow would smear thick bright lines into neon, so it only takes the brightest things here.
     this.bloom.threshold = strong ? 0.75 : 0.32;
     this.bloom.strength = strong ? 0.5 : 0.75;
