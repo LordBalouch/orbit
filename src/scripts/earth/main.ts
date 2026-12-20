@@ -2,99 +2,78 @@
 
 import * as echarts from "echarts";
 import * as THREE from "three";
-import { OrbitScene, lonLat, sunDirection, moonDirection } from "./earth/scene.ts";
-import { Charts } from "./earth/charts.ts";
-import * as W from "./shared/warp.ts";
-import * as T from "./shared/tour.ts";
-import { Tonight, candidates, compass, planetName } from "./earth/tonight.ts";
-import { SpaceWeather, kpText, kpColor, sunHeight } from "./earth/space-weather.ts";
-import { Traffic, KINDS, delayText, vehicleName } from "./earth/traffic.ts";
-import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./earth/weather.ts";
-import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./earth/what-if.ts";
-import * as E from "./earth/eclipses.ts";
-import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./earth/places.ts";
-import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./earth/now.ts";
-import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
-import { GROUPS, EVENTS, EVENT_WORDS, ownerNames, familyName } from "./earth/words.ts";
-import { epicDay, crewPhotos, photosNote } from "./earth/pictures.ts";
-import { Ocean, SEA_STOPS, ANOMALY_STOPS, ICE_STOPS } from "./earth/sea.ts";
-import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./earth/light.ts";
-
-const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const nf = new Intl.NumberFormat(LOCALE);
-const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
-const GROUP_COLORS = ["#22d3ee", "#a78bfa", "#f59e0b", "#cbd5e1"];
-/* «Svermer»: the big constellations, each in its own colour, and the rest of the geostationary
-   belt. [family in the data, colour, owner, what it is for]. */
-const FAMS = [
-  ["Starlink", "#22d3ee", "SpaceX (USA)", ["Internett fra lav bane, til hjem, skip, fly og telefoner.", "Internet from low orbit, for homes, ships, planes and phones."]],
-  ["OneWeb", "#a78bfa", "Eutelsat (UK/FR)", ["Internett fra lav bane, mest til bedrifter, fly og skip.", "Internet from low orbit, mostly for businesses, planes and ships."]],
-  ["Kuiper", "#f472b6", "Amazon (USA)", ["Internett fra lav bane, under oppbygging.", "Internet from low orbit, being built."]],
-  ["Qianfan", "#fb7185", "Shanghai Spacesail (CN)", ["Kinesisk internett fra lav bane, under oppbygging.", "Chinese internet from low orbit, being built."]],
-  ["Guowang", "#f97316", "China SatNet (CN)", ["Kinas statlige internettsverm, under oppbygging.", "China's state internet constellation, being built."]],
-  ["Iridium", "#34d399", "Iridium (USA)", ["Satellittelefon over hele jorda, også polene.", "Satellite phones all over the Earth, the poles too."]],
-  ["Globalstar", "#a3e635", "Globalstar (USA)", ["Satellittelefon og nødmeldinger fra mobiltelefoner.", "Satellite phones and emergency texts from mobile phones."]],
-  ["GPS", "#facc15", "US Space Force", ["Navigasjon: den første og mest brukte.", "Navigation: the first and most used."]],
-  ["GLONASS", "#ef4444", "Roskosmos (RU)", ["Russisk navigasjon.", "Russian navigation."]],
-  ["Galileo", "#60a5fa", "EU", ["Europeisk navigasjon, den mest nøyaktige for alle.", "European navigation, the most accurate open to all."]],
-  ["BeiDou", "#c084fc", "CNSA (CN)", ["Kinesisk navigasjon, også i geostasjonær bane.", "Chinese navigation, also in geostationary orbit."]],
-];
-const GEO_COLOR = "#fde68a";
-const MEET_A = "#22d3ee", MEET_B = "#f59e0b";
-const EVENT_COLORS = { fengyun: "#fb7185", collision: "#f59e0b", kosmos1408: "#a78bfa" };
-const DIM = "#475569";
-const NOR_COLOR = "#fbbf24";
-const TYPE_NO = EN ? { PAY: "Satellite", "R/B": "Rocket body", DEB: "Debris", UNK: "Unknown" } : { PAY: "Satellitt", "R/B": "Rakettrinn", DEB: "Rusk", UNK: "Ukjent" };
-const ORBIT_NO = EN
-  ? { LEO: "Low Earth orbit (LEO)", MEO: "Medium Earth orbit (MEO)", GEO: "Geostationary orbit (GEO)", HEO: "Highly elliptical orbit (HEO)" }
-  : { LEO: "Lav jordbane (LEO)", MEO: "Middels jordbane (MEO)", GEO: "Geostasjonær bane (GEO)", HEO: "Svært avlang bane (HEO)" };
-// The article about a whole constellation, for members without their own.
-const FAMILY_WIKI = {
-  Starlink: "Starlink", OneWeb: "OneWeb", Kuiper: "Project_Kuiper", Qianfan: "Qianfan", Guowang: "Guowang",
-  Iridium: "Iridium_satellite_constellation", Globalstar: "Globalstar", Orbcomm: "Orbcomm",
-  GPS: "Global_Positioning_System", GLONASS: "GLONASS", Galileo: "Galileo_(satellite_navigation)", BeiDou: "BeiDou",
-  NavIC: "Indian_Regional_Navigation_Satellite_System", QZSS: "Quasi-Zenith_Satellite_System",
-  Planet: "Planet_Labs", Spire: "Spire_Global", Yaogan: "Yaogan",
-};
-const EVENT_WIKI = { fengyun: "2007_Chinese_anti-satellite_missile_test", collision: "2009_satellite_collision", kosmos1408: "2021_Russian_anti-satellite_missile_test" };
-const OSLO = { lat: 59.91, lon: 10.75, name: "Oslo" };
-const WARPS = [0, 1, 10, 100, 1000];
-
-// Colours for the point shader, as linear values (the last pass turns them back into display colours).
-const hex = (h) => [1, 3, 5].map((k) => Math.pow(parseInt(h.slice(k, k + 2), 16) / 255, 2.2));
-const dateNo = (iso) => (iso ? new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "–");
-const timeNo = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
-const dayTimeNo = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const period = (min) => (min >= 90 ? `${Math.floor(min / 60)} ${tr("t", "h")} ${Math.round(min % 60)} min` : `${nf1.format(min)} min`);
-
-// The views (#mode=…); "active" is the start and has no key.
-const MODES = ["debris", "norway", "history", "weather", "whatif", "eclipses", "now", "light", "constellations", "encounters"];
-// Links from before the page was in English: #modus=rusk&velg=25544 and so on. They are read
-// once and the address rewritten with the new names.
-const OLD_KEYS = { modus: "mode", velg: "select", aar: "year", hoyde: "height", mote: "encounter", formork: "eclipse", vis: "show" };
-const OLD_VALUES = {
-  mode: { aktive: "active", rusk: "debris", svermer: "constellations", norge: "norway", vaer: "weather", naa: "now", lys: "light", historie: "history", hvaom: "whatif", moter: "encounters", formork: "eclipses" },
-  show: { alle: "all", skjelv: "quakes" },
-};
-function legacyHash() {
-  const h = new URLSearchParams(location.hash.slice(1));
-  let changed = false;
-  for (const [old, key] of Object.entries(OLD_KEYS)) {
-    if (!h.has(old)) continue;
-    let v = h.get(old);
-    v = OLD_VALUES[key]?.[v] ?? v;
-    if (key === "eclipse") v = v.replace(/^sol-/, "solar-").replace(/^maane-/, "lunar-");
-    h.delete(old);
-    if (!h.has(key)) h.set(key, v);
-    changed = true;
-  }
-  if (h.get("mode") === "active") h.delete("mode");
-  if (changed) window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
-}
+import { OrbitScene, lonLat, sunDirection, moonDirection } from "./scene.ts";
+import { Charts } from "./charts.ts";
+import * as W from "../shared/warp.ts";
+import * as T from "../shared/tour.ts";
+import { Tonight, candidates, compass, planetName } from "./tonight.ts";
+import { SpaceWeather, kpText, kpColor, sunHeight } from "./space-weather.ts";
+import { Traffic, KINDS, delayText, vehicleName } from "./traffic.ts";
+import {
+  Weather,
+  WeatherCharts,
+  SPEEDUP,
+  TEMP_STOPS,
+  RAIN_STOPS,
+  fromDir,
+  fmtT,
+  fmtWind,
+  fmtRain,
+  fmtLat,
+} from "./weather.ts";
+import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./what-if.ts";
+import * as E from "./eclipses.ts";
+import {
+  loadPlaces,
+  countryAt,
+  countryName,
+  flag,
+  nearestCity,
+  zoneFor,
+  sunTimes,
+  CountryOutline,
+  lonLatAt,
+  GroundTrack,
+  CityLabels,
+  placesReady,
+} from "./places.ts";
+import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./now.ts";
+import { tr, EN, LOCALE, WIKI } from "../shared/language.ts";
+import { $, $$, STILL, esc, nf, nf1, hex, longDate, clockTime, dayTime, period } from "./format.ts";
+import { MODES, legacyHash, hashGet, hashSet, hashParams } from "./links.ts";
+import {
+  GROUPS,
+  EVENTS,
+  EVENT_WORDS,
+  ownerNames,
+  familyName,
+  GROUP_COLORS,
+  FAMS,
+  GEO_COLOR,
+  MEET_A,
+  MEET_B,
+  EVENT_COLORS,
+  DIM,
+  NOR_COLOR,
+  TYPE_NAMES,
+  ORBIT_NAMES,
+  FAMILY_WIKI,
+  EVENT_WIKI,
+  OSLO,
+  WARPS,
+} from "./words.ts";
+import { epicDay, crewPhotos, photosNote } from "./pictures.ts";
+import { Ocean, SEA_STOPS, ANOMALY_STOPS, ICE_STOPS } from "./sea.ts";
+import {
+  Twilight,
+  RINGS,
+  SEASON_NAMES,
+  under,
+  moonPhase,
+  phaseName,
+  nextSeason,
+  dayLength,
+} from "./light.ts";
 
 async function load(name) {
   const r = await fetch(`data/earth/${name}.json`);
@@ -117,17 +96,27 @@ async function main() {
   // ---------- scene and worker ----------
   const scene = new OrbitScene($("#gl"), { still: STILL });
   scene.setCoast(outlines.coast, outlines.norway, outlines.borders);
-  const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
+  const colors = new Float32Array(n * 3),
+    sizes = new Float32Array(n);
   scene.setObjects(n, colors, sizes);
   if (!STILL) scene.camera.position.set(2, 6, 22);
   // Arriving from the solar system: start close in, where its zoom left off, and pull back.
   const arrived = W.arrival(1);
   if (arrived && !STILL) scene.camera.position.setLength(12);
   W.setupNav(1);
-  W.edges({ scene, level: 1, unit: 6378137,
-    out: { to: 2, at: () => scene.camera.position.distanceTo(scene.controls.target) >= scene.controls.maxDistance * 0.95 } });
+  W.edges({
+    scene,
+    level: 1,
+    unit: 6378137,
+    out: {
+      to: 2,
+      at: () =>
+        scene.camera.position.distanceTo(scene.controls.target) >=
+        scene.controls.maxDistance * 0.95,
+    },
+  });
 
-  const worker = new Worker(new URL("./earth/worker.ts", import.meta.url), { type: "module" });
+  const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   worker.postMessage({ type: "init", l1: obj.l1, l2: obj.l2 });
 
   // Simulated time: real time times the warp, from the moment the warp was last changed.
@@ -138,7 +127,9 @@ async function main() {
     clock.perf = performance.now();
     if (w === 0 && clock.warp !== 0) clock.before = clock.warp;
     clock.warp = w;
-    $$("#warp button[data-w]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.w) === w)));
+    $$("#warp button[data-w]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.w) === w)),
+    );
     tickSoon();
   }
   function backToNow() {
@@ -147,7 +138,10 @@ async function main() {
     setWarp(1);
   }
 
-  let last = null, inflight = false, ready = false, tickHook = null;
+  let last = null,
+    inflight = false,
+    ready = false,
+    tickHook = null;
   function tickSoon() {
     if (!inflight && ready) {
       inflight = true;
@@ -184,7 +178,10 @@ async function main() {
             if (state.mode !== "active") setMode("active");
             select(-1);
             scene.flyTo(new THREE.Vector3(), 4.3, 2400);
-            return tr(`Jorda akkurat nå, med ${nf.format(meta.active)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`, `The Earth right now, with ${nf.format(meta.active)} active satellites in orbit round it. The clouds are as the satellites saw them yesterday.`);
+            return tr(
+              `Jorda akkurat nå, med ${nf.format(meta.active)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`,
+              `The Earth right now, with ${nf.format(meta.active)} active satellites in orbit round it. The clouds are as the satellites saw them yesterday.`,
+            );
           },
           iss() {
             const i = D.norad.indexOf(25544);
@@ -208,11 +205,27 @@ async function main() {
   let firstFrame = false;
 
   // ---------- filters ----------
-  const state = { mode: "active", hidden: new Set(), owner: null, alt: null, box: null, years: null, event: null, selected: -1, following: false, observer: OSLO };
+  const state = {
+    mode: "active",
+    hidden: new Set(),
+    owner: null,
+    alt: null,
+    box: null,
+    years: null,
+    event: null,
+    selected: -1,
+    following: false,
+    observer: OSLO,
+  };
   // Close calls: the approach shown (an index in moter.json) and its two objects in D.
   const mt = { data: null, loading: null, err: null, k: -1, ia: -1, ib: -1, t: 0, tick: 0 };
   const inMeet = (i) => i >= 0 && (i === mt.ia || i === mt.ib);
-  const inMode = (i) => (state.mode === "debris" ? !!D.event[i] : state.mode === "encounters" ? !D.event[i] || inMeet(i) : !D.event[i]);
+  const inMode = (i) =>
+    state.mode === "debris"
+      ? !!D.event[i]
+      : state.mode === "encounters"
+        ? !D.event[i] || inMeet(i)
+        : !D.event[i];
   // Which constellation each object belongs to: an index in FAMS, FAMS.length for the rest of
   // the geostationary belt, or -1.
   const famOf = new Int8Array(n).fill(-1);
@@ -225,26 +238,61 @@ async function main() {
     if (!inMode(i)) return false;
     if (state.mode === "norway" && D.owner[i] !== "NOR") return false;
     if (state.mode === "active" && except !== "group" && state.hidden.has(D.group[i])) return false;
-    if (state.mode === "constellations" && except !== "group" && famHidden.has(famOf[i])) return false;
-    if (state.mode === "debris" && except !== "group" && state.event && D.event[i] !== state.event) return false;
+    if (state.mode === "constellations" && except !== "group" && famHidden.has(famOf[i]))
+      return false;
+    if (state.mode === "debris" && except !== "group" && state.event && D.event[i] !== state.event)
+      return false;
     if (except !== "owner" && state.owner && D.owner[i] !== state.owner) return false;
     const h = D.height[i];
     if (except !== "alt" && state.alt && (h < state.alt[0] || h >= state.alt[1])) return false;
     if (except !== "box" && state.box) {
       const b = state.box;
-      if (D.inclination[i] < b.incl[0] || D.inclination[i] > b.incl[1] || h < b.alt[0] || h > b.alt[1]) return false;
+      if (
+        D.inclination[i] < b.incl[0] ||
+        D.inclination[i] > b.incl[1] ||
+        h < b.alt[0] ||
+        h > b.alt[1]
+      )
+        return false;
     }
-    if (except !== "years" && state.years && (D.year[i] < state.years[0] || D.year[i] > state.years[1])) return false;
+    if (
+      except !== "years" &&
+      state.years &&
+      (D.year[i] < state.years[0] || D.year[i] > state.years[1])
+    )
+      return false;
     return true;
   }
   function seriesSpec() {
     if (state.mode === "debris") {
-      return { series: EVENTS.map((k) => ({ name: EVENT_WORDS[k].name, color: EVENT_COLORS[k] })), seriesOf: (i) => (D.event[i] ? EVENTS.indexOf(D.event[i]) : -1) };
+      return {
+        series: EVENTS.map((k) => ({ name: EVENT_WORDS[k].name, color: EVENT_COLORS[k] })),
+        seriesOf: (i) => (D.event[i] ? EVENTS.indexOf(D.event[i]) : -1),
+      };
     }
     if (state.mode === "constellations") {
-      return { series: [...FAMS.map(([name, color]) => ({ name, color })), { name: tr("Geostasjonære", "Geostationary"), color: GEO_COLOR }], seriesOf: (i) => (D.event[i] ? -1 : famOf[i]) };
+      return {
+        series: [
+          ...FAMS.map(([name, color]) => ({ name, color })),
+          { name: tr("Geostasjonære", "Geostationary"), color: GEO_COLOR },
+        ],
+        seriesOf: (i) => (D.event[i] ? -1 : famOf[i]),
+      };
     }
-    return { series: GROUPS.map((g, k) => ({ name: g, color: state.mode === "norway" ? NOR_COLOR : GROUP_COLORS[k] })), seriesOf: (i) => (D.event[i] ? -1 : state.mode === "norway" ? (D.owner[i] === "NOR" ? D.group[i] : -1) : D.group[i]) };
+    return {
+      series: GROUPS.map((g, k) => ({
+        name: g,
+        color: state.mode === "norway" ? NOR_COLOR : GROUP_COLORS[k],
+      })),
+      seriesOf: (i) =>
+        D.event[i]
+          ? -1
+          : state.mode === "norway"
+            ? D.owner[i] === "NOR"
+              ? D.group[i]
+              : -1
+            : D.group[i],
+    };
   }
 
   function paint() {
@@ -271,7 +319,9 @@ async function main() {
         s = D.event[i] ? 0 : D.group[i] === 0 ? 2.6 : 3.4;
       }
       const [r, g, b] = hex(c);
-      colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
+      colors[i * 3] = r;
+      colors[i * 3 + 1] = g;
+      colors[i * 3 + 2] = b;
       sizes[i] = s;
     }
     scene.setColors(colors);
@@ -288,7 +338,12 @@ async function main() {
       shown += vis[i];
     }
     scene.setVisible(vis);
-    const total = state.mode === "debris" ? n - active.length : state.mode === "norway" ? active.filter((i) => D.owner[i] === "NOR").length : active.length;
+    const total =
+      state.mode === "debris"
+        ? n - active.length
+        : state.mode === "norway"
+          ? active.filter((i) => D.owner[i] === "NOR").length
+          : active.length;
     $("#shown").innerHTML = `<b>${nf.format(shown)}</b> ${tr("av", "of")} ${nf.format(total)}`;
     legend();
     chips();
@@ -313,20 +368,36 @@ async function main() {
         return `<button type="button" class="lg" data-event="${k}" aria-pressed="${!state.event || state.event === k}"><i style="background:${EVENT_COLORS[k]}"></i>${esc(EVENT_WORDS[k].name)}<span>${nf.format(e.shown)}</span></button>`;
       }).join("");
     } else if (state.mode === "constellations") {
-      box.innerHTML = [...FAMS.map(([name, color], k) => [k, name, color]), [FAMS.length, tr("Geostasjonære", "Geostationary"), GEO_COLOR]]
-        .map(([k, name, color]) => `<button type="button" class="lg" data-fam="${k}" aria-pressed="${!famHidden.has(k)}"><i style="background:${color}"></i>${esc(name)}<span>${nf.format(famCount[k])}</span></button>`).join("");
+      box.innerHTML = [
+        ...FAMS.map(([name, color], k) => [k, name, color]),
+        [FAMS.length, tr("Geostasjonære", "Geostationary"), GEO_COLOR],
+      ]
+        .map(
+          ([k, name, color]) =>
+            `<button type="button" class="lg" data-fam="${k}" aria-pressed="${!famHidden.has(k)}"><i style="background:${color}"></i>${esc(name)}<span>${nf.format(famCount[k])}</span></button>`,
+        )
+        .join("");
     } else if (state.mode === "weather") {
       box.innerHTML = weatherLegend();
     } else if (state.mode === "whatif") {
       box.innerHTML = crashLegend();
     } else if (state.mode === "norway") {
       const nor = active.filter((i) => D.owner[i] === "NOR").length;
-      box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide satellitter", "Norwegian-owned satellites")}<span>${nf.format(nor)}</span></div>` +
-        Object.keys(KINDS).map((k) => `<button type="button" class="lg" data-traffic="${k}" aria-pressed="${traffic.show[k]}"><i style="background:${KINDS[k].color}"></i>${k === "rail" ? tr("Tog nå", "Trains now") : tr("Ferjer nå", "Ferries now")}<span>${traffic.when ? nf.format(traffic.count(k)) : "…"}</span></button>`).join("");
+      box.innerHTML =
+        `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide satellitter", "Norwegian-owned satellites")}<span>${nf.format(nor)}</span></div>` +
+        Object.keys(KINDS)
+          .map(
+            (k) =>
+              `<button type="button" class="lg" data-traffic="${k}" aria-pressed="${traffic.show[k]}"><i style="background:${KINDS[k].color}"></i>${k === "rail" ? tr("Tog nå", "Trains now") : tr("Ferjer nå", "Ferries now")}<span>${traffic.when ? nf.format(traffic.count(k)) : "…"}</span></button>`,
+          )
+          .join("");
     } else {
       const count = [0, 0, 0, 0];
       for (const i of active) count[D.group[i]]++;
-      box.innerHTML = GROUPS.map((g, k) => `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${GROUP_COLORS[k]}"></i>${esc(g)}<span>${nf.format(count[k])}</span></button>`).join("");
+      box.innerHTML = GROUPS.map(
+        (g, k) =>
+          `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${GROUP_COLORS[k]}"></i>${esc(g)}<span>${nf.format(count[k])}</span></button>`,
+      ).join("");
     }
   }
   $("#legend").addEventListener("click", (e) => {
@@ -359,12 +430,30 @@ async function main() {
 
   function chips() {
     const c = [];
-    if (state.alt) c.push(["alt", `${tr("Høyde", "Height")} ${nf.format(Math.round(state.alt[0]))}–${nf.format(Math.round(state.alt[1]))} km`]);
-    if (state.box) c.push(["box", `${tr("Helning", "Inclination")} ${Math.round(state.box.incl[0])}–${Math.round(state.box.incl[1])}°, ${tr("høyde", "height")} ${nf.format(Math.round(state.box.alt[0]))}–${nf.format(Math.round(state.box.alt[1]))} km`]);
-    if (state.owner) c.push(["owner", `${tr("Eier", "Owner")}: ${owners[state.owner] || state.owner}`]);
-    if (state.years) c.push(["years", `${tr("Skutt opp", "Launched")} ${state.years[0]}–${state.years[1]}`]);
-    $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
-      (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Clear all")}</button>` : "");
+    if (state.alt)
+      c.push([
+        "alt",
+        `${tr("Høyde", "Height")} ${nf.format(Math.round(state.alt[0]))}–${nf.format(Math.round(state.alt[1]))} km`,
+      ]);
+    if (state.box)
+      c.push([
+        "box",
+        `${tr("Helning", "Inclination")} ${Math.round(state.box.incl[0])}–${Math.round(state.box.incl[1])}°, ${tr("høyde", "height")} ${nf.format(Math.round(state.box.alt[0]))}–${nf.format(Math.round(state.box.alt[1]))} km`,
+      ]);
+    if (state.owner)
+      c.push(["owner", `${tr("Eier", "Owner")}: ${owners[state.owner] || state.owner}`]);
+    if (state.years)
+      c.push(["years", `${tr("Skutt opp", "Launched")} ${state.years[0]}–${state.years[1]}`]);
+    $("#chips").innerHTML =
+      c
+        .map(
+          ([k, t]) =>
+            `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`,
+        )
+        .join("") +
+      (c.length > 1
+        ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Clear all")}</button>`
+        : "");
     $("#years-note").hidden = !state.years;
   }
   $("#chips").addEventListener("click", (e) => {
@@ -389,9 +478,15 @@ async function main() {
     state.event = null;
     const h = new URLSearchParams(location.hash.slice(1));
     mode === "active" ? h.delete("mode") : h.set("mode", mode);
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    window.history.replaceState(
+      null,
+      "",
+      h.toString() ? `#${h}` : location.pathname + location.search,
+    );
     state.owner = null;
-    $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    $$("#mode button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode)),
+    );
     document.body.dataset.mode = mode;
     weather.setVisible(mode === "weather");
     ocean.setVisible(mode === "weather");
@@ -433,9 +528,17 @@ async function main() {
       scene.flyTo(new THREE.Vector3(0.25, 0.42, 1).normalize(), 17, 1800);
     } else if (mode === "light") {
       scene.setMarker(state.observer.lon, state.observer.lat);
-      loadPlaces().then(() => state.mode === "light" && state.selected < 0 && lightPanel(), () => {});
+      loadPlaces().then(
+        () => state.mode === "light" && state.selected < 0 && lightPanel(),
+        () => {},
+      );
       // Over where you are, far enough out to see the rings sweep across.
-      scene.flyTo(scene.earth.localToWorld(lonLat(state.observer.lon, Math.max(-50, Math.min(50, state.observer.lat)))), 2.4);
+      scene.flyTo(
+        scene.earth.localToWorld(
+          lonLat(state.observer.lon, Math.max(-50, Math.min(50, state.observer.lat))),
+        ),
+        2.4,
+      );
     } else {
       scene.setMarker(null);
     }
@@ -452,40 +555,98 @@ async function main() {
      crowded, not in where each one was. */
   const TM_COLORS = ["#22d3ee", "#f59e0b", "#fb7185", "#64748b"];
   const TM_ONE = ["payloads", "rocketBodies", "debris", "unknown"];
-  const TM_LABEL = EN ? ["Satellites", "Rocket bodies", "Debris", "Unknown"] : ["Satellitter", "Rakettrinn", "Rusk", "Ukjent"];
+  const TM_LABEL = EN
+    ? ["Satellites", "Rocket bodies", "Debris", "Unknown"]
+    : ["Satellitter", "Rakettrinn", "Rusk", "Ukjent"];
   const MILESTONES = EN
-    ? [[1957, "Sputnik 1, the first satellite, 4 October."], [1958, "Vanguard 1. It is still in orbit, the oldest satellite up there."],
-      [1961, "Yuri Gagarin, the first person in space."], [1963, "Syncom 2, the first satellite to go round as fast as the Earth turns."],
-      [1965, "Early Bird, the first commercial communications satellite in geostationary orbit."], [1969, "Apollo 11 lands on the Moon."],
-      [1973, "Skylab, the first American space station."], [1978, "The first GPS satellite."], [1986, "Building of the Mir space station begins."],
-      [1990, "The Hubble telescope."], [1998, "The first part of the International Space Station."],
-      [2007, "China shoots down its own weather satellite Fengyun-1C: over 3,000 tracked pieces of debris."], [2009, "Iridium 33 and Kosmos 2251 collide."],
-      [2019, "The first Starlink satellites."], [2021, "Russia shoots down Kosmos 1408."]]
-    : [[1957, "Sputnik 1, den første satellitten, 4. oktober."], [1958, "Vanguard 1. Den er fortsatt i bane, den eldste satellitten der oppe."],
-      [1961, "Jurij Gagarin, det første mennesket i rommet."], [1963, "Syncom 2, den første satellitten som går rundt like fort som jorda snurrer."],
-      [1965, "Early Bird, den første kommersielle kommunikasjonssatellitten i geostasjonær bane."], [1969, "Apollo 11 lander på månen."],
-      [1973, "Skylab, USAs første romstasjon."], [1978, "Den første GPS-satellitten."], [1986, "Romstasjonen Mir begynner å bygges."],
-      [1990, "Hubble-teleskopet."], [1998, "Den første delen av den internasjonale romstasjonen."],
-      [2007, "Kina skyter ned sin egen værsatellitt Fengyun-1C: over 3 000 sporede biter rusk."], [2009, "Iridium 33 og Kosmos 2251 kolliderer."],
-      [2019, "De første Starlink-satellittene."], [2021, "Russland skyter ned Kosmos 1408."]];
-  const tm = { loaded: null, year: new Date().getUTCFullYear(), compare: null, playing: false, counts: null, prevMode: "active" };
+    ? [
+        [1957, "Sputnik 1, the first satellite, 4 October."],
+        [1958, "Vanguard 1. It is still in orbit, the oldest satellite up there."],
+        [1961, "Yuri Gagarin, the first person in space."],
+        [1963, "Syncom 2, the first satellite to go round as fast as the Earth turns."],
+        [1965, "Early Bird, the first commercial communications satellite in geostationary orbit."],
+        [1969, "Apollo 11 lands on the Moon."],
+        [1973, "Skylab, the first American space station."],
+        [1978, "The first GPS satellite."],
+        [1986, "Building of the Mir space station begins."],
+        [1990, "The Hubble telescope."],
+        [1998, "The first part of the International Space Station."],
+        [
+          2007,
+          "China shoots down its own weather satellite Fengyun-1C: over 3,000 tracked pieces of debris.",
+        ],
+        [2009, "Iridium 33 and Kosmos 2251 collide."],
+        [2019, "The first Starlink satellites."],
+        [2021, "Russia shoots down Kosmos 1408."],
+      ]
+    : [
+        [1957, "Sputnik 1, den første satellitten, 4. oktober."],
+        [1958, "Vanguard 1. Den er fortsatt i bane, den eldste satellitten der oppe."],
+        [1961, "Jurij Gagarin, det første mennesket i rommet."],
+        [1963, "Syncom 2, den første satellitten som går rundt like fort som jorda snurrer."],
+        [
+          1965,
+          "Early Bird, den første kommersielle kommunikasjonssatellitten i geostasjonær bane.",
+        ],
+        [1969, "Apollo 11 lander på månen."],
+        [1973, "Skylab, USAs første romstasjon."],
+        [1978, "Den første GPS-satellitten."],
+        [1986, "Romstasjonen Mir begynner å bygges."],
+        [1990, "Hubble-teleskopet."],
+        [1998, "Den første delen av den internasjonale romstasjonen."],
+        [2007, "Kina skyter ned sin egen værsatellitt Fengyun-1C: over 3 000 sporede biter rusk."],
+        [2009, "Iridium 33 og Kosmos 2251 kolliderer."],
+        [2019, "De første Starlink-satellittene."],
+        [2021, "Russland skyter ned Kosmos 1408."],
+      ];
+  const tm = {
+    loaded: null,
+    year: new Date().getUTCFullYear(),
+    compare: null,
+    playing: false,
+    counts: null,
+    prevMode: "active",
+  };
   const tmNow = () => new Date().getUTCFullYear();
   // The year chosen means the end of that year, like the chart.
-  const tmT = (y) => Math.min(y + 1, (Date.now() - Date.UTC(1957, 0, 1)) / (365.2425 * 864e5) + 1957) - 1957;
+  const tmT = (y) =>
+    Math.min(y + 1, (Date.now() - Date.UTC(1957, 0, 1)) / (365.2425 * 864e5) + 1957) - 1957;
   async function loadHistory() {
     if (tm.loaded) return tm.loaded;
     tm.loaded = (async () => {
-      const [m, buf] = await Promise.all([fetch("data/earth/time-machine.json").then((r) => r.json()), fetch("data/earth/time-machine.bin").then((r) => r.arrayBuffer())]);
-      const n = m.n, col = (k) => new Uint16Array(buf, k * 2 * n, n);
-      const up = col(0), down = col(1), inc = col(2), apo = col(3), peri = col(4), kind = new Uint8Array(buf, 10 * n, n);
-      const orb = new Float32Array(n * 4), ang = new Float32Array(n * 3), life = new Float32Array(n * 2), type = new Float32Array(n);
-      const RE = 6378.137, MU = 398600.4418;
+      const [m, buf] = await Promise.all([
+        fetch("data/earth/time-machine.json").then((r) => r.json()),
+        fetch("data/earth/time-machine.bin").then((r) => r.arrayBuffer()),
+      ]);
+      const n = m.n,
+        col = (k) => new Uint16Array(buf, k * 2 * n, n);
+      const up = col(0),
+        down = col(1),
+        inc = col(2),
+        apo = col(3),
+        peri = col(4),
+        kind = new Uint8Array(buf, 10 * n, n);
+      const orb = new Float32Array(n * 4),
+        ang = new Float32Array(n * 3),
+        life = new Float32Array(n * 2),
+        type = new Float32Array(n);
+      const RE = 6378.137,
+        MU = 398600.4418;
       let seed = 12345;
-      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < n; i++) {
-        const ra = RE + apo[i] * 10, rp = RE + Math.max(peri[i] * 10, 100);
+        const ra = RE + apo[i] * 10,
+          rp = RE + Math.max(peri[i] * 10, 100);
         const a = (ra + rp) / 2;
-        orb.set([a / RE, Math.min(0.97, (ra - rp) / (ra + rp)), (inc[i] / 100) * (Math.PI / 180), Math.sqrt(MU / (a * a * a))], i * 4);
+        orb.set(
+          [
+            a / RE,
+            Math.min(0.97, (ra - rp) / (ra + rp)),
+            (inc[i] / 100) * (Math.PI / 180),
+            Math.sqrt(MU / (a * a * a)),
+          ],
+          i * 4,
+        );
         ang.set([rnd() * 6.2832, rnd() * 6.2832, rnd() * 6.2832], i * 3);
         life[i * 2] = up[i] / 365.2425;
         life[i * 2 + 1] = down[i] === 65535 ? 1e4 : down[i] / 365.2425;
@@ -508,7 +669,9 @@ async function main() {
     const h = new URLSearchParams(location.hash.slice(1));
     h.set("mode", "history");
     window.history.replaceState(null, "", `#${h}`);
-    $$("#mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === "history")));
+    $$("#mode button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.mode === "history")),
+    );
     document.body.dataset.mode = "history";
     scene.setMarker(null);
     scene.showNorway(false);
@@ -517,7 +680,9 @@ async function main() {
     space.setVisible(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;
-    $("#legend").innerHTML = TM_LABEL.slice(0, 3).map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`).join("");
+    $("#legend").innerHTML = TM_LABEL.slice(0, 3)
+      .map((t, k) => `<div class="lg"><i style="background:${TM_COLORS[k]}"></i>${t}</div>`)
+      .join("");
     historyPanel(true);
     await loadHistory();
     if (state.mode !== "history") return;
@@ -532,7 +697,11 @@ async function main() {
     charts?.markYear(null);
     const h = new URLSearchParams(location.hash.slice(1));
     h.delete("year");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    window.history.replaceState(
+      null,
+      "",
+      h.toString() ? `#${h}` : location.pathname + location.search,
+    );
   }
   function setYear(y, fromPlay = false) {
     tm.year = Math.max(1957, Math.min(tmNow(), y));
@@ -545,8 +714,11 @@ async function main() {
   }
   function historyPanel(loading = false) {
     panel.hidden = false;
-    const y = Math.floor(tm.year), c = countsOf(Math.min(y, tmNow())), now = countsOf(tmNow());
-    const total = c.reduce((a, b) => a + b, 0), totalNow = now.reduce((a, b) => a + b, 0);
+    const y = Math.floor(tm.year),
+      c = countsOf(Math.min(y, tmNow())),
+      now = countsOf(tmNow());
+    const total = c.reduce((a, b) => a + b, 0),
+      totalNow = now.reduce((a, b) => a + b, 0);
     const max = Math.max(...now, 1);
     const ms = MILESTONES.filter(([my]) => my <= y).pop();
     const cmp = tm.compare != null ? countsOf(tm.compare).reduce((a, b) => a + b, 0) : null;
@@ -576,7 +748,10 @@ async function main() {
       if (head) head.textContent = tm.year;
     }
   });
-  $("#side").addEventListener("change", (e) => e.target.id === "tm-year" && setYear(Number(e.target.value)));
+  $("#side").addEventListener(
+    "change",
+    (e) => e.target.id === "tm-year" && setYear(Number(e.target.value)),
+  );
   $("#side").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tm]");
     if (!b) return;
@@ -605,7 +780,11 @@ async function main() {
         setYear(y, true);
       } else tm.year = y;
     }
-    scene.setHistoryTime(tmT(tm.year), tm.compare != null ? tmT(tm.compare) : null, (simNow() - tmStart) / 1000);
+    scene.setHistoryTime(
+      tmT(tm.year),
+      tm.compare != null ? tmT(tm.compare) : null,
+      (simNow() - tmStart) / 1000,
+    );
   }
   const tmStart = Date.now();
 
@@ -615,7 +794,13 @@ async function main() {
      collision has its own clock, from ten seconds to two hundred years after, on a log scale. */
   const crash = new Collision(scene);
   const ks = { x: xOf(600), playing: false, playFrom: 0, playX: 0, chart: null, drawn: 0 };
-  const KS_JUMPS = [[600, tr("10 min", "10 min")], [86400, tr("1 døgn", "1 day")], [365.25 * 86400, tr("1 år", "1 year")], [10 * 365.25 * 86400, tr("10 år", "10 years")], [100 * 365.25 * 86400, tr("100 år", "100 years")]];
+  const KS_JUMPS = [
+    [600, tr("10 min", "10 min")],
+    [86400, tr("1 døgn", "1 day")],
+    [365.25 * 86400, tr("1 år", "1 year")],
+    [10 * 365.25 * 86400, tr("10 år", "10 years")],
+    [100 * 365.25 * 86400, tr("100 år", "100 years")],
+  ];
   const PARENT_NAME = [tr("Rakettrinnet", "The rocket stage"), tr("Satellitten", "The satellite")];
   function enterCrash() {
     const h = Number(new URLSearchParams(location.hash.slice(1)).get("height"));
@@ -631,13 +816,22 @@ async function main() {
     crash.draw(ks.chart);
     legend();
     if (state.selected < 0) crashPanel();
-    if (!STILL) scene.flyTo(ks.x < xOf(7200) ? crash.where() : new THREE.Vector3(), ks.x < xOf(7200) ? 2.2 : 4.6, 1600);
+    if (!STILL)
+      scene.flyTo(
+        ks.x < xOf(7200) ? crash.where() : new THREE.Vector3(),
+        ks.x < xOf(7200) ? 2.2 : 4.6,
+        1600,
+      );
   }
   function leaveCrash() {
     ks.playing = false;
     const h = new URLSearchParams(location.hash.slice(1));
     h.delete("height");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    window.history.replaceState(
+      null,
+      "",
+      h.toString() ? `#${h}` : location.pathname + location.search,
+    );
   }
   function crashHash() {
     const h = new URLSearchParams(location.hash.slice(1));
@@ -646,19 +840,42 @@ async function main() {
   }
   function crashLegend() {
     const up = [0, 0];
-    if (crash.f) for (let k = 0; k < crash.f.n; k++) if (crash.f.life[k] > crash.t) up[crash.f.parent[k]]++;
-    return PARENTS.map((p, j) => `<div class="lg"><i style="background:${p.color}"></i>${tr(`Biter fra ${j ? "satellitten" : "rakettrinnet"}`, `Pieces from the ${j ? "satellite" : "rocket stage"}`)}<span>${nf.format(up[j])}</span></div>`).join("") +
-      `<div class="lg"><i style="background:#64748b"></i>${tr("Aktive satellitter", "Active satellites")}<span>${nf.format(active.length)}</span></div>`;
+    if (crash.f)
+      for (let k = 0; k < crash.f.n; k++) if (crash.f.life[k] > crash.t) up[crash.f.parent[k]]++;
+    return (
+      PARENTS.map(
+        (p, j) =>
+          `<div class="lg"><i style="background:${p.color}"></i>${tr(`Biter fra ${j ? "satellitten" : "rakettrinnet"}`, `Pieces from the ${j ? "satellite" : "rocket stage"}`)}<span>${nf.format(up[j])}</span></div>`,
+      ).join("") +
+      `<div class="lg"><i style="background:#64748b"></i>${tr("Aktive satellitter", "Active satellites")}<span>${nf.format(active.length)}</span></div>`
+    );
   }
   function crashPhase(t) {
-    if (t < 3600) return tr("Bitene flyr fra hverandre med opptil noen hundre meter i sekundet, men følger ennå banene til de to objektene. Skyen er to tette klumper som går rundt jorda på halvannen time.", "The pieces fly apart at up to a few hundred metres a second, but still follow the orbits of the two objects. The cloud is two tight clumps that go round the Earth in an hour and a half.");
-    if (t < 3 * 86400) return tr("Bitene som fikk et dytt framover, kom i en høyere bane og bruker lengre tid rundt jorda. De som ble bremset, går lavere og fortere. Skyen strekker seg ut langs banene, og etter et døgn eller to er den blitt to ringer rundt hele jorda.", "The pieces that were pushed forward went into a higher orbit and take longer round the Earth. Those that were slowed go lower and faster. The cloud stretches out along the orbits, and after a day or two it has become two rings round the whole Earth.");
-    if (t < 2 * 365.25 * 86400) return tr("Jorda er flattrykt, og den ekstra massen ved ekvator vrir banene sakte rundt jordaksen (J2). Hver bit fikk en litt annen bane, så de vris litt ulikt, og ringene brer seg ut sideveis.", "The Earth is flattened, and the extra mass at the equator slowly turns the orbits round the Earth's axis (J2). Each piece got a slightly different orbit, so they turn a little differently, and the rings spread out sideways.");
-    return tr("Nå ligger bitene i et skall rundt hele jorda, på kryss og tvers av banene til tusenvis av satellitter. Luftmotstanden henter de letteste først. Jo høyere, jo lenger blir de: ved 550 km er de fleste borte på noen år, ved 840 km tar det tiår, ved 1 200 km århundrer.", "Now the pieces lie in a shell round the whole Earth, criss-crossing the orbits of thousands of satellites. Air drag takes the lightest first. The higher, the longer they stay: at 550 km most are gone in a few years, at 840 km it takes decades, at 1,200 km centuries.");
+    if (t < 3600)
+      return tr(
+        "Bitene flyr fra hverandre med opptil noen hundre meter i sekundet, men følger ennå banene til de to objektene. Skyen er to tette klumper som går rundt jorda på halvannen time.",
+        "The pieces fly apart at up to a few hundred metres a second, but still follow the orbits of the two objects. The cloud is two tight clumps that go round the Earth in an hour and a half.",
+      );
+    if (t < 3 * 86400)
+      return tr(
+        "Bitene som fikk et dytt framover, kom i en høyere bane og bruker lengre tid rundt jorda. De som ble bremset, går lavere og fortere. Skyen strekker seg ut langs banene, og etter et døgn eller to er den blitt to ringer rundt hele jorda.",
+        "The pieces that were pushed forward went into a higher orbit and take longer round the Earth. Those that were slowed go lower and faster. The cloud stretches out along the orbits, and after a day or two it has become two rings round the whole Earth.",
+      );
+    if (t < 2 * 365.25 * 86400)
+      return tr(
+        "Jorda er flattrykt, og den ekstra massen ved ekvator vrir banene sakte rundt jordaksen (J2). Hver bit fikk en litt annen bane, så de vris litt ulikt, og ringene brer seg ut sideveis.",
+        "The Earth is flattened, and the extra mass at the equator slowly turns the orbits round the Earth's axis (J2). Each piece got a slightly different orbit, so they turn a little differently, and the rings spread out sideways.",
+      );
+    return tr(
+      "Nå ligger bitene i et skall rundt hele jorda, på kryss og tvers av banene til tusenvis av satellitter. Luftmotstanden henter de letteste først. Jo høyere, jo lenger blir de: ved 550 km er de fleste borte på noen år, ved 840 km tar det tiår, ved 1 200 km århundrer.",
+      "Now the pieces lie in a shell round the whole Earth, criss-crossing the orbits of thousands of satellites. Air drag takes the lightest first. The higher, the longer they stay: at 550 km most are gone in a few years, at 840 km it takes decades, at 1,200 km centuries.",
+    );
   }
   function crashPanel() {
     panel.hidden = false;
-    const ev = meta.events.collision, t = tOf(ks.x), f = crash.f;
+    const ev = meta.events.collision,
+      t = tOf(ks.x),
+      f = crash.f;
     panel.innerHTML = `<div class="tm ks"><div class="kicker">${tr("Hva om? · en kollisjon i bane", "What if? · a collision in orbit")}</div>
       <h2>${tr("Et utbrent rakettrinn og en satellitt kolliderer over Trøndelag", "A spent rocket stage and a satellite collide over central Norway")}</h2>
       <div class="tm-year" id="ks-t">${duration(t)}</div>
@@ -679,17 +896,23 @@ async function main() {
       <div class="kicker" style="margin-top:16px">${tr("Kessler-syndromet", "The Kessler syndrome")}</div>
       <p class="muted">${tr("Hver bit kan selv treffe noe og lage nye biter. Skjer det fortere enn lufta rydder, vokser ruskmengden av seg selv, selv om ingen skyter opp noe mer. Donald Kessler og Burton Cour-Palais beskrev det i 1978, og høyden rundt 800 km er der det er nærmest.", "Each piece can hit something itself and make new pieces. If that happens faster than the air clears them, the debris grows by itself, even if nothing more is launched. Donald Kessler and Burton Cour-Palais described it in 1978, and the heights round 800 km are where it is closest.")}
         <a href="https://${WIKI}.wikipedia.org/wiki/${EN ? "Kessler_syndrome" : "Kessler-syndromet"}" target="_blank" rel="noopener">Wikipedia ↗</a></p>
-      <button type="button" class="event" data-ks="debris"><span class="ev-head"><i style="background:${EVENT_COLORS.collision}"></i>${tr("Det har skjedd", "It has happened")}<time>${dateNo(ev.date)}</time></span>
+      <button type="button" class="event" data-ks="debris"><span class="ev-head"><i style="background:${EVENT_COLORS.collision}"></i>${tr("Det har skjedd", "It has happened")}<time>${longDate(ev.date)}</time></span>
         <span class="ev-text">${tr(`Iridium 33 og Kosmos 2251 traff hverandre omtrent 790 km over Sibir. ${nf.format(ev.inCatalogue)} biter kom i katalogen, og ${nf.format(ev.inOrbit)} er fortsatt i bane. Klikk for å se dem.`, `Iridium 33 and Kosmos 2251 hit each other about 790 km above Siberia. ${nf.format(ev.inCatalogue)} pieces entered the catalogue, and ${nf.format(ev.inOrbit)} are still in orbit. Click to see them.`)}</span></button>
       <p class="note">${tr("Dette er en modell, ikke en hendelse. Objektene og stedet er tenkt, men begge slags finnes i disse høydene. Antall biter over 10 cm, størrelsen og farten de får, er fra NASAs standard bruddmodell. Banene vris av J2 og senkes av luftmotstand i en enkel atmosfære. Luftmotstanden er justert så modellen stemmer med kollisjonen i 2009: 30 % av bitene igjen etter 18 år. Sola kan likevel gjøre levetidene dobbelt så lange eller korte. Bitene treffer ikke noe her, så kaskaden er ikke med.", "This is a model, not an event. The objects and the place are made up, but both kinds are found at these heights. The number of pieces over 10 cm, their size and the speed they get are from NASA's standard breakup model. The orbits are turned by J2 and lowered by air drag in a simple atmosphere. The drag is adjusted so the model matches the 2009 collision: 30% of the pieces left after 18 years. Even so, the Sun can make the lifetimes twice as long or short. The pieces do not hit anything here, so the cascade is not shown.")}</p></div>`;
   }
   function crashSpread() {
     if (!crash.f) return "–";
-    return PARENTS.map((p, j) => `<em style="color:${p.color}">${PARENT_NAME[j]} ${Math.round(crash.spread(j))}°</em>`).join(" · ") + ` ${tr("av 360°", "of 360°")}`;
+    return (
+      PARENTS.map(
+        (p, j) =>
+          `<em style="color:${p.color}">${PARENT_NAME[j]} ${Math.round(crash.spread(j))}°</em>`,
+      ).join(" · ") + ` ${tr("av 360°", "of 360°")}`
+    );
   }
   // Only the numbers, so dragging the slider and playing stay smooth.
   function crashLive() {
-    const t = tOf(ks.x), el = (id) => panel.querySelector(`#${id}`);
+    const t = tOf(ks.x),
+      el = (id) => panel.querySelector(`#${id}`);
     if (!el("ks-t")) return;
     el("ks-t").textContent = duration(t);
     el("ks-up").textContent = nf.format(crash.up);
@@ -709,7 +932,10 @@ async function main() {
       crash.draw(ks.chart);
     }
   }
-  $("#side").addEventListener("input", (e) => e.target.id === "ks-x" && crashTo(Number(e.target.value) / 1000));
+  $("#side").addEventListener(
+    "input",
+    (e) => e.target.id === "ks-x" && crashTo(Number(e.target.value) / 1000),
+  );
   $("#side").addEventListener("change", (e) => {
     if (e.target.id !== "ks-x") return;
     crash.draw(ks.chart);
@@ -775,27 +1001,52 @@ async function main() {
   }
 
   // ---------- constellations ----------
-  const famCount = new Array(FAMS.length + 1).fill(0), famHeights = FAMS.map(() => []).concat([[]]);
+  const famCount = new Array(FAMS.length + 1).fill(0),
+    famHeights = FAMS.map(() => []).concat([[]]);
   for (let i = 0; i < n; i++) {
     if (famOf[i] < 0 || D.event[i]) continue;
     famCount[famOf[i]]++;
     famHeights[famOf[i]].push(D.height[i]);
   }
-  const famHeight = famHeights.map((h) => (h.sort((a, b) => a - b), h.length ? h[h.length >> 1] : 0));
+  const famHeight = famHeights.map(
+    (h) => (h.sort((a, b) => a - b), h.length ? h[h.length >> 1] : 0),
+  );
   function famPanel() {
     panel.hidden = false;
-    const rows = [...FAMS.map(([name, color, owner, what], k) => [k, name, color, owner, tr(...what)]),
-      [FAMS.length, tr("Det geostasjonære beltet", "The geostationary belt"), GEO_COLOR, tr("mange land", "many countries"), tr("35 786 km over ekvator går de rundt like fort som jorda snurrer og står stille på himmelen: TV, vær og kommunikasjon.", "At 35,786 km above the equator they go round as fast as the Earth turns and stand still in the sky: TV, weather and communications.")]];
+    const rows = [
+      ...FAMS.map(([name, color, owner, what], k) => [k, name, color, owner, tr(...what)]),
+      [
+        FAMS.length,
+        tr("Det geostasjonære beltet", "The geostationary belt"),
+        GEO_COLOR,
+        tr("mange land", "many countries"),
+        tr(
+          "35 786 km over ekvator går de rundt like fort som jorda snurrer og står stille på himmelen: TV, vær og kommunikasjon.",
+          "At 35,786 km above the equator they go round as fast as the Earth turns and stand still in the sky: TV, weather and communications.",
+        ),
+      ],
+    ];
     panel.innerHTML = `<div class="kicker">${tr("Svermer i bane", "Constellations in orbit")}</div><h2>${tr("Hvem som har hva, og hvor høyt", "Who has what, and how high")}</h2>
       <p class="muted">${tr("Hver sverm har sin farge, resten er dempet. Klikk en for å vise bare den, klikk igjen for alle. Navigasjonssatellittene går rundt 20 000 km opp, så kloden er langt unna.", "Each constellation has its colour, the rest are dimmed. Click one to show only it, again for all. The navigation satellites go round some 20,000 km up, so the globe is far away.")}</p>
-      <div class="fams">${rows.map(([k, name, color, owner, what]) => `<button type="button" class="fam${famHidden.has(k) ? " off" : ""}" data-fam-solo="${k}">
+      <div class="fams">${rows
+        .map(
+          ([
+            k,
+            name,
+            color,
+            owner,
+            what,
+          ]) => `<button type="button" class="fam${famHidden.has(k) ? " off" : ""}" data-fam-solo="${k}">
         <i style="background:${color}"></i><b>${esc(name)}</b><span class="mono">${nf.format(famCount[k])}</span>
-        <small>${esc(owner)} · ${tr("rundt", "about")} ${nf.format(Math.round(famHeight[k] / 10) * 10)} km</small><small class="muted">${esc(what)}</small></button>`).join("")}</div>
+        <small>${esc(owner)} · ${tr("rundt", "about")} ${nf.format(Math.round(famHeight[k] / 10) * 10)} km</small><small class="muted">${esc(what)}</small></button>`,
+        )
+        .join("")}</div>
       <p class="note">${tr("Antallet er aktive satellitter i katalogen fra CelesTrak nå. Høyden er midtverdien for svermen.", "The counts are active satellites in the CelesTrak catalogue now. The height is the median for the constellation.")}</p>`;
   }
   function famSolo(k) {
     // Showing only one hides the others and the satellites outside the constellations (-1).
-    const all = FAMS.length + 1, solo = famHidden.size === all && !famHidden.has(k);
+    const all = FAMS.length + 1,
+      solo = famHidden.size === all && !famHidden.has(k);
     famHidden.clear();
     if (!solo) for (let j = -1; j < all; j++) if (j !== k) famHidden.add(j);
     famPanel();
@@ -808,7 +1059,15 @@ async function main() {
       const f = (k / 256) * 2 * Math.PI;
       pts.push(new THREE.Vector3(Math.cos(f) * 6.618, 0, Math.sin(f) * 6.618));
     }
-    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: GEO_COLOR, transparent: true, opacity: 0.28, depthWrite: false }));
+    const l = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({
+        color: GEO_COLOR,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
+      }),
+    );
     l.visible = false;
     scene.scene.add(l);
     return l;
@@ -819,9 +1078,10 @@ async function main() {
     panel.innerHTML = `<div class="kicker">${tr("Rusk i bane", "Debris in orbit")}</div><h2>${tr("Tre hendelser som fylte banene med rusk", "Three events that filled the orbits with debris")}</h2>
       <p class="muted">${tr("Bitene vises i fargen til hendelsen. Aktive satellitter er dempet. Klikk en hendelse for å vise bare den.", "The pieces show in the colour of their event. Active satellites are dimmed. Click an event to show only that one.")}</p>
       ${EVENTS.map((k) => {
-        const e = meta.events[k], words = EVENT_WORDS[k];
+        const e = meta.events[k],
+          words = EVENT_WORDS[k];
         return `<button type="button" class="event${state.event === k ? " on" : ""}" data-event="${k}">
-          <span class="ev-head"><i style="background:${EVENT_COLORS[k]}"></i>${esc(words.name)}<time>${dateNo(e.date)}</time></span>
+          <span class="ev-head"><i style="background:${EVENT_COLORS[k]}"></i>${esc(words.name)}<time>${longDate(e.date)}</time></span>
           <span class="ev-text">${esc(words.text)}</span>
           <span class="ev-stats"><span><b>${nf.format(e.inCatalogue)}</b> ${tr("i katalogen", "in the catalogue")}</span><span><b>${nf.format(e.inOrbit)}</b> ${tr("fortsatt i bane", "still in orbit")}</span><span><b>${nf.format(e.shown)}</b> ${tr("med banedata her", "with orbital data here")}</span></span>
         </button>`;
@@ -870,12 +1130,15 @@ async function main() {
   function meetLoad() {
     mt.loading ||= fetch("data/earth/encounters.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d) => {
-        mt.data = d;
-      }, (err) => {
-        mt.err = err;
-        mt.loading = null;
-      });
+      .then(
+        (d) => {
+          mt.data = d;
+        },
+        (err) => {
+          mt.err = err;
+          mt.loading = null;
+        },
+      );
     return mt.loading;
   }
   function enterMeet() {
@@ -884,7 +1147,10 @@ async function main() {
     meetLoad().then(() => {
       if (state.mode !== "encounters") return;
       const want = new URLSearchParams(location.hash.slice(1)).get("encounter");
-      const k = want && mt.data ? mt.data.encounters.findIndex((m) => `${m.a.norad}-${m.b.norad}` === want) : -1;
+      const k =
+        want && mt.data
+          ? mt.data.encounters.findIndex((m) => `${m.a.norad}-${m.b.norad}` === want)
+          : -1;
       if (k >= 0) meetShow(k);
       else if (state.selected < 0) meetPanel();
     });
@@ -893,13 +1159,32 @@ async function main() {
     const i = byNorad.get(o.norad);
     return esc(i >= 0 ? nice(i) : o.name);
   };
-  const meetDist = (km) => (km < 1 ? `${nf.format(Math.round(km * 1000))} m` : `${nf1.format(km)} km`);
+  const meetDist = (km) =>
+    km < 1 ? `${nf.format(Math.round(km * 1000))} m` : `${nf1.format(km)} km`;
   // SOCRATES's largest possible probability: it does not know how well each orbit is known.
-  const meetProb = (p) => (p >= 0.995 ? tr("svært høy", "very high") : p >= 0.01 ? `${nf.format(Math.round(p * 1000) / 10)} %` : `${tr("1 av", "1 in")} ${nf.format(Math.round(1 / p / (p < 1e-4 ? 1000 : 10)) * (p < 1e-4 ? 1000 : 10))}`);
-  const meetWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const meetProb = (p) =>
+    p >= 0.995
+      ? tr("svært høy", "very high")
+      : p >= 0.01
+        ? `${nf.format(Math.round(p * 1000) / 10)} %`
+        : `${tr("1 av", "1 in")} ${nf.format(Math.round(1 / p / (p < 1e-4 ? 1000 : 10)) * (p < 1e-4 ? 1000 : 10))}`;
+  const meetWhen = (ms) =>
+    new Date(ms).toLocaleString(LOCALE, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   const meetSpan = (s) => {
     s = Math.abs(s);
-    return s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 172800 ? `${Math.round(s / 3600)} ${tr("t", "h")}` : `${Math.round(s / 86400)} ${tr("døgn", "days")}`;
+    return s < 90
+      ? `${Math.round(s)} s`
+      : s < 5400
+        ? `${Math.round(s / 60)} min`
+        : s < 172800
+          ? `${Math.round(s / 3600)} ${tr("t", "h")}`
+          : `${Math.round(s / 86400)} ${tr("døgn", "days")}`;
   };
   function meetPanel() {
     panel.hidden = false;
@@ -911,7 +1196,10 @@ async function main() {
     }
     const age = (Date.now() - Date.parse(d.fetched)) / 864e5;
     const pct = Math.round((100 * d.withStarlink) / Math.max(1, d.under1km));
-    const rows = d.encounters.map((m, k) => [m, k]).filter(([m, k]) => k === mt.k || Date.parse(m.time) > Date.now()).slice(0, 12);
+    const rows = d.encounters
+      .map((m, k) => [m, k])
+      .filter(([m, k]) => k === mt.k || Date.parse(m.time) > Date.now())
+      .slice(0, 12);
     const shown = mt.k >= 0 ? d.encounters[mt.k] : null;
     const now = shown
       ? `<div class="meet-now"><p><b class="ma">${meetName(shown.a)}</b> ${tr("og", "and")} <b class="mb">${meetName(shown.b)}</b> ${tr("passerer hverandre", "pass each other")} ${esc(meetWhen(mt.t))}: ${tr("nærmest", "closest")} ${meetDist(shown.km)} ${tr("i", "at")} ${nf1.format(shown.kms)} km/s. ${tr("Sannsynlighet for å treffe", "Chance of a hit")}: ${meetProb(shown.probability)}.</p>
@@ -919,21 +1207,32 @@ async function main() {
         ${mt.ia < 0 || mt.ib < 0 ? `<p class="note">${tr("Bare den ene er i kartet vårt; den andre er rusk vi ikke viser.", "Only one of them is in our map; the other is debris we do not show.")}</p>` : ""}
         <div class="row"><button type="button" class="btn" data-meet="${mt.k}">${tr("Se igjen", "Watch again")}</button><button type="button" class="btn ghost" data-meet-off>${tr("Tilbake til nå", "Back to now")}</button></div></div>`
       : "";
-    const falls = d.falling.slice(0, 8).map((o) => {
-      const left = o.days - age, i = byNorad.get(o.norad) ?? -1;
-      const when = left < 1 ? tr("innen et døgn", "within a day") : `${tr("om ca.", "in about")} ${nf.format(Math.round(left))} ${tr("døgn", "days")}`;
-      const inner = `<b>${i >= 0 ? esc(nice(i)) : esc(o.name)}</b><span class="mono">${when}</span><small>${nf.format(o.perigee)}–${nf.format(o.apogee)} km · ${esc(o.cospar)}</small>`;
-      return i >= 0 ? `<button type="button" class="meet" data-pick="${i}">${inner}</button>` : `<div class="meet off">${inner}</div>`;
-    }).join("");
+    const falls = d.falling
+      .slice(0, 8)
+      .map((o) => {
+        const left = o.days - age,
+          i = byNorad.get(o.norad) ?? -1;
+        const when =
+          left < 1
+            ? tr("innen et døgn", "within a day")
+            : `${tr("om ca.", "in about")} ${nf.format(Math.round(left))} ${tr("døgn", "days")}`;
+        const inner = `<b>${i >= 0 ? esc(nice(i)) : esc(o.name)}</b><span class="mono">${when}</span><small>${nf.format(o.perigee)}–${nf.format(o.apogee)} km · ${esc(o.cospar)}</small>`;
+        return i >= 0
+          ? `<button type="button" class="meet" data-pick="${i}">${inner}</button>`
+          : `<div class="meet off">${inner}</div>`;
+      })
+      .join("");
     panel.innerHTML = `${head}<h2>${tr(`${nf.format(d.under1km)} passeringer nærmere enn 1 km den neste uka`, `${nf.format(d.under1km)} passes closer than 1 km in the next week`)}</h2>
       <p class="muted">${tr(`${nf.format(d.under100m)} av dem nærmere enn 100 m, og i ${pct} % er en Starlink-satellitt med. Operatørene flytter satellittene unna når faren blir for stor (Starlink gjør titusenvis av slike manøvrer i året), og det vet ikke beregningen om.`, `${nf.format(d.under100m)} of them closer than 100 m, and ${pct} % involve a Starlink satellite. Operators move their satellites out of the way when the risk gets too high (Starlink makes tens of thousands of such manoeuvres a year), which the calculation does not know.`)}</p>
       ${now}
       <h3>${tr("De nærmeste", "The closest")}</h3>
       <p class="muted">${tr("Klikk ett for å se det skje: klokka spoles til et minutt før.", "Click one to watch it happen: the clock runs to a minute before.")}</p>
-      <div class="meets">${rows.map(([m, k]) => {
-        const can = byNorad.has(m.a.norad) || byNorad.has(m.b.norad);
-        return `<button type="button" class="meet${k === mt.k ? " on" : ""}" data-meet="${k}"${can ? "" : " disabled"}><b>${meetName(m.a)} ↔ ${meetName(m.b)}</b><span class="mono">${meetDist(m.km)}</span><small>${esc(meetWhen(Date.parse(m.time)))} · ${nf1.format(m.kms)} km/s · ${meetProb(m.probability)}</small></button>`;
-      }).join("")}</div>
+      <div class="meets">${rows
+        .map(([m, k]) => {
+          const can = byNorad.has(m.a.norad) || byNorad.has(m.b.norad);
+          return `<button type="button" class="meet${k === mt.k ? " on" : ""}" data-meet="${k}"${can ? "" : " disabled"}><b>${meetName(m.a)} ↔ ${meetName(m.b)}</b><span class="mono">${meetDist(m.km)}</span><small>${esc(meetWhen(Date.parse(m.time)))} · ${nf1.format(m.kms)} km/s · ${meetProb(m.probability)}</small></button>`;
+        })
+        .join("")}</div>
       <h3>${tr("Faller ned snart", "Falling down soon")}</h3>
       <p class="muted">${tr("Lavest og raskest synkende. De fleste brenner opp i lufta; Starlink-satellittene senkes med vilje når de er utbrukt.", "The lowest and fastest sinking. Most burn up in the air; Starlink satellites are lowered on purpose when they are worn out.")}</p>
       <div class="meets">${falls}</div>
@@ -942,7 +1241,8 @@ async function main() {
   function meetShow(k) {
     const m = mt.data?.encounters[k];
     if (!m) return;
-    const ia = byNorad.get(m.a.norad) ?? -1, ib = byNorad.get(m.b.norad) ?? -1;
+    const ia = byNorad.get(m.a.norad) ?? -1,
+      ib = byNorad.get(m.b.norad) ?? -1;
     if (ia < 0 && ib < 0) return;
     if (state.selected >= 0) select(-1);
     Object.assign(mt, { k, ia, ib, t: Date.parse(m.time), min: Infinity });
@@ -954,7 +1254,8 @@ async function main() {
     paint();
     apply();
     // A minute before, then follow the one (once the worker has positions for that time).
-    const lead = ia >= 0 ? ia : ib, start = mt.t - 60e3;
+    const lead = ia >= 0 ? ia : ib,
+      start = mt.t - 60e3;
     scene.follow(-1);
     tickHook = (tk) => {
       if (Math.abs(tk.t - start) > 30e3 || mt.k !== k) return;
@@ -962,7 +1263,8 @@ async function main() {
       requestAnimationFrame(() => {
         scene.follow(lead);
         // Closer than the usual follow: about 1,500 km off, so the other one shows as it comes.
-        const c = scene.camera.position, tg = scene.controls.target;
+        const c = scene.camera.position,
+          tg = scene.controls.target;
         c.sub(tg).multiplyScalar(0.55).add(tg);
       });
     };
@@ -980,7 +1282,11 @@ async function main() {
     backToNow();
     const h = new URLSearchParams(location.hash.slice(1));
     h.delete("encounter");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    window.history.replaceState(
+      null,
+      "",
+      h.toString() ? `#${h}` : location.pathname + location.search,
+    );
     if (home) {
       paint();
       apply();
@@ -999,12 +1305,17 @@ async function main() {
     const live = $("#meet-live");
     if (!live) return;
     const dt = (mt.t - simNow()) / 1000;
-    let txt = dt > 0 ? tr(`Om ${meetSpan(dt)}`, `In ${meetSpan(dt)}`) : tr(`For ${meetSpan(dt)} siden`, `${meetSpan(dt)} ago`);
+    let txt =
+      dt > 0
+        ? tr(`Om ${meetSpan(dt)}`, `In ${meetSpan(dt)}`)
+        : tr(`For ${meetSpan(dt)} siden`, `${meetSpan(dt)} ago`);
     if (mt.ia >= 0 && mt.ib >= 0) {
-      const km = scene.point(mt.ia).distanceTo(scene.point(mt.ib)) * 6378.137, f = (v) => (v < 100 ? nf1.format(v) : nf.format(Math.round(v)));
+      const km = scene.point(mt.ia).distanceTo(scene.point(mt.ib)) * 6378.137,
+        f = (v) => (v < 100 ? nf1.format(v) : nf.format(Math.round(v)));
       if (Math.abs(dt) < 120) mt.min = Math.min(mt.min, km);
       txt += ` · ${tr("avstand her nå", "distance here now")}: ${f(km)} km`;
-      if (dt < -5 && isFinite(mt.min)) txt += ` · ${tr("nærmest her", "closest here")}: ${f(mt.min)} km`;
+      if (dt < -5 && isFinite(mt.min))
+        txt += ` · ${tr("nærmest her", "closest here")}: ${f(mt.min)} km`;
     }
     live.textContent = txt;
   }
@@ -1021,11 +1332,13 @@ async function main() {
   const ecl = new E.Eclipses(scene);
   const eo = { data: null, earth: null, sel: null, loading: null, showers: null };
   function eclLoad() {
-    eo.loading ??= Promise.all([fetch("data/earth/eclipses.json").then((r) => r.json()), fetch("data/solar-system/planets.json").then((r) => r.json())])
-      .then(([d, planets]) => {
-        eo.data = d;
-        eo.earth = planets.find((p) => p.name === "Earth");
-      });
+    eo.loading ??= Promise.all([
+      fetch("data/earth/eclipses.json").then((r) => r.json()),
+      fetch("data/solar-system/planets.json").then((r) => r.json()),
+    ]).then(([d, planets]) => {
+      eo.data = d;
+      eo.earth = planets.find((p) => p.name === "Earth");
+    });
     return eo.loading;
   }
   const eclKey = (sel) => `${sel.kind}-${sel.e.time.slice(0, 10)}`;
@@ -1038,8 +1351,11 @@ async function main() {
   }
   // The next solar eclipse with a path, or the next lunar one if that comes first and is total.
   function eclDefault() {
-    const now = Date.now(), solar = eo.data.solar.find((e) => Date.parse(e.time) > now && e.path.length);
-    return solar ? { kind: "solar", e: solar } : { kind: "lunar", e: eo.data.lunar.find((e) => Date.parse(e.time) > now) };
+    const now = Date.now(),
+      solar = eo.data.solar.find((e) => Date.parse(e.time) > now && e.path.length);
+    return solar
+      ? { kind: "solar", e: solar }
+      : { kind: "lunar", e: eo.data.lunar.find((e) => Date.parse(e.time) > now) };
   }
   async function enterEclipses() {
     panel.hidden = false;
@@ -1047,13 +1363,20 @@ async function main() {
     await eclLoad();
     if (state.mode !== "eclipses") return;
     eo.showers = E.nextShowers(eo.earth, Date.now(), 10);
-    eclShow(eclFind(new URLSearchParams(location.hash.slice(1)).get("eclipse")) || eclDefault(), firstFrame);
+    eclShow(
+      eclFind(new URLSearchParams(location.hash.slice(1)).get("eclipse")) || eclDefault(),
+      firstFrame,
+    );
   }
   function leaveEclipses() {
     eo.sel = null;
     const h = new URLSearchParams(location.hash.slice(1));
     h.delete("eclipse");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    window.history.replaceState(
+      null,
+      "",
+      h.toString() ? `#${h}` : location.pathname + location.search,
+    );
   }
   // Where to look from: over the greatest eclipse (solar), or the point under the Moon (lunar).
   function eclWhere(sel) {
@@ -1071,7 +1394,8 @@ async function main() {
     h.set("eclipse", eclKey(sel));
     window.history.replaceState(null, "", `#${h}`);
     if (fly) {
-      const t = Date.parse(sel.e.time), at = eclWhere(sel);
+      const t = Date.parse(sel.e.time),
+        at = eclWhere(sel);
       scene.setTime(t, E.gmstOf(t));
       scene.earth.updateMatrixWorld(true);
       scene.flyTo(scene.earth.localToWorld(lonLat(at[0], at[1])), 2.6, 1800);
@@ -1081,41 +1405,108 @@ async function main() {
   }
   // What it looks like from where you are.
   function eclHere(sel) {
-    const o = state.observer, where = [o.lon, o.lat], name = esc(o.name);
+    const o = state.observer,
+      where = [o.lon, o.lat],
+      name = esc(o.name);
     if (sel.kind === "lunar") {
       const up = E.distanceKm(E.underMoon(Date.parse(sel.e.time)), where) < (Math.PI / 2) * 6378;
-      return up ? tr(`Månen er oppe i ${name} når formørkelsen er størst.`, `The Moon is up in ${name} when the eclipse is greatest.`)
-        : tr(`Månen er under horisonten i ${name} når formørkelsen er størst.`, `The Moon is below the horizon in ${name} when the eclipse is greatest.`);
+      return up
+        ? tr(
+            `Månen er oppe i ${name} når formørkelsen er størst.`,
+            `The Moon is up in ${name} when the eclipse is greatest.`,
+          )
+        : tr(
+            `Månen er under horisonten i ${name} når formørkelsen er størst.`,
+            `The Moon is below the horizon in ${name} when the eclipse is greatest.`,
+          );
     }
     const path = E.pathOf(sel.e);
-    if (!path.length) return tr("Ingen steder ser den helt dekket: Månens skygge bommer på jorda.", "Nowhere sees it fully covered: the Moon's shadow misses the Earth.");
+    if (!path.length)
+      return tr(
+        "Ingen steder ser den helt dekket: Månens skygge bommer på jorda.",
+        "Nowhere sees it fully covered: the Moon's shadow misses the Earth.",
+      );
     const p = E.inPath(path, where);
     if (p.inside) return tr(`${name} ligger i stripen!`, `${name} is inside the path!`);
-    return tr(`${name} er ${nf.format(Math.round(p.d / 10) * 10)} km fra midten av stripen.`, `${name} is ${nf.format(Math.round(p.d / 10) * 10)} km from the middle of the path.`);
+    return tr(
+      `${name} er ${nf.format(Math.round(p.d / 10) * 10)} km fra midten av stripen.`,
+      `${name} is ${nf.format(Math.round(p.d / 10) * 10)} km from the middle of the path.`,
+    );
   }
   function eclPanel() {
     if (!eo.data || state.mode !== "eclipses") return;
-    const now = Date.now(), sel = eo.sel, e = sel.e, t = Date.parse(e.time), solar = sel.kind === "solar";
+    const now = Date.now(),
+      sel = eo.sel,
+      e = sel.e,
+      t = Date.parse(e.time),
+      solar = sel.kind === "solar";
     const type = solar ? E.SOLAR_TYPE[e.type] : E.LUNAR_TYPE[e.type];
-    const what = solar ? (e.type === "T" ? tr("Total solformørkelse", "Total solar eclipse") : e.type === "A" ? tr("Ringformet solformørkelse", "Annular solar eclipse")
-      : e.type === "H" ? tr("Hybrid solformørkelse", "Hybrid solar eclipse") : tr("Delvis solformørkelse", "Partial solar eclipse"))
-      : e.type === "T" ? tr("Total måneformørkelse", "Total lunar eclipse") : e.type === "P" ? tr("Delvis måneformørkelse", "Partial lunar eclipse") : tr("Halvskyggeformørkelse av Månen", "Penumbral lunar eclipse");
-    const explain = solar ? ({ T: tr("Månen dekker hele sola. I den smale stripen blir det mørkt midt på dagen, og koronaen kommer fram.", "The Moon covers the whole Sun. In the narrow path it goes dark in the middle of the day, and the corona comes out."),
-      A: tr("Månen er for langt unna til å dekke hele sola, så en ring av sollys er igjen rundt den.", "The Moon is too far away to cover the whole Sun, so a ring of sunlight is left round it."),
-      H: tr("Ringformet i hver ende av stripen og total på midten, fordi jorda er rund.", "Annular at each end of the path and total in the middle, because the Earth is round."),
-      P: tr("Bare halvskyggen treffer jorda: ingen steder ser sola helt dekket.", "Only the outer shadow touches the Earth: nowhere sees the Sun fully covered.") })[e.type]
-      : ({ T: tr("Hele Månen går inn i jordskyggen og blir kobberrød av sollys som er bøyd gjennom jordas atmosfære.", "The whole Moon goes into the Earth's shadow and turns copper red from sunlight bent through the Earth's air."),
-        P: tr("En del av Månen går inn i jordskyggen.", "Part of the Moon goes into the Earth's shadow."),
-        N: tr("Månen går bare gjennom halvskyggen og blir litt mørkere. Det er lett å ikke legge merke til.", "The Moon only passes through the outer shadow and darkens a little. It is easy to miss.") })[e.type];
-    const sols = eo.data.solar.filter((x) => Date.parse(x.time) > now - 86400e3).slice(0, 10), moons = eo.data.lunar.filter((x) => Date.parse(x.time) > now - 86400e3).slice(0, 8);
+    const what = solar
+      ? e.type === "T"
+        ? tr("Total solformørkelse", "Total solar eclipse")
+        : e.type === "A"
+          ? tr("Ringformet solformørkelse", "Annular solar eclipse")
+          : e.type === "H"
+            ? tr("Hybrid solformørkelse", "Hybrid solar eclipse")
+            : tr("Delvis solformørkelse", "Partial solar eclipse")
+      : e.type === "T"
+        ? tr("Total måneformørkelse", "Total lunar eclipse")
+        : e.type === "P"
+          ? tr("Delvis måneformørkelse", "Partial lunar eclipse")
+          : tr("Halvskyggeformørkelse av Månen", "Penumbral lunar eclipse");
+    const explain = solar
+      ? {
+          T: tr(
+            "Månen dekker hele sola. I den smale stripen blir det mørkt midt på dagen, og koronaen kommer fram.",
+            "The Moon covers the whole Sun. In the narrow path it goes dark in the middle of the day, and the corona comes out.",
+          ),
+          A: tr(
+            "Månen er for langt unna til å dekke hele sola, så en ring av sollys er igjen rundt den.",
+            "The Moon is too far away to cover the whole Sun, so a ring of sunlight is left round it.",
+          ),
+          H: tr(
+            "Ringformet i hver ende av stripen og total på midten, fordi jorda er rund.",
+            "Annular at each end of the path and total in the middle, because the Earth is round.",
+          ),
+          P: tr(
+            "Bare halvskyggen treffer jorda: ingen steder ser sola helt dekket.",
+            "Only the outer shadow touches the Earth: nowhere sees the Sun fully covered.",
+          ),
+        }[e.type]
+      : {
+          T: tr(
+            "Hele Månen går inn i jordskyggen og blir kobberrød av sollys som er bøyd gjennom jordas atmosfære.",
+            "The whole Moon goes into the Earth's shadow and turns copper red from sunlight bent through the Earth's air.",
+          ),
+          P: tr(
+            "En del av Månen går inn i jordskyggen.",
+            "Part of the Moon goes into the Earth's shadow.",
+          ),
+          N: tr(
+            "Månen går bare gjennom halvskyggen og blir litt mørkere. Det er lett å ikke legge merke til.",
+            "The Moon only passes through the outer shadow and darkens a little. It is easy to miss.",
+          ),
+        }[e.type];
+    const sols = eo.data.solar.filter((x) => Date.parse(x.time) > now - 86400e3).slice(0, 10),
+      moons = eo.data.lunar.filter((x) => Date.parse(x.time) > now - 86400e3).slice(0, 8);
     const item = (kind, x) => {
       const on = sel.e === x;
       const ty = kind === "solar" ? E.SOLAR_TYPE[x.type] : E.LUNAR_TYPE[x.type];
       const where = kind === "solar" ? E.places(x.central || x.seen) : E.places(x.seen);
       return `<li><button type="button" data-ecl="${kind}-${x.time.slice(0, 10)}" aria-pressed="${on}"><span>${E.dateText(Date.parse(x.time))} <em class="muted">${esc(ty)}</em></span><small>${esc(where)}</small></button></li>`;
     };
-    const lit = (l) => (l > 0.7 ? tr("sterkt måneskinn", "bright moonlight") : l > 0.35 ? tr("halvmåne", "half moon") : tr("lite måne", "little moonlight"));
-    const showers = eo.showers.map((s) => `<li><div class="li"><span>${esc(s.name)} <em class="muted">${E.dateText(s.peak)}</em></span><small>${tr(`opptil ${nf.format(s.zhr)} i timen`, `up to ${nf.format(s.zhr)} an hour`)} · ${lit(s.lit)} (${Math.round(s.lit * 100)} %) · ${tr("fra", "from")} ${esc(s.parent)}</small></div></li>`).join("");
+    const lit = (l) =>
+      l > 0.7
+        ? tr("sterkt måneskinn", "bright moonlight")
+        : l > 0.35
+          ? tr("halvmåne", "half moon")
+          : tr("lite måne", "little moonlight");
+    const showers = eo.showers
+      .map(
+        (s) =>
+          `<li><div class="li"><span>${esc(s.name)} <em class="muted">${E.dateText(s.peak)}</em></span><small>${tr(`opptil ${nf.format(s.zhr)} i timen`, `up to ${nf.format(s.zhr)} an hour`)} · ${lit(s.lit)} (${Math.round(s.lit * 100)} %) · ${tr("fra", "from")} ${esc(s.parent)}</small></div></li>`,
+      )
+      .join("");
     panel.hidden = false;
     panel.innerHTML = `<div class="kicker">${tr("Formørkelser og stjerneskudd", "Eclipses and shooting stars")}</div><h2>${what}</h2>
       <div class="live"><div><span>${tr("Dato", "Date")}</span><b>${E.dateText(t)}</b></div><div><span>${tr("Størst", "Greatest")}</span><b>${e.time.slice(11, 16)} UTC</b></div><div><span>${solar ? tr("Lengst", "Longest") : "Magnitude"}</span><b>${solar ? (e.duration ? e.duration.replace(/^0/, "") : "–") : new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(e.magnitude)}</b></div></div>
@@ -1148,19 +1539,35 @@ async function main() {
   }
   function nowLoad() {
     if (!events.when || Date.now() - events.when > 30 * 60e3) {
-      events.load().then(() => (quakeSt.evErr = null), (e) => (quakeSt.evErr = e.message)).finally(() => state.mode === "now" && state.selected < 0 && nowPanel());
+      events
+        .load()
+        .then(
+          () => (quakeSt.evErr = null),
+          (e) => (quakeSt.evErr = e.message),
+        )
+        .finally(() => state.mode === "now" && state.selected < 0 && nowPanel());
     }
-    quakeSt.loading ??= quakes.load().then(() => (quakeSt.err = null), (e) => (quakeSt.err = e.message)).finally(() => {
-      quakeSt.loading = null;
-      quakeSt.sel = -1;
-      quakeSt.ev = -1;
-      if (state.mode === "now" && state.selected < 0) nowPanel();
-    });
+    quakeSt.loading ??= quakes
+      .load()
+      .then(
+        () => (quakeSt.err = null),
+        (e) => (quakeSt.err = e.message),
+      )
+      .finally(() => {
+        quakeSt.loading = null;
+        quakeSt.sel = -1;
+        quakeSt.ev = -1;
+        if (state.mode === "now" && state.selected < 0) nowPanel();
+      });
   }
   setInterval(() => state.mode === "now" && !document.hidden && nowLoad(), 5 * 60e3);
   const ago = (t) => {
     const m = Math.max(0, (Date.now() - t) / 60e3);
-    return m < 60 ? tr(`for ${Math.round(m)} min siden`, `${Math.round(m)} min ago`) : m < 48 * 60 ? tr(`for ${Math.round(m / 60)} t siden`, `${Math.round(m / 60)} h ago`) : tr(`for ${Math.round(m / 1440)} døgn siden`, `${Math.round(m / 1440)} days ago`);
+    return m < 60
+      ? tr(`for ${Math.round(m)} min siden`, `${Math.round(m)} min ago`)
+      : m < 48 * 60
+        ? tr(`for ${Math.round(m / 60)} t siden`, `${Math.round(m / 60)} h ago`)
+        : tr(`for ${Math.round(m / 1440)} døgn siden`, `${Math.round(m / 1440)} days ago`);
   };
   const mag = (m) => `M ${nf1.format(m)}`;
   function quakeRow(k) {
@@ -1169,7 +1576,12 @@ async function main() {
   }
   function quakeCard(k) {
     const q = quakes.list[k];
-    const when = new Date(q.t).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const when = new Date(q.t).toLocaleString(LOCALE, {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     return `<div class="site-card"><div class="kicker">${tr("Jordskjelv", "Earthquake")} · ${ago(q.t)}</div><h3>${mag(q.m)} · ${esc(q.place)}</h3>
       <dl class="facts"><dt>${tr("Tid", "Time")}</dt><dd>${esc(when)}</dd><dt>${tr("Dybde", "Depth")}</dt><dd>${nf.format(Math.round(q.depth))} km</dd>
       <dt>${tr("Sted", "Location")}</dt><dd>${nf1.format(Math.abs(q.lat))}° ${q.lat >= 0 ? "N" : "S"}, ${nf1.format(Math.abs(q.lon))}° ${q.lon >= 0 ? tr("Ø", "E") : tr("V", "W")}</dd>
@@ -1178,7 +1590,16 @@ async function main() {
       <div class="row"><a class="btn ghost" href="${esc(q.url)}" target="_blank" rel="noopener">USGS ↗</a></div></div>`;
   }
   const evKind = (e) => (EN ? e.kind.en : e.kind.no);
-  const evMag = (e) => (e.mag == null ? "" : e.unit === "kts" ? `${nf.format(Math.round(e.mag * 1.852))} km/t ${tr("vind", "wind")}` : e.unit === "acres" ? `${nf.format(Math.round(e.mag * 0.004047))} km² ${tr("brent", "burnt")}` : e.unit === "NM^2" ? `${nf.format(Math.round(e.mag * 3.43))} km²` : `${nf.format(e.mag)} ${esc(e.unit)}`);
+  const evMag = (e) =>
+    e.mag == null
+      ? ""
+      : e.unit === "kts"
+        ? `${nf.format(Math.round(e.mag * 1.852))} km/t ${tr("vind", "wind")}`
+        : e.unit === "acres"
+          ? `${nf.format(Math.round(e.mag * 0.004047))} km² ${tr("brent", "burnt")}`
+          : e.unit === "NM^2"
+            ? `${nf.format(Math.round(e.mag * 3.43))} km²`
+            : `${nf.format(e.mag)} ${esc(e.unit)}`;
   const evIcon = (e) => `<i class="evi k${e.kind.k}" style="color:${e.kind.color}"></i>`;
   function eventRow(k) {
     const e = events.list[k];
@@ -1205,14 +1626,27 @@ async function main() {
   }
   function nowTabs() {
     const E2 = events.list;
-    const tab = (id, icon, label, n) => `<button type="button" class="nowtab" data-show="${id}" aria-pressed="${quakeSt.show === id}">${icon}${label}${n != null ? ` <small>${nf.format(n)}</small>` : ""}</button>`;
-    return `<div class="nowtabs">${tab("all", "", tr("Alle", "All"))}${tab("quakes", `<i class="qdot" style="background:#fb7185"></i>`, tr("Jordskjelv", "Earthquakes"), quakes.list.length)}${Object.entries(EV_KINDS)
-      .map(([id, K]) => [id, K, E2.filter((e) => e.kind === K).length]).filter(([, , n]) => n)
-      .map(([id, K, n]) => tab(id, `<i class="evi k${K.k}" style="color:${K.color}"></i>`, EN ? K.tab[1] : K.tab[0], n)).join("")}</div>`;
+    const tab = (id, icon, label, n) =>
+      `<button type="button" class="nowtab" data-show="${id}" aria-pressed="${quakeSt.show === id}">${icon}${label}${n != null ? ` <small>${nf.format(n)}</small>` : ""}</button>`;
+    return `<div class="nowtabs">${tab("all", "", tr("Alle", "All"))}${tab("quakes", `<i class="qdot" style="background:#fb7185"></i>`, tr("Jordskjelv", "Earthquakes"), quakes.list.length)}${Object.entries(
+      EV_KINDS,
+    )
+      .map(([id, K]) => [id, K, E2.filter((e) => e.kind === K).length])
+      .filter(([, , n]) => n)
+      .map(([id, K, n]) =>
+        tab(
+          id,
+          `<i class="evi k${K.k}" style="color:${K.color}"></i>`,
+          EN ? K.tab[1] : K.tab[0],
+          n,
+        ),
+      )
+      .join("")}</div>`;
   }
   function quakesSection(withHead) {
     const L = quakes.list;
-    if (!L.length) return `<p class="muted">${quakeSt.err ? tr(`Fikk ikke hentet jordskjelvene fra USGS (${esc(quakeSt.err)}). Prøver igjen om fem minutter.`, `Could not fetch the earthquakes from the USGS (${esc(quakeSt.err)}). Trying again in five minutes.`) : tr("Henter jordskjelvene fra USGS …", "Fetching the earthquakes from the USGS …")}</p>`;
+    if (!L.length)
+      return `<p class="muted">${quakeSt.err ? tr(`Fikk ikke hentet jordskjelvene fra USGS (${esc(quakeSt.err)}). Prøver igjen om fem minutter.`, `Could not fetch the earthquakes from the USGS (${esc(quakeSt.err)}). Trying again in five minutes.`) : tr("Henter jordskjelvene fra USGS …", "Fetching the earthquakes from the USGS …")}</p>`;
     const order = L.map((q, k) => k);
     const biggest = [...order].sort((a, b) => L[b].m - L[a].m).slice(0, withHead ? 5 : 8);
     const newest = [...order].sort((a, b) => L[b].t - L[a].t).slice(0, withHead ? 4 : 6);
@@ -1223,37 +1657,88 @@ async function main() {
   }
   function eventsSection(K, withHead) {
     const E2 = events.list;
-    if (!E2.length) return quakeSt.evErr ? `<p class="muted small">${tr("Fikk ikke hentet hendelsene fra NASA EONET.", "Could not fetch the events from NASA EONET.")}</p>` : "";
+    if (!E2.length)
+      return quakeSt.evErr
+        ? `<p class="muted small">${tr("Fikk ikke hentet hendelsene fra NASA EONET.", "Could not fetch the events from NASA EONET.")}</p>`
+        : "";
     const kinds = K ? [K] : Object.values(EV_KINDS);
-    return kinds.map((K2) => {
-      const rows = E2.map((e, k) => k).filter((k) => E2[k].kind === K2).sort((a, b) => E2[b].t - E2[a].t);
-      if (!rows.length) return "";
-      return `${withHead ? `<h3 class="nowhead"><i class="evi k${K2.k}" style="color:${K2.color}"></i>${EN ? K2.tab[1] : K2.tab[0]} <span class="muted">· NASA EONET · ${nf.format(rows.length)}</span></h3>` : ""}
+    return kinds
+      .map((K2) => {
+        const rows = E2.map((e, k) => k)
+          .filter((k) => E2[k].kind === K2)
+          .sort((a, b) => E2[b].t - E2[a].t);
+        if (!rows.length) return "";
+        return `${withHead ? `<h3 class="nowhead"><i class="evi k${K2.k}" style="color:${K2.color}"></i>${EN ? K2.tab[1] : K2.tab[0]} <span class="muted">· NASA EONET · ${nf.format(rows.length)}</span></h3>` : ""}
         <ul class="list quakes">${rows.map(eventRow).join("")}</ul>`;
-    }).join("");
+      })
+      .join("");
   }
   const NOW_TITLE = {
-    alle: ["Jorda akkurat nå", "The Earth right now"], skjelv: ["Jordskjelv siste sju døgn", "Earthquakes in the last seven days"],
-    wildfires: ["Skogbranner som brenner nå", "Wildfires burning now"], volcanoes: ["Vulkaner i utbrudd", "Volcanoes erupting"],
-    severeStorms: ["Tropiske stormer nå", "Tropical storms now"], seaLakeIce: ["Store isfjell som driver", "Large icebergs adrift"],
+    alle: ["Jorda akkurat nå", "The Earth right now"],
+    skjelv: ["Jordskjelv siste sju døgn", "Earthquakes in the last seven days"],
+    wildfires: ["Skogbranner som brenner nå", "Wildfires burning now"],
+    volcanoes: ["Vulkaner i utbrudd", "Volcanoes erupting"],
+    severeStorms: ["Tropiske stormer nå", "Tropical storms now"],
+    seaLakeIce: ["Store isfjell som driver", "Large icebergs adrift"],
   };
   function nowPanel() {
     panel.hidden = false;
-    const L = quakes.list, E2 = events.list, show = quakeSt.show, K = EV_KINDS[show];
+    const L = quakes.list,
+      E2 = events.list,
+      show = quakeSt.show,
+      K = EV_KINDS[show];
     const title = NOW_TITLE[show] || NOW_TITLE.alle;
     const src = show === "quakes" ? "USGS" : K ? "NASA EONET" : "USGS · NASA EONET";
     let live;
     if (show === "quakes" && L.length) {
-      const day = L.filter((q) => Date.now() - q.t < 864e5).length, top = Math.max(...L.map((q) => q.m));
-      live = [[tr("Siste 7 døgn", "Last 7 days"), nf.format(L.length)], [tr("Siste døgn", "Last day"), nf.format(day)], [tr("Størst", "Largest"), mag(top)]];
+      const day = L.filter((q) => Date.now() - q.t < 864e5).length,
+        top = Math.max(...L.map((q) => q.m));
+      live = [
+        [tr("Siste 7 døgn", "Last 7 days"), nf.format(L.length)],
+        [tr("Siste døgn", "Last day"), nf.format(day)],
+        [tr("Størst", "Largest"), mag(top)],
+      ];
     } else if (K) {
-      const mine = E2.filter((e) => e.kind === K), newest = Math.max(...mine.map((e) => e.t));
-      live = [[tr("Åpne nå", "Open now"), nf.format(mine.length)], [tr("Sist meldt", "Last report"), mine.length ? ago(newest) : "–"]];
-    } else live = [[tr("Jordskjelv", "Earthquakes"), nf.format(L.length)], [tr("Branner, vulkaner, stormer, is", "Fires, volcanoes, storms, ice"), nf.format(E2.length)]];
-    const body = show === "quakes" ? quakesSection(false) : K ? eventsSection(K, false) : quakesSection(true) + eventsSection(null, true);
-    const note = show === "quakes" || show === "all" ? tr("Jordskjelvene er fra U.S. Geological Survey: alle fra M 2,5 over hele verden, oppdatert hvert femte minutt her. Hvert trinn opp på skalaen er omtrent 32 ganger mer energi. Stedsnavnene er USGS sine, på engelsk. ", "The earthquakes are from the U.S. Geological Survey: every one from M 2.5 worldwide, refreshed here every five minutes. Each step up the scale is about 32 times more energy. ") : "";
-    const note2 = show !== "quakes" ? tr("Hendelsene er dem NASA følger i EONET og som fortsatt er åpne fra de siste 30 dagene.", "The events are the ones NASA tracks in EONET that are still open from the last 30 days.")
-      + (show === "wildfires" || show === "all" ? tr(" «Prescribed fire» er planlagt brenning for å hindre større branner.", " A prescribed fire is a planned burn to prevent bigger fires.") : "") : "";
+      const mine = E2.filter((e) => e.kind === K),
+        newest = Math.max(...mine.map((e) => e.t));
+      live = [
+        [tr("Åpne nå", "Open now"), nf.format(mine.length)],
+        [tr("Sist meldt", "Last report"), mine.length ? ago(newest) : "–"],
+      ];
+    } else
+      live = [
+        [tr("Jordskjelv", "Earthquakes"), nf.format(L.length)],
+        [
+          tr("Branner, vulkaner, stormer, is", "Fires, volcanoes, storms, ice"),
+          nf.format(E2.length),
+        ],
+      ];
+    const body =
+      show === "quakes"
+        ? quakesSection(false)
+        : K
+          ? eventsSection(K, false)
+          : quakesSection(true) + eventsSection(null, true);
+    const note =
+      show === "quakes" || show === "all"
+        ? tr(
+            "Jordskjelvene er fra U.S. Geological Survey: alle fra M 2,5 over hele verden, oppdatert hvert femte minutt her. Hvert trinn opp på skalaen er omtrent 32 ganger mer energi. Stedsnavnene er USGS sine, på engelsk. ",
+            "The earthquakes are from the U.S. Geological Survey: every one from M 2.5 worldwide, refreshed here every five minutes. Each step up the scale is about 32 times more energy. ",
+          )
+        : "";
+    const note2 =
+      show !== "quakes"
+        ? tr(
+            "Hendelsene er dem NASA følger i EONET og som fortsatt er åpne fra de siste 30 dagene.",
+            "The events are the ones NASA tracks in EONET that are still open from the last 30 days.",
+          ) +
+          (show === "wildfires" || show === "all"
+            ? tr(
+                " «Prescribed fire» er planlagt brenning for å hindre større branner.",
+                " A prescribed fire is a planned burn to prevent bigger fires.",
+              )
+            : "")
+        : "";
     panel.innerHTML = `<div class="kicker">${tr("Jorda nå", "The Earth now")} · ${src}</div><h2>${tr(...title)}</h2>
       ${nowTabs()}
       <div class="live">${live.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
@@ -1264,27 +1749,42 @@ async function main() {
   // ---------- light and seasons ----------
   const twilight = new Twilight(scene);
   const latText = (lat) => `${nf1.format(Math.abs(lat))}° ${lat >= 0 ? "N" : "S"}`;
-  const lonText = (lon) => `${nf1.format(Math.abs(lon))}° ${lon >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
-  const hm = (h) => `${Math.floor(h)} ${tr("t", "h")} ${String(Math.round((h % 1) * 60)).padStart(2, "0")} min`;
+  const lonText = (lon) =>
+    `${nf1.format(Math.abs(lon))}° ${lon >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
+  const hm = (h) =>
+    `${Math.floor(h)} ${tr("t", "h")} ${String(Math.round((h % 1) * 60)).padStart(2, "0")} min`;
   const overWhat = ([lon, lat]) => {
     const c = countryAt(lon, lat);
     return c ? `${flag(c)} ${esc(countryName(c))}` : tr("havet", "the sea");
   };
   function lightPanel() {
     panel.hidden = false;
-    const t = simNow(), sunPt = under(sunDirection(t), t), moonPt = under(moonDirection(t), t), dec = sunPt[1];
-    const ph = moonPhase(t), next = nextSeason(t), days = Math.ceil((next.t - t) / 864e5);
-    const o = state.observer, len = dayLength(o.lat, dec), tomorrow = dayLength(o.lat, under(sunDirection(t + 864e5), t + 864e5)[1]);
+    const t = simNow(),
+      sunPt = under(sunDirection(t), t),
+      moonPt = under(moonDirection(t), t),
+      dec = sunPt[1];
+    const ph = moonPhase(t),
+      next = nextSeason(t),
+      days = Math.ceil((next.t - t) / 864e5);
+    const o = state.observer,
+      len = dayLength(o.lat, dec),
+      tomorrow = dayLength(o.lat, under(sunDirection(t + 864e5), t + 864e5)[1]);
     const diff = Math.round((tomorrow - len) * 60);
     const st = sunTimes(o.lon, o.lat, t);
-    const clock = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+    const clock = (ms) =>
+      new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
     const north = dec < 0;
-    const polar = Math.abs(dec) > 0.9
-      ? `<p>${tr("<b>Mørketid</b> (sola står ikke opp i dag)", "<b>Polar night</b> (the Sun does not rise today)")}: ${north ? tr("nord", "north") : tr("sør", "south")} ${tr("for", "of")} ${latText((north ? 1 : -1) * (90 - Math.abs(dec) + 0.833))} <i class="lkey" style="background:#60a5fa"></i><br>
+    const polar =
+      Math.abs(dec) > 0.9
+        ? `<p>${tr("<b>Mørketid</b> (sola står ikke opp i dag)", "<b>Polar night</b> (the Sun does not rise today)")}: ${north ? tr("nord", "north") : tr("sør", "south")} ${tr("for", "of")} ${latText((north ? 1 : -1) * (90 - Math.abs(dec) + 0.833))} <i class="lkey" style="background:#60a5fa"></i><br>
         ${tr("<b>Midnattssol</b> (sola går ikke ned)", "<b>Midnight sun</b> (the Sun does not set)")}: ${north ? tr("sør", "south") : tr("nord", "north")} ${tr("for", "of")} ${latText((north ? -1 : 1) * (90 - Math.abs(dec) - 0.833))} <i class="lkey" style="background:#fde68a"></i></p>`
-      : `<p>${tr("Nær jevndøgn: dag og natt er omtrent like lange over hele jorda, og ingen steder har midnattssol eller mørketid.", "Close to the equinox: day and night are about as long everywhere, and nowhere has midnight sun or polar night.")}</p>`;
-    const here = len >= 24 ? tr("Sola går ikke ned i dag.", "The Sun does not set today.") : len <= 0 ? tr("Sola står ikke opp i dag.", "The Sun does not rise today.")
-      : `${tr("Dagen er", "The day is")} <b>${hm(len)}</b> ${tr("lang", "long")} (${diff === 0 ? tr("like lang i morgen", "the same tomorrow") : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} min ${tr("i morgen", "tomorrow")}`}).${st.rise && st.set ? ` ${tr("Sola står opp", "Sunrise")} ${clock(st.rise)}, ${tr("går ned", "sunset")} ${clock(st.set)}.` : ""}`;
+        : `<p>${tr("Nær jevndøgn: dag og natt er omtrent like lange over hele jorda, og ingen steder har midnattssol eller mørketid.", "Close to the equinox: day and night are about as long everywhere, and nowhere has midnight sun or polar night.")}</p>`;
+    const here =
+      len >= 24
+        ? tr("Sola går ikke ned i dag.", "The Sun does not set today.")
+        : len <= 0
+          ? tr("Sola står ikke opp i dag.", "The Sun does not rise today.")
+          : `${tr("Dagen er", "The day is")} <b>${hm(len)}</b> ${tr("lang", "long")} (${diff === 0 ? tr("like lang i morgen", "the same tomorrow") : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} min ${tr("i morgen", "tomorrow")}`}).${st.rise && st.set ? ` ${tr("Sola står opp", "Sunrise")} ${clock(st.rise)}, ${tr("går ned", "sunset")} ${clock(st.set)}.` : ""}`;
     panel.innerHTML = `<div class="kicker">${tr("Lys og årstider", "Light and seasons")}</div><h2>${tr("Dag, natt og skumring", "Day, night and twilight")}</h2>
       <div class="live"><div><span>${tr("Sola står rett over", "Sun overhead")}</span><b>${latText(sunPt[1])}, ${lonText(sunPt[0])}</b></div>
         <div><span>${tr("Månen står rett over", "Moon overhead")}</span><b>${latText(moonPt[1])}, ${lonText(moonPt[0])}</b></div>
@@ -1303,7 +1803,10 @@ async function main() {
     epicLoad();
   }
 
-  setInterval(() => state.mode === "light" && state.selected < 0 && !document.hidden && lightPanel(), 2000);
+  setInterval(
+    () => state.mode === "light" && state.selected < 0 && !document.hidden && lightPanel(),
+    2000,
+  );
   /* The whole Earth from DSCOVR (NASA EPIC), under the light panel. The box is kept between the
      panel's redraws so the picture does not load again every two seconds. */
   const epicBox = document.createElement("div");
@@ -1313,19 +1816,29 @@ async function main() {
     if (ep.loading || ep.list) return;
     ep.loading = true;
     epicBox.innerHTML = `<p class="muted small">${tr("Henter bildet av hele jorda …", "Fetching the picture of the whole Earth …")}</p>`;
-    epicDay().then((list) => {
-      ep.list = list;
-      // The picture that looks down nearest where you are.
-      const d = (e) => Math.abs(((e.lon - state.observer.lon + 540) % 360) - 180);
-      ep.i = list.reduce((b, e, k) => (d(e) < d(list[b]) ? k : b), 0);
-      epicShow();
-    }, () => (epicBox.innerHTML = `<p class="muted small">${tr("Fikk ikke hentet bildet fra NASA EPIC nå.", "Could not fetch the picture from NASA EPIC just now.")}</p>`))
+    epicDay()
+      .then(
+        (list) => {
+          ep.list = list;
+          // The picture that looks down nearest where you are.
+          const d = (e) => Math.abs(((e.lon - state.observer.lon + 540) % 360) - 180);
+          ep.i = list.reduce((b, e, k) => (d(e) < d(list[b]) ? k : b), 0);
+          epicShow();
+        },
+        () =>
+          (epicBox.innerHTML = `<p class="muted small">${tr("Fikk ikke hentet bildet fra NASA EPIC nå.", "Could not fetch the picture from NASA EPIC just now.")}</p>`),
+      )
       .finally(() => (ep.loading = false));
   }
   function epicShow() {
     const e = ep.list?.[ep.i];
     if (!e) return;
-    const when = new Date(e.t).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const when = new Date(e.t).toLocaleString(LOCALE, {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     epicBox.innerHTML = `<div class="kicker" style="margin-top:12px">${tr("Hele jorda fra DSCOVR", "The whole Earth from DSCOVR")}</div>
       <a href="${esc(e.url)}" target="_blank" rel="noopener"><img src="${esc(e.url)}" alt="${tr("Jorda fra DSCOVR", "The Earth from DSCOVR")}"></a>
       <div class="row epic-nav"><button type="button" class="btn small" data-epic="-1" ${ep.i ? "" : "disabled"} aria-label="${tr("Forrige", "Previous")}">◀</button><span>${when} · ${ep.i + 1}/${ep.list.length}</span><button type="button" class="btn small" data-epic="1" ${ep.i < ep.list.length - 1 ? "" : "disabled"} aria-label="${tr("Neste", "Next")}">▶</button></div>
@@ -1344,7 +1857,10 @@ async function main() {
       quakeSt.sel = -1;
       quakes.select(-1);
     }
-    if (quakeSt.ev >= 0 && (id === "quakes" || (EV_KINDS[id] && events.list[quakeSt.ev].kind !== EV_KINDS[id]))) {
+    if (
+      quakeSt.ev >= 0 &&
+      (id === "quakes" || (EV_KINDS[id] && events.list[quakeSt.ev].kind !== EV_KINDS[id]))
+    ) {
       quakeSt.ev = -1;
       events.select(-1);
     }
@@ -1354,11 +1870,13 @@ async function main() {
     nowFilter();
     nowPanel();
     // Turn the globe towards the events of that kind (the middle of them).
-    const K = EV_KINDS[id], mine = K ? events.list.filter((e) => e.kind === K) : [];
+    const K = EV_KINDS[id],
+      mine = K ? events.list.filter((e) => e.kind === K) : [];
     if (mine.length) {
       const c = new THREE.Vector3();
       for (const e of mine) c.add(lonLat(e.lon, e.lat));
-      if (c.length() > 0.2 * mine.length) scene.flyTo(scene.earth.localToWorld(c.normalize()), mine.length === 1 ? 2.2 : 3.4, 1600);
+      if (c.length() > 0.2 * mine.length)
+        scene.flyTo(scene.earth.localToWorld(c.normalize()), mine.length === 1 ? 2.2 : 3.4, 1600);
     }
   }
   function showEvent(k) {
@@ -1395,12 +1913,17 @@ async function main() {
   const night = { sky: null, passes: null, key: "", when: 0, tonight: null };
   async function tonightLoad(force = false) {
     if (state.mode !== "norway" || !ready) return;
-    const o = state.observer, t = simNow(), key = `${o.lat},${o.lon}`;
+    const o = state.observer,
+      t = simNow(),
+      key = `${o.lat},${o.lon}`;
     if (!force && key === night.key && Math.abs(t - night.when) < 10 * 60e3) return;
     night.key = key;
     night.when = t;
     try {
-      if (!night.tonight) night.tonight = new Tonight(await fetch("data/solar-system/planets.json").then((r) => r.json()));
+      if (!night.tonight)
+        night.tonight = new Tonight(
+          await fetch("data/solar-system/planets.json").then((r) => r.json()),
+        );
       night.sky = night.tonight.sky(t, o.lat, o.lon);
     } catch (err) {
       night.sky = null;
@@ -1414,24 +1937,50 @@ async function main() {
   }
   setInterval(() => tonightLoad(), 60e3);
   function tonightSection() {
-    const o = state.observer, s = night.sky;
-    const where = o.name === tr("deg", "you") ? tr("der du er", "where you are") : tr(`i ${esc(o.name)}`, `in ${esc(o.name)}`);
+    const o = state.observer,
+      s = night.sky;
+    const where =
+      o.name === tr("deg", "you")
+        ? tr("der du er", "where you are")
+        : tr(`i ${esc(o.name)}`, `in ${esc(o.name)}`);
     const head = `<div class="kicker">${tr(`På himmelen i kveld, ${where}`, `In the sky tonight, ${where}`)}</div>`;
     if (!s) return `${head}<p class="muted">${tr("Regner ut …", "Working it out …")}</p>`;
-    if (!s.night) return `${head}<p class="muted">${tr("Det blir ikke mørkt det neste døgnet (midnattssol eller lyse netter).", "It does not get dark in the next day (midnight sun or light nights).")}</p>`;
+    if (!s.night)
+      return `${head}<p class="muted">${tr("Det blir ikke mørkt det neste døgnet (midnattssol eller lyse netter).", "It does not get dark in the next day (midnight sun or light nights).")}</p>`;
     const today = new Date(simNow()).toDateString();
-    const hm = (ms) => (new Date(ms).toDateString() === today ? timeNo(ms) : `${new Date(ms).toLocaleDateString(LOCALE, { weekday: "short" })} ${timeNo(ms)}`);
+    const hm = (ms) =>
+      new Date(ms).toDateString() === today
+        ? clockTime(ms)
+        : `${new Date(ms).toLocaleDateString(LOCALE, { weekday: "short" })} ${clockTime(ms)}`;
     // "now–08:23" when it is up already, "until 22:30" when it is about to go.
-    const span = (a, b) => (a - simNow() < 11 * 60e3 ? (b - a < 11 * 60e3 ? `${tr("til", "until")} ${hm(b + 10 * 60e3)}` : `${tr("nå", "now")}–${hm(b)}`) : `${hm(a)}–${hm(b)}`);
-    const way = (a, b) => (compass(a) === compass(b) ? `${tr("i", "in the")} ${compass(a)}` : `${tr("fra", "from")} ${compass(a)} ${tr("mot", "to")} ${compass(b)}`);
+    const span = (a, b) =>
+      a - simNow() < 11 * 60e3
+        ? b - a < 11 * 60e3
+          ? `${tr("til", "until")} ${hm(b + 10 * 60e3)}`
+          : `${tr("nå", "now")}–${hm(b)}`
+        : `${hm(a)}–${hm(b)}`;
+    const way = (a, b) =>
+      compass(a) === compass(b)
+        ? `${tr("i", "in the")} ${compass(a)}`
+        : `${tr("fra", "from")} ${compass(a)} ${tr("mot", "to")} ${compass(b)}`;
     const rows = [];
-    for (const p of s.planets) rows.push(`<li><div class="li"><span>${esc(planetName(p.name))}</span><small>${span(p.from, p.to)} · ${tr("høyest", "highest")} ${Math.round(p.alt)}° ${tr("i", "in the")} ${compass(p.az)}</small></div></li>`);
-    if (s.moon) rows.push(`<li><div class="li"><span>${tr("Månen", "The Moon")}</span><small>${tr(`${Math.round(s.moon.lit * 100)} % opplyst`, `${Math.round(s.moon.lit * 100)}% lit`)} · ${span(s.moon.from, s.moon.to)}</small></div></li>`);
-    const passes = (night.passes || []).filter((p) => p.from < s.night[1] + 3600e3 && p.max >= 20 && p.to - p.from >= 60e3).slice(0, 10);
+    for (const p of s.planets)
+      rows.push(
+        `<li><div class="li"><span>${esc(planetName(p.name))}</span><small>${span(p.from, p.to)} · ${tr("høyest", "highest")} ${Math.round(p.alt)}° ${tr("i", "in the")} ${compass(p.az)}</small></div></li>`,
+      );
+    if (s.moon)
+      rows.push(
+        `<li><div class="li"><span>${tr("Månen", "The Moon")}</span><small>${tr(`${Math.round(s.moon.lit * 100)} % opplyst`, `${Math.round(s.moon.lit * 100)}% lit`)} · ${span(s.moon.from, s.moon.to)}</small></div></li>`,
+      );
+    const passes = (night.passes || [])
+      .filter((p) => p.from < s.night[1] + 3600e3 && p.max >= 20 && p.to - p.from >= 60e3)
+      .slice(0, 10);
     const sat = passes.map((p) => {
       const tr0 = night.cand.trains.get(p.i);
-      const name = tr0 ? tr(`Starlink-tog (${tr0.n} satellitter)`, `Starlink train (${tr0.n} satellites)`) : nice(p.i);
-      return `<li><button type="button" data-pick="${p.i}"><span>${esc(name)}</span><small>${hm(p.from)}–${timeNo(p.to)} · ${way(p.fromAz, p.toAz)}, ${tr("høyest", "highest")} ${Math.round(p.max)}°</small></button></li>`;
+      const name = tr0
+        ? tr(`Starlink-tog (${tr0.n} satellitter)`, `Starlink train (${tr0.n} satellites)`)
+        : nice(p.i);
+      return `<li><button type="button" data-pick="${p.i}"><span>${esc(name)}</span><small>${hm(p.from)}–${clockTime(p.to)} · ${way(p.fromAz, p.toAz)}, ${tr("høyest", "highest")} ${Math.round(p.max)}°</small></button></li>`;
     });
     const darkNow = s.night[0] - simNow() < 11 * 60e3;
     return `${head}<h3>${darkNow ? tr(`Mørkt nå, til ${hm(s.night[1])}`, `Dark now, until ${hm(s.night[1])}`) : tr(`Mørkt fra ${hm(s.night[0])} til ${hm(s.night[1])}`, `Dark from ${hm(s.night[0])} to ${hm(s.night[1])}`)}</h3>
@@ -1444,11 +1993,13 @@ async function main() {
   let overheadList = [];
   function norwayPanel() {
     panel.hidden = false;
-    const nor = active.filter((i) => D.owner[i] === "NOR").sort((a, b) => D.name[a].localeCompare(D.name[b]));
+    const nor = active
+      .filter((i) => D.owner[i] === "NOR")
+      .sort((a, b) => D.name[a].localeCompare(D.name[b]));
     const over = overheadList.slice(0, 10);
     tonightLoad();
     panel.innerHTML = `${tonightSection()}<div class="kicker" style="margin-top:18px">${tr("Norge i rommet", "Norway in space")}</div><h2>${tr(`${nf.format(nor.length)} aktive satellitter eid fra Norge`, `${nf.format(nor.length)} active satellites owned from Norway`)}</h2>
-      <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${nf.format(D.height[i])} km</small></button></li>`).join("")}</ul>
+      <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NAMES[D.type[i]] || "")} · ${nf.format(D.height[i])} km</small></button></li>`).join("")}</ul>
       <div class="kicker" style="margin-top:18px">${tr(`Over ${esc(state.observer.name)} nå`, `Over ${esc(state.observer.name)} now`)}</div>
       <h3>${overheadList.length ? tr(`${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten`, `${nf.format(overheadList.length)} active objects are more than 10° above the horizon`) : tr("Regner ut …", "Working it out …")}</h3>
       <ul class="list">${over.map(([i, el]) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${el}° ${tr("over horisonten", "above the horizon")}</small></button></li>`).join("")}</ul>
@@ -1458,8 +2009,12 @@ async function main() {
   }
   function trafficSection() {
     const head = `<div class="kicker" style="margin-top:18px">${tr("Tog og ferjer i Norge nå", "Trains and ferries in Norway now")}</div>`;
-    if (!traffic.when) return `${head}<h3>${traffic.error ? tr("Fikk ikke kontakt med Entur", "Could not reach Entur") : tr("Henter …", "Fetching …")}</h3>`;
-    const late = traffic.list.filter((x) => x.kind === "rail" && x.delay > 60).sort((a, b) => b.delay - a.delay).slice(0, 6);
+    if (!traffic.when)
+      return `${head}<h3>${traffic.error ? tr("Fikk ikke kontakt med Entur", "Could not reach Entur") : tr("Henter …", "Fetching …")}</h3>`;
+    const late = traffic.list
+      .filter((x) => x.kind === "rail" && x.delay > 60)
+      .sort((a, b) => b.delay - a.delay)
+      .slice(0, 6);
     const ago = Math.round((Date.now() - traffic.when) / 1000);
     return `${head}<h3>${tr(`${nf.format(traffic.count("rail"))} tog og ${nf.format(traffic.count("ferry"))} ferjer`, `${nf.format(traffic.count("rail"))} trains and ${nf.format(traffic.count("ferry"))} ferries`)}</h3>
       ${late.length ? `<div class="muted small">${tr("Mest forsinket", "Most delayed")}</div><ul class="list">${late.map((x) => `<li><button type="button" data-veh="${esc(x.id)}"><span>${esc(vehicleName(x))}</span><small>${esc(delayText(x.delay))}</small></button></li>`).join("")}</ul>` : `<p class="muted">${tr("Ingen tog er mer enn ett minutt forsinket.", "No train is more than a minute late.")}</p>`}
@@ -1474,7 +2029,13 @@ async function main() {
       if (state.mode === "norway" && state.selected < 0) norwayPanel();
       overheadTimer = setTimeout(overheadLoop, 4000);
     };
-    worker.postMessage({ type: "overhead", t: simNow(), lat: state.observer.lat, lon: state.observer.lon, only: active });
+    worker.postMessage({
+      type: "overhead",
+      t: simNow(),
+      lat: state.observer.lat,
+      lon: state.observer.lon,
+      only: active,
+    });
   }
   // ---------- the weather ----------
   const weather = new Weather(scene, { still: STILL });
@@ -1499,11 +2060,23 @@ async function main() {
     legend();
     if (state.selected < 0) norwayPanel();
   });
-  let wcharts = null, wxError = null, wxDrawn = { t: 0, lat: null, lon: null, real: 0 };
-  const wxWhen = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  let wcharts = null,
+    wxError = null,
+    wxDrawn = { t: 0, lat: null, lon: null, real: 0 };
+  const wxWhen = (ms) =>
+    new Date(ms).toLocaleString(LOCALE, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   const fmtLon = (v) => `${Math.abs(v)}° ${v >= 0 ? tr("Ø", "E") : tr("V", "W")}`;
   async function enterWeather() {
-    ocean.load().then(() => state.mode === "weather" && state.selected < 0 && weatherPanel(), () => {});
+    ocean.load().then(
+      () => state.mode === "weather" && state.selected < 0 && weatherPanel(),
+      () => {},
+    );
     try {
       await weather.load();
     } catch (err) {
@@ -1524,7 +2097,8 @@ async function main() {
     weatherRefresh(true);
   }
   function weatherLegend() {
-    const scale = (stops, unit) => `<div class="wx-scale"><i style="background:linear-gradient(90deg,${stops.map((s) => s[1]).join(",")})"></i><span>${nf.format(stops[0][0])}${unit}</span><span>${nf.format(stops[stops.length - 1][0])}${unit}</span></div>`;
+    const scale = (stops, unit) =>
+      `<div class="wx-scale"><i style="background:linear-gradient(90deg,${stops.map((s) => s[1]).join(",")})"></i><span>${nf.format(stops[0][0])}${unit}</span><span>${nf.format(stops[stops.length - 1][0])}${unit}</span></div>`;
     return `<button type="button" class="lg" data-wlayer="temperature" aria-pressed="${weather.layer === "temperature"}"><i style="background:#f97316"></i>${tr("Temperatur", "Temperature")}</button>
       <button type="button" class="lg" data-wlayer="rain" aria-pressed="${weather.layer === "rain"}"><i style="background:#3b82f6"></i>${tr("Regn", "Rain")}</button>
       <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
@@ -1539,12 +2113,22 @@ async function main() {
       panel.innerHTML = `${head}<h2>${wxError ? tr("Fikk ikke lastet været", "Could not load the weather") : tr("Laster været …", "Loading the weather …")}</h2>`;
       return;
     }
-    const t = simNow(), [t0, t1] = weather.range, o = state.observer;
-    const x = weather.sample(o.lon, o.lat, t), e = weather.extremes(t);
-    const where = o.name === tr("deg", "you") ? tr("Der du er", "Where you are") : `${tr("I", "In")} ${esc(o.name)}`;
+    const t = simNow(),
+      [t0, t1] = weather.range,
+      o = state.observer;
+    const x = weather.sample(o.lon, o.lat, t),
+      e = weather.extremes(t);
+    const where =
+      o.name === tr("deg", "you")
+        ? tr("Der du er", "Where you are")
+        : `${tr("I", "In")} ${esc(o.name)}`;
     const place = (p) => `${fmtLat(Math.round(p.lat))}, ${fmtLon(Math.round(p.lon))}`;
-    const ext = [["hot", tr("Varmest", "Warmest"), fmtT(e.hot.value)], ["cold", tr("Kaldest", "Coldest"), fmtT(e.cold.value)],
-      ["wind", tr("Mest vind", "Windiest"), fmtWind(e.wind.value)], ["rain", tr("Mest regn", "Wettest"), fmtRain(e.rain.value)]];
+    const ext = [
+      ["hot", tr("Varmest", "Warmest"), fmtT(e.hot.value)],
+      ["cold", tr("Kaldest", "Coldest"), fmtT(e.cold.value)],
+      ["wind", tr("Mest vind", "Windiest"), fmtWind(e.wind.value)],
+      ["rain", tr("Mest regn", "Wettest"), fmtRain(e.rain.value)],
+    ];
     const outside = t < t0 - 5400e3 || t > t1 + 5400e3;
     const age = (Date.now() - Date.parse(weather.meta.fetched)) / 864e5;
     panel.innerHTML = `${head}<h2>${esc(wxWhen(Math.max(t0, Math.min(t1, t))))}</h2>
@@ -1563,9 +2147,13 @@ async function main() {
   function oceanSection() {
     const m = ocean.meta;
     if (!m) return "";
-    const day = new Date(`${m.day}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+    const day = new Date(`${m.day}T12:00:00Z`).toLocaleDateString(LOCALE, {
+      day: "numeric",
+      month: "long",
+    });
     const sign = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf1.format(Math.abs(v))}`;
-    const btn = (k, no, en) => `<button type="button" class="btn small" data-olayer="${k}" aria-pressed="${ocean.layer === k}">${tr(no, en)}</button>`;
+    const btn = (k, no, en) =>
+      `<button type="button" class="btn small" data-olayer="${k}" aria-pressed="${ocean.layer === k}">${tr(no, en)}</button>`;
     return `<div class="kicker" style="margin-top:16px">${tr("Havet", "The sea")} · ${esc(day)}</div>
       <div class="live"><div><span>${tr("Havflaten i snitt", "Sea surface, average")}</span><b>${nf1.format(m.meanC)} °C</b></div>
         <div><span>${tr("Mot normalen", "Against normal")}</span><b>${sign(m.anomalyC)} °C</b></div>
@@ -1576,13 +2164,27 @@ async function main() {
   }
   function spaceSection() {
     const head = `<div class="kicker" style="margin-top:16px">${tr("Romvær og nordlys nå", "Space weather and aurora now")}</div>`;
-    if (!space.when) return `${head}<p class="muted">${tr("Henter fra NOAA …", "Fetching from NOAA …")}</p>`;
-    if (!space.ovation && !space.kp.length) return `${head}<p class="muted">${tr("Fikk ikke kontakt med NOAA.", "Could not reach NOAA.")}</p>`;
-    const o = state.observer, { last, max } = space.kpNow();
-    const over = space.at(o.lon, o.lat), north = space.nearPole(o.lon, o.lat);
-    const sun = sunHeight(scene, o.lon, o.lat), dark = sun < -6;
-    const chance = north == null ? "–" : north >= 30 ? tr("god", "good") : north >= 10 ? tr("mulig", "possible") : tr("liten", "low");
-    const g = space.scales?.G?.Scale, s = space.scales?.S?.Scale, r = space.scales?.R?.Scale;
+    if (!space.when)
+      return `${head}<p class="muted">${tr("Henter fra NOAA …", "Fetching from NOAA …")}</p>`;
+    if (!space.ovation && !space.kp.length)
+      return `${head}<p class="muted">${tr("Fikk ikke kontakt med NOAA.", "Could not reach NOAA.")}</p>`;
+    const o = state.observer,
+      { last, max } = space.kpNow();
+    const over = space.at(o.lon, o.lat),
+      north = space.nearPole(o.lon, o.lat);
+    const sun = sunHeight(scene, o.lon, o.lat),
+      dark = sun < -6;
+    const chance =
+      north == null
+        ? "–"
+        : north >= 30
+          ? tr("god", "good")
+          : north >= 10
+            ? tr("mulig", "possible")
+            : tr("liten", "low");
+    const g = space.scales?.G?.Scale,
+      s = space.scales?.S?.Scale,
+      r = space.scales?.R?.Scale;
     return `${head}
       <div class="live"><div><span>Kp</span><b style="color:${last ? kpColor(last.kp) : "inherit"}">${last ? `${last.kp.toFixed(1)} ${kpText(last.kp)}` : "–"}</b></div>
         <div><span>${tr("Solvind", "Solar wind")}</span><b>${space.wind ? `${nf.format(space.wind.proton_speed)} km/s` : "–"}</b></div>
@@ -1594,8 +2196,16 @@ async function main() {
   // a quarter of an hour, or the place has changed.
   function weatherRefresh(force = false) {
     if (state.mode !== "weather" || !weather.meta) return;
-    const t = simNow(), o = state.observer;
-    if (!force && Math.abs(t - wxDrawn.t) < 900e3 && Date.now() - wxDrawn.real < 60e3 && o.lat === wxDrawn.lat && o.lon === wxDrawn.lon) return;
+    const t = simNow(),
+      o = state.observer;
+    if (
+      !force &&
+      Math.abs(t - wxDrawn.t) < 900e3 &&
+      Date.now() - wxDrawn.real < 60e3 &&
+      o.lat === wxDrawn.lat &&
+      o.lon === wxDrawn.lon
+    )
+      return;
     wxDrawn = { t, lat: o.lat, lon: o.lon, real: Date.now() };
     if (state.selected < 0) weatherPanel();
     wcharts?.draw(weather, { name: o.name, lat: o.lat, lon: o.lon }, t);
@@ -1612,19 +2222,29 @@ async function main() {
   const actions = {
     locate() {
       navigator.geolocation?.getCurrentPosition((p) => {
-        state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, name: tr("deg", "you") };
+        state.observer = {
+          lat: p.coords.latitude,
+          lon: p.coords.longitude,
+          name: tr("deg", "you"),
+        };
         scene.setMarker(state.observer.lon, state.observer.lat);
         overheadLoop();
         if (state.mode === "weather") weatherRefresh(true);
         if (state.mode === "norway") tonightLoad(true);
       });
     },
-    follow() { toggleFollow(); },
-    release() { select(-1); },
+    follow() {
+      toggleFollow();
+    },
+    release() {
+      select(-1);
+    },
     flyhere() {
       if (state.selected >= 0) scene.flyTo(scene.point(state.selected), 0.9);
     },
-    ride() { rideStart("ahead"); },
+    ride() {
+      rideStart("ahead");
+    },
   };
 
   // ---------- riding along ----------
@@ -1659,7 +2279,8 @@ async function main() {
   }
   function rideHud() {
     if (!riding()) return;
-    const i = scene.rideIndex, info = liveInfo;
+    const i = scene.rideIndex,
+      info = liveInfo;
     let over = "–";
     if (info) {
       const c = countryAt(info.lon, info.lat);
@@ -1685,7 +2306,8 @@ async function main() {
   const outline = new CountryOutline(scene);
   const track = new GroundTrack(scene);
   const cities = new CityLabels(scene, $("#cities"));
-  const placeEl = $("#place"), pinEl = $("#place-pin");
+  const placeEl = $("#place"),
+    pinEl = $("#place-pin");
   const place = { at: null, c: null };
   // Hovering over the Earth (nothing else under the pointer): the country lights up, with its name.
   function placeHover(x, y) {
@@ -1717,24 +2339,56 @@ async function main() {
       return;
     }
     if (place.at?.[0] !== lon || place.at?.[1] !== lat) return;
-    const c = countryAt(lon, lat), city = nearestCity(lon, lat), tz = zoneFor(city, c);
+    const c = countryAt(lon, lat),
+      city = nearestCity(lon, lat),
+      tz = zoneFor(city, c);
     place.c = c;
     outline.show(c);
     const t = Date.now();
-    const clock = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", ...(tz ? { timeZone: tz } : { timeZone: "UTC" }) });
+    const clock = (ms) =>
+      new Date(ms).toLocaleTimeString(LOCALE, {
+        hour: "2-digit",
+        minute: "2-digit",
+        ...(tz ? { timeZone: tz } : { timeZone: "UTC" }),
+      });
     // Without a time zone: solar time, the UTC offset the longitude gives (15° an hour).
     const solar = tz ? 0 : Math.round(lon / 15) * 3600e3;
     const day = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: tz || "UTC" });
     const sun = sunTimes(lon, lat, t);
-    const sunLine = sun.rise == null && sun.set == null
-      ? (sun.now > 0 ? tr("Midnattssol: sola går ikke ned de neste to døgnene", "Midnight sun: the Sun does not set in the next two days") : tr("Mørketid: sola står ikke opp de neste to døgnene", "Polar night: the Sun does not rise in the next two days"))
-      : [[sun.rise, tr("opp", "rises")], [sun.set, tr("ned", "sets")]].filter(([ms]) => ms != null).sort((a, b) => a[0] - b[0])
-        .map(([ms, what]) => `${what} ${clock(ms + solar)}${day(ms + solar) !== day(t + solar) ? ` ${tr("i morgen", "tomorrow")}` : ""}`).join(" · ");
-    const nearCity = city && city.km < 3000 ? `${tr("Nærmeste by", "Nearest city")}: <b>${esc(city.name)}</b>${city.capital ? ` <span class="muted">(${tr("hovedstad", "capital")})</span>` : ""}, ${nf.format(Math.round(city.km))} km${city.big && city.big.km < 1500 ? ` · ${tr("nærmeste storby", "nearest big city")} ${esc(city.big.name)}, ${nf.format(Math.round(city.big.km))} km` : ""}` : "";
+    const sunLine =
+      sun.rise == null && sun.set == null
+        ? sun.now > 0
+          ? tr(
+              "Midnattssol: sola går ikke ned de neste to døgnene",
+              "Midnight sun: the Sun does not set in the next two days",
+            )
+          : tr(
+              "Mørketid: sola står ikke opp de neste to døgnene",
+              "Polar night: the Sun does not rise in the next two days",
+            )
+        : [
+            [sun.rise, tr("opp", "rises")],
+            [sun.set, tr("ned", "sets")],
+          ]
+            .filter(([ms]) => ms != null)
+            .sort((a, b) => a[0] - b[0])
+            .map(
+              ([ms, what]) =>
+                `${what} ${clock(ms + solar)}${day(ms + solar) !== day(t + solar) ? ` ${tr("i morgen", "tomorrow")}` : ""}`,
+            )
+            .join(" · ");
+    const nearCity =
+      city && city.km < 3000
+        ? `${tr("Nærmeste by", "Nearest city")}: <b>${esc(city.name)}</b>${city.capital ? ` <span class="muted">(${tr("hovedstad", "capital")})</span>` : ""}, ${nf.format(Math.round(city.km))} km${city.big && city.big.km < 1500 ? ` · ${tr("nærmeste storby", "nearest big city")} ${esc(city.big.name)}, ${nf.format(Math.round(city.big.km))} km` : ""}`
+        : "";
     let wx = "";
     try {
       await weather.load();
-      const w = weather.sample(lon, lat, Math.max(weather.range[0], Math.min(weather.range[1], simNow())));
+      const w = weather.sample(
+        lon,
+        lat,
+        Math.max(weather.range[0], Math.min(weather.range[1], simNow())),
+      );
       wx = `${fmtT(w.T)} · ${tr("vind", "wind")} ${fmtWind(Math.hypot(w.u, w.v))}${w.rain >= 0.1 ? ` · ${fmtRain(w.rain)}` : ""}`;
     } catch {
       /* no weather: leave it out */
@@ -1747,7 +2401,9 @@ async function main() {
       /* no sea data: leave it out */
     }
     if (place.at?.[0] !== lon || place.at?.[1] !== lat) return;
-    const seaLine = sea ? `${nf1.format(sea.c)} °C${sea.anomaly != null ? ` (${sea.anomaly > 0 ? "+" : sea.anomaly < 0 ? "−" : ""}${nf1.format(Math.abs(sea.anomaly))} ${tr("mot normalen", "against normal")})` : ""}${sea.ice >= 15 ? ` · ${nf.format(sea.ice)} % ${tr("is", "ice")}` : ""}` : "";
+    const seaLine = sea
+      ? `${nf1.format(sea.c)} °C${sea.anomaly != null ? ` (${sea.anomaly > 0 ? "+" : sea.anomaly < 0 ? "−" : ""}${nf1.format(Math.abs(sea.anomaly))} ${tr("mot normalen", "against normal")})` : ""}${sea.ice >= 15 ? ` · ${nf.format(sea.ice)} % ${tr("is", "ice")}` : ""}`
+      : "";
     placeEl.innerHTML = `<button type="button" class="close" data-place="close" aria-label="${tr("Lukk", "Close")}">×</button>
       <div class="kicker">${tr("Stedet", "The place")} · ${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}</div>
       <h3>${c ? `${flag(c.iso)} ${esc(countryName(c))}` : tr("Havet", "The sea")}</h3>
@@ -1784,10 +2440,18 @@ async function main() {
     if (!b || !place.at) return;
     const [lon, lat] = place.at;
     if (b.dataset.place === "close") return closePlace();
-    if (b.dataset.place === "fly") return scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 1.9, 1800);
+    if (b.dataset.place === "fly")
+      return scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 1.9, 1800);
     if (b.dataset.place === "observer") {
       const city = nearestCity(lon, lat);
-      state.observer = { lat, lon, name: city && city.km < 60 ? city.name : `${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}` };
+      state.observer = {
+        lat,
+        lon,
+        name:
+          city && city.km < 60
+            ? city.name
+            : `${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}`,
+      };
       scene.setMarker(lon, lat);
       overheadLoop();
       if (state.mode === "weather") weatherRefresh(true);
@@ -1797,7 +2461,8 @@ async function main() {
     }
   });
   // The pin on the place, placed each frame; hidden behind the Earth.
-  const pinV = new THREE.Vector3(), pinC = new THREE.Vector3();
+  const pinV = new THREE.Vector3(),
+    pinC = new THREE.Vector3();
   function drawPin() {
     if (!place.at || placeEl.hidden) return;
     pinV.copy(lonLat(place.at[0], place.at[1], 1.006));
@@ -1806,7 +2471,8 @@ async function main() {
     const front = pinC.dot(pinV) > 0;
     pinV.project(scene.camera);
     pinEl.hidden = !front;
-    if (front) pinEl.style.transform = `translate(${((pinV.x + 1) / 2) * scene.width}px, ${((1 - pinV.y) / 2) * scene.height}px)`;
+    if (front)
+      pinEl.style.transform = `translate(${((pinV.x + 1) / 2) * scene.width}px, ${((1 - pinV.y) / 2) * scene.height}px)`;
   }
 
   const nice = (i) => {
@@ -1815,12 +2481,17 @@ async function main() {
   };
 
   // ---------- locking a target ----------
-  let liveInfo = null, passList = null;
+  let liveInfo = null,
+    passList = null;
   function select(i, fly = false) {
     state.selected = i;
     const h = new URLSearchParams(location.hash.slice(1));
     i >= 0 ? h.set("select", D.norad[i]) : h.delete("select");
-    window.history.replaceState(null, "", h.toString() ? `#${h}` : location.pathname + location.search);
+    window.history.replaceState(
+      null,
+      "",
+      h.toString() ? `#${h}` : location.pathname + location.search,
+    );
     scene.setSelected(i);
     if (state.following && i < 0) toggleFollow(false);
     if (riding() && scene.rideIndex !== i) rideStop();
@@ -1843,7 +2514,13 @@ async function main() {
         dossierLive();
       }
     };
-    worker.postMessage({ type: "passes", i, t: simNow(), lat: state.observer.lat, lon: state.observer.lon });
+    worker.postMessage({
+      type: "passes",
+      i,
+      t: simNow(),
+      lat: state.observer.lat,
+      lon: state.observer.lon,
+    });
     dossier(i);
     if (fly && !state.following) {
       const p = scene.point(i);
@@ -1888,15 +2565,21 @@ async function main() {
     state.following = on && state.selected >= 0;
     scene.follow(state.following ? state.selected : -1);
     if (!state.following) scene.flyTo(new THREE.Vector3(), 4.3, 1200);
-    $$('[data-act="follow"]').forEach((b) => b.setAttribute("aria-pressed", String(state.following)));
+    $$('[data-act="follow"]').forEach((b) =>
+      b.setAttribute("aria-pressed", String(state.following)),
+    );
   }
 
   const wikiCache = new Map();
   async function wiki(lang, title) {
     const key = `${lang}:${title}`;
     if (!wikiCache.has(key)) {
-      wikiCache.set(key, fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${title}`)
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null));
+      wikiCache.set(
+        key,
+        fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${title}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      );
     }
     return wikiCache.get(key);
   }
@@ -1909,18 +2592,41 @@ async function main() {
     const years = D.launch[i] ? (Date.now() - Date.parse(D.launch[i])) / (365.25 * 864e5) : null;
     const ev = D.event[i] ? EVENT_WORDS[D.event[i]] : null;
     const rows = [
-      ["Type", TYPE_NO[D.type[i]] || D.type[i]],
-      [tr("Eier", "Owner"), `${owner}${D.owner[i] ? ` <span class="code">${esc(D.owner[i])}</span>` : ""}`, true],
+      ["Type", TYPE_NAMES[D.type[i]] || D.type[i]],
+      [
+        tr("Eier", "Owner"),
+        `${owner}${D.owner[i] ? ` <span class="code">${esc(D.owner[i])}</span>` : ""}`,
+        true,
+      ],
       w?.operator ? [tr("Operatør", "Operator"), w.operator] : null,
       D.family[i] ? [tr("Familie", "Family"), familyName(D.family[i])] : null,
-      [tr("Skutt opp", "Launched"), D.launch[i] ? `${dateNo(D.launch[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}` : tr("Ukjent", "Unknown"), true],
-      years != null ? [tr("I bane i", "In orbit for"), `${nf.format(Math.floor(years))} ${tr("år", "years")}`] : null,
-      [tr("Bane", "Orbit"), ORBIT_NO[D.class[i]]],
+      [
+        tr("Skutt opp", "Launched"),
+        D.launch[i]
+          ? `${longDate(D.launch[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}`
+          : tr("Ukjent", "Unknown"),
+        true,
+      ],
+      years != null
+        ? [tr("I bane i", "In orbit for"), `${nf.format(Math.floor(years))} ${tr("år", "years")}`]
+        : null,
+      [tr("Bane", "Orbit"), ORBIT_NAMES[D.class[i]]],
       [tr("Høyde", "Height"), `${nf.format(D.perigee[i])}–${nf.format(D.apogee[i])} km`],
       [tr("Helning", "Inclination"), `${nf1.format(D.inclination[i])}°`],
       [tr("Omløpstid", "Period"), period(D.period[i])],
-      D.rcs[i] != null ? [tr("Radartverrsnitt", "Radar cross-section"), `${nf1.format(D.rcs[i])} m²`] : null,
-      [tr("Banedata fra", "Orbital data from"), new Date(D.epoch[i] * 1000).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"],
+      D.rcs[i] != null
+        ? [tr("Radartverrsnitt", "Radar cross-section"), `${nf1.format(D.rcs[i])} m²`]
+        : null,
+      [
+        tr("Banedata fra", "Orbital data from"),
+        new Date(D.epoch[i] * 1000).toLocaleString(LOCALE, {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "UTC",
+        }) + " UTC",
+      ],
     ].filter(Boolean);
     panel.innerHTML = `<div class="kicker">${tr("Mål låst", "Target locked")} · <span class="mono">NORAD ${D.norad[i]}</span>${D.cospar[i] ? ` · <span class="mono">${esc(D.cospar[i])}</span>` : ""}</div>
       <h2>${esc(nice(i))}</h2>
@@ -1940,8 +2646,18 @@ async function main() {
     const tries = [];
     if (w?.wikiNo && WIKI === "no") tries.push(["no", w.wikiNo, ""]);
     if (w?.wikiEn) tries.push(["en", w.wikiEn, tr("fra engelsk Wikipedia", "")]);
-    if (D.family[i] && FAMILY_WIKI[D.family[i]]) tries.push(["en", FAMILY_WIKI[D.family[i]], tr(`om ${D.family[i]}-familien, fra engelsk Wikipedia`, `about the ${D.family[i]} family`)]);
-    if (ev) tries.push(["en", EVENT_WIKI[D.event[i]], tr("om hendelsen, fra engelsk Wikipedia", "about the event")]);
+    if (D.family[i] && FAMILY_WIKI[D.family[i]])
+      tries.push([
+        "en",
+        FAMILY_WIKI[D.family[i]],
+        tr(`om ${D.family[i]}-familien, fra engelsk Wikipedia`, `about the ${D.family[i]} family`),
+      ]);
+    if (ev)
+      tries.push([
+        "en",
+        EVENT_WIKI[D.event[i]],
+        tr("om hendelsen, fra engelsk Wikipedia", "about the event"),
+      ]);
     for (const [lang, title, note] of tries) {
       const s = await wiki(lang, title);
       if (state.selected !== i) return;
@@ -1961,9 +2677,15 @@ async function main() {
   function dossierLive() {
     const live = $("#live");
     // The ground it can see: out to its horizon, the angle acos(R / (R + h)) from the Earth's centre.
-    if (liveInfo) track.setSeen(liveInfo.lon, liveInfo.lat, Math.acos(6371 / (6371 + Math.max(0, liveInfo.height))) / (Math.PI / 180));
+    if (liveInfo)
+      track.setSeen(
+        liveInfo.lon,
+        liveInfo.lat,
+        Math.acos(6371 / (6371 + Math.max(0, liveInfo.height))) / (Math.PI / 180),
+      );
     if (live && liveInfo) {
-      const ns = liveInfo.lat >= 0 ? "N" : "S", ew = liveInfo.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
+      const ns = liveInfo.lat >= 0 ? "N" : "S",
+        ew = liveInfo.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
       live.innerHTML = `<div><span>${tr("Høyde nå", "Height now")}</span><b>${nf.format(Math.round(liveInfo.height))} km</b></div>
         <div><span>${tr("Fart", "Speed")}</span><b>${nf1.format(liveInfo.speed)} km/s</b></div>
         <div><span>Over</span><b>${nf1.format(Math.abs(liveInfo.lat))}° ${ns} ${nf1.format(Math.abs(liveInfo.lon))}° ${ew}</b></div>`;
@@ -1971,14 +2693,19 @@ async function main() {
     const box = $("#passes");
     if (box && passList) {
       box.innerHTML = passList.length
-        ? `<ul>${passList.map((p) => `<li><b>${dayTimeNo(p.rise)}</b>–${timeNo(p.set)} · ${tr("høyest", "highest")} ${Math.round(p.max)}°</li>`).join("")}</ul><div class="note">${tr("Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.", "More than 10° above the horizon, worked out from the orbital data. Times are in your time zone and follow the simulated time.")}</div>`
-        : tr("Ingen passering over 10° de neste to døgnene.", "No pass above 10° in the next two days.");
+        ? `<ul>${passList.map((p) => `<li><b>${dayTime(p.rise)}</b>–${clockTime(p.set)} · ${tr("høyest", "highest")} ${Math.round(p.max)}°</li>`).join("")}</ul><div class="note">${tr("Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.", "More than 10° above the horizon, worked out from the orbital data. Times are in your time zone and follow the simulated time.")}</div>`
+        : tr(
+            "Ingen passering over 10° de neste to døgnene.",
+            "No pass above 10° in the next two days.",
+          );
     }
   }
 
   // ---------- pointer: hover and click ----------
-  const canvas = $("#gl"), tip = $("#tip");
-  let down = null, hoverXY = null;
+  const canvas = $("#gl"),
+    tip = $("#tip");
+  let down = null,
+    hoverXY = null;
   canvas.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
   canvas.addEventListener("pointermove", (e) => (hoverXY = { x: e.clientX, y: e.clientY }));
   canvas.addEventListener("pointerleave", () => {
@@ -2002,13 +2729,17 @@ async function main() {
     const i = scene.points.visible ? scene.pick(e.clientX - r.left, e.clientY - r.top, 12) : -1;
     if (i >= 0) return select(i, false);
     if (state.selected >= 0 && !state.following) select(-1);
-    const ll = PLACE_MODES.includes(state.mode) && state.selected < 0 && lonLatAt(scene, e.clientX - r.left, e.clientY - r.top);
+    const ll =
+      PLACE_MODES.includes(state.mode) &&
+      state.selected < 0 &&
+      lonLatAt(scene, e.clientX - r.left, e.clientY - r.top);
     if (ll) openPlace(ll[0], ll[1]);
   });
   function hover() {
     if (!hoverXY || !last) return;
     const r = canvas.getBoundingClientRect();
-    const veh = state.mode === "norway" ? traffic.pick(hoverXY.x - r.left, hoverXY.y - r.top) : null;
+    const veh =
+      state.mode === "norway" ? traffic.pick(hoverXY.x - r.left, hoverXY.y - r.top) : null;
     if (veh) {
       canvas.style.cursor = "default";
       tip.hidden = false;
@@ -2030,7 +2761,8 @@ async function main() {
       const k = quakes.pick(hoverXY.x - r.left, hoverXY.y - r.top);
       canvas.style.cursor = k >= 0 ? "pointer" : "grab";
       tip.hidden = k < 0;
-      if (k < 0 && placeHover(hoverXY.x - r.left, hoverXY.y - r.top)) canvas.style.cursor = "pointer";
+      if (k < 0 && placeHover(hoverXY.x - r.left, hoverXY.y - r.top))
+        canvas.style.cursor = "pointer";
       if (k >= 0) {
         const q = quakes.list[k];
         tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
@@ -2047,13 +2779,18 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    tip.innerHTML = `<b>${esc(nice(i))}</b><span>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(owners[D.owner[i]] || D.owner[i])} · ${nf.format(D.height[i])} km</span>`;
+    tip.innerHTML = `<b>${esc(nice(i))}</b><span>${esc(TYPE_NAMES[D.type[i]] || "")} · ${esc(owners[D.owner[i]] || D.owner[i])} · ${nf.format(D.height[i])} km</span>`;
   }
 
   // ---------- search ----------
-  const search = $("#search"), input = $("#search input"), results = $("#search ul");
-  const labels = Array.from({ length: n }, (_, i) => `${D.name[i]} ${nice(i)} ${D.family[i]}`.toLowerCase());
-  let hits = [], cursor = 0;
+  const search = $("#search"),
+    input = $("#search input"),
+    results = $("#search ul");
+  const labels = Array.from({ length: n }, (_, i) =>
+    `${D.name[i]} ${nice(i)} ${D.family[i]}`.toLowerCase(),
+  );
+  let hits = [],
+    cursor = 0;
   function openSearch() {
     search.hidden = false;
     input.value = "";
@@ -2071,15 +2808,27 @@ async function main() {
       for (let i = 0; i < n && hits.length < 400; i++) {
         if ((num && D.norad[i] === num) || labels[i].includes(q)) hits.push(i);
       }
-      const score = (i) => (D.norad[i] === num ? -2 : nice(i).toLowerCase().startsWith(q) || D.name[i].toLowerCase().startsWith(q) ? -1 : 0) + (D.wiki[i] >= 0 ? -0.5 : 0);
+      const score = (i) =>
+        (D.norad[i] === num
+          ? -2
+          : nice(i).toLowerCase().startsWith(q) || D.name[i].toLowerCase().startsWith(q)
+            ? -1
+            : 0) + (D.wiki[i] >= 0 ? -0.5 : 0);
       hits.sort((a, b) => score(a) - score(b));
       hits = hits.slice(0, 10);
     } else {
-      hits = ["ISS (ZARYA)", "HST", "CSS (TIANHE)", "NOAA 19"].map((s) => D.name.indexOf(s)).filter((i) => i >= 0);
+      hits = ["ISS (ZARYA)", "HST", "CSS (TIANHE)", "NOAA 19"]
+        .map((s) => D.name.indexOf(s))
+        .filter((i) => i >= 0);
     }
     cursor = 0;
     results.innerHTML = hits.length
-      ? hits.map((i, k) => `<li><button type="button" data-i="${i}" aria-selected="${k === cursor}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(owners[D.owner[i]] || D.owner[i])} · NORAD ${D.norad[i]}</small></button></li>`).join("")
+      ? hits
+          .map(
+            (i, k) =>
+              `<li><button type="button" data-i="${i}" aria-selected="${k === cursor}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NAMES[D.type[i]] || "")} · ${esc(owners[D.owner[i]] || D.owner[i])} · NORAD ${D.norad[i]}</small></button></li>`,
+          )
+          .join("")
       : `<li class="muted empty">${tr("Ingen treff.", "No matches.")}</li>`;
   }
   input.addEventListener("input", () => find(input.value));
@@ -2087,7 +2836,9 @@ async function main() {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       cursor = (cursor + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % Math.max(1, hits.length);
-      $$("button", results).forEach((b, k) => b.setAttribute("aria-selected", String(k === cursor)));
+      $$("button", results).forEach((b, k) =>
+        b.setAttribute("aria-selected", String(k === cursor)),
+      );
     } else if (e.key === "Enter" && hits[cursor] != null) {
       goTo(hits[cursor]);
     }
@@ -2112,9 +2863,19 @@ async function main() {
       const r = await fetch("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=12");
       if (!r.ok) return null;
       const data = (await r.json()).results.map((x) => ({
-        name: x.name, time: x.net, status: x.status?.abbrev, rocket: x.rocket?.configuration?.full_name, provider: x.launch_service_provider?.name,
-        pad: x.pad?.name, area: x.pad?.location?.name, lat: Number(x.pad?.latitude), lon: Number(x.pad?.longitude),
-        mission: x.mission?.name, orbit: x.mission?.orbit?.name, about: (x.mission?.description || "").slice(0, 400), image: x.image,
+        name: x.name,
+        time: x.net,
+        status: x.status?.abbrev,
+        rocket: x.rocket?.configuration?.full_name,
+        provider: x.launch_service_provider?.name,
+        pad: x.pad?.name,
+        area: x.pad?.location?.name,
+        lat: Number(x.pad?.latitude),
+        lon: Number(x.pad?.longitude),
+        mission: x.mission?.name,
+        orbit: x.mission?.orbit?.name,
+        about: (x.mission?.description || "").slice(0, 400),
+        image: x.image,
       }));
       localStorage.setItem("orbit-launches", JSON.stringify({ t: Date.now(), data }));
       return data;
@@ -2122,7 +2883,10 @@ async function main() {
       return null;
     }
   }
-  const nextLaunch = () => launches.filter((l) => Date.parse(l.time) > Date.now() - 600e3).sort((a, b) => Date.parse(a.tid) - Date.parse(b.tid))[0];
+  const nextLaunch = () =>
+    launches
+      .filter((l) => Date.parse(l.time) > Date.now() - 600e3)
+      .sort((a, b) => Date.parse(a.tid) - Date.parse(b.tid))[0];
   function countdown() {
     const l = nextLaunch();
     const box = $("#launch");
@@ -2134,7 +2898,10 @@ async function main() {
     let s = Math.round((Date.parse(l.time) - Date.now()) / 1000);
     const sign = s < 0 ? "+" : "–";
     s = Math.abs(s);
-    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    const d = Math.floor(s / 86400),
+      h = Math.floor((s % 86400) / 3600),
+      m = Math.floor((s % 3600) / 60),
+      ss = s % 60;
     const pad = (x) => String(x).padStart(2, "0");
     $("#t-minus").textContent = `T${sign} ${d ? `${d}d ` : ""}${pad(h)}:${pad(m)}:${pad(ss)}`;
     $("#launch-what").textContent = `${l.rocket || ""} · ${l.mission || l.name} · ${l.area || ""}`;
@@ -2144,7 +2911,13 @@ async function main() {
     if (!l) return;
     select(-1);
     panel.hidden = false;
-    const when = new Date(l.time).toLocaleString(LOCALE, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    const when = new Date(l.time).toLocaleString(LOCALE, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     panel.innerHTML = `<div class="kicker">${tr("Neste oppskyting", "Next launch")}</div><h2>${esc(l.mission || l.name)}</h2>
       ${l.image ? `<img class="hero" src="${esc(l.image)}" alt="" loading="lazy">` : ""}
       <dl class="facts"><dt>${tr("Når", "When")}</dt><dd>${esc(when)}</dd><dt>${tr("Rakett", "Rocket")}</dt><dd>${esc(l.rocket || "–")}</dd><dt>${tr("Hvem", "Who")}</dt><dd>${esc(l.provider || "–")}</dd>
@@ -2200,7 +2973,11 @@ async function main() {
   });
   $("#open-search").addEventListener("click", openSearch);
   $("#open-about").addEventListener("click", () => ($("#about").hidden = false));
-  $("#about").addEventListener("click", (e) => (e.target.id === "about" || e.target.closest("[data-close]")) && ($("#about").hidden = true));
+  $("#about").addEventListener(
+    "click",
+    (e) =>
+      (e.target.id === "about" || e.target.closest("[data-close]")) && ($("#about").hidden = true),
+  );
   // «Kart»: the globe without clouds, evenly lit. The choice is remembered.
   const mapBtn = $("#toggle-map");
   const setMap = (on) => {
@@ -2211,7 +2988,8 @@ async function main() {
     } catch {}
   };
   try {
-    if ((localStorage.getItem("orbit-map") ?? localStorage.getItem("orbit-kart")) === "1") setMap(true);
+    if ((localStorage.getItem("orbit-map") ?? localStorage.getItem("orbit-kart")) === "1")
+      setMap(true);
   } catch {}
   mapBtn.addEventListener("click", () => {
     setMap(!scene.mapMode);
@@ -2220,29 +2998,44 @@ async function main() {
   /* «Lag»: one menu for what is drawn: the satellites, the lines, the clouds, the lights at night,
      the air, the stars, the countries under the pointer, and the map look. Remembered. */
   const LAYERS = [
-    ["sat", "Satellitter", "Satellites"], ["borders", "Landegrenser", "Borders"], ["coast", "Kystlinjer", "Coastlines"],
-    ["countries", "Landnavn under musa", "Country under the pointer"], ["clouds", "Gårsdagens skyer", "Yesterday's clouds"],
-    ["lights", "Bylys om natten", "City lights at night"], ["atmosphere", "Atmosfæren", "The atmosphere"], ["stars", "Stjernene", "The stars"],
+    ["sat", "Satellitter", "Satellites"],
+    ["borders", "Landegrenser", "Borders"],
+    ["coast", "Kystlinjer", "Coastlines"],
+    ["countries", "Landnavn under musa", "Country under the pointer"],
+    ["clouds", "Gårsdagens skyer", "Yesterday's clouds"],
+    ["lights", "Bylys om natten", "City lights at night"],
+    ["atmosphere", "Atmosfæren", "The atmosphere"],
+    ["stars", "Stjernene", "The stars"],
     ["cities", "Bynavn når du er nær", "City names up close"],
   ];
   // The names the layers had before (kept in visitors' browsers as "orbit-lag").
-  const OLD_LAYERS = { grenser: "borders", kyst: "coast", land: "countries", skyer: "clouds", lys: "lights", atmosfaere: "atmosphere", stjerner: "stars", byer: "cities" };
+  const OLD_LAYERS = {
+    grenser: "borders",
+    kyst: "coast",
+    land: "countries",
+    skyer: "clouds",
+    lys: "lights",
+    atmosfaere: "atmosphere",
+    stjerner: "stars",
+    byer: "cities",
+  };
   const layers = Object.fromEntries(LAYERS.map(([k]) => [k, true]));
   try {
     const old = JSON.parse(localStorage.getItem("orbit-lag") || "{}");
     for (const [k, on] of Object.entries(old)) layers[OLD_LAYERS[k] || k] = on;
     Object.assign(layers, JSON.parse(localStorage.getItem("orbit-layers") || "{}"));
   } catch {}
-  const layersEl = $("#layers"), layersBtn = $("#toggle-layers");
+  const layersEl = $("#layers"),
+    layersBtn = $("#toggle-layers");
   function setLayer(k, on) {
     layers[k] = on;
-    if (k === "sat") scene.points.visible = on && !["eclipses", "now", "history", "light"].includes(state.mode);
+    if (k === "sat")
+      scene.points.visible = on && !["eclipses", "now", "history", "light"].includes(state.mode);
     else if (k === "countries") outline.show(on ? place.c : null);
     else if (k === "cities") {
       cities.on = on;
       if (!on) cities.hide();
-    }
-    else scene.setLayer(k, on);
+    } else scene.setLayer(k, on);
     try {
       localStorage.setItem("orbit-layers", JSON.stringify(layers));
     } catch {}
@@ -2257,7 +3050,13 @@ async function main() {
   }
   /* Where to look from: the whole globe, over Norway, over the North Pole, from the Sun (the
      day side, full) or from the Moon (the side the Moon sees now). */
-  const VIEWS = [["hele", "Hele kloden", "Whole globe"], ["norway", "Over Norge", "Over Norway"], ["nordpol", "Over Nordpolen", "Over the North Pole"], ["sola", "Fra sola", "From the Sun"], ["maanen", "Fra Månen", "From the Moon"]];
+  const VIEWS = [
+    ["hele", "Hele kloden", "Whole globe"],
+    ["norway", "Over Norge", "Over Norway"],
+    ["nordpol", "Over Nordpolen", "Over the North Pole"],
+    ["sola", "Fra sola", "From the Sun"],
+    ["maanen", "Fra Månen", "From the Moon"],
+  ];
   function view(k) {
     if (riding()) rideStop();
     if (state.following) {
@@ -2279,7 +3078,10 @@ async function main() {
     if (layersEl.hidden) return;
     layersMenu();
     const r = layersBtn.getBoundingClientRect();
-    Object.assign(layersEl.style, { top: `${r.bottom + 8}px`, right: `${Math.max(8, window.innerWidth - r.right)}px` });
+    Object.assign(layersEl.style, {
+      top: `${r.bottom + 8}px`,
+      right: `${Math.max(8, window.innerWidth - r.right)}px`,
+    });
   });
   layersEl.addEventListener("change", (e) => {
     const k = e.target.dataset.layer;
@@ -2311,20 +3113,39 @@ async function main() {
   });
 
   // ---------- about ----------
-  fetch("data/earth/yesterday.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
-    if (j) $("#earth-date").textContent = ` · ${tr("Jorda fra", "The Earth from")} ${new Date(`${j.date}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })} (${j.satellite})`;
-  }).catch(() => {});
+  fetch("data/earth/yesterday.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (j)
+        $("#earth-date").textContent =
+          ` · ${tr("Jorda fra", "The Earth from")} ${new Date(`${j.date}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })} (${j.satellite})`;
+    })
+    .catch(() => {});
   const fetched = new Date(meta.fetched);
-  $("#data-date").textContent = fetched.toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#data-date").textContent = fetched.toLocaleString(LOCALE, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   // The data is refreshed twice a day. If it is days old, the refresh has stopped, and the
   // positions drift: say so instead of showing them as if they were exact.
   const ageDays = (Date.now() - fetched.getTime()) / 86400000;
   if (ageDays >= 3) {
     const old = $("#data-old");
     old.hidden = false;
-    old.textContent = tr(`Banedataene er ${Math.floor(ageDays)} dager gamle, så posisjonene kan være merkbart feil.`, `The orbital data is ${Math.floor(ageDays)} days old, so the positions may be noticeably off.`);
+    old.textContent = tr(
+      `Banedataene er ${Math.floor(ageDays)} dager gamle, så posisjonene kan være merkbart feil.`,
+      `The orbital data is ${Math.floor(ageDays)} days old, so the positions may be noticeably off.`,
+    );
   }
-  $("#about-date").textContent = fetched.toLocaleString(LOCALE, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  $("#about-date").textContent = fetched.toLocaleString(LOCALE, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   $("#about-count").textContent = nf.format(meta.count);
   $("#about-active").textContent = nf.format(meta.active);
 
@@ -2341,8 +3162,11 @@ async function main() {
   apply();
 
   // ---------- the frame ----------
-  const clockEl = $("#clock"), statusEl = $("#status"), reticle = $("#reticle");
-  let hoverTick = 0, prevFrame = 0;
+  const clockEl = $("#clock"),
+    statusEl = $("#status"),
+    reticle = $("#reticle");
+  let hoverTick = 0,
+    prevFrame = 0;
   function frame(now) {
     const t = simNow();
     weather.frame(t, prevFrame ? (now - prevFrame) / 1000 : 0, clock.warp !== 0);
@@ -2351,7 +3175,9 @@ async function main() {
     prevFrame = now;
     if (last) {
       const dt = (t - last.t) / 1000;
-      const p = last.pos, v = last.vel, out = scene.pos;
+      const p = last.pos,
+        v = last.vel,
+        out = scene.pos;
       scene.vel = v;
       for (let k = 0; k < p.length; k++) out[k] = p[k] + v[k] * dt;
       scene.setTime(t, last.gmst + 7.2921159e-5 * dt);
@@ -2367,7 +3193,8 @@ async function main() {
     meetFrame();
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.
-    if (layers.cities && !placesReady() && scene.camera.position.length() < 3.2) loadPlaces().catch(() => {});
+    if (layers.cities && !placesReady() && scene.camera.position.length() < 3.2)
+      loadPlaces().catch(() => {});
     cities.frame();
     if (state.selected >= 0) {
       const s = riding() ? null : scene.screen(state.selected);
@@ -2378,7 +3205,12 @@ async function main() {
     const d = new Date(eclT ?? t);
     clockEl.textContent = d.toISOString().replace("T", " ").slice(0, 19) + " UTC";
     const live = clock.warp === 1 && Math.abs(t - Date.now()) < 3000;
-    statusEl.textContent = clock.warp === 0 ? "PAUSE" : live ? "LIVE" : `${tr("SIMULERT", "SIMULATED")} ×${nf.format(clock.warp)}`;
+    statusEl.textContent =
+      clock.warp === 0
+        ? "PAUSE"
+        : live
+          ? "LIVE"
+          : `${tr("SIMULERT", "SIMULATED")} ×${nf.format(clock.warp)}`;
     statusEl.dataset.state = clock.warp === 0 ? "pause" : live ? "live" : "sim";
     if (eclT != null) {
       statusEl.textContent = tr("FORMØRKELSE", "ECLIPSE");
@@ -2397,10 +3229,24 @@ async function main() {
     const go = () => (last ? goTo(want) : setTimeout(go, 100));
     go();
   }
-  window.__orbit = { scene, state, D, select, setMode, setWarp, weather, traffic, space, crash, ecl, eo };
+  window.__orbit = {
+    scene,
+    state,
+    D,
+    select,
+    setMode,
+    setWarp,
+    weather,
+    traffic,
+    space,
+    crash,
+    ecl,
+    eo,
+  };
 }
 
 main().catch((err) => {
   console.error(err);
-  $("#loading").innerHTML = `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
+  $("#loading").innerHTML =
+    `<p>${tr("Kunne ikke laste dataene", "Could not load the data")}: ${esc(err.message)}</p>`;
 });
