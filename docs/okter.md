@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-20 (ombyggingen: alle nivåene unntatt jorda er TypeScript på grenen `node`)
+Sist oppdatert: 2026-12-20 (ombyggingen: jordsiden leser de nye dataene; resten av nivå 1 til TypeScript gjenstår)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -558,12 +558,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       nøklene i `data/meta.json` som er ute nå. `data.yml` kaller Node-jobbene, men har ennå
       ikke Node-oppsett og publiserer fortsatt `docs/` (workflow-steget). CI kjører bare
       pytest/ruff (to JS-tester er igjen der: `test_hvaom.py` og `test_formorkelser.py`).
-    - [ ] Neste: jordsiden (nivå 1) i TypeScript. `main.js` (2400 linjer) deles opp i moduler
-      under `src/scripts/earth/`, siden leser `data/earth/*`, og de gamle filene i
-      `public/data/` (`objekter`, `meta`, `historikk`, `oppskytinger`, `jorda`, `tidsmaskin`,
-      `steder`, `formorkelser`, `jordbilde`, `vaer`, `hav`, `moter`) og
-      `public/img/jorda/i-gaar.jpg` fjernes da. `impact-window.ts` leser fortsatt
-      `data/jorda.json`. Lint- og formatfunnene som er igjen, er i nivå 1-JS og Astro-sidene.
+    - [~] Jordsiden (nivå 1), pågår:
+      - [x] `a15c9a8`: siden leser bare `data/earth/*`. De gamle norske filene i
+        `public/data/` og `img/jorda/` er slettet; bildene heter `img/earth/day.jpg`,
+        `night.jpg`, `yesterday.jpg`. `earth/words.ts` har gruppenavnene, tekstene om de tre
+        hendelsene og `OWNER_NO` (norske eiernavn; `ownerNames(meta.owners)`). Hendelsen heter
+        `collision` (også i `state.event`), formørkelsene `solar-…`/`lunar-…` i lenken (gamle
+        `sol-`/`maane-` virker). LL2-hurtiglageret heter nå `orbit-launches` i localStorage.
+        `impact-window.ts` leser `data/earth/lines.json`. `data.yml`: setup-node@v7, `npm ci`,
+        `npm run build`, publiserer `dist/`; «Behold dataene» henter `$LIVE/earth/*` og
+        bruker repo-kopien hvis den ikke finnes (første kjøring etter merge).
+      - [x] `ada2857`: `earth/tonight.ts` og `earth/what-if.ts` med typer; `earth/data.ts`
+        re-eksporterer typene fra `pipeline/earth.ts` (`Objects`, `EarthMeta`, `Catalogue` …).
+      - [ ] Igjen: `scene.js`, `charts.js`, `steder.js`, `formork.js`, `jordanaa.js`,
+        `lys.js`, `worker.js` og `main.js` (2400 linjer, deles i moduler) til TS under
+        `earth/`; engelske modusnavn og hash-nøkler (`modus`→`mode`, `velg`→`select`,
+        `hoyde`, `mote`, `formork`, `vis`, `ar` …) med gamle som fallback; meteortesten fra
+        `test_formorkelser.py` til vitest; `index.astro` importerer `main.ts`.
     - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
       Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
     - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
