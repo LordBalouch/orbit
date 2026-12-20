@@ -7,5 +7,8 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "pipeline/**/*.test.ts"],
     globals: true,
     environment: "node",
+    // The data job's tests build whole grids (the weather, the sea); on CI's machines they take
+    // a few seconds, more than the default five.
+    testTimeout: 30_000,
   },
 });
