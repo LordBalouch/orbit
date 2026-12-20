@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-20 (ombyggingen: jordsiden leser de nye dataene; resten av nivå 1 til TypeScript gjenstår)
+Sist oppdatert: 2026-12-20 (ombyggingen: hele nivå 1 er TypeScript, CI på Node; README og CSS gjenstår)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -570,16 +570,32 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
         bruker repo-kopien hvis den ikke finnes (første kjøring etter merge).
       - [x] `ada2857`: `earth/tonight.ts` og `earth/what-if.ts` med typer; `earth/data.ts`
         re-eksporterer typene fra `pipeline/earth.ts` (`Objects`, `EarthMeta`, `Catalogue` …).
-      - [ ] Igjen: `scene.js`, `charts.js`, `steder.js`, `formork.js`, `jordanaa.js`,
-        `lys.js`, `worker.js` og `main.js` (2400 linjer, deles i moduler) til TS under
-        `earth/`; engelske modusnavn og hash-nøkler (`modus`→`mode`, `velg`→`select`,
-        `hoyde`, `mote`, `formork`, `vis`, `ar` …) med gamle som fallback; meteortesten fra
-        `test_formorkelser.py` til vitest; `index.astro` importerer `main.ts`.
-    - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
-      Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
-    - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
-      ved 1400 px bredde, også på den gamle siden), mer data lagret lokalt, workflows over til
-      Node, README og Makefile, fallow, fjern Python. Publiser til slutt: PR `node` → `main`.
+      - [x] `6eb03ae`…`0f81579`: hele jordsiden er TypeScript under `src/scripts/earth/`:
+        `scene.ts`, `eclipses.ts` (+ `eclipses.test.ts`, erstatter `tests/`, som er slettet),
+        `light.ts`, `places.ts`, `now.ts`, `charts.ts`, `worker.ts` (engelske svarnøkler),
+        `main.ts` (fra `main.js`), `format.ts` (`$`, `$$`, `closest`, tallformat),
+        `links.ts` (`Mode`, `MODES`, `legacyHash`, `hashGet`, `hashSet`). Modusene og
+        lenkenøklene er engelske (`#mode=debris`, `select`, `year`, `height`, `encounter`,
+        `eclipse`, `show`); `legacyHash()` skriver om gamle lenker (`#modus=rusk&velg=…`,
+        `sol-`/`maane-` …) ved oppstart. localStorage: `orbit-layers` (fra `orbit-lag`),
+        `orbit-map` (fra `orbit-kart`), `orbit-launches`.
+      - [x] `b2eedb9`: `main.ts` har typer, tsc uten feil. Tre gamle feil rettet: neste
+        oppskyting ble sortert på `tid` (finnes ikke), `flag(c)` i stedskortet, `c.en` for
+        stedsbildene. Igjen i `main.ts`: 33 oxlint-advarsler `consistent-function-scoping`
+        (hjelpere inne i `main()`); de forsvinner når fila deles i moduler (valgfritt).
+    - [x] `b33e69e`: hele repoet formatert med oxfmt (også `.astro` og CSS); `data/` er unntatt.
+    - [x] `d613e18`: `ci.yml` på Node (`npm run typecheck` = `tsc --noEmit -p .`, `lint`,
+      `format:check`, `test`, `build`). `pyproject.toml`, `requirements-dev.txt`, `.venv` er
+      borte; Makefile: `make setup|test|lint|typecheck|fmt` kaller npm. Bildene har engelske
+      navn: `img/globes/` (fra `kloder`, `moon.jpg`, `mercury.jpg` …) og `img/screens/`
+      (skjermbildene til README og Om-siden).
+    - [ ] Neste: README (mange gamle stier `docs/js/…`, `python -m orbit.…`, `#modus=…`,
+      `make sol` …), CSS-opprydding (ingen `!important`, overlapp ved 1400 px, norske
+      klassenavn som `level-sol`), fallow, mer data lagret lokalt. Publiser til slutt: PR
+      `node` → `main`, grønn CI, merge, sjekk live. Første «Ferske data» etter merge bruker
+      repo-kopien av dataene (`meta.fetched` 2026-12-14), det er ventet.
+    - Sjekk i nettleser: bygg (`npm run build`), `npx astro preview` på 8771, Chrome 90 med
+      `?lang=no`. Alle moduser og gamle lenker er sjekket uten feil etter `b2eedb9`.
     - Kjør: `npm install`, `npm run dev` (http://127.0.0.1:8770/orbit/), `npm run build` gir
       `dist/`. `astro preview` i Astro 7 går i bakgrunnen; stopp den med `npx astro preview stop`.
       Telemetrien til Astro er slått av i npm-skriptene.
@@ -781,7 +797,8 @@ Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
 - **2026-12-20 (Mac mini, `~/kode/orbit`):** ombyggingen på grenen `node`: svarte hull,
   stjernene og solsystemet er flyttet til TypeScript, og alle datajobbene er i Node (Python er
-  borte fra `orbit/`). Neste: jordsiden.
+  borte fra `orbit/`). Så jordsiden: alt i TypeScript med engelske lenker, CI på Node, Python
+  helt borte, bildene med engelske navn. Neste: README, CSS, fallow, publisering.
 
 - **2026-12-18 (Mac mini, `~/kode/orbit`):** brukeren sa «kjør planC og D», så «kjør alle neste
   stegene». PR #41–#49 er publisert: kloden tydeligere, «Sitt på» og bakkespor, bynavn,
