@@ -513,11 +513,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       flyttes. `orbit/svarte_hull.py` og `orbit/vizier.py` er fjernet. I `data.yml` er steget
       for kollisjoner `node pipeline/black-holes.ts mergers`, men workflowen trenger fortsatt
       Node og ny publiseringsmappe (gjøres i workflow-steget). vitest: 44 tester.
-    - [ ] Neste: stjerner (`stjerner/*`, `orbit/stjerner.py`, test_stjerner, test_himmel), så
-      solsystemet (`sol/*`, `orbit/sol.py`, `jwst.py`, testene for sol, dsn, landinger, kloder)
-      og til slutt jorda (`main.js` deles opp). Hvert område som over. Nivå 4–6 bruker
-      fortsatt `sol/scene.js` (`SolScene`, `lin`) og `stjerner/charts.js` (`binIn`).
-      Avstandsstigen lenker fortsatt med `#velg=` til solsystemet og stjernene.
+    - [x] Stjernene (`a549964` datajobben, `60db77d` siden): `node pipeline/stars.ts
+      fetch|build|planets` (`make stars`), filene er byte for byte like Python sine. Data i
+      `public/data/stars/` (`stars.bin`, `ids.bin`, `meta.json`, `names.json`,
+      `exoplanets.json`, `constellations.json` med lisens, `messages.json`); rådata i
+      `data/raw/stars/`, Hipparcos-kartet i `data/stars-hip.json`. Siden: `src/scripts/stars/`
+      (`catalogue.ts`, `scene.ts`, `charts.ts`, `sky.ts`, `radio.ts`, `words.ts`, `main.ts`).
+      Lenker: `#select=Sirius | Sun | system:TRAPPIST-1 | hole:Gaia BH1 | star:123`,
+      `#mode=planets`, `#sky=…`, `#holes=1`, `#radio=1`; gamle `velg`, `modus=planeter`,
+      `himmel`, `svarte`, `sys:`, `bh:`, `stjerne:`, `Sola` virker. Testkroken `window.__stars`.
+      Nytt delt: `shared/play-clock.ts` (også svarte hull), `binIn` i `shared/linked-charts.ts`,
+      `setupPointer({clickable})`. `round` i `pipeline/shared/files.ts` regner nå nøyaktig som
+      Python (hopene fikk 86 tall rettet på siste siffer). vitest: 57 tester.
+      NB: Chrome 90 har ikke `Array.at()`: bruk `a[a.length - 1]` i nettleserkoden.
+    - [ ] Neste: solsystemet (`sol/*` med `SolScene` og `lin`, `orbit/sol.py`, `jwst.py`,
+      testene for sol, dsn, landinger, kloder), og til slutt jorda (`main.js` deles opp).
+      Nivå 3–6 importerer fortsatt `../sol/scene.js` og `../charts.js`. Avstandsstigen lenker
+      fortsatt med `#velg=` til solsystemet.
     - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
       Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
     - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
