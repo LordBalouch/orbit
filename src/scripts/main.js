@@ -3,7 +3,7 @@
 import * as echarts from "echarts";
 import * as THREE from "three";
 import { OrbitScene, lonLat, sunDirection, moonDirection } from "./earth/scene.ts";
-import { Charts } from "./charts.js";
+import { Charts } from "./earth/charts.ts";
 import * as W from "./shared/warp.ts";
 import * as T from "./shared/tour.ts";
 import { Tonight, candidates, compass, planetName } from "./earth/tonight.ts";
