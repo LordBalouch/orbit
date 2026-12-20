@@ -12,7 +12,7 @@ import { Traffic, KINDS, delayText, vehicleName } from "./earth/traffic.ts";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./earth/weather.ts";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./earth/what-if.ts";
 import * as E from "./earth/eclipses.ts";
-import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
+import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./earth/places.ts";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
 import { GROUPS, EVENTS, EVENT_WORDS, ownerNames, familyName } from "./earth/words.ts";
