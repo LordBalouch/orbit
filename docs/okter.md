@@ -543,10 +543,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       `elements`). Fjernet: `sol/*`, `nedslag.js`, `orbit/sol.py`, `orbit/jwst.py`, testene for
       sol, dsn, landinger, kloder og jwst, og nedslagsdelen av `test_hvaom.py`. vitest: 83
       tester; pytest og ruff grønne. Gamle lenker er testet i Chrome 90.
-    - [ ] Neste: jorda (nivå 1). `main.js` (2400 linjer) deles opp i TS-moduler, og resten av
-      Python (`fetch`, `build`, `check`, `formorkelser`, `hav`, `jordbilde`, `moter`, `steder`,
-      `vaer`) flyttes til `pipeline/`. Lint- og formatfunnene som er igjen, er i nivå 1-JS og
-      Astro-sidene.
+    - [x] Datajobbene for jorda (`c647986`, `e267963`, `bcf00ff`): hele `orbit/`-pakken er
+      borte. `pipeline/earth.ts fetch|build|check` (CelesTrak, Wikidata, Launch Library,
+      Natural Earth), `places.ts` og `eclipses.ts` (for hånd: `make places`, `make eclipses`),
+      og de daglige `yesterday.ts`, `weather.ts`, `sea.ts`, `encounters.ts`. Alt er sjekket
+      likt Python (binærfilene byte for byte). Utdata i `public/data/earth/`: `objects`,
+      `meta`, `history`, `launches`, `lines` (kyst/norway/borders), `time-machine.{json,bin}`,
+      `places`, `eclipses`, `yesterday`, `weather.{json,bin}`, `sea.{json,bin}`,
+      `encounters`; bildet i `public/img/earth/yesterday.jpg`. Rådata i `data/raw/earth/`.
+      Nøkler: engelske (f.eks. `owner`, `launch`, `site`, `class`, `height`, `event`; hendelsen
+      `kollisjon` heter `collision`; familien `Romstasjoner` heter `Space stations`). Teksten
+      om hendelsene, gruppenavnene og de norske eiernavnene skal flyttes til siden
+      (`meta.owners` er engelsk). Sjekken før publisering forstår også de gamle norske
+      nøklene i `data/meta.json` som er ute nå. `data.yml` kaller Node-jobbene, men har ennå
+      ikke Node-oppsett og publiserer fortsatt `docs/` (workflow-steget). CI kjører bare
+      pytest/ruff (to JS-tester er igjen der: `test_hvaom.py` og `test_formorkelser.py`).
+    - [ ] Neste: jordsiden (nivå 1) i TypeScript. `main.js` (2400 linjer) deles opp i moduler
+      under `src/scripts/earth/`, siden leser `data/earth/*`, og de gamle filene i
+      `public/data/` (`objekter`, `meta`, `historikk`, `oppskytinger`, `jorda`, `tidsmaskin`,
+      `steder`, `formorkelser`, `jordbilde`, `vaer`, `hav`, `moter`) og
+      `public/img/jorda/i-gaar.jpg` fjernes da. `impact-window.ts` leser fortsatt
+      `data/jorda.json`. Lint- og formatfunnene som er igjen, er i nivå 1-JS og Astro-sidene.
     - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
       Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
     - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
@@ -752,7 +769,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
 - **2026-12-20 (Mac mini, `~/kode/orbit`):** ombyggingen på grenen `node`: svarte hull,
-  stjernene og solsystemet er flyttet til TypeScript, med datajobbene i Node. Neste: jorda.
+  stjernene og solsystemet er flyttet til TypeScript, og alle datajobbene er i Node (Python er
+  borte fra `orbit/`). Neste: jordsiden.
 
 - **2026-12-18 (Mac mini, `~/kode/orbit`):** brukeren sa «kjør planC og D», så «kjør alle neste
   stegene». PR #41–#49 er publisert: kloden tydeligere, «Sitt på» og bakkespor, bynavn,
