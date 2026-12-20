@@ -2,7 +2,7 @@
 
 import * as echarts from "echarts";
 import * as THREE from "three";
-import { OrbitScene, lonLat, sunDirection, moonDirection } from "./scene.js";
+import { OrbitScene, lonLat, sunDirection, moonDirection } from "./earth/scene.ts";
 import { Charts } from "./charts.js";
 import * as W from "./shared/warp.ts";
 import * as T from "./shared/tour.ts";
@@ -1663,7 +1663,7 @@ async function main() {
   const place = { at: null, c: null };
   // Hovering over the Earth (nothing else under the pointer): the country lights up, with its name.
   function placeHover(x, y) {
-    if (!PLACE_MODES.includes(state.mode) || !layers.land) return false;
+    if (!PLACE_MODES.includes(state.mode) || !layers.countries) return false;
     const ll = lonLatAt(scene, x, y);
     if (!ll) {
       outline.show(place.c);
@@ -2181,11 +2181,11 @@ async function main() {
     scene.setMapMode(on);
     mapBtn.setAttribute("aria-pressed", String(on));
     try {
-      localStorage.setItem("orbit-kart", on ? "1" : "0");
+      localStorage.setItem("orbit-map", on ? "1" : "0");
     } catch {}
   };
   try {
-    if (localStorage.getItem("orbit-kart") === "1") setMap(true);
+    if ((localStorage.getItem("orbit-map") ?? localStorage.getItem("orbit-kart")) === "1") setMap(true);
   } catch {}
   mapBtn.addEventListener("click", () => {
     setMap(!scene.mapMode);
@@ -2194,33 +2194,37 @@ async function main() {
   /* «Lag»: one menu for what is drawn: the satellites, the lines, the clouds, the lights at night,
      the air, the stars, the countries under the pointer, and the map look. Remembered. */
   const LAYERS = [
-    ["sat", "Satellitter", "Satellites"], ["grenser", "Landegrenser", "Borders"], ["kyst", "Kystlinjer", "Coastlines"],
-    ["land", "Landnavn under musa", "Country under the pointer"], ["skyer", "Gårsdagens skyer", "Yesterday's clouds"],
-    ["lys", "Bylys om natten", "City lights at night"], ["atmosfaere", "Atmosfæren", "The atmosphere"], ["stjerner", "Stjernene", "The stars"],
-    ["byer", "Bynavn når du er nær", "City names up close"],
+    ["sat", "Satellitter", "Satellites"], ["borders", "Landegrenser", "Borders"], ["coast", "Kystlinjer", "Coastlines"],
+    ["countries", "Landnavn under musa", "Country under the pointer"], ["clouds", "Gårsdagens skyer", "Yesterday's clouds"],
+    ["lights", "Bylys om natten", "City lights at night"], ["atmosphere", "Atmosfæren", "The atmosphere"], ["stars", "Stjernene", "The stars"],
+    ["cities", "Bynavn når du er nær", "City names up close"],
   ];
+  // The names the layers had before (kept in visitors' browsers as "orbit-lag").
+  const OLD_LAYERS = { grenser: "borders", kyst: "coast", land: "countries", skyer: "clouds", lys: "lights", atmosfaere: "atmosphere", stjerner: "stars", byer: "cities" };
   const layers = Object.fromEntries(LAYERS.map(([k]) => [k, true]));
   try {
-    Object.assign(layers, JSON.parse(localStorage.getItem("orbit-lag") || "{}"));
+    const old = JSON.parse(localStorage.getItem("orbit-lag") || "{}");
+    for (const [k, on] of Object.entries(old)) layers[OLD_LAYERS[k] || k] = on;
+    Object.assign(layers, JSON.parse(localStorage.getItem("orbit-layers") || "{}"));
   } catch {}
   const layersEl = $("#layers"), layersBtn = $("#toggle-layers");
   function setLayer(k, on) {
     layers[k] = on;
     if (k === "sat") scene.points.visible = on && !["formork", "naa", "historie", "lys"].includes(state.mode);
-    else if (k === "land") outline.show(on ? place.c : null);
-    else if (k === "byer") {
+    else if (k === "countries") outline.show(on ? place.c : null);
+    else if (k === "cities") {
       cities.on = on;
       if (!on) cities.hide();
     }
     else scene.setLayer(k, on);
     try {
-      localStorage.setItem("orbit-lag", JSON.stringify(layers));
+      localStorage.setItem("orbit-layers", JSON.stringify(layers));
     } catch {}
   }
   for (const [k] of LAYERS) if (!layers[k]) setLayer(k, false);
   function layersMenu() {
     layersEl.innerHTML = `<div class="kicker">${tr("Lag", "Layers")}</div>${LAYERS.map(([k, no, en]) => `<label class="switch"><input type="checkbox" data-layer="${k}"${layers[k] ? " checked" : ""}><span>${tr(no, en)}</span></label>`).join("")}
-      <label class="switch"><input type="checkbox" data-layer="kart"${scene.mapMode ? " checked" : ""}><span>${tr("Kart: uten skyer, jevnt lys", "Map: no clouds, even light")}</span></label>
+      <label class="switch"><input type="checkbox" data-layer="map"${scene.mapMode ? " checked" : ""}><span>${tr("Kart: uten skyer, jevnt lys", "Map: no clouds, even light")}</span></label>
       <button type="button" class="btn ghost small" data-layer-reset>${tr("Vis alt", "Show all")}</button>
       <div class="kicker" style="margin-top:12px">${tr("Utsikt", "View")}</div>
       <div class="views">${VIEWS.map(([k, no, en]) => `<button type="button" class="btn small" data-view="${k}">${tr(no, en)}</button>`).join("")}</div>`;
@@ -2253,7 +2257,7 @@ async function main() {
   });
   layersEl.addEventListener("change", (e) => {
     const k = e.target.dataset.layer;
-    if (k === "kart") setMap(e.target.checked);
+    if (k === "map") setMap(e.target.checked);
     else if (k) setLayer(k, e.target.checked);
   });
   layersEl.addEventListener("click", (e) => {
@@ -2337,7 +2341,7 @@ async function main() {
     meetFrame();
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.
-    if (layers.byer && !placesReady() && scene.camera.position.length() < 3.2) loadPlaces().catch(() => {});
+    if (layers.cities && !placesReady() && scene.camera.position.length() < 3.2) loadPlaces().catch(() => {});
     cities.frame();
     if (state.selected >= 0) {
       const s = riding() ? null : scene.screen(state.selected);

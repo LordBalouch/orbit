@@ -3,7 +3,7 @@
    a dot for each, as big as its magnitude and coloured by its depth, with rings spreading from
    the ones of the last day and the big ones. */
 import * as THREE from "three";
-import { lonLat } from "./scene.js";
+import { lonLat } from "./earth/scene.ts";
 
 export const QUAKE_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
 // Depth bands: the shallow quakes shake the ground most.

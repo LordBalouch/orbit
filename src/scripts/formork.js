@@ -15,7 +15,7 @@
    for how many you see. */
 
 import * as THREE from "three";
-import { lonLat, sunDirection } from "./scene.js";
+import { lonLat, sunDirection } from "./earth/scene.ts";
 import * as K from "./solar-system/kepler.ts";
 import { tr, EN, LOCALE } from "./shared/language.ts";
 
