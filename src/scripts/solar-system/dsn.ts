@@ -3,10 +3,10 @@
    publishes which dish talks to which spacecraft every few seconds (eyes.nasa.gov, open to any
    page). The spacecraft are named by their NAIF number, the same as in JPL's trajectories. */
 
-export const URL_NOW = "https://eyes.nasa.gov/dsn/data/dsn.xml";
-export const URL_CONFIG = "https://eyes.nasa.gov/dsn/config.xml";
+const URL_NOW = "https://eyes.nasa.gov/dsn/data/dsn.xml";
+const URL_CONFIG = "https://eyes.nasa.gov/dsn/config.xml";
 
-export const SITES: Readonly<Record<string, string>> = {
+const SITES: Readonly<Record<string, string>> = {
   gdscc: "Goldstone",
   mdscc: "Madrid",
   cdscc: "Canberra",

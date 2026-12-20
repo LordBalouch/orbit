@@ -49,7 +49,6 @@ let level = 0;
 let bellTimer = 0;
 let button: HTMLButtonElement | null = null;
 let noiseBuffer: AudioBuffer | null = null;
-let meter: AnalyserNode | null = null;
 
 const rootOf = (at: number) => ROOTS[at] ?? DEFAULT_ROOT;
 
@@ -273,7 +272,7 @@ function paintButton(): void {
   button.innerHTML = `${on ? tr("♪ Lyd på", "♪ Sound on") : tr("♪ Lyd av", "♪ Sound off")} <kbd>M</kbd>`;
 }
 
-export function toggleSound(): void {
+function toggleSound(): void {
   on = !on;
   local.set(STORAGE_KEY, on ? "1" : "0");
   paintButton();
@@ -367,21 +366,4 @@ export function duck(seconds: number): void {
   gain.linearRampToValueAtTime(0.15, t + 0.3);
   gain.setValueAtTime(0.15, t + seconds);
   gain.linearRampToValueAtTime(1, t + seconds + 1.5);
-}
-
-/** For testing: whether the sound is on, the state of the context, and the level coming out
-    right now (RMS, 0 when silent). */
-export function soundStatus() {
-  let rms = 0;
-  if (audio) {
-    if (!meter) {
-      meter = audio.ctx.createAnalyser();
-      meter.fftSize = 2048;
-      audio.master.connect(meter);
-    }
-    const samples = new Float32Array(meter.fftSize);
-    meter.getFloatTimeDomainData(samples);
-    rms = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
-  }
-  return { on, state: audio?.ctx.state ?? null, drone: drone !== null, level, rms };
 }

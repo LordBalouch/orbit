@@ -1,6 +1,7 @@
 /* ORBIT, theme: the distance ladder. The moving drawing for each rung, between the card and the
    ladder. Each drawing reads the state the controls set and the time in seconds. */
 
+import { LIGHT_SPEED_KMS } from "../cosmos/cosmology.ts";
 import { tr } from "../shared/language.ts";
 import { PREFERS_STILL } from "../shared/environment.ts";
 import { jdOf, lunarPosition } from "../solar-system/kepler.ts";
@@ -9,7 +10,6 @@ import {
   EARTH_RADIUS_KM,
   H0_LADDER,
   H0_PLANCK,
-  LIGHT_SPEED_KMS,
   MOON_RADIUS_KM,
   SPECTRAL_LINES,
   SUPERNOVA_MAGNITUDE,

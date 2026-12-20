@@ -15,7 +15,7 @@ const REFRESH_MS = 10 * 60e3;
 const DEG = Math.PI / 180;
 
 // NOAA's geomagnetic storm scale from Kp: 5 is G1 ... 9 is G5.
-export const gScale = (kp: number): string | null =>
+const gScale = (kp: number): string | null =>
   kp >= 5 ? `G${Math.min(5, Math.floor(kp) - 4)}` : null;
 export function kpText(kp: number | null | undefined): string {
   if (kp == null) return "";
@@ -40,12 +40,12 @@ export const kpColor = (kp: number): string =>
   kp >= 7 ? "#ef4444" : kp >= 5 ? "#f97316" : kp >= 4 ? "#facc15" : "#4ade80";
 
 /** What the aurora needs of the globe. */
-export interface SpaceScene {
+interface SpaceScene {
   earth: THREE.Object3D;
   sun: THREE.Vector3;
 }
 
-export interface KpRow {
+interface KpRow {
   t: number;
   kp: number;
   observed: boolean;
@@ -59,8 +59,8 @@ interface Ovation {
 }
 
 /** NOAA's summaries: the fields the page reads. */
-export type Summary = Record<string, string | number | null>;
-export type Scales = Record<string, { Scale?: string | null; Text?: string | null } | string>;
+type Summary = Record<string, string | number | null>;
+type Scales = Record<string, { Scale?: string | null; Text?: string | null } | string>;
 
 export class SpaceWeather {
   readonly scene: SpaceScene;

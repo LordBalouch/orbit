@@ -3,7 +3,7 @@
 import type { Bilingual } from "../shared/pages.ts";
 import type { RungKey } from "./ladder.ts";
 
-export interface RungText {
+interface RungText {
   short: Bilingual;
   name: Bilingual;
   reach: Bilingual;

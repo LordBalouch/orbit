@@ -22,7 +22,7 @@ export const PARENTS = [
 const LAT = 63,
   LON = 10; // over Trøndelag when it happens
 // The clock of the collision runs from ten seconds to two hundred years, on a log scale.
-export const LOG_MIN = 1,
+const LOG_MIN = 1,
   LOG_MAX = Math.log10(200 * YEAR);
 export const tOf = (x: number) => 10 ** (LOG_MIN + (LOG_MAX - LOG_MIN) * x);
 export const xOf = (t: number) => (Math.log10(Math.max(t, 10)) - LOG_MIN) / (LOG_MAX - LOG_MIN);

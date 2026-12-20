@@ -303,16 +303,4 @@ export class CollisionView {
   allLabels(): readonly Label[] {
     return this.labels;
   }
-
-  /** For tests: run forward by `gyr` at once. */
-  runFor(gyr: number): void {
-    let left = gyr;
-    while (this.on && left > 1e-9 && this.t < END) {
-      this.step();
-      left -= STEP;
-    }
-    if (!this.on || !this.stars) return;
-    this.scene.updateCollision(this.stars.pos);
-    if (this.auto) this.zoom(1);
-  }
 }

@@ -15,7 +15,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import type { BodySpec } from "./globes.ts";
 
 /** A point in the ecliptic frame: x, y, z (AU). */
-export type Point = ArrayLike<number>;
+type Point = ArrayLike<number>;
 
 /** An ecliptic point as a three.js vector (the ecliptic is the horizontal plane). */
 export const toThree = (p: Point, out = new THREE.Vector3()): THREE.Vector3 =>

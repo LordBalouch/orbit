@@ -7,7 +7,7 @@ import { EN, LOCALE, tr } from "../shared/language.ts";
 import type { MergerColumns, SStar } from "./data.ts";
 import { lookbackMyr, nextPericentre, sStar } from "./physics.ts";
 
-export type MergerKind = MergerColumns["kind"][number];
+type MergerKind = MergerColumns["kind"][number];
 export type ChartPick = { kind: "star"; k: number } | { kind: "merger"; k: number };
 const nf1 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nfs = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });

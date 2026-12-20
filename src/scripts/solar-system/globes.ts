@@ -84,7 +84,7 @@ export const MAPS: Readonly<Record<string, Picture>> = {
   Charon: { f: "charon", exp: 1.1 },
   Pluto: { f: "pluto", lon0: 180, gaps: true, tint: "#e6c9a8" },
 };
-export const MAP_DIR = "img/globes/";
+const MAP_DIR = "img/globes/";
 
 /** The picture's part of a globe's spec. */
 export function pictureOf(name: string): Partial<BodySpec> {
@@ -194,7 +194,7 @@ const SPIN: Readonly<Record<string, readonly [number, number]>> = {
 
 const OBLIQUITY = 23.4392911 * DEG;
 /** An equatorial vector in ecliptic coordinates. */
-export const eclipticOf = (v: readonly number[]): Vector => [
+const eclipticOf = (v: readonly number[]): Vector => [
   v[0],
   v[1] * Math.cos(OBLIQUITY) + v[2] * Math.sin(OBLIQUITY),
   -v[1] * Math.sin(OBLIQUITY) + v[2] * Math.cos(OBLIQUITY),

@@ -13,7 +13,7 @@ import { readTour, writeTour } from "./tour-state.ts";
 import { warpTo } from "./warp.ts";
 
 /** A page's tour actions: move the camera, lock a target, and maybe return a caption. */
-export type TourActions = Record<string, () => string | void | unknown>;
+type TourActions = Record<string, () => string | void | unknown>;
 
 interface Step {
   /** The level, by its number on the zoom. */
@@ -30,7 +30,7 @@ const step = (level: number, action: string, caption: string, seconds: number): 
   seconds,
 });
 
-export const STEPS: readonly Step[] = [
+const STEPS: readonly Step[] = [
   step(
     1,
     "home",

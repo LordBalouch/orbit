@@ -9,12 +9,12 @@ import type { Bilingual } from "../shared/pages.ts";
 /** One component of the universe: its density today as a share of the critical density (Ω),
     and how its pressure relates to its density (w): matter 0, radiation 1/3, a cosmological
     constant −1, curvature −1/3. */
-export interface Component {
+interface Component {
   omega: number;
   w: number;
 }
 
-export type Ending = "crunch" | "rip" | null;
+type Ending = "crunch" | "rip" | null;
 
 export interface Fate {
   /** [time in billions of years from today, scale factor (1 today)] */
@@ -26,7 +26,7 @@ export interface Fate {
   endsIn: number | null;
 }
 
-export interface FateOptions {
+interface FateOptions {
   /** The Hubble constant today, km/s/Mpc. */
   hubble?: number;
   components: Component[];
@@ -37,7 +37,7 @@ export interface FateOptions {
 }
 
 /** 1/H0 in billions of years is GYR_PER_HUBBLE / H0 (km/s/Mpc). */
-export const GYR_PER_HUBBLE = 977.792;
+const GYR_PER_HUBBLE = 977.792;
 const SMALLEST_SCALE = 1e-3;
 const LARGEST_SCALE = 1e3;
 
@@ -143,7 +143,7 @@ export const flammHeight = (r: number, rs = 1): number =>
 
 // ---------- the Hubble tension: measurements of H0 (km/s/Mpc) ----------
 
-export interface HubbleMeasurement {
+interface HubbleMeasurement {
   key: string;
   value: number;
   error: number;

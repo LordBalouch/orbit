@@ -21,14 +21,14 @@ const STARS = tr("stjerner", "stars");
 const PLANETS = tr("planeter", "planets");
 
 /** Distance in light years, 0 to 330 (the sample ends at 100 parsecs, 326 light years). */
-export const DISTANCE_EDGES = Array.from({ length: 34 }, (_, k) => k * 10);
+const DISTANCE_EDGES = Array.from({ length: 34 }, (_, k) => k * 10);
 /** Speed relative to the Sun, km/s. */
-export const SPEED_EDGES = Array.from({ length: 41 }, (_, k) => k * 10);
+const SPEED_EDGES = Array.from({ length: 41 }, (_, k) => k * 10);
 /** Planet radius in Earth radii, logarithmic: the gap near 1.8 (the radius valley) needs fine
     bins. */
-export const RADIUS_EDGES = logBins(0.3, 30, 60);
+const RADIUS_EDGES = logBins(0.3, 30, 60);
 /** The cells of the colour-magnitude diagram. */
-export const HR = { c0: -0.6, c1: 4.6, nc: 104, m0: -2, m1: 20, nm: 88 } as const;
+const HR = { c0: -0.6, c1: 4.6, nc: 104, m0: -2, m1: 20, nm: 88 } as const;
 const SUN = { colour: 0.82, magnitude: 4.67 };
 const EARTH = tr("jorda", "Earth");
 
@@ -49,8 +49,8 @@ const short = (v: number) => (v >= 1000 ? `${nf.format(v / 1000)}k` : nf.format(
 const everyFifth = (edges: readonly number[]) =>
   new Map(edges.slice(0, -1).flatMap((e, k) => (k % 5 === 0 ? [[k, String(e)] as const] : [])));
 
-export type StarFilter = "hr" | "distance" | "type" | "speed";
-export type PlanetFilter = "years" | "massPeriod" | "method" | "radius";
+type StarFilter = "hr" | "distance" | "type" | "speed";
+type PlanetFilter = "years" | "massPeriod" | "method" | "radius";
 export type Filter = StarFilter | PlanetFilter;
 /** A rectangle in the colour-magnitude diagram or the mass-period chart: x and y ranges. */
 export interface Rectangle {

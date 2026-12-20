@@ -52,7 +52,7 @@ function inside(ring: readonly (readonly [number, number])[], ra: number, dec: n
   return k;
 }
 
-export interface Constellation extends Label {
+interface Constellation extends Label {
   id: string;
   name: string;
   rank: number;
@@ -140,7 +140,7 @@ export interface Viewpoint {
 }
 
 /** What the sky view needs from the page. */
-export interface SkyPage {
+interface SkyPage {
   scene: StarScene;
   S: StarColumns;
   /** Where star i is at the year shown. */

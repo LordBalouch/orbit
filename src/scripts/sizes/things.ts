@@ -9,8 +9,8 @@
 
 import { LOCALE, tr } from "../shared/language.ts";
 
-export const LIGHT_YEAR = 9.4607e15; // m
-export const AU = 1.495978707e11; // m
+const LIGHT_YEAR = 9.4607e15; // m
+const AU = 1.495978707e11; // m
 const SUN_RADIUS = 6.957e8; // m
 const SUN_MASS = 1.98892e30; // kg
 
@@ -18,7 +18,7 @@ const SUN_MASS = 1.98892e30; // kg
 export const horizonDiameter = (solarMasses: number): number =>
   (4 * 6.6743e-11 * solarMasses * SUN_MASS) / 299792458 ** 2;
 
-export type ThingKind =
+type ThingKind =
   | "rock"
   | "human"
   | "iss"
@@ -465,7 +465,7 @@ export function layOut(english: boolean): Thing[] {
   return things;
 }
 
-export interface ZoomRange {
+interface ZoomRange {
   min: number;
   max: number;
   /** The zoom at which a thing is in focus. */

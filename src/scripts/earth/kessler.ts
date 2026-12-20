@@ -17,11 +17,11 @@
 
    Units: km, s, kg. Positions out are in Earth radii, in the inertial frame. */
 
-export const MU = 398600.4418; // km³/s²
+const MU = 398600.4418; // km³/s²
 export const RE = 6378.137; // km
-export const J2 = 1.08262668e-3;
+const J2 = 1.08262668e-3;
 const CD = 2.2; // drag coefficient
-export const CALIBRATION = 2.3; // see above; kessler.test.ts checks it
+const CALIBRATION = 2.3; // see above; kessler.test.ts checks it
 const FLOOR = 100; // km: below this a piece burns up within hours
 
 // Exponential atmosphere: base height (km), density there (kg/m³), scale height (km).
@@ -56,7 +56,7 @@ const ATM = [
   [1000, 3.019e-15, 268],
 ];
 
-export function density(h: number): number {
+function density(h: number): number {
   let k = ATM.length - 1;
   while (k > 0 && ATM[k][0] > h) k--;
   const [h0, r0, H] = ATM[k];
@@ -99,7 +99,7 @@ function heightAt(s: number): number {
 // Lifetime (s) of a circular orbit at height h (km) with area-to-mass ratio am (m²/kg).
 export const lifetime = (h: number, am: number): number => fallTime(h) / (CALIBRATION * CD * am);
 // Height (km) after t seconds.
-export const heightAfter = (h: number, am: number, t: number): number =>
+const heightAfter = (h: number, am: number, t: number): number =>
   heightAt(fallTime(h) - CALIBRATION * CD * am * t);
 
 // ---------- the collision ----------
@@ -119,12 +119,7 @@ const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(
    at right ascension ra: position (km) and velocity (km/s). */
 type Vector = [number, number, number];
 
-export function crossing(
-  h: number,
-  inc: number,
-  lat: number,
-  ra: number,
-): { r: Vector; v: Vector } {
+function crossing(h: number, inc: number, lat: number, ra: number): { r: Vector; v: Vector } {
   const r = RE + h,
     v = Math.sqrt(MU / r),
     i = inc * DEG;
@@ -143,7 +138,7 @@ export function crossing(
 }
 
 // Orbital elements from position and velocity (km, km/s).
-export interface Elements {
+interface Elements {
   a: number;
   e: number;
   inc: number;
@@ -152,7 +147,7 @@ export interface Elements {
   M: number;
 }
 
-export function elements(r: readonly number[], v: readonly number[]): Elements {
+function elements(r: readonly number[], v: readonly number[]): Elements {
   const rr = Math.hypot(...r),
     vv = Math.hypot(...v);
   const hx = r[1] * v[2] - r[2] * v[1],
@@ -200,7 +195,7 @@ export const pieces = (m: number, lc = 0.1): number => Math.round(0.1 * m ** 0.7
 /* The collision. parents: [{ mass (kg), inc (°) }], both at height h (km), meeting going north
    through latitude lat at right ascension ra (°). Each piece follows the motion of the object
    it came from, plus a kick from the breakup. Returns typed arrays, one entry per piece. */
-export interface Parent {
+interface Parent {
   mass: number;
   inc: number;
 }

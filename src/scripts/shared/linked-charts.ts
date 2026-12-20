@@ -7,10 +7,10 @@ import { LOCALE, tr } from "./language.ts";
 
 const fmt2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
-export type BrushType = "rect" | "lineX";
+type BrushType = "rect" | "lineX";
 /** A brushed range: [from, to] on one axis, or a rectangle [[x0, x1], [y0, y1]]. */
 export type Range = [number, number];
-export type Brushed = Range | [Range, Range] | null;
+type Brushed = Range | [Range, Range] | null;
 
 const brushOption = (type: BrushType) => ({
   toolbox: { show: false },

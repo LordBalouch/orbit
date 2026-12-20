@@ -143,7 +143,7 @@ export interface SearchEntry<S> {
   label: string;
   sub: string;
 }
-export interface Search {
+interface Search {
   open(): void;
   close(): void;
   isOpen(): boolean;
@@ -378,7 +378,7 @@ export function setupKeys(handlers: {
 // ---------- the pointer and the labels ----------
 export type Point = readonly [number, number, number];
 /** What the pages need from the scene to place things on the screen. */
-export interface ScreenScene {
+interface ScreenScene {
   screen(p: Point): { x: number; y: number } | null;
   /** Set once the scene has been sized. */
   width?: number;

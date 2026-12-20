@@ -12,13 +12,13 @@ import { EN } from "../shared/language.ts";
 import type { City, Country } from "../../../pipeline/places.ts";
 import type { LonLat } from "./eclipses.ts";
 
-export type { City, Country };
+export type { Country };
 interface Places {
   countries: Country[];
   cities: City[];
 }
 /** The nearest city, as the place card shows it. */
-export interface NearCity {
+interface NearCity {
   name: string;
   lon: number;
   lat: number;
@@ -86,7 +86,7 @@ export const flag = (iso: string | null | undefined) =>
     : "";
 
 // Great-circle distance in km.
-export function km(lon1: number, lat1: number, lon2: number, lat2: number) {
+function km(lon1: number, lat1: number, lon2: number, lat2: number) {
   const a =
     Math.sin(((lat2 - lat1) * DEG) / 2) ** 2 +
     Math.cos(lat1 * DEG) * Math.cos(lat2 * DEG) * Math.sin(((lon2 - lon1) * DEG) / 2) ** 2;
@@ -128,7 +128,7 @@ const NB_CITY: Record<string, string> = {
   Yerevan: "Jerevan",
   "Vatican City": "Vatikanstaten",
 };
-export const cityName = (n: string) => (EN ? n : NB_CITY[n] || n);
+const cityName = (n: string) => (EN ? n : NB_CITY[n] || n);
 // The nearest city, and the nearest big one (over a million) if that is a different one.
 export function nearestCity(lon: number, lat: number): NearCity | null {
   if (!data) return null;
@@ -163,7 +163,7 @@ export function zoneFor(city: NearCity | null, country: Country | null) {
 
 // The Sun's height above the horizon (degrees) at (lon, lat) at time ms (good to a few
 // hundredths of a degree, enough for rising and setting).
-export function sunAlt(lon: number, lat: number, ms: number) {
+function sunAlt(lon: number, lat: number, ms: number) {
   const d = ms / 864e5 - 10957.5;
   const g = (357.529 + 0.98560028 * d) * DEG,
     q = 280.459 + 0.98564736 * d;

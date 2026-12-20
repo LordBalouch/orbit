@@ -21,7 +21,7 @@ const FIELDS =
 const QUERY = `{ ${Object.entries(KINDS)
   .map(([k, v]) => `${k}: vehicles(mode: ${v.mode}) { ${FIELDS} }`)
   .join(" ")} }`;
-export const OPERATORS: Record<string, string> = {
+const OPERATORS: Record<string, string> = {
   VYG: "Vy",
   GOA: "Go-Ahead Nordic",
   SJN: "SJ Norge",
@@ -32,7 +32,7 @@ export const OPERATORS: Record<string, string> = {
 
 type LonLat = [lon: number, lat: number];
 
-export interface Vehicle {
+interface Vehicle {
   id: string;
   kind: Kind;
   line: string;
@@ -58,7 +58,7 @@ interface EnturVehicle {
 }
 
 /** What the traffic needs of the globe. */
-export interface TrafficScene {
+interface TrafficScene {
   renderer: THREE.WebGLRenderer;
   camera: THREE.Camera;
   earth: THREE.Object3D;

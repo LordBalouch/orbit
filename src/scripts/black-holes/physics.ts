@@ -159,7 +159,7 @@ export function radiated(
    ln(1 + |d| / EPS) / LN, d = psi - psiC, runs evenly over the rows. */
 export const PATH_EPS = 1e-4;
 export const PATH_LN = Math.log(1 + Math.PI / PATH_EPS);
-export const pathT = (psi: number, psiC: number): number =>
+const pathT = (psi: number, psiC: number): number =>
   0.5 + (0.5 * Math.sign(psi - psiC) * Math.log(1 + Math.abs(psi - psiC) / PATH_EPS)) / PATH_LN;
 function pathPsi(t: number, psiC: number): number {
   const s = (t - 0.5) * 2 * PATH_LN;

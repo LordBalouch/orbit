@@ -13,7 +13,7 @@ export const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as co
 
 export type EventKind = "cosmos" | "earth" | "life" | "human";
 
-export interface CalendarEvent {
+interface CalendarEvent {
   key: string;
   kind: EventKind;
   /** Years before now. */
@@ -332,7 +332,7 @@ export const LEGACY_EVENT_KEYS: Readonly<Record<string, string>> = {
 };
 
 /** The current year as a decimal, so recent events keep their age as the years go by. */
-export function currentYear(date = new Date()): number {
+function currentYear(date = new Date()): number {
   const year = date.getUTCFullYear();
   return year + (date.getTime() - Date.UTC(year, 0, 1)) / (365.25 * 864e5);
 }

@@ -5,7 +5,7 @@ import { session } from "./storage.ts";
 
 export const TOUR_STORAGE_KEY = "orbit-tour";
 
-export interface TourState {
+interface TourState {
   step: number;
 }
 

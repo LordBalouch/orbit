@@ -10,7 +10,7 @@ export interface Block {
 }
 
 /** Bits in the flags column; bits 0–2 hold the type (an index in STAR_TYPES). */
-export interface StarFlags {
+interface StarFlags {
   /** From Hipparcos, not Gaia (the brightest stars). */
   hipparcos: number;
   /** The radial velocity is measured, so the speed is known in full. */
@@ -102,7 +102,7 @@ export interface Exoplanets {
 }
 
 /** constellations.json, from d3-celestial (Olaf Frohn). */
-export interface Constellation {
+interface Constellation {
   /** The IAU abbreviation, and the Latin and English names. */
   id: string;
   latin: string;
@@ -119,7 +119,7 @@ export interface ConstellationFile {
 }
 
 /** messages.json: the radio messages sent to the stars. */
-export interface Message {
+interface Message {
   name: string;
   nameEn?: string;
   wiki: string;

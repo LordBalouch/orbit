@@ -183,7 +183,7 @@ async function download(url: string): Promise<void> {
   console.log(`  ${url.split("/").pop()}`);
 }
 
-export async function fetchRaw(): Promise<void> {
+async function fetchRaw(): Promise<void> {
   ensureDir(DIR);
   for (const decade of DECADES) for (const url of decadeUrls(decade)) await download(url);
   // The path tables of the eclipses in our years.
@@ -192,7 +192,7 @@ export async function fetchRaw(): Promise<void> {
       if (url && inYears(e)) await download(url);
 }
 
-export function build(): void {
+function build(): void {
   const solar: SolarEclipse[] = [];
   const lunar: LunarEclipse[] = [];
   for (const decade of DECADES) {

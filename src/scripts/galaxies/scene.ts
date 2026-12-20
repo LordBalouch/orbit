@@ -8,8 +8,6 @@
 import * as THREE from "three";
 import { SolScene, toThree } from "../solar-system/scene.ts";
 
-export { toThree };
-
 interface Cloud {
   points: THREE.Points;
   material: THREE.ShaderMaterial;

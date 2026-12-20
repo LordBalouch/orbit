@@ -94,7 +94,7 @@ export const familyName = (family: string) =>
 export const GROUP_COLORS = ["#22d3ee", "#a78bfa", "#f59e0b", "#cbd5e1"];
 /* «Svermer»: the big constellations, each in its own colour, and the rest of the geostationary
    belt. [family in the data, colour, owner, what it is for]. */
-export type Family = [family: string, color: string, owner: string, about: [string, string]];
+type Family = [family: string, color: string, owner: string, about: [string, string]];
 export const FAMS: Family[] = [
   [
     "Starlink",

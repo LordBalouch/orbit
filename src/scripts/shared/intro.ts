@@ -245,7 +245,7 @@ function show(next: number): void {
   }
 }
 
-export function openIntro(startAt = 0): void {
+function openIntro(startAt = 0): void {
   dialog ??= build();
   show(startAt);
   dialog.classList.add("on");

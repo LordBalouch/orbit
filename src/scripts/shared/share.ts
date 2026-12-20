@@ -106,7 +106,7 @@ function caption(ctx: CanvasRenderingContext2D, width: number, height: number, t
 }
 
 /** The 3D view with its caption, as a PNG. */
-export async function picture(gl: HTMLCanvasElement, title: string): Promise<Blob | null> {
+async function picture(gl: HTMLCanvasElement, title: string): Promise<Blob | null> {
   try {
     const canvas = document.createElement("canvas");
     canvas.width = gl.width;

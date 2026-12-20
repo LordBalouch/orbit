@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { lonLat, type OrbitScene } from "./scene.ts";
 
 /** An earthquake from the USGS feed. */
-export interface Quake {
+interface Quake {
   id: string;
   m: number;
   place: string;
@@ -33,7 +33,7 @@ interface QuakeFeature {
   geometry: { coordinates: [number, number, number] };
 }
 /** A kind of event in EONET, as the page shows it. */
-export interface Kind {
+export interface EventKind {
   k: number;
   color: string;
   no: string;
@@ -45,7 +45,7 @@ export interface EarthEvent {
   id: string;
   title: string;
   cat: string;
-  kind: Kind;
+  kind: EventKind;
   lon: number;
   lat: number;
   t: number;
@@ -69,8 +69,7 @@ interface EonetEvent {
   }[];
 }
 
-export const QUAKE_URL =
-  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
+const QUAKE_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
 // Depth bands: the shallow quakes shake the ground most.
 export const DEPTHS = [
   { max: 70, color: "#fb7185", no: "grunne, 0–70 km", en: "shallow, 0–70 km" },
@@ -219,8 +218,8 @@ export class Quakes {
    Tracker), the events still open from the last 30 days, open to the browser. Each kind has its
    own mark: wildfires orange diamonds, volcanoes red triangles, storms white rings with the track
    behind them, icebergs pale blue squares. */
-export const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
-export const KINDS: Record<string, Kind> = {
+const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
+export const EVENT_KINDS: Record<string, EventKind> = {
   wildfires: {
     k: 0,
     color: "#fb923c",
@@ -276,7 +275,7 @@ export class Events {
   when = 0;
   group = new THREE.Group();
   mat: THREE.ShaderMaterial;
-  only: Kind | null = null;
+  only: EventKind | null = null;
   points: THREE.Points;
   tracks = new THREE.Group();
 
@@ -309,7 +308,7 @@ export class Events {
     if (!r.ok) throw new Error(`EONET ${r.status}`);
     const j = (await r.json()) as { events: EonetEvent[] };
     this.list = j.events.flatMap((e): EarthEvent[] => {
-      const kind = KINDS[e.categories[0]?.id];
+      const kind = EVENT_KINDS[e.categories[0]?.id];
       const pts = e.geometry.filter((g) => g.type === "Point");
       const g = pts[pts.length - 1];
       return kind && g
@@ -379,8 +378,8 @@ export class Events {
   setVisible(on: boolean) {
     this.group.visible = on;
   }
-  // Only one kind (an entry of KINDS), or all of them (null). The storm tracks go with the storms.
-  setKinds(K: Kind | null) {
+  // Only one kind (an entry of EVENT_KINDS), or all of them (null). The storm tracks go with the storms.
+  setKinds(K: EventKind | null) {
     this.only = K;
     this.mat.uniforms.uOnly.value = K ? K.k : -1;
     this.tracks.visible = !K || K.k === 2;

@@ -16,7 +16,7 @@ import {
 } from "../shared/linked-charts.ts";
 import type { NearbyGalaxy } from "./data.ts";
 
-export type { Group, Pass };
+export type { Group };
 
 const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const MLY_PER_MPC = 3.261563777;
@@ -24,11 +24,11 @@ const HUBBLE = 70; // km/s per Mpc
 const GALAXIES = tr("galakser", "galaxies");
 
 // Nearby: distance in million light years, diameter in thousand light years.
-export const NEAR_EDGES = Array.from({ length: 44 }, (_, k) => k * 2);
-export const SIZE_EDGES = logBins(0.1, 400, 40);
+const NEAR_EDGES = Array.from({ length: 44 }, (_, k) => k * 2);
+const SIZE_EDGES = logBins(0.1, 400, 40);
 // Far: light travel time in million years, absolute brightness (K band).
-export const TIME_EDGES = Array.from({ length: 49 }, (_, k) => k * 50);
-export const LUMINOSITY_EDGES = Array.from({ length: 41 }, (_, k) => -27 + k * 0.25);
+const TIME_EDGES = Array.from({ length: 49 }, (_, k) => k * 50);
+const LUMINOSITY_EDGES = Array.from({ length: 41 }, (_, k) => -27 + k * 0.25);
 
 /** The filters: what the scene filters on, and the chart each is brushed in. */
 export type FilterKey =
@@ -57,7 +57,7 @@ export interface Rectangle {
 
 /** The large-scale map, per galaxy: galactic longitude and latitude (degrees), light travel
     time (Myr), absolute K magnitude (or NaN), and type. */
-export interface SurveyForCharts {
+interface SurveyForCharts {
   n: number;
   lon: Float32Array;
   lat: Float32Array;

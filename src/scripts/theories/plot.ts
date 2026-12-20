@@ -11,7 +11,7 @@ export interface Padding {
   bottom: number;
 }
 /** A grid line: its value, where it is drawn, and an optional label instead of the value. */
-export type Tick = readonly [value: number, at: number, label?: string];
+type Tick = readonly [value: number, at: number, label?: string];
 
 const oneDecimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const GRID = "rgba(148,180,220,0.18)";

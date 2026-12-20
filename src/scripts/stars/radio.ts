@@ -12,9 +12,9 @@ import { galacticDirection } from "./sky.ts";
 import { LIGHT_YEARS, PLANETS } from "./words.ts";
 
 /** When television first got out. */
-export const TELEVISION = 1936.58;
+const TELEVISION = 1936.58;
 
-export interface Message {
+interface Message {
   name: string;
   target: string;
   wiki: string;

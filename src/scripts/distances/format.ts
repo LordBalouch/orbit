@@ -14,7 +14,7 @@ export const fmt2 = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 2,
 });
 
-export function lightYearsText(ly: number): string {
+function lightYearsText(ly: number): string {
   if (ly >= 1e9)
     return tr(
       `${fmt.format(ly / 1e9)} milliarder lysår`,

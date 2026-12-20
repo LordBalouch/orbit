@@ -129,7 +129,7 @@ export interface Approach {
 }
 
 /** An entry on NASA's Sentry risk list. */
-export interface Risk {
+interface Risk {
   /** Cumulative impact probability, Palermo scale (cumulative), Torino scale (maximum). */
   probability: number;
   palermo: number;

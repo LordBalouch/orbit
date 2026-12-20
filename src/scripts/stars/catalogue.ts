@@ -83,7 +83,7 @@ export function closestApproach(
   };
 }
 
-export type Systems = Exoplanets["systems"];
+type Systems = Exoplanets["systems"];
 export type Planets = Exoplanets["planets"] & { n: number };
 
 /** The planets of each system, and the system of each star that has planets. */

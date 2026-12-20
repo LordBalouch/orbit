@@ -41,7 +41,7 @@ import { seededRandom, shuffle } from "./shared/random.ts";
 import { equatorialToGalactic, galacticXyz } from "./shared/sky.ts";
 import { vizier, vizierRows, type VizierRow } from "./shared/vizier.ts";
 
-export const RAW = `${RAW_DIR}cosmos/`;
+const RAW = `${RAW_DIR}cosmos/`;
 export const OUT = `${DATA_DIR}cosmos/`;
 
 const QUERIES: Record<string, Record<string, string>> = {
@@ -143,11 +143,11 @@ export function famousX(names: string): Names | null {
 // ---------- clusters ----------
 
 /** Which catalogue a cluster comes from. */
-export const Catalogue = { XRay: 0, Planck: 1, Abell: 2 } as const;
-export type Catalogue = (typeof Catalogue)[keyof typeof Catalogue];
+const Catalogue = { XRay: 0, Planck: 1, Abell: 2 } as const;
+type Catalogue = (typeof Catalogue)[keyof typeof Catalogue];
 
 /** The clusters as columns, one entry per cluster. */
-export interface ClusterColumns {
+interface ClusterColumns {
   x: number[];
   y: number[];
   z: number[];
@@ -163,7 +163,7 @@ export interface ClusterColumns {
   abell: string[];
 }
 
-export interface Supercluster {
+interface Supercluster {
   number: number;
   name: string;
   nameEn: string;
@@ -177,7 +177,7 @@ export interface Supercluster {
   members: string[];
 }
 
-export interface Catalogues {
+interface Catalogues {
   mcxc: VizierRow[];
   psz2: VizierRow[];
   abell: VizierRow[];
@@ -185,7 +185,7 @@ export interface Catalogues {
 }
 
 /** The clusters from the three catalogues, without doubles, and the superclusters. */
-export function buildClusters({ mcxc, psz2, abell, mscc }: Catalogues) {
+function buildClusters({ mcxc, psz2, abell, mscc }: Catalogues) {
   const cols: ClusterColumns = {
     x: [],
     y: [],
@@ -341,7 +341,7 @@ export function buildClusters({ mcxc, psz2, abell, mscc }: Catalogues) {
 
 // ---------- quasars ----------
 
-export interface QuasarSummary {
+interface QuasarSummary {
   total: number;
   sample: number;
   beyond5: number;
@@ -465,7 +465,7 @@ const LANDMARKS: readonly {
   },
 ];
 
-export interface Landmark {
+interface Landmark {
   name: string;
   /** 0 for a direction rather than a thing (drawn out to the edge). */
   redshift: number;
@@ -481,7 +481,7 @@ export interface Landmark {
   source: string;
 }
 
-export function landmarks(): Landmark[] {
+function landmarks(): Landmark[] {
   return LANDMARKS.map(({ name, ra, dec, z, what, source }) => {
     const [lon, lat] = equatorialToGalactic(ra, dec);
     const distance = z ? comoving(z) : HORIZON;
@@ -506,7 +506,7 @@ const gly = (mpc: number) => ((mpc * MLY_PER_MPC) / 1000).toFixed(2);
 const readRows = (name: string) => vizierRows(readFileSync(`${RAW}${name}`, "utf8"));
 const today = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-export function build(): void {
+function build(): void {
   ensureDir(OUT);
   const { clusters, superclusters, abellInSuperclusters } = buildClusters({
     mcxc: readRows("mcxc.tsv"),
@@ -556,7 +556,7 @@ export function build(): void {
   console.log(`  ${sizesIn(OUT)}`);
 }
 
-export async function fetchRaw(only: string[] = []): Promise<void> {
+async function fetchRaw(only: string[] = []): Promise<void> {
   ensureDir(RAW);
   for (const [name, params] of Object.entries(QUERIES)) {
     if (only.length && !only.includes(name.split(".")[0])) continue;

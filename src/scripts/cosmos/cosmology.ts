@@ -77,6 +77,5 @@ export const lookback = (z: number): number => lookup(REDSHIFTS, z, TIMES);
 export const redshiftAtLookback = (gyr: number): number => lookup(TIMES, gyr, REDSHIFTS);
 /** How far light reaches in a time (Gyr), measured now (Mpc). */
 export const comovingAtLookback = (gyr: number): number => lookup(TIMES, gyr, DISTANCES);
-export const lookbackAtComoving = (mpc: number): number => lookup(DISTANCES, mpc, TIMES);
 /** The distance to the microwave background now, in Mpc. */
 export const CMB_DISTANCE = comoving(CMB_REDSHIFT);

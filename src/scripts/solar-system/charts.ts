@@ -22,8 +22,8 @@ const fmt2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 /** Log-spaced bins: distance from the Sun 0.4 to 20 000 AU, the whole range of the data, fine
     enough to show the gaps in the asteroid belt; and diameter 0.1 to 3000 km. */
-export const A_EDGES = logBins(0.4, 20000, 560);
-export const D_EDGES = logBins(0.1, 3000, 45);
+const A_EDGES = logBins(0.4, 20000, 560);
+const D_EDGES = logBins(0.1, 3000, 45);
 const middles = (edges: readonly number[]) =>
   edges.slice(0, -1).map((e, k) => Math.sqrt(e * edges[k + 1]));
 /** Category axis labels only at round values: index of the bin holding each value -> its text. */

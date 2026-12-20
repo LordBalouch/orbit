@@ -38,7 +38,7 @@ const s8 = (x: number) => (x > 127 ? x - 256 : x);
 
 export type WeatherLayer = "temperature" | "rain" | "none";
 
-export interface WeatherMeta {
+interface WeatherMeta {
   from: string;
   stepHours: number;
   steps: number;
@@ -59,19 +59,19 @@ interface Step {
 }
 
 /** What the weather needs of the globe. */
-export interface WeatherScene {
+interface WeatherScene {
   earth: THREE.Object3D;
   sun: THREE.Vector3;
 }
 
-export interface Sample {
+interface Sample {
   u: number;
   v: number;
   T: number;
   rain: number;
 }
 
-export interface Observer {
+interface Observer {
   name: string;
   lat: number;
   lon: number;

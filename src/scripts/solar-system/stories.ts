@@ -16,7 +16,7 @@ type Chapter = readonly [
   en: string,
 ];
 
-export interface Story {
+interface Story {
   id: string;
   /** The spacecraft's Horizons id. */
   craft: number;
@@ -26,7 +26,7 @@ export interface Story {
 }
 
 /** What the page does for the stories. */
-export interface StoryPage {
+interface StoryPage {
   show(craft: number, ms: number | null, distance: number, warp: number): void;
   stop(): void;
 }

@@ -15,7 +15,7 @@ import {
   logBins,
 } from "../shared/linked-charts.ts";
 
-export type { Group, OnFilter, Pass };
+export type { Group };
 
 const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const fmt2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
@@ -30,18 +30,18 @@ const QUASARS = tr("Kvasarer", "Quasars");
 const LIGHT_AXIS = tr("lyset har reist, milliarder år", "light has travelled, billion years");
 
 // ---------- level 5 ----------
-export const MASS_EDGES = logBins(0.05, 30, 36); // 10^14 solar masses
-export const TIME_EDGES = Array.from({ length: 37 }, (_, k) => k * 0.25); // Gyr
-export const RICHNESS_EDGES = Array.from({ length: 22 }, (_, k) => 2 + k * 2); // member clusters
+const MASS_EDGES = logBins(0.05, 30, 36); // 10^14 solar masses
+const TIME_EDGES = Array.from({ length: 37 }, (_, k) => k * 0.25); // Gyr
+const RICHNESS_EDGES = Array.from({ length: 22 }, (_, k) => 2 + k * 2); // member clusters
 
 /** What the cluster charts read: per cluster the lookback (Gyr), mass (10^14 Msun or null) and
     catalogue. */
-export interface ClusterColumnsForCharts {
+interface ClusterColumnsForCharts {
   lookback: Float32Array;
   mass: (number | null)[];
   catalogue: number[];
 }
-export interface SuperclusterForCharts {
+interface SuperclusterForCharts {
   count: number;
   lookback: number;
   /** Mly. */
@@ -245,9 +245,9 @@ export class ClusterCharts extends LinkedCharts {
 }
 
 // ---------- level 6 ----------
-export const QUASAR_REDSHIFT_EDGES = Array.from({ length: 30 }, (_, k) => k * 0.25);
+const QUASAR_REDSHIFT_EDGES = Array.from({ length: 30 }, (_, k) => k * 0.25);
 
-export interface QuasarsForCharts {
+interface QuasarsForCharts {
   n: number;
   redshift: Float32Array;
   lon: Float32Array;

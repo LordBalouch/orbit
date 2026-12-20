@@ -15,11 +15,11 @@ export interface Box {
   alt: number[];
 }
 export type FilterValue = [number, number] | Box | string | null;
-export interface Series {
+interface Series {
   name: string;
   color: string;
 }
-export interface ChartUpdate {
+interface ChartUpdate {
   series: Series[];
   seriesOf: (i: number) => number;
   pass: (i: number, except: string) => boolean;
@@ -32,13 +32,13 @@ interface Brushed {
 type Tip = { axisValue: string; marker: string; seriesName: string; value: number };
 
 // Height bins: even steps on a log scale, 150 km to 50 000 km.
-export const EDGES = (() => {
+const EDGES = (() => {
   const lo = Math.log(150),
     hi = Math.log(50000),
     n = 40;
   return Array.from({ length: n + 1 }, (_, k) => Math.exp(lo + ((hi - lo) * k) / n));
 })();
-export function binOf(h: number) {
+function binOf(h: number) {
   if (!(h > EDGES[0])) return 0;
   for (let k = 1; k < EDGES.length; k++) if (h < EDGES[k]) return k - 1;
   return EDGES.length - 2;

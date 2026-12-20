@@ -18,7 +18,7 @@ export type PageKey =
 /** A text in Norwegian and English. */
 export type Bilingual = readonly [no: string, en: string];
 
-export interface Page {
+interface Page {
   key: PageKey;
   href: string;
   /** The link in the menu. */

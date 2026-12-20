@@ -36,7 +36,7 @@ interface Earth {
   elements: readonly number[];
 }
 /** A row of the path with its time in ms. */
-export interface PathPoint {
+interface PathPoint {
   ms: number;
   n: LonLat | null;
   s: LonLat | null;
@@ -44,7 +44,7 @@ export interface PathPoint {
   width: number | null;
   dur: number | null;
 }
-export interface Shower {
+interface Shower {
   key: string;
   name: string;
   lambda: number;
@@ -63,7 +63,7 @@ export const gmstOf = (ms: number) =>
 /* The main showers (IMO Meteor Shower Calendar): key, name NO, name EN, solar longitude of the
    peak (J2000), zenithal hourly rate, radiant right ascension and declination (degrees), speed
    (km/s), the parent body. */
-export const SHOWERS: Shower[] = (
+const SHOWERS: Shower[] = (
   [
     ["QUA", "Kvadrantidene", "Quadrantids", 283.15, 80, 230, 49, 41, "2003 EH1"],
     ["LYR", "Lyridene", "Lyrids", 32.32, 18, 271, 34, 49, "C/1861 G1 (Thatcher)"],

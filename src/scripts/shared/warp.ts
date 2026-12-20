@@ -19,7 +19,7 @@ import { setupShare } from "./share.ts";
 import { setupSound, whoosh } from "./sound.ts";
 import { session } from "./storage.ts";
 
-export type Direction = "in" | "out";
+type Direction = "in" | "out";
 
 interface WarpNote {
   dir: Direction;
@@ -315,7 +315,7 @@ const LIGHT_YEAR_M = 9.4607304725808e15;
 const AU_M = 1.495978707e11;
 
 /** A length in the unit that reads best: km, million km, AU or light years. */
-export function lengthText(m: number): string {
+function lengthText(m: number): string {
   const km = m / 1000;
   if (km < 1e6) return `${metres.format(km)} km`;
   if (m < 0.5 * AU_M) return `${metres.format(km / 1e6)} ${tr("millioner", "million")} km`;
@@ -328,11 +328,11 @@ export function lengthText(m: number): string {
 }
 
 /** Where zooming further out or in leads, and whether the camera is at that edge now. */
-export interface Edge {
+interface Edge {
   to: number;
   at: () => boolean;
 }
-export interface EdgeOptions {
+interface EdgeOptions {
   scene: { camera: PerspectiveCamera; controls: { target: Vector3 } };
   level: number;
   /** Metres per scene unit (or a function giving it, when it changes). */

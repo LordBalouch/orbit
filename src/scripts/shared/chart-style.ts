@@ -4,7 +4,7 @@ import { LOCALE } from "./language.ts";
 
 export const nf = new Intl.NumberFormat(LOCALE);
 export const TEXT = "#9fb3c8";
-export const LINE = "rgba(148,180,220,0.14)";
+const LINE = "rgba(148,180,220,0.14)";
 export const MONO = "JetBrains Mono, ui-monospace, monospace";
 
 /** The options every chart starts from. */

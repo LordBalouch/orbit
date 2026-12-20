@@ -9,7 +9,7 @@
    visitor's earlier choice, and the browser's language (Norwegian for nb, nn and no, English
    for everything else). */
 
-export type Language = "no" | "en";
+type Language = "no" | "en";
 
 const STORAGE_KEY = "orbit-language";
 /** Where the choice was remembered before the names in the code were English. */
@@ -48,7 +48,7 @@ function pick(): Language {
   return languages.some((l) => /^(nb|nn|no)\b/.test(l)) ? "no" : "en";
 }
 
-export const language: Language = pick();
+const language: Language = pick();
 export const EN = language === "en";
 export const LOCALE = EN ? "en-GB" : "nb-NO";
 /** Wikipedia in the visitor's language. */
@@ -70,7 +70,7 @@ export function cite(source: string): string {
 const TRANSLATED_ATTRIBUTES = ["title", "placeholder", "aria-label", "content", "alt"];
 
 /** Swap the Norwegian text in the page (or under root) for the English. */
-export function translate(root: ParentNode = document): void {
+function translate(root: ParentNode = document): void {
   if (!EN) return;
   document.documentElement.lang = "en";
   for (const el of root.querySelectorAll<HTMLElement>("[data-en]")) {

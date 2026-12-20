@@ -24,8 +24,6 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SolScene, toThree } from "../solar-system/scene.ts";
 import { G_S, SHADOW, PATH_EPS, PATH_LN, lightPaths } from "./physics.ts";
 
-export { toThree };
-
 const LENS_SHADER = {
   uniforms: {
     tDiffuse: { value: null },

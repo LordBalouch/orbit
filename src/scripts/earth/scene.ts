@@ -15,11 +15,11 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 const DEG = Math.PI / 180;
 
 /** Lines as flat lists of lon, lat pairs. */
-export type Polylines = readonly (readonly number[])[];
+type Polylines = readonly (readonly number[])[];
 /** The layers of the Earth itself that can be turned off. */
 export type EarthLayer = "clouds" | "lights" | "borders" | "coast" | "atmosphere" | "stars";
 /** The Moon's direction, with its distance in km. */
-export type MoonVector = THREE.Vector3 & { km: number };
+type MoonVector = THREE.Vector3 & { km: number };
 
 type Thick = LineSegments2;
 type Flat = THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;

@@ -4,7 +4,7 @@
    shows through. */
 import * as THREE from "three";
 
-export type Stops = readonly (readonly [number, string])[];
+type Stops = readonly (readonly [number, string])[];
 export const SEA_STOPS: Stops = [
   [-2, "#1e1b4b"],
   [5, "#1d4ed8"],
@@ -28,14 +28,8 @@ export const ICE_STOPS: Stops = [
 ];
 
 export type SeaLayer = "none" | "temperature" | "anomaly" | "ice";
-/** The layer names in links from before. */
-export const OLD_LAYERS: Record<string, SeaLayer> = {
-  temp: "temperature",
-  avvik: "anomaly",
-  is: "ice",
-};
 
-export interface SeaMeta {
+interface SeaMeta {
   day: string;
   iceNorthMkm2: number;
   iceSouthMkm2: number;
@@ -52,7 +46,7 @@ export interface SeaMeta {
   fetched: string;
 }
 
-export interface SeaPoint {
+interface SeaPoint {
   c: number;
   anomaly: number | null;
   ice: number;

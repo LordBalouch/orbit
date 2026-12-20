@@ -42,11 +42,11 @@ import {
 import {
   Quakes,
   Events,
-  KINDS as EV_KINDS,
+  EVENT_KINDS as EV_KINDS,
   DEPTHS,
   depthColor,
   type EarthEvent,
-  type Kind as NowKind,
+  type EventKind as NowKind,
 } from "./now.ts";
 import { tr, EN, LOCALE, WIKI } from "../shared/language.ts";
 import {

@@ -108,7 +108,7 @@ export function cities(features: readonly Feature<number[]>[]): City[] {
     .sort((a, b) => b[3] - a[3]);
 }
 
-export async function fetchRaw(): Promise<void> {
+async function fetchRaw(): Promise<void> {
   ensureDir(RAW);
   for (const [name, source] of Object.entries(FILES)) {
     const data = await getBytes(NATURAL_EARTH + source);
@@ -121,7 +121,7 @@ export async function fetchRaw(): Promise<void> {
 const features = <C>(name: string) =>
   (JSON.parse(readFileSync(`${RAW}${name}`, "utf8")) as { features: Feature<C>[] }).features;
 
-export function build(): void {
+function build(): void {
   const data = {
     countries: countries(features("countries.geojson")),
     cities: cities(features("populated-places.geojson")),

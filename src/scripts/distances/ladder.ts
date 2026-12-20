@@ -2,9 +2,9 @@
    tested on their own: how a laser pulse, a parallax, a Cepheid, a supernova and a redshift each
    turn into a distance. Distances are in light years unless the name says otherwise. */
 
+import { LIGHT_SPEED_KMS } from "../cosmos/cosmology.ts";
 import type { Bilingual } from "../shared/pages.ts";
 
-export const LIGHT_SPEED_KMS = 299792.458;
 export const LIGHT_YEAR_KM = 9.4607304725808e12;
 export const PARSEC_LY = 3.261563777;
 export const AU_KM = 149597870.7;
@@ -18,7 +18,6 @@ export const echoSeconds = (km: number): number => (2 * km) / LIGHT_SPEED_KMS;
 // Rung 2: parallax. A star d light years away seems to move ±p arc seconds as the Earth goes
 // round the Sun (1 AU to each side), and one parsec is the distance where p is 1″.
 export const parallaxArcsec = (ly: number): number => PARSEC_LY / ly;
-export const lyOfParallax = (arcsec: number): number => PARSEC_LY / arcsec;
 /** How far away (km) a coin 2 cm across must be to look as small as an angle. */
 export const coinKm = (arcsec: number, coinM = 0.02): number =>
   coinM / ((arcsec / 3600) * (Math.PI / 180)) / 1000;
@@ -53,9 +52,6 @@ export const SPECTRAL_LINES = [
 ] as const;
 export const shifted = (nm: number, z: number): number => nm * (1 + z);
 
-// Rung 6: the sound waves of the young universe left a ruler 147 Mpc long (now): galaxies are a
-// little more often that far apart, and the spots in the background radiation are that size.
-export const BAO_MPC = 147.1;
 /** How fast the universe grows today (km/s per Mpc, value and error): from the ladder (Riess
     and others, SH0ES 2022) and from the background radiation (Planck 2018). */
 export const H0_LADDER = [73.0, 1.0] as const;
@@ -63,7 +59,7 @@ export const H0_PLANCK = [67.4, 0.5] as const;
 
 export type RungKey = "laser" | "parallax" | "cepheids" | "supernovae" | "redshift" | "ruler";
 
-export interface Rung {
+interface Rung {
   key: RungKey;
   /** The nearest and furthest distance the method reaches (light years). */
   near: number;

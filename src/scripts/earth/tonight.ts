@@ -48,7 +48,7 @@ export interface Planet {
 }
 
 /** When a body is more than 10 degrees up in the night, and where it is highest. */
-export interface Seen {
+interface Seen {
   from: number;
   to: number;
   alt: number;
@@ -138,7 +138,7 @@ export class Tonight {
 /* The satellites worth looking for: the space stations and Hubble, the largest objects low
    enough to be bright (by radar cross-section), and one of each fresh batch of Starlink
    satellites (launched in the last two weeks, still flying in a line: a "Starlink train"). */
-export interface Train {
+interface Train {
   i: number;
   n: number;
   start: string;

@@ -23,8 +23,8 @@ import {
   seededRandom,
 } from "./plot.ts";
 
-export type PictureKind = "measured" | "computed" | "illustration";
-export type Support = "solid" | "open" | "interpretation" | "speculative";
+type PictureKind = "measured" | "computed" | "illustration";
+type Support = "solid" | "open" | "interpretation" | "speculative";
 
 export interface TheoryCard {
   id: string;

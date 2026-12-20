@@ -69,7 +69,7 @@ interface State {
 }
 
 /** An object from NASA's lists: name, diameter (m), speed far from the Earth (km/s), odds. */
-export interface Target {
+interface Target {
   name: string;
   d: number | null;
   vinf?: number | null;

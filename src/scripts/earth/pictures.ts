@@ -22,7 +22,7 @@ interface EpicRow {
   dscovr_j2000_position?: { x: number; y: number; z: number };
 }
 
-export interface CrewPhoto {
+interface CrewPhoto {
   id: string;
   title: string;
   year: string;

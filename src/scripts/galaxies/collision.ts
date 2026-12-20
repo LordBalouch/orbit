@@ -27,13 +27,13 @@ interface Galaxy {
   readonly a: number;
 }
 
-export const G = 4.49850215e-6; // kpc^3 / (M_sun Gyr^2)
-export const KMS = 1.02271216; // 1 km/s in kpc/Gyr
+const G = 4.49850215e-6; // kpc^3 / (M_sun Gyr^2)
+const KMS = 1.02271216; // 1 km/s in kpc/Gyr
 export const MILKY_WAY = { m: 1.0e12, a: 17.5, centre: [8.2, 0, 0] } as const;
 export const ANDROMEDA = { m: 1.3e12, a: 21.6, spin: [-0.4102, -0.7623, -0.5007] } as const;
-export const RADIAL_SPEED = -109.3; // km/s, towards the Milky Way
-export const MERGED = 10; // kpc: closer than this, the centres count as merged
-export const TOUCH = 50; // kpc: closer than this, the discs meet
+const RADIAL_SPEED = -109.3; // km/s, towards the Milky Way
+const MERGED = 10; // kpc: closer than this, the centres count as merged
+const TOUCH = 50; // kpc: closer than this, the discs meet
 
 const vector = (f: (k: number) => number): Vector => [f(0), f(1), f(2)];
 const dot = (a: ReadonlyVector, b: ReadonlyVector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -64,7 +64,7 @@ const erf = (x: number) => {
 };
 
 /** When something happened (Gyr from now), and how far apart the centres were (kpc). */
-export interface Moment {
+interface Moment {
   t: number;
   d: number;
 }

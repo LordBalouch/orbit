@@ -28,7 +28,7 @@ import type {
   SurveyColumns,
 } from "../src/scripts/galaxies/data.ts";
 
-export const RAW = `${RAW_DIR}galaxies/`;
+const RAW = `${RAW_DIR}galaxies/`;
 export const OUT = `${DATA_DIR}galaxies/`;
 
 const QUERIES: Record<string, Record<string, string>> = {
@@ -43,7 +43,7 @@ const QUERIES: Record<string, Record<string, string>> = {
   },
 };
 
-export const HUBBLE = 70; // km/s per Mpc
+const HUBBLE = 70; // km/s per Mpc
 export const LIGHT_SPEED_KMS = 299792.458;
 const MATTER = 0.3; // flat universe with dark energy (the usual round values)
 const SECONDS_PER_MYR = 3.15576e13;
@@ -112,7 +112,7 @@ export const GROUPS = [
   "Irregulære",
   "Ukjent type",
 ];
-export const GROUPS_EN = [
+const GROUPS_EN = [
   "Spirals",
   "Ellipticals",
   "Lenticulars and spheroidals",
@@ -200,7 +200,7 @@ export function lookbackMyr(cz: number): number {
   );
 }
 
-export function buildNearby(rows: Record<string, string>[]): NearbyGalaxy[] {
+function buildNearby(rows: Record<string, string>[]): NearbyGalaxy[] {
   const out: NearbyGalaxy[] = [];
   for (const r of rows) {
     const distance = numberOf(r.Dist);
@@ -230,7 +230,7 @@ export function buildNearby(rows: Record<string, string>[]): NearbyGalaxy[] {
   return out.sort((a, b) => a.distance - b.distance);
 }
 
-export function buildSurvey(rows: Record<string, string>[]): {
+function buildSurvey(rows: Record<string, string>[]): {
   survey: SurveyColumns;
   clusters: ClusterLabel[];
 } {
@@ -270,7 +270,7 @@ export function buildSurvey(rows: Record<string, string>[]): {
 const countGroups = (groups: number[]) =>
   GROUPS.map((_, k) => groups.filter((g) => g === k).length);
 
-export function build(raw = RAW, out = OUT): void {
+function build(raw = RAW, out = OUT): void {
   ensureDir(out);
   const nearby = buildNearby(vizierRows(readFileSync(`${raw}ungc.tsv`, "utf8")));
   const { survey, clusters } = buildSurvey(vizierRows(readFileSync(`${raw}2mrs.tsv`, "utf8")));
@@ -300,7 +300,7 @@ export function build(raw = RAW, out = OUT): void {
   console.log(`  ${sizesIn(out)}`);
 }
 
-export async function fetchRaw(only: string[] = []): Promise<void> {
+async function fetchRaw(only: string[] = []): Promise<void> {
   ensureDir(RAW);
   for (const [name, params] of Object.entries(QUERIES)) {
     if (only.length && !only.includes(name.split(".")[0])) continue;
