@@ -7,9 +7,9 @@ import { Charts } from "./charts.js";
 import * as W from "./shared/warp.ts";
 import * as T from "./shared/tour.ts";
 import { Tonight, candidates, compass, planetName } from "./ikveld.js";
-import { SpaceWeather, kpText, kpColor, sunHeight } from "./romvaer.js";
+import { SpaceWeather, kpText, kpColor, sunHeight } from "./earth/space-weather.ts";
 import { Traffic, KINDS, delayText, vehicleName } from "./earth/traffic.ts";
-import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
+import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./earth/weather.ts";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
@@ -1506,11 +1506,11 @@ async function main() {
   }
   function weatherLegend() {
     const scale = (stops, unit) => `<div class="wx-scale"><i style="background:linear-gradient(90deg,${stops.map((s) => s[1]).join(",")})"></i><span>${nf.format(stops[0][0])}${unit}</span><span>${nf.format(stops[stops.length - 1][0])}${unit}</span></div>`;
-    return `<button type="button" class="lg" data-wlayer="temp" aria-pressed="${weather.layer === "temp"}"><i style="background:#f97316"></i>${tr("Temperatur", "Temperature")}</button>
+    return `<button type="button" class="lg" data-wlayer="temperature" aria-pressed="${weather.layer === "temperature"}"><i style="background:#f97316"></i>${tr("Temperatur", "Temperature")}</button>
       <button type="button" class="lg" data-wlayer="rain" aria-pressed="${weather.layer === "rain"}"><i style="background:#3b82f6"></i>${tr("Regn", "Rain")}</button>
       <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
       <button type="button" class="lg" data-aurora aria-pressed="${space.show}"><i style="background:#34d399"></i>${tr("Nordlys", "Aurora")}${space.ovation ? `<span>Kp ${space.kpNow().last ? space.kpNow().last.kp.toFixed(1) : "–"}</span>` : ""}</button>
-      ${weather.layer === "temp" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}
+      ${weather.layer === "temperature" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}
       ${ocean.layer === "temperature" ? scale(SEA_STOPS, " °C") : ocean.layer === "anomaly" ? scale(ANOMALY_STOPS, " °C") : ocean.layer === "ice" ? scale(ICE_STOPS, " %") : ""}`;
   }
   function weatherPanel() {
@@ -1527,7 +1527,7 @@ async function main() {
     const ext = [["hot", tr("Varmest", "Warmest"), fmtT(e.hot.value)], ["cold", tr("Kaldest", "Coldest"), fmtT(e.cold.value)],
       ["wind", tr("Mest vind", "Windiest"), fmtWind(e.wind.value)], ["rain", tr("Mest regn", "Wettest"), fmtRain(e.rain.value)]];
     const outside = t < t0 - 5400e3 || t > t1 + 5400e3;
-    const age = (Date.now() - Date.parse(weather.meta.hentet)) / 864e5;
+    const age = (Date.now() - Date.parse(weather.meta.fetched)) / 864e5;
     panel.innerHTML = `${head}<h2>${esc(wxWhen(Math.max(t0, Math.min(t1, t))))}</h2>
       <div class="kicker" style="margin-top:12px">${where}</div>
       <div class="live"><div><span>${tr("Temperatur", "Temperature")}</span><b>${fmtT(x.T)}</b></div><div><span>${tr("Vind", "Wind")}</span><b>${fmtWind(Math.hypot(x.u, x.v))} ${fromDir(x.u, x.v)}</b></div><div><span>${tr("Regn", "Rain")}</span><b>${fmtRain(x.rain)}</b></div></div>
@@ -1579,7 +1579,7 @@ async function main() {
     if (!force && Math.abs(t - wxDrawn.t) < 900e3 && Date.now() - wxDrawn.real < 60e3 && o.lat === wxDrawn.lat && o.lon === wxDrawn.lon) return;
     wxDrawn = { t, lat: o.lat, lon: o.lon, real: Date.now() };
     if (state.selected < 0) weatherPanel();
-    wcharts?.draw(weather, o, t);
+    wcharts?.draw(weather, { name: o.navn, lat: o.lat, lon: o.lon }, t);
     if (kpChart && space.kp.length) space.drawKp(kpChart);
   }
   setInterval(() => weatherRefresh(), 1000);
