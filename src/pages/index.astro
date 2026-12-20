@@ -99,6 +99,13 @@ import LevelNav from "../components/LevelNav.astro";
         NÅ
       </button>
     </div>
+    <button type="button" id="launch" class="launch" hidden>
+      <span class="kicker" data-en="Next launch">
+        Neste oppskyting
+      </span>
+      <span id="t-minus" class="mono t"></span>
+      <span id="launch-what" class="what"></span>
+    </button>
   </header>
 
   <div class="hud hud-tr">
@@ -311,14 +318,6 @@ import LevelNav from "../components/LevelNav.astro";
       </p>
     </div>
   </section>
-
-  <button type="button" id="launch" class="launch" hidden>
-    <span class="kicker" data-en="Next launch">
-      Neste oppskyting
-    </span>
-    <span id="t-minus" class="mono t"></span>
-    <span id="launch-what" class="what"></span>
-  </button>
 
   <footer class="hud hud-bl">
     <span data-en="&lt;kbd&gt;Drag&lt;/kbd&gt; rotate · &lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;Click&lt;/kbd&gt; lock target · &lt;kbd&gt;F&lt;/kbd&gt; follow · &lt;kbd&gt;Space&lt;/kbd&gt; pause · &lt;kbd&gt;1&lt;/kbd&gt;–&lt;kbd&gt;4&lt;/kbd&gt; time · &lt;kbd&gt;M&lt;/kbd&gt; sound">

@@ -301,6 +301,7 @@ function stop(): void {
   running = null;
   writeTour(null);
   card?.classList.remove("on");
+  document.body.classList.remove("touring");
   tourButton()?.replaceChildren(startLabel());
 }
 
@@ -321,6 +322,8 @@ function run(index: number): void {
   );
   el.querySelector("p")!.textContent = typeof said === "string" ? said : current.caption;
   el.classList.add("on");
+  // For the CSS: the edge prompt and the hints keep out of the way (no :has() in Chrome 90).
+  document.body.classList.add("touring");
   chime();
   tourButton()?.replaceChildren(tr("■ Stopp turen", "■ Stop the tour"));
   const ms = (PREFERS_STILL ? 1 : current.seconds) * 1000;

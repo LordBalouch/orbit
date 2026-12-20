@@ -143,7 +143,7 @@ kbd {
   background: #ef4444;
   margin-right: 7px;
   box-shadow: 0 0 10px #ef4444;
-  animation: recblink 1s steps(2) infinite;
+  animation: var(--still, recblink 1s steps(2) infinite);
 }
 @keyframes recblink {
   50% {
@@ -164,9 +164,7 @@ kbd {
   font-size: 13px;
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity 0.25s,
-    transform 0.25s;
+  transition: var(--still, opacity 0.25s, transform 0.25s);
   max-width: 80vw;
   overflow-wrap: anywhere;
 }
@@ -205,7 +203,7 @@ a:hover {
   gap: 18px;
   z-index: 50;
   background: radial-gradient(circle at 50% 50%, #071427, var(--bg) 70%);
-  transition: opacity 900ms ease;
+  transition: var(--still, opacity 900ms ease);
 }
 .loading p {
   color: var(--text-2);
@@ -220,7 +218,7 @@ a:hover {
   border-radius: 50%;
   border: 1px solid var(--line);
   border-top-color: var(--accent);
-  animation: spin 1.1s linear infinite;
+  animation: var(--still, spin 1.1s linear infinite);
   box-shadow: 0 0 30px rgba(34, 211, 238, 0.25);
 }
 @keyframes spin {
@@ -241,12 +239,16 @@ body.still .loading {
   position: fixed;
   z-index: 10;
 }
+/* The top-left column stops short of the right-hand column (the legend and the panels), and
+   what is in it keeps its own width. */
 .hud-tl {
   top: var(--gap);
   left: var(--gap);
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
+  max-width: calc(100vw - var(--side) - 3 * var(--gap));
 }
 .hud-tr {
   top: var(--gap);
@@ -345,7 +347,7 @@ body.still .loading {
   margin-right: 6px;
   vertical-align: 1px;
   box-shadow: 0 0 8px var(--accent);
-  animation: blink 1.6s ease-in-out infinite;
+  animation: var(--still, blink 1.6s ease-in-out infinite);
 }
 .status[data-state="sim"] {
   color: var(--warn);
@@ -848,7 +850,7 @@ body.collide #toggle-bh {
   height: 44px;
   z-index: 8;
   pointer-events: none;
-  animation: lock 2.4s linear infinite;
+  animation: var(--still, lock 2.4s linear infinite);
 }
 .reticle i {
   position: absolute;
@@ -914,12 +916,9 @@ body.collide #toggle-bh {
 }
 
 /* next launch */
+/* Under the clock in the top-left column, so it never lies over the mode buttons. */
 .launch {
-  position: fixed;
-  top: var(--gap);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
+  align-self: flex-start;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -929,7 +928,7 @@ body.collide #toggle-bh {
   border-radius: 999px;
   padding: 8px 16px;
   cursor: pointer;
-  max-width: min(720px, calc(100vw - 2 * var(--side) - 80px));
+  max-width: min(560px, calc(100vw - 2 * var(--gap)));
 }
 .launch:hover {
   border-color: rgba(251, 113, 133, 0.75);
@@ -1062,6 +1061,7 @@ body.collide #toggle-bh {
 /* levels: the same HUD on every level, a switch between them */
 .levels {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   border-radius: 9px;
@@ -1108,7 +1108,7 @@ body.collide #toggle-bh {
   min-width: 92px;
   text-align: right;
 }
-.level-sol .side {
+.level-space .side {
   top: 270px;
   max-height: calc(100vh - 270px - 70px);
 }
@@ -1148,17 +1148,17 @@ body.collide #toggle-bh {
 .live .wide {
   grid-column: 1 / -1;
 }
-.level-sol .legend {
+.level-space .legend {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   width: 100%;
 }
-.level-sol .legend .lg {
+.level-space .legend .lg {
   font-size: 12px;
   padding: 5px 8px;
 }
-.level-sol .analysis {
+.level-space .analysis {
   top: 372px;
 }
 
@@ -1172,21 +1172,15 @@ body.collide #toggle-bh {
   .hud-bl > span:first-child {
     display: none;
   }
-  .launch {
-    max-width: calc(100vw - 32px);
-    top: auto;
-    bottom: 56px;
-  }
 }
+/* Less motion when the visitor asks for it: every animation and transition below is written as
+   var(--still, …), so this one line turns them all off. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  :root {
+    --still: none;
   }
 }
-.level-sol .reticle {
+.level-space .reticle {
   animation-iteration-count: 2;
 }
 
@@ -1310,7 +1304,7 @@ body.sky .edge {
   font-size: 10.5px;
   padding: 2px 7px;
 }
-.level-sol .seg.big button,
+.level-space .seg.big button,
 .level-earth .seg.big button {
   padding-left: 11px;
   padding-right: 11px;
@@ -1440,7 +1434,7 @@ body.sky .edge {
   box-shadow:
     0 0 10px rgba(34, 211, 238, 0.8),
     inset 0 0 6px rgba(34, 211, 238, 0.5);
-  animation: spot-pulse 1.6s ease-in-out infinite;
+  animation: var(--still, spot-pulse 1.6s ease-in-out infinite);
 }
 .spot s {
   display: none;
@@ -1549,7 +1543,7 @@ body.sky .edge {
   box-shadow: 0 0 8px #67e8f9;
   margin-right: 7px;
   vertical-align: 1px;
-  animation: blink 1.6s ease-in-out infinite;
+  animation: var(--still, blink 1.6s ease-in-out infinite);
 }
 .dsn-dot.off {
   background: #64748b;
@@ -1963,7 +1957,7 @@ html.warp-in body > :not(#warp-fx):not(#warp-title) {
   opacity: 0;
 }
 html.warp-reveal body > :not(#warp-fx):not(#warp-title) {
-  transition: opacity 900ms ease;
+  transition: var(--still, opacity 900ms ease);
 }
 #warp-fx {
   position: fixed;
@@ -1978,16 +1972,12 @@ html.warp-reveal body > :not(#warp-fx):not(#warp-title) {
   transform-origin: 50% 50%;
 }
 #gl.warp-leave-out {
-  transition:
-    transform 720ms cubic-bezier(0.55, 0, 0.85, 0.35),
-    filter 720ms;
+  transition: var(--still, transform 720ms cubic-bezier(0.55, 0, 0.85, 0.35), filter 720ms);
   transform: scale(0.5);
   filter: blur(6px) brightness(1.7) saturate(1.4);
 }
 #gl.warp-leave-in {
-  transition:
-    transform 720ms cubic-bezier(0.55, 0, 0.85, 0.35),
-    filter 720ms;
+  transition: var(--still, transform 720ms cubic-bezier(0.55, 0, 0.85, 0.35), filter 720ms);
   transform: scale(2);
   filter: blur(6px) brightness(1.7) saturate(1.4);
 }
@@ -2000,10 +1990,12 @@ html.warp-reveal body > :not(#warp-fx):not(#warp-title) {
   filter: blur(6px) brightness(1.5);
 }
 html.warp-reveal #gl {
-  transition:
+  transition: var(
+    --still,
     transform 1500ms cubic-bezier(0.2, 0.7, 0.2, 1),
     filter 1300ms ease,
-    opacity 900ms ease;
+    opacity 900ms ease
+  );
 }
 .warp-title {
   position: fixed;
@@ -2014,9 +2006,7 @@ html.warp-reveal #gl {
   pointer-events: none;
   text-align: center;
   opacity: 0;
-  transition:
-    opacity 600ms ease,
-    transform 1200ms ease;
+  transition: var(--still, opacity 600ms ease, transform 1200ms ease);
 }
 .warp-title.on {
   opacity: 1;
@@ -2063,7 +2053,7 @@ html:not(.warp-in) .warp-title.on {
   backdrop-filter: blur(10px);
   cursor: pointer;
   box-shadow: 0 0 24px rgba(34, 211, 238, 0.18);
-  animation: edge-in 400ms ease;
+  animation: var(--still, edge-in 400ms ease);
 }
 .edge span {
   font-size: 10.5px;
@@ -2451,9 +2441,7 @@ html:not(.warp-in) .warp-title.on {
   box-shadow: 0 0 40px rgba(34, 211, 238, 0.16);
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity 500ms ease,
-    transform 500ms ease;
+  transition: var(--still, opacity 500ms ease, transform 500ms ease);
 }
 .tour.on {
   opacity: 1;
@@ -2485,9 +2473,9 @@ html:not(.warp-in) .warp-title.on {
   margin-top: 10px;
   justify-content: flex-end;
 }
-.tour-btn {
+.btn.tour-btn {
   color: var(--accent);
-  border-color: var(--line-strong) !important;
+  border-color: var(--line-strong);
 }
 .sound-btn {
   color: var(--text-2);
@@ -2501,7 +2489,7 @@ html:not(.warp-in) .warp-title.on {
   border-color: rgba(34, 211, 238, 0.6);
   background: rgba(34, 211, 238, 0.1);
 }
-body:has(.tour.on) .edge {
+body.touring .edge {
   display: none;
 }
 
@@ -2517,7 +2505,7 @@ body:has(.tour.on) .edge {
   backdrop-filter: blur(2px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 500ms ease;
+  transition: var(--still, opacity 500ms ease);
 }
 .intro.on {
   opacity: 1;
@@ -2563,7 +2551,7 @@ body:has(.tour.on) .edge {
 }
 .intro section {
   display: none;
-  animation: intro-in 450ms ease;
+  animation: var(--still, intro-in 450ms ease);
 }
 .intro section.on {
   display: block;
@@ -2787,9 +2775,7 @@ body.intro-on .tour {
   backdrop-filter: blur(12px);
   box-shadow: 0 0 30px rgba(34, 211, 238, 0.14);
   opacity: 0;
-  transition:
-    opacity 500ms ease,
-    transform 500ms ease;
+  transition: var(--still, opacity 500ms ease, transform 500ms ease);
 }
 .hint.on {
   opacity: 1;
@@ -2806,8 +2792,8 @@ body.intro-on .tour {
   right: 8px;
   font-size: 20px;
 }
-body:has(.tour.on) .hint,
-body:has(.edge button) .hint {
+body.touring .hint,
+body.at-edge .hint {
   display: none;
 }
 @media (max-width: 720px) {
@@ -2938,9 +2924,7 @@ body.doc-page {
   overflow: hidden;
   text-decoration: none;
   color: var(--text-2);
-  transition:
-    border-color 200ms,
-    transform 200ms;
+  transition: var(--still, border-color 200ms, transform 200ms);
 }
 .level-cards a:hover {
   border-color: var(--line-strong);
@@ -3133,8 +3117,8 @@ table.sources td:last-child {
 .th-body p {
   margin: 0 0 10px;
 }
-.th-status {
-  color: var(--text) !important;
+.th-body .th-status {
+  color: var(--text);
   font-weight: 600;
 }
 .th-level {

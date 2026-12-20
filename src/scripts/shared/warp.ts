@@ -403,6 +403,9 @@ export function edges({ scene, level, unit, out = null, inn = null }: EdgeOption
       destination.textContent = `→ ${titleOf(edge.to)}`;
       progress.style.width = `${Math.min(100, (push / PUSH_TO_WARP) * 100)}%`;
     } else box.hidden = true;
+    // For the CSS: the hints keep out of the way of the edge prompt.
+    if (document.body.classList.contains("at-edge") !== (edge != null))
+      document.body.classList.toggle("at-edge", edge != null);
     if (++tick % 8 === 0) {
       const camera = scene.camera;
       const distance = camera.position.distanceTo(scene.controls.target);
