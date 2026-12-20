@@ -36,7 +36,8 @@ export function duration(s: number) {
   if (s < 5400) return tr(`${Math.round(s / 60)} minutter`, `${Math.round(s / 60)} minutes`);
   if (s < 2 * 86400) return tr(`${rounded(s / 3600)} timer`, `${rounded(s / 3600)} hours`);
   if (s < 60 * 86400) return tr(`${rounded(s / 86400)} døgn`, `${rounded(s / 86400)} days`);
-  if (s < 2 * YEAR) return tr(`${rounded(s / (YEAR / 12))} måneder`, `${rounded(s / (YEAR / 12))} months`);
+  if (s < 2 * YEAR)
+    return tr(`${rounded(s / (YEAR / 12))} måneder`, `${rounded(s / (YEAR / 12))} months`);
   return tr(`${rounded(s / YEAR)} år`, `${rounded(s / YEAR)} years`);
 }
 

@@ -3,54 +3,124 @@ import Layout from "../layouts/Layout.astro";
 import LevelNav from "../components/LevelNav.astro";
 ---
 
-<Layout title="ORBIT · størrelser: fra et menneske til det observerbare universet, side om side" titleEn="ORBIT · sizes: from a person to the observable universe, side by side" description="Alt i ekte forhold, side om side: et menneske, ISS, asteroider, måner, planeter, sola, kjempestjerner, svarte hull, galakser og hele det observerbare universet. 27 tierpotenser i én zoom." descriptionEn="Everything at true scale, side by side: a person, the ISS, asteroids, moons, planets, the Sun, giant stars, black holes, galaxies and the whole observable universe. 27 powers of ten in one zoom." bodyAttrs={{ "class": "level-sizes" }} warp>
-<canvas id="gl" class="sz-canvas" aria-label="Ting i rommet i ekte størrelse, side om side. Rull for å zoome, eller bruk piltastene." data-en-aria-label="Things in space at true size, side by side. Scroll to zoom, or use the arrow keys."></canvas>
+<Layout
+  title="ORBIT · størrelser: fra et menneske til det observerbare universet, side om side"
+  titleEn="ORBIT · sizes: from a person to the observable universe, side by side"
+  description="Alt i ekte forhold, side om side: et menneske, ISS, asteroider, måner, planeter, sola, kjempestjerner, svarte hull, galakser og hele det observerbare universet. 27 tierpotenser i én zoom."
+  descriptionEn="Everything at true scale, side by side: a person, the ISS, asteroids, moons, planets, the Sun, giant stars, black holes, galaxies and the whole observable universe. 27 powers of ten in one zoom."
+  bodyAttrs={{ class: "level-sizes" }}
+  warp
+>
+  <canvas
+    id="gl"
+    class="sz-canvas"
+    aria-label="Ting i rommet i ekte størrelse, side om side. Rull for å zoome, eller bruk piltastene."
+    data-en-aria-label="Things in space at true size, side by side. Scroll to zoom, or use the arrow keys."
+  ></canvas>
 
-<header class="hud hud-tl">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · Sizes&lt;/small&gt;"><b>ORBIT</b><small>Tema · Størrelser</small></div></div>
-  <LevelNav current="sizes" />
-</header>
+  <header class="hud hud-tl">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · Sizes&lt;/small&gt;">
+        <b>ORBIT</b>
+        <small>Tema · Størrelser</small>
+      </div>
+    </div>
+    <LevelNav current="sizes" />
+  </header>
 
-<div class="hud hud-tr">
-  <div class="tools"></div>
-</div>
-
-<section class="panel sz-card" aria-live="polite">
-  <div class="kicker" id="sz-kicker"></div>
-  <h2 id="sz-name"></h2>
-  <div class="sz-size mono" id="sz-size"></div>
-  <p id="sz-text"></p>
-  <p class="note" id="sz-rel"></p>
-</section>
-
-<div class="hud sz-bar">
-  <button type="button" class="btn" data-sz="prev" title="Mindre (←)" data-en-title="Smaller (←)">‹</button>
-  <input type="range" id="sz-zoom" min="0" max="1000" step="1" aria-label="Zoom" data-en-aria-label="Zoom">
-  <button type="button" class="btn" data-sz="next" title="Større (→)" data-en-title="Bigger (→)">›</button>
-  <button type="button" class="btn primary" data-sz="play" data-en="▶ From a person to the universe">▶ Fra et menneske til universet</button>
-  <span class="sz-width mono" id="sz-width"></span>
-</div>
-
-<footer class="hud hud-bl">
-  <span data-en="&lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt; smaller, bigger · &lt;kbd&gt;Click&lt;/kbd&gt; go to · &lt;kbd&gt;Space&lt;/kbd&gt; play"><kbd>Rull</kbd> zoom · <kbd>←</kbd> <kbd>→</kbd> mindre, større · <kbd>Klikk</kbd> gå til · <kbd>Mellomrom</kbd> spill av</span>
-  <span class="muted" data-en="Sizes from NASA, ESA and the literature · &lt;button type=&quot;button&quot; id=&quot;open-about&quot; class=&quot;link&quot;&gt;About the sizes&lt;/button&gt;">Størrelser fra NASA, ESA og forskningen · <button type="button" id="open-about" class="link" data-en="About the sizes">Om størrelsene</button></span>
-</footer>
-
-<div id="about" class="overlay" hidden>
-  <div class="dialog about" role="dialog" aria-labelledby="about-h">
-    <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">×</button>
-    <div class="kicker" data-en="About the sizes">Om størrelsene</div>
-    <h2 id="about-h" data-en="Everything at true scale">Alt i ekte forhold</h2>
-    <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 27 powers of ten, from a person to the observable universe. The drawings are simple shapes, not pictures.">Hver ting er tegnet i ekte størrelse i forhold til de andre: diameteren for runde ting, lengden eller spennvidden for romfartøy, høyden for et menneske. Zoomen dekker 27 tierpotenser, fra et menneske til det observerbare universet. Tegningene er enkle former, ikke bilder.</p>
-    <h3 data-en="Good to know">Verdt å vite</h3>
-    <ul>
-      <li data-en="&lt;b&gt;Black holes&lt;/b&gt; are drawn with the event horizon, worked out from the measured mass: the diameter is 4GM/c². The shadow the Event Horizon Telescope sees is about 2.6 times larger."><b>Svarte hull</b> er tegnet med hendelseshorisonten, regnet ut fra den målte massen: diameteren er 4GM/c². Skyggen Event Horizon Telescope ser, er omtrent 2,6 ganger større.</li>
-      <li data-en="&lt;b&gt;Giant stars&lt;/b&gt; have no sharp edge, and their sizes are uncertain: Betelgeuse is somewhere between 640 and 1,000 times the Sun. The page uses 764 (Joyce and others, 2020)."><b>Kjempestjerner</b> har ingen skarp kant, og størrelsene er usikre: Betelgeuse er et sted mellom 640 og 1 000 ganger sola. Siden bruker 764 (Joyce mfl., 2020).</li>
-      <li data-en="&lt;b&gt;Galaxies&lt;/b&gt; fade out gradually. The sizes are the usual ones for the visible disc."><b>Galakser</b> tynnes gradvis ut. Størrelsene er de vanlige for den synlige skiven.</li>
-      <li data-en="&lt;b&gt;Regions&lt;/b&gt; (the Earth’s orbit, the Solar System, the Local Group, Laniakea, the observable universe) are drawn as dashed circles."><b>Områder</b> (jordbanen, solsystemet, Den lokale gruppen, Laniakea, det observerbare universet) er tegnet som stiplede sirkler.</li>
-    </ul>
+  <div class="hud hud-tr">
+    <div class="tools"></div>
   </div>
-</div>
+
+  <section class="panel sz-card" aria-live="polite">
+    <div class="kicker" id="sz-kicker"></div>
+    <h2 id="sz-name"></h2>
+    <div class="sz-size mono" id="sz-size"></div>
+    <p id="sz-text"></p>
+    <p class="note" id="sz-rel"></p>
+  </section>
+
+  <div class="hud sz-bar">
+    <button type="button" class="btn" data-sz="prev" title="Mindre (←)" data-en-title="Smaller (←)">
+      ‹
+    </button>
+    <input
+      type="range"
+      id="sz-zoom"
+      min="0"
+      max="1000"
+      step="1"
+      aria-label="Zoom"
+      data-en-aria-label="Zoom"
+    />
+    <button type="button" class="btn" data-sz="next" title="Større (→)" data-en-title="Bigger (→)">
+      ›
+    </button>
+    <button
+      type="button"
+      class="btn primary"
+      data-sz="play"
+      data-en="▶ From a person to the universe"
+    >
+      ▶ Fra et menneske til universet
+    </button>
+    <span class="sz-width mono" id="sz-width"></span>
+  </div>
+
+  <footer class="hud hud-bl">
+    <span data-en="&lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt; smaller, bigger · &lt;kbd&gt;Click&lt;/kbd&gt; go to · &lt;kbd&gt;Space&lt;/kbd&gt; play">
+      <kbd>Rull</kbd> zoom · <kbd>←</kbd> <kbd>→</kbd> mindre, større · <kbd>Klikk</kbd> gå til ·{" "}
+      <kbd>Mellomrom</kbd> spill av
+    </span>
+    <span
+      class="muted"
+      data-en='Sizes from NASA, ESA and the literature · &lt;button type="button" id="open-about" class="link"&gt;About the sizes&lt;/button&gt;'
+    >
+      Størrelser fra NASA, ESA og forskningen ·{" "}
+      <button type="button" id="open-about" class="link" data-en="About the sizes">
+        Om størrelsene
+      </button>
+    </span>
+  </footer>
+
+  <div id="about" class="overlay" hidden>
+    <div class="dialog about" role="dialog" aria-labelledby="about-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <div class="kicker" data-en="About the sizes">
+        Om størrelsene
+      </div>
+      <h2 id="about-h" data-en="Everything at true scale">
+        Alt i ekte forhold
+      </h2>
+      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 27 powers of ten, from a person to the observable universe. The drawings are simple shapes, not pictures.">
+        Hver ting er tegnet i ekte størrelse i forhold til de andre: diameteren for runde ting,
+        lengden eller spennvidden for romfartøy, høyden for et menneske. Zoomen dekker 27
+        tierpotenser, fra et menneske til det observerbare universet. Tegningene er enkle former,
+        ikke bilder.
+      </p>
+      <h3 data-en="Good to know">Verdt å vite</h3>
+      <ul>
+        <li data-en="&lt;b&gt;Black holes&lt;/b&gt; are drawn with the event horizon, worked out from the measured mass: the diameter is 4GM/c². The shadow the Event Horizon Telescope sees is about 2.6 times larger.">
+          <b>Svarte hull</b> er tegnet med hendelseshorisonten, regnet ut fra den målte massen:
+          diameteren er 4GM/c². Skyggen Event Horizon Telescope ser, er omtrent 2,6 ganger større.
+        </li>
+        <li data-en="&lt;b&gt;Giant stars&lt;/b&gt; have no sharp edge, and their sizes are uncertain: Betelgeuse is somewhere between 640 and 1,000 times the Sun. The page uses 764 (Joyce and others, 2020).">
+          <b>Kjempestjerner</b> har ingen skarp kant, og størrelsene er usikre: Betelgeuse er et
+          sted mellom 640 og 1 000 ganger sola. Siden bruker 764 (Joyce mfl., 2020).
+        </li>
+        <li data-en="&lt;b&gt;Galaxies&lt;/b&gt; fade out gradually. The sizes are the usual ones for the visible disc.">
+          <b>Galakser</b> tynnes gradvis ut. Størrelsene er de vanlige for den synlige skiven.
+        </li>
+        <li data-en="&lt;b&gt;Regions&lt;/b&gt; (the Earth’s orbit, the Solar System, the Local Group, Laniakea, the observable universe) are drawn as dashed circles.">
+          <b>Områder</b> (jordbanen, solsystemet, Den lokale gruppen, Laniakea, det observerbare
+          universet) er tegnet som stiplede sirkler.
+        </li>
+      </ul>
+    </div>
+  </div>
 </Layout>
 
 <script>

@@ -68,7 +68,9 @@ export function moonPhase(ms: number) {
   const s = sunDirection(ms),
     m = moonDirection(ms);
   const e = Math.acos(Math.max(-1, Math.min(1, s.dot(m))));
-  const waxing = (((rightAscension(m) - rightAscension(s)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) < Math.PI;
+  const waxing =
+    (((rightAscension(m) - rightAscension(s)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) <
+    Math.PI;
   return { lit: (1 - Math.cos(e)) / 2, waxing };
 }
 export function phaseName({ lit, waxing }: { lit: number; waxing: boolean }) {
