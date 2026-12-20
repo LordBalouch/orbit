@@ -14,6 +14,11 @@ export function $<T extends HTMLElement = HTMLElement>(
   if (!found) throw new Error(`Missing ${selector}`);
   return found;
 }
+/** The first element that matches, or null: for parts of the panel that come and go. */
+export const find = <T extends HTMLElement = HTMLElement>(
+  selector: string,
+  root: ParentNode = document,
+) => root.querySelector<T>(selector);
 export const $$ = <T extends HTMLElement = HTMLElement>(
   selector: string,
   root: ParentNode = document,
