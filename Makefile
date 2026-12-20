@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -14,6 +14,14 @@ build:
 	node pipeline/earth.ts build
 
 data: fetch build
+
+# Level 1, static: the countries and cities (Natural Earth) and the coming eclipses (NASA). Run
+# by hand now and then.
+places:
+	node pipeline/places.ts fetch && node pipeline/places.ts build
+
+eclipses:
+	node pipeline/eclipses.ts fetch && node pipeline/eclipses.ts build
 
 # Level 2, the solar system: JPL (planets, small bodies, spacecraft) and Wikidata. The result is
 # committed; run it now and then, not on a schedule.

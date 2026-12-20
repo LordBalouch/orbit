@@ -30,7 +30,7 @@ export const OUT = `${DATA_DIR}earth/`;
 const EARTH_RADIUS = 6378.137; // km, WGS-72 as used by SGP4
 const MU = 398600.8; // km^3/s^2, WGS-72
 const CELESTRAK = "https://celestrak.org";
-const NATURAL_EARTH =
+export const NATURAL_EARTH =
   "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/";
 
 /** Debris events: the launch designators the pieces came from. The page has their story. */
