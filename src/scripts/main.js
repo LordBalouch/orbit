@@ -101,7 +101,7 @@ async function main() {
   W.edges({ scene, level: 1, unit: 6378137,
     out: { to: 2, at: () => scene.camera.position.distanceTo(scene.controls.target) >= scene.controls.maxDistance * 0.95 } });
 
-  const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  const worker = new Worker(new URL("./earth/worker.ts", import.meta.url), { type: "module" });
   worker.postMessage({ type: "init", l1: obj.l1, l2: obj.l2 });
 
   // Simulated time: real time times the warp, from the moment the warp was last changed.
@@ -1401,11 +1401,11 @@ async function main() {
     const rows = [];
     for (const p of s.planets) rows.push(`<li><div class="li"><span>${esc(planetName(p.name))}</span><small>${span(p.from, p.to)} · ${tr("høyest", "highest")} ${Math.round(p.alt)}° ${tr("i", "in the")} ${compass(p.az)}</small></div></li>`);
     if (s.moon) rows.push(`<li><div class="li"><span>${tr("Månen", "The Moon")}</span><small>${tr(`${Math.round(s.moon.lit * 100)} % opplyst`, `${Math.round(s.moon.lit * 100)}% lit`)} · ${span(s.moon.from, s.moon.to)}</small></div></li>`);
-    const passes = (night.passes || []).filter((p) => p.fra < s.night[1] + 3600e3 && p.maks >= 20 && p.til - p.fra >= 60e3).slice(0, 10);
+    const passes = (night.passes || []).filter((p) => p.from < s.night[1] + 3600e3 && p.max >= 20 && p.to - p.from >= 60e3).slice(0, 10);
     const sat = passes.map((p) => {
       const tr0 = night.cand.trains.get(p.i);
       const name = tr0 ? tr(`Starlink-tog (${tr0.n} satellitter)`, `Starlink train (${tr0.n} satellites)`) : nice(p.i);
-      return `<li><button type="button" data-pick="${p.i}"><span>${esc(name)}</span><small>${hm(p.fra)}–${timeNo(p.til)} · ${way(p.fraAz, p.tilAz)}, ${tr("høyest", "highest")} ${Math.round(p.maks)}°</small></button></li>`;
+      return `<li><button type="button" data-pick="${p.i}"><span>${esc(name)}</span><small>${hm(p.from)}–${timeNo(p.to)} · ${way(p.fromAz, p.toAz)}, ${tr("høyest", "highest")} ${Math.round(p.max)}°</small></button></li>`;
     });
     const darkNow = s.night[0] - simNow() < 11 * 60e3;
     return `${head}<h3>${darkNow ? tr(`Mørkt nå, til ${hm(s.night[1])}`, `Dark now, until ${hm(s.night[1])}`) : tr(`Mørkt fra ${hm(s.night[0])} til ${hm(s.night[1])}`, `Dark from ${hm(s.night[0])} to ${hm(s.night[1])}`)}</h3>
@@ -1642,8 +1642,8 @@ async function main() {
     const look = scene.rideLook;
     rideEl.innerHTML = `<div class="kicker">${tr("Du sitter på", "You are riding")}</div>
       <b class="ride-name">${esc(nice(i))}</b>
-      <div class="ride-live"><div><span>${tr("Høyde", "Height")}</span><b>${info ? `${nf.format(Math.round(info.hoyde))} km` : "–"}</b></div>
-        <div><span>${tr("Fart", "Speed")}</span><b>${info ? `${nf.format(Math.round(info.fart * 3600))} ${tr("km/t", "km/h")}` : "–"}</b></div>
+      <div class="ride-live"><div><span>${tr("Høyde", "Height")}</span><b>${info ? `${nf.format(Math.round(info.height))} km` : "–"}</b></div>
+        <div><span>${tr("Fart", "Speed")}</span><b>${info ? `${nf.format(Math.round(info.speed * 3600))} ${tr("km/t", "km/h")}` : "–"}</b></div>
         <div><span>${tr("Over", "Over")}</span><b>${over}</b></div></div>
       <div class="row"><button type="button" class="btn" data-look="ahead" aria-pressed="${look === "ahead"}">${tr("Fremover", "Ahead")}</button><button type="button" class="btn" data-look="down" aria-pressed="${look === "down"}">${tr("Rett ned", "Straight down")}</button><button type="button" class="btn ghost" data-look="off">${tr("Gå av", "Get off")} <kbd>Esc</kbd></button></div>`;
   }
@@ -1935,17 +1935,17 @@ async function main() {
   function dossierLive() {
     const live = $("#live");
     // The ground it can see: out to its horizon, the angle acos(R / (R + h)) from the Earth's centre.
-    if (liveInfo) track.setSeen(liveInfo.lon, liveInfo.lat, Math.acos(6371 / (6371 + Math.max(0, liveInfo.hoyde))) / (Math.PI / 180));
+    if (liveInfo) track.setSeen(liveInfo.lon, liveInfo.lat, Math.acos(6371 / (6371 + Math.max(0, liveInfo.height))) / (Math.PI / 180));
     if (live && liveInfo) {
       const ns = liveInfo.lat >= 0 ? "N" : "S", ew = liveInfo.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
-      live.innerHTML = `<div><span>${tr("Høyde nå", "Height now")}</span><b>${nf.format(Math.round(liveInfo.hoyde))} km</b></div>
-        <div><span>${tr("Fart", "Speed")}</span><b>${nf1.format(liveInfo.fart)} km/s</b></div>
+      live.innerHTML = `<div><span>${tr("Høyde nå", "Height now")}</span><b>${nf.format(Math.round(liveInfo.height))} km</b></div>
+        <div><span>${tr("Fart", "Speed")}</span><b>${nf1.format(liveInfo.speed)} km/s</b></div>
         <div><span>Over</span><b>${nf1.format(Math.abs(liveInfo.lat))}° ${ns} ${nf1.format(Math.abs(liveInfo.lon))}° ${ew}</b></div>`;
     }
     const box = $("#passes");
     if (box && passList) {
       box.innerHTML = passList.length
-        ? `<ul>${passList.map((p) => `<li><b>${dayTimeNo(p.opp)}</b>–${timeNo(p.ned)} · ${tr("høyest", "highest")} ${Math.round(p.maks)}°</li>`).join("")}</ul><div class="note">${tr("Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.", "More than 10° above the horizon, worked out from the orbital data. Times are in your time zone and follow the simulated time.")}</div>`
+        ? `<ul>${passList.map((p) => `<li><b>${dayTimeNo(p.rise)}</b>–${timeNo(p.set)} · ${tr("høyest", "highest")} ${Math.round(p.max)}°</li>`).join("")}</ul><div class="note">${tr("Over 10° over horisonten, beregnet fra banedataene. Klokkeslett i din tidssone, og de følger simulert tid.", "More than 10° above the horizon, worked out from the orbital data. Times are in your time zone and follow the simulated time.")}</div>`
         : tr("Ingen passering over 10° de neste to døgnene.", "No pass above 10° in the next two days.");
     }
   }
