@@ -33,6 +33,7 @@ import type {
   Spacecraft,
 } from "../src/scripts/solar-system/data.ts";
 import { ensureDir, round, sizesIn, writeJson } from "./shared/files.ts";
+import { stripTags, unescapeHtml } from "./shared/html.ts";
 import { getBytes, getText } from "./shared/http.ts";
 import { DATA_DIR, RAW_DIR } from "./shared/paths.ts";
 
@@ -181,37 +182,6 @@ export const modulo = (x: number, m: number): number => {
 
 const numberOrNull = (x: unknown): number | null =>
   x === null || x === undefined || x === "" ? null : Number(x);
-
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  pm: "±",
-  plusmn: "±",
-  times: "×",
-  mdash: "—",
-  ndash: "–",
-  dagger: "†",
-  lambda: "λ",
-  rho: "ρ",
-  straightphi: "φ",
-};
-
-/** HTML entities to characters (the ones JPL's pages use, and numeric ones). */
-export const unescapeHtml = (text: string): string =>
-  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
-    if (name[0] === "#") {
-      const code =
-        name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : Number(name.slice(1));
-      return String.fromCodePoint(code);
-    }
-    return ENTITIES[name] ?? whole;
-  });
-
-const stripTags = (html: string, by = ""): string => html.replace(/<[^>]+>/g, by);
 
 /** Text between $$SOE and $$EOE in a Horizons answer, one line per sample. */
 const horizonsLines = (result: string): string[] =>

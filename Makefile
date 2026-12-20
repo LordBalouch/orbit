@@ -5,13 +5,13 @@ PY := .venv/bin/python
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
 
-# Download the sources to data/raw/ (CelesTrak refuses the same data again within two hours).
+# Level 1: download the sources to data/raw/earth/ (CelesTrak refuses the same data again within
+# two hours), and turn them into the files the page reads (public/data/earth/).
 fetch:
-	$(PY) -m orbit.fetch
+	node pipeline/earth.ts fetch
 
-# Turn the downloads into the files the page reads (docs/data/).
 build:
-	$(PY) -m orbit.build
+	node pipeline/earth.ts build
 
 data: fetch build
 

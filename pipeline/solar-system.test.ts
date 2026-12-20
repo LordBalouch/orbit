@@ -1,3 +1,4 @@
+import { unescapeHtml } from "./shared/html.ts";
 import { existsSync, readFileSync } from "node:fs";
 
 import type { NearEarth } from "../src/scripts/solar-system/data.ts";
@@ -14,7 +15,6 @@ import {
   planetElements,
   simplify,
   smallBodies,
-  unescapeHtml,
   unwrapMoon,
 } from "./solar-system.ts";
 
