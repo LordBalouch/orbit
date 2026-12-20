@@ -6,19 +6,19 @@ Rommet, i nettleseren, i seks nivåer fra jorda og ut til kanten av det observer
   så den i går. 15 767 aktive satellitter og 2 697 ruskbiter fra tre kjente hendelser. Klikk et
   punkt for å se hva det er, hvem som eier det, hvor det er nå og når det passerer over deg.
   Tidsmaskinen viser alt som har vært i bane, år for år siden 1957.
-- **Nivå 2, solsystemet** (`sol.html`): planetene og 21 måner, 39 700 asteroider, kometer og
+- **Nivå 2, solsystemet** (`solar-system.html`): planetene og 21 måner, 39 700 asteroider, kometer og
   objekter i Kuiperbeltet, de virkelige banene til 16 romsonder fra 1957 til 2050, og NASAs
   lister over det som kommer nær jorda.
-- **Nivå 3, stjernene** (`stjerner.html`): 262 001 stjerner innenfor 326 lysår, målt av Gaia,
+- **Nivå 3, stjernene** (`stars.html`): 262 001 stjerner innenfor 326 lysår, målt av Gaia,
   og alle 6 477 kjente eksoplaneter.
-- **Nivå 4, galaksene** (`galakser.html`): nabogalaksene og 43 507 galakser ut til rundt
+- **Nivå 4, galaksene** (`galaxies.html`): nabogalaksene og 43 507 galakser ut til rundt
   2 milliarder lysår.
-- **Nivå 5, hopene** (`hoper.html`): 6 689 galaksehoper og 601 superhoper, med Laniakea, vår
+- **Nivå 5, hopene** (`clusters.html`): 6 689 galaksehoper og 601 superhoper, med Laniakea, vår
   egen superhop, og Shapley-superhopen.
-- **Nivå 6, universet** (`universet.html`): hele det observerbare universet, 46 milliarder
+- **Nivå 6, universet** (`universe.html`): hele det observerbare universet, 46 milliarder
   lysår i alle retninger. 150 000 kvasarer, de fjerneste kjente galaksene og
   bakgrunnsstrålingen ytterst.
-- **Svarte hull** (`svarte-hull.html`): det svarte hullet i sentrum av Melkeveien med de målte
+- **Svarte hull** (`black-holes.html`): det svarte hullet i sentrum av Melkeveien med de målte
   banene til 39 stjerner rundt det, lys som bøyes rundt skyggen, og 282 kollisjoner målt med
   gravitasjonsbølger, med lyden av signalet. Knappen «Svarte hull» viser dem også på nivå 3 og 4.
 
@@ -48,15 +48,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Norge.** De 19 aktive norskeide satellittene, og hvor mange objekter som er over horisonten
   der du er akkurat nå. Bruker du din egen posisjon, blir den i nettleseren. Togene og ferjene i
   Norge vises live fra Entur, hentet hvert 20. sekund, med linje, retning og forsinkelse når du
-  holder musa over, og de mest forsinkede togene i panelet. Lenke: `#modus=norge`.
+  holder musa over, og de mest forsinkede togene i panelet. Lenke: `#mode=norway`.
 - **Filtrere med grafene.** Dra over et høydeintervall, et område i helning mot høyde eller et
   tidsrom, eller klikk en eier. Kloden og de andre grafene følger med.
 - **Følge med på neste oppskyting.** Nedtellingen øverst kommer fra Launch Library 2. Klikk den
   for rakett, sted og status.
-- **Dele en visning.** Lenker som `#velg=25544` (ISS) eller `#modus=rusk` åpner rett der.
+- **Dele en visning.** Lenker som `#select=25544` (ISS) eller `#mode=debris` åpner rett der.
 - **Tidsmaskinen.** Alt som har vært i bane rundt jorda, år for år fra 1957: spill av, hopp til
   et år, eller sammenlign med et annet år i grått. I 1973 var det 4 674 sporede objekter i bane,
-  i dag 35 403. Lenke: `#modus=historie&aar=1973`.
+  i dag 35 403. Lenke: `#mode=history&year=1973`.
 - **Jorda selv.** Dagsiden er jorda slik satellitten NOAA-20 så den i går, med gårsdagens skyer.
   Den hentes på nytt hver natt. På nattsiden lyser byene. Kystlinjer og landegrenser er
   tegnet oppå som tykke linjer (hvite grenser med mørk kant), og havet er litt blåere enn landet.
@@ -71,28 +71,28 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   ringer med sporet de har gått) og store isfjell (lyseblå firkanter), hver med kort og lenke
   til kilden. Knappene øverst i panelet (Alle, Jordskjelv, Branner, Vulkaner, Stormer,
   Isfjell) velger hva kloden og lista viser, og kloden snur seg mot det du velger. Kode i
-  `docs/js/jordanaa.js`. Lenke: `#modus=naa`, eller for eksempel `#modus=naa&vis=volcanoes`.
+  `src/scripts/earth/now.ts`. Lenke: `#mode=now`, eller for eksempel `#mode=now&show=volcanoes`.
 - **Hva er hvor.** Hold musa over kloden, så lyser landet under den opp i gult med navnet.
   Klikk hvor som helst på jorda (utenom en satellitt eller et skjelv), så får du et kort om
   stedet: landet med flagg, nærmeste by og storby, klokka der (byens tidssone), om sola er oppe,
   når den står opp og går ned (eller midnattssol og mørketid), og været akkurat nå fra GFS.
   «Bruk som min posisjon» gjør stedet til ditt for passeringer, himmelen i kveld og været.
-  Land og byer er fra Natural Earth (`docs/data/steder.json`, laget med
-  `python -m orbit.steder`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
+  Land og byer er fra Natural Earth (`public/data/earth/places.json`, laget med
+  `make places`, ikke i den daglige jobben); norske landnavn kommer fra nettleseren.
   Under kortet kommer bilder astronauter har tatt av landet, fra NASAs bildebibliotek
   (images-api.nasa.gov, bare bildene fra besetningene på ISS, romfergene og Skylab).
-  Kode i `docs/js/steder.js` og `docs/js/bilder.js`.
-- **Svermer.** Visningen «Svermer» (`#modus=svermer`) farger de store konstellasjonene hver for
+  Kode i `src/scripts/earth/places.ts` og `src/scripts/earth/pictures.ts`.
+- **Svermer.** Visningen «Svermer» (`#mode=constellations`) farger de store konstellasjonene hver for
   seg: Starlink, OneWeb, Kuiper, Qianfan, Guowang, Iridium, Globalstar, GPS, GLONASS, Galileo
   og BeiDou, og resten av det geostasjonære beltet, med beltet tegnet som en ring 35 786 km over
   ekvator. Kameraet trekker seg langt ut, så navigasjonssatellittene 20 000 km opp synes.
   Panelet viser eier, antall, typisk høyde og hva svermen er til; klikk én for å vise bare den.
-- **Lys.** Visningen «Lys» (`#modus=lys`) viser hvor det er dag, natt og skumring akkurat nå:
+- **Lys.** Visningen «Lys» (`#mode=light`) viser hvor det er dag, natt og skumring akkurat nå:
   ringer rundt punktet der sola står rett over for soloppgang og solnedgang og for borgerlig,
   nautisk og astronomisk skumring (6, 12 og 18° under horisonten), merker der sola og Månen står
   rett over, og breddegradene der midnattssola og mørketida begynner i dag. Panelet viser
   månefasen, hvor lang dagen er der du er og hvor mye den endrer seg til i morgen, og neste
-  jevndøgn eller solverv. Alt regnes ut i nettleseren fra klokka (`docs/js/lys.js`); spol tiden
+  jevndøgn eller solverv. Alt regnes ut i nettleseren fra klokka (`src/scripts/earth/light.ts`); spol tiden
   for å se skumringen gli over kloden. Under panelet er det siste bildet av hele jorda fra NASAs
   EPIC-kamera på DSCOVR, 1,5 millioner km unna mot sola, og pilene blar gjennom dagens bilder.
 - **Bynavn.** Når du zoomer inn mot kloden, kommer bynavnene fram: de største først, og flere
@@ -119,19 +119,19 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   enn lufta, så mønsteret synes. Temperatur eller regn farger kloden. Tidsknappene spoler været
   også. Panelet viser været der du er (Oslo, eller din posisjon), de varmeste, kaldeste,
   våteste og mest vindfulle stedene akkurat nå, og grafene temperatur etter breddegrad og neste
-  døgn der du er. Rutenettet er 1,5 grader (rundt 170 km). Lenke: `#modus=vaer`.
+  døgn der du er. Rutenettet er 1,5 grader (rundt 170 km). Lenke: `#mode=weather`.
 - **Havet.** I Vær-visningen kan havet farges etter temperaturen på havflaten, hvor mye varmere
   eller kaldere den er enn normalt for årstiden (1985–2012), eller sjøisen. Panelet viser
   snittemperaturen, avviket, det varmeste havet og hvor mye av havet isen dekker i nord og sør
   (minst 15 % is, regnet på et rutenett på en halv grad). Stedskortet viser havet der du klikker.
   Fra NOAA Coral Reef Watch (daglige satellittmålinger, 5 km), hentet hver dag av
-  `python -m orbit.hav` fra ERDDAP hos PacIOOS til `docs/data/hav.json` og `hav.bin`.
+  `pipeline/sea.ts` fra ERDDAP hos PacIOOS til `public/data/earth/sea.json` og `sea.bin`.
 - **Nære møter.** Visningen «Nære møter» viser hvor mange ganger to objekter i bane passerer
   hverandre nærmere enn 1 km den neste uka, og de nærmeste med tid, avstand, fart og den største
   mulige sannsynligheten for treff. Klikk et møte, så spoles klokka til et minutt før, og kameraet
   følger det ene objektet mens det andre kommer mot det. Under står det som faller ned snart, med
   et grovt anslag for når, ut fra hvor fort banen krymper. Fra CelesTrak (SOCRATES og listen over
-  objekter som faller), hentet av `python -m orbit.moter` til `docs/data/moter.json`.
+  objekter som faller), hentet av `pipeline/encounters.ts` til `public/data/earth/encounters.json`.
 - **Nordlys og romvær.** I samme visning gløder nordlyset grønt 110 km over bakken, fra NOAAs
   OVATION-modell for den neste timen. Panelet viser Kp-indeksen, solvinden, NOAAs skalaer for
   storm og sjansen for nordlys der du er, og om det er mørkt nok. Grafen viser Kp de siste tre
@@ -144,7 +144,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   (eller hvor langt unna), og om Månen er oppe der du er. Under står de ti neste meteorsvermene
   fra International Meteor Organization, med datoen for toppen (regnet fra jordas bane for hvert
   år), hvor mange i timen, og hvor mye av Månen som er opplyst. Lenke:
-  `#modus=formork&formork=sol-2027-08-02`. Dataene lages med `python -m orbit.formorkelser`
+  `#mode=eclipses&eclipse=solar-2027-08-02`. Dataene lages med `make eclipses`
   (ikke i den daglige jobben; de endrer seg ikke).
 - **Hva om? En kollisjon i bane.** Et utbrent rakettrinn (8,9 tonn) og en værsatellitt (1 tonn)
   kolliderer over Trøndelag, i 550, 840 eller 1 200 km. Tidslinjen går fra ti sekunder til 200 år
@@ -154,7 +154,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   - falle ned med luftmotstanden, de letteste først.
 
   Panelet viser hvor mange som er igjen og hvor langt rundt jorda de har spredt seg. Grafen viser
-  hvor lenge bitene blir i de tre høydene. Lenke: `#modus=hvaom&hoyde=840`.
+  hvor lenge bitene blir i de tre høydene. Lenke: `#mode=whatif&height=840`.
 
   Modellen:
   - antall biter over 10 cm, størrelse og fart fra NASAs standard bruddmodell (5 090 biter her);
@@ -163,7 +163,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
     modellen stemmer med kollisjonen i 2009: 726 av 2 382 biter igjen etter 17,85 år.
 
   Det er en modell, ikke en hendelse, og bitene treffer ikke noe videre, så selve kaskaden er
-  ikke med. Fysikken ligger i `docs/js/kessler.js` og testes i `tests/test_hvaom.py`.
+  ikke med. Fysikken ligger i `src/scripts/earth/kessler.ts` og testes i `kessler.test.ts`.
 
 | Tidsmaskinen i 1973 | Jorda i går, med ISS låst |
 | --- | --- |
@@ -191,7 +191,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
     Jupiter»), og panelet viser dem som en liste, med hvor mange måner planeten har i alt
     (IAU og NASA, 2025). Trykk på en måne, så får den en ring på skjermen og banen lyser opp,
     og kameraet trekker seg ut til du ser den sammen med planeten. Et kort forteller noe
-    verdt å vite om den (`docs/js/sol/maanefakta.js`), med «Fly hit». Er månen utenfor
+    verdt å vite om den (`src/scripts/solar-system/words.ts`), med «Fly hit». Er månen utenfor
     bildet, peker en pil mot den. Ved en måne viser panelet søsknene og veien tilbake til
     planeten.
 - **Klodene har ekte overflater.** Trykk «Fly hit», så kommer du nær nok til at kloden fyller
@@ -199,7 +199,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   den kan være det uten at månen blir mer enn halvt i skygge. Overflatene er kart fra
   romsondene (Galileo, Cassini, Voyager, New Horizons, MESSENGER og andre):
   - Kartene hentes først når kloden er noen få piksler stor, så siden laster ikke mer enn før.
-    De ligger i `docs/img/globes/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
+    De ligger i `public/img/globes/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
     kartene fra nivå 1, med bylysene på nattsiden.
   - Planetene snurrer etter IAUs rotasjonsmodeller, så jorda viser riktig dag og natt.
   - Tiden kan gå 30 minutter i sekundet, så planetene snurrer rolig. Flyr du til en klode
@@ -218,7 +218,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   på siden som vender mot deg. Trykk på en ring eller i lista for å fly rett over stedet og
   lese hva som skjedde der, og om det er dag eller natt der nå (Månen snurrer én gang på
   29,5 dager). Klokka går da i sanntid, så stedet ikke snurrer bort. Lenke:
-  `sol.html#velg=Månen&landing=apollo-11`. Data i `docs/js/sol/landinger.js`.
+  `solar-system.html#select=Moon&landing=apollo-11`. Data i `src/scripts/solar-system/landings.ts`.
   - Nært nok henter siden et skarpere kart av Månen, 4096 × 2048 (4 MB), i stedet for det
     vanlige.
   - Navn på det som ligger bak en låst klode, skjules.
@@ -242,8 +242,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Modellen er Collins, Melosh og Marcus (2005), den samme som i Earth Impact Effects Program.
   Trykkbølgen er skalert fra kjernefysiske sprengninger (Glasstone og Dolan 1977). Varme og
   tsunamier er ikke med. Kontroll: Tsjeljabinsk sprekker 35 km oppe (observert 27–30), og
-  Meteor Crater blir 1,4 km (er 1,2). Fysikken ligger i `docs/js/nedslag.js` og testes i
-  `tests/test_hvaom.py`.
+  Meteor Crater blir 1,4 km (er 1,2). Fysikken ligger i `src/scripts/solar-system/impact.ts` og testes i
+  `impact.test.ts`.
 - **Romsondene** følger banene JPL har for dem: Voyager, Pioneer, New Horizons, Parker, Juno,
   Cassini og ti til. Banen så langt er sterk, resten svak.
 - **Deep Space Network akkurat nå.** I visningen Romsonder står det hvem NASAs antenner i
@@ -252,21 +252,21 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   linja til der de er; de ved Mars og Månen får linja dit, og de nær jorda (JWST, SOHO, …) står
   bare i lista. Lås en sonde, så viser panelet om den snakker med jorda nå. Dataene hentes rett
   fra NASAs DSN Now hvert tiende sekund mens visningen er åpen, og linjene vises bare når
-  klokka står på i dag. Koden ligger i `docs/js/sol/dsn.js`.
+  klokka står på i dag. Koden ligger i `src/scripts/solar-system/dsn.ts`.
 - **James Webb akkurat nå.** Under DSN står det hva romteleskopet James Webb ser på nå: målet,
   typen (galakse, stjerne, hop …), instrumentet, når det startet og hvor lenge det er igjen, og
-  de neste tre målene. Planen er STScIs ukeplan, hentet av `orbit/jwst.py` i jobben «Ferske
-  data» (`docs/data/jwst.json`), og siden finner besøket som pågår nå.
+  de neste tre målene. Planen er STScIs ukeplan, hentet av `pipeline/jwst.ts` i jobben «Ferske
+  data» (`public/data/jwst.json`), og siden finner besøket som pågår nå.
 - **Historiene.** Seks sonder har en historie i kapitler: Voyager 1 og 2, New Horizons, Cassini,
   Rosetta og Parker Solar Probe. For hvert kapittel hopper tidslinjen til datoen, kameraet låses
   på sonden der JPL-banen har den, og tiden går så du ser passeringen. Eksempler: Voyager 1 forbi
   Jupiter i 1979, Voyager 2 ved Neptun i 1989, Cassini inn i Saturn i 2017. Piltastene blar.
-  Lenke: `sol.html#historie=voyager2&kapittel=5`.
+  Lenke: `solar-system.html#story=voyager2&chapter=5`.
 - **Tidslinjen** går fra 1957 til 2050. Dra den til 5. mars 1979 og se Voyager 1 passere
   Jupiter. Fartsknappene går opp til 100 dager i sekundet.
 - **Søk** finner planeter, sonder og alle småplanetene (Ceres, Apophis, 1P/Halley, …).
-- **Lenker:** `sol.html#velg=-31` (Voyager 1), `#velg=Jupiter`, `#velg=Titan`, `#modus=naer`,
-  `#velg=naer:99942` (Apophis).
+- **Lenker:** `solar-system.html#select=-31` (Voyager 1), `#select=Jupiter`, `#select=Titan`,
+  `#mode=near`, `#mode=near&select=near:99942` (Apophis).
 
 ![Voyager 1 låst, 172 AU fra sola, signalet bruker 24 timer](public/img/screens/solar-system-voyager.jpg)
 
@@ -300,8 +300,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   der den lyse delen er så langt meldingen har kommet. Panelet viser når hver kom eller kommer
   fram (Message to Altair kom fram i 2000). Spol tiden for å se dem reise. Lekkasjen ville
   druknet i støy lenge før kanten med mottakere som våre egne, og det står i panelet.
-- **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`,
-  `#himmel=Rigil Kentaurus`, `#himmel=Sola`, `#radio=1`.
+- **Lenker:** `stars.html#select=Sirius`, `#mode=planets&select=system:TRAPPIST-1`,
+  `#mode=planets`, `#sky=Rigil Kentaurus`, `#sky=Sun`, `#radio=1`.
 
 ![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](public/img/screens/stars-trappist.jpg)
 
@@ -328,8 +328,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   smelter sammen om 9,6. Panelet sier ærlig at Sawala mfl. (2025) gir omtrent 50 % sjanse for
   sammenstøt innen ti milliarder år, og at M33 og Den store magellanske sky ikke er med.
   Knappen ligger i Andromedas dossier og i panelet for nabolaget.
-- **Lenker:** `galakser.html#velg=Andromedagalaksen`, `#modus=store`, `#velg=hop:Comahopen`,
-  `#kollisjon=17` (eller `76`).
+- **Lenker:** `galaxies.html#select=Andromeda Galaxy`, `#mode=survey`,
+  `#mode=survey&select=cluster:Coma Cluster`, `#collision=17` (eller `76`).
 
 ![Det store bildet: 43 507 galakser, med hopene merket](public/img/screens/galaxies-large-scale.jpg)
 
@@ -347,8 +347,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Galaksene fra nivå 4** ligger under som et svakt slør og blir tydeligere når du flyr inn.
 - **Grafene:** masse mot avstand, massefordelingen, lysets reisetid, kildene, og størrelse og
   antall hoper i superhopene.
-- **Lenker:** `hoper.html#velg=Comahopen`, `#modus=superhoper`,
-  `#velg=super:Shapley-superhopen`.
+- **Lenker:** `clusters.html#select=Coma Cluster`, `#mode=superclusters`,
+  `#mode=superclusters&select=super:Shapley Supercluster`.
 
 ## Nivå 6: universet
 
@@ -368,7 +368,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
 - **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
   kvasarenes rødforskyvning og hvor på himmelen de er.
-- **Lenker:** `universet.html#velg=GN-z11`, `#velg=bakgrunnsstralingen`.
+- **Lenker:** `universe.html#select=GN-z11`, `#select=cmb`.
 
 Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale rett bort fra den.
 
@@ -386,7 +386,7 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   rundt hullet og kommer tilbake. Det som ligger bak kameraet, hentes fra et kubekart av
   scenen. Knappen **Glødende skive** viser en akkresjonsskive som illustrasjon: baksiden
   løftes over hullet, og siden som kommer mot deg, lyser sterkest (Doppler). Sagittarius A\*
-  har ingen slik skive, og det står i panelet. Lenke: `svarte-hull.html#velg=Sgr A*&skive=1`.
+  har ingen slik skive, og det står i panelet. Lenke: `black-holes.html#select=Sgr A*&disk=1`.
 - **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
   hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.
@@ -397,27 +397,27 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   hull med målt masse i andre galakser.
 - **Grafene:** avstanden til hullet over tid, banene, toppfarten, massene, funn per år, hvor
   lenge bølgene reiste, og hvor mye masse som ble til bølger.
-- **Lenker:** `svarte-hull.html#velg=S2`, `#velg=Sgr A*`, `#velg=GW150914`,
-  `stjerner.html#velg=bh:Gaia BH3`, `galakser.html#velg=bh:M87`.
+- **Lenker:** `black-holes.html#select=S2`, `#select=Sgr A*`, `#mode=mergers&select=GW150914`,
+  `stars.html#holes=1&select=hole:Gaia BH3`, `galaxies.html#select=hole:M87`.
 
 ![GW250114: to svarte hull på 34 og 32 solmasser rett før de smelter sammen](public/img/screens/black-holes-merger.jpg)
 
 ## Størrelser
 
-`storrelser.html`, egen fane i menyen: 36 ting side om side i ekte forhold, fra en rusbit på
+`sizes.html`, egen fane i menyen: 36 ting side om side i ekte forhold, fra en rusbit på
 10 cm og et menneske, via ISS, asteroider, måner, planeter, sola og kjempestjerner, til svarte
 hull, galakser og det observerbare universet. Det er 27 tierpotenser i én zoom. Rull, bruk
 piltastene, klikk en ting, eller trykk «Fra et menneske til universet» for hele reisen på drøyt
 et minutt. Kortet viser størrelsen, en setning og hvor mange ganger større tingen er enn den
-forrige. Lenke: `storrelser.html#ting=betelgeuse`.
+forrige. Lenke: `sizes.html#thing=betelgeuse`.
 
 Svarte hull er tegnet med hendelseshorisonten regnet ut fra massen (4GM/c²). Størrelsene på
 kjempestjerner og galakser er usikre, og det står på siden. Tegningene er enkle former, ikke
-bilder. Alt ligger i `docs/js/storrelser.js`, uten data fra jobben.
+bilder. Alt ligger i `src/scripts/sizes/`, uten data fra jobben.
 
 ## Kalenderen
 
-`kalender.html`, fanen etter Størrelser: den kosmiske kalenderen, Carl Sagans idé fra *The
+`calendar.html`, fanen etter Størrelser: den kosmiske kalenderen, Carl Sagans idé fra *The
 Dragons of Eden* (1977). Hele universets historie, 13,787 milliarder år (Planck 2018), presses
 inn i ett år: Big Bang ved midnatt 1. januar, i dag ved midnatt nyttårsaften. Én dag er 37,8
 millioner år, ett sekund 437 år. Sola og planetene kommer 2. september, asteroiden treffer 30.
@@ -428,12 +428,12 @@ I dag står til høyre, og du ruller for å zoome inn mot det, fra hele året ti
 årene. Linja har kalendertid over og ekte år under. 30 hendelser fra universet, jorda, livet og
 menneskene; kortet viser datoen i kalenderen, hvor lenge siden det var, og hvor lenge før
 midnatt. Historiske hendelser er gitt med årstall, så de glir mot midnatt etter hvert som årene
-går. Lenke: `kalender.html#hendelse=asteroiden`. Hendelsene og regningen ligger i
-`docs/js/kalender-tid.js`, tegningen i `docs/js/kalender.js`.
+går. Lenke: `calendar.html#event=asteroid`. Hendelsene og regningen ligger i
+`src/scripts/calendar/timeline.ts`, tegningen i `src/scripts/calendar/main.ts`.
 
 ## Avstandene
 
-`avstander.html`, fanen etter Kalenderen: avstandsstigen, hvordan vi vet hvor langt unna ting
+`distances.html`, fanen etter Kalenderen: avstandsstigen, hvordan vi vet hvor langt unna ting
 er. Ingen metode rekker fra Månen til kanten av universet, så det er seks trinn, og hvert
 kalibreres der det overlapper trinnet under. Hvert trinn har en tegning som beveger seg, en
 glidebryter med ekte tall, og en knapp som tar deg dit det synes i ORBIT:
@@ -453,12 +453,12 @@ glidebryter med ekte tall, og en knapp som tar deg dit det synes i ORBIT:
    svarene for hvor fort universet vokser: 67,4 fra Planck og 73,0 fra stigen. Hubble-spenningen.
 
 Til høyre står stigen på logaritmisk skala, med landemerker fra Månen til bakgrunnsstrålingen;
-klikk et trinn for å gå dit. Lenke: `avstander.html#trinn=parallakse`. Regningen ligger i
-`docs/js/stigen-tall.js`, tegningene i `docs/js/stigen.js`.
+klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen ligger i
+`src/scripts/distances/ladder.ts`, tegningene i `src/scripts/distances/drawings.ts`.
 
 ## Teorier
 
-`teorier.html`, fanen etter Avstandene. Resten av ORBIT er data; her er de store idéene, hver på
+`theories.html`, fanen etter Avstandene. Resten av ORBIT er data; her er de store idéene, hver på
 et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
 uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
 **illustrasjon**:
@@ -473,8 +473,8 @@ uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** ell
 - **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
 - **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt.
 
-Fysikken ligger i `docs/js/teorier/fysikk.js` og testes i `tests/test_teorier.py`, tegningene i
-`docs/js/teorier/main.js`. Lenke til et kort: `teorier.html#multivers`.
+Fysikken ligger i `src/scripts/theories/physics.ts` og testes i `physics.test.ts`, tegningene i
+`src/scripts/theories/plot.ts`. Lenke til et kort: `theories.html#multivers`.
 
 ## Turen
 
@@ -495,7 +495,7 @@ hånd). Introduksjonen kan hoppes over, vises bare én gang og kommer tilbake me
 av ORBIT-logoen. Første besøk på hvert nivå gir i stedet ett kort tips nederst.
 `?intro` i adressen viser den hver gang.
 
-`om.html` («Slik virker ORBIT») forklarer nivåene, styringen, kildene, hvordan alt regnes ut,
+`about.html` («Slik virker ORBIT») forklarer nivåene, styringen, kildene, hvordan alt regnes ut,
 hva som er ekte og hva som er pynt, og teknologien.
 
 ## Norsk og engelsk
@@ -508,8 +508,9 @@ engelske eller norske utgaven, etter språket.
 
 Teksten står i begge språk side om side: HTML-en har den norske teksten og `data-en="…"` (og
 `data-en-title`, `data-en-aria-label` og så videre) med den engelske, og JavaScript bruker
-`tr("norsk", "English")`. `docs/js/sprak.js` velger språk og bytter tekstene. Lenker med
-`#velg=` bruker fortsatt de norske navnene, så gamle lenker virker på begge språk.
+`tr("norsk", "English")`. `src/scripts/shared/language.ts` velger språk og bytter tekstene. Adressene, lenkenøklene
+(`#mode=`, `#select=`) og navnene i dem er engelske på begge språk. Gamle norske adresser
+(`sol.html`, `#modus=rusk&velg=25544` og så videre) leder fortsatt rett.
 
 ## Del
 
@@ -543,22 +544,26 @@ nederst viser hvor bred skjermen er, fra kilometer til milliarder lysår.
 
 ## Kjøre den selv
 
-Krever Python 3.13 eller nyere.
+Krever Node 24 eller nyere.
 
 ```
-make setup
-make data
-make serve
+make setup   # npm ci
+make data    # henter og bygger dataene til nivå 1
+make serve   # Astro sin utviklingsserver
 ```
 
-Åpne så http://127.0.0.1:8770 (nivå 1), http://127.0.0.1:8770/sol.html (nivå 2) eller
-http://127.0.0.1:8770/stjerner.html (nivå 3), http://127.0.0.1:8770/galakser.html (nivå 4)
-eller http://127.0.0.1:8770/svarte-hull.html. Nivå 5 og 6 er /hoper.html og /universet.html.
-`make data` laster ned kildene til nivå 1 og bygger filene siden leser. `make sol`,
-`make stjerner`, `make galakser`, `make svarte` og `make kosmos` (nivå 5 og 6) gjør det samme
+Åpne så http://127.0.0.1:8770/orbit/ (nivå 1). De andre sidene er `solar-system.html`,
+`stars.html`, `galaxies.html`, `clusters.html`, `universe.html` og `black-holes.html`, og fanene
+`sizes.html`, `calendar.html`, `distances.html`, `theories.html` og `about.html`.
+`make data` laster ned kildene til nivå 1 og bygger filene siden leser. `make solar-system`,
+`make stars`, `make galaxies`, `make black-holes` og `make cosmos` (nivå 5 og 6) gjør det samme
 for resten.
-Dataene i `docs/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra da
-siden ble lagd, og den publiserte siden har nyere data (se under).
+Dataene i `public/data/` er med i repoet, så `make serve` alene holder for å se siden. De er fra
+da siden ble lagd, og den publiserte siden har nyere data (se under).
+
+`npm run build` bygger siden til `dist/`. `make test` kjører testene (vitest), `make lint`
+sjekker koden med oxlint og formateringen med oxfmt, `make typecheck` kjører TypeScript, og
+`make fmt` formaterer. CI kjører alt dette på hver pull request.
 
 CelesTrak gir ikke ut de samme dataene igjen før det er gått to timer. Spør du for ofte, blir du
 stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
@@ -567,13 +572,13 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 Nivå 1, bildet av jorda, været, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og
 kollisjonene mellom svarte hull får nye data to ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
-(`make sol`, `make stjerner`) innimellom. Jobben `Ferske data`
-(`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger og publiserer
-siden. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
+(`make solar-system`, `make stars`) innimellom. Jobben `Ferske data`
+(`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger siden med Astro og
+publiserer `dist/`. Dataene committes ikke. Ellers ville repoet vokst med flere hundre MB i året.
 
 - **Hvis noe feiler**, publiseres siden med dataene den allerede har, og jobben blir rød, så
   GitHub sender e-post.
-- **Hvis de nye dataene ser ufullstendige ut**, brukes de ikke. `orbit/check.py` krever minst
+- **Hvis de nye dataene ser ufullstendige ut**, brukes de ikke. `node pipeline/earth.ts check` krever minst
   ni tideler av objektene som er ute nå.
 - **Hvis dataene blir mer enn tre dager gamle**, sier siden selv fra nederst til venstre.
 
@@ -582,21 +587,23 @@ timer etter forrige henting, sier CelesTrak nei, og siden publiseres med dataene
 
 ## Slik virker det
 
-1. **`orbit/fetch.py`** laster ned banedata, katalog og navnetabeller fra CelesTrak,
+1. **`pipeline/earth.ts fetch`** laster ned banedata, katalog og navnetabeller fra CelesTrak,
    operatører og artikler fra Wikidata, kommende oppskytinger og kystlinjer fra Natural Earth.
-2. **`orbit/build.py`** gjør dette om til fem små JSON-filer i `docs/data/`. Den regner ut
+2. **`pipeline/earth.ts build`** gjør dette om til små JSON-filer i `public/data/earth/`. Den regner ut
    høyde, helning og baneklasse, setter satellittene i grupper ut fra navnet i katalogen, teller
    ruskbitene per hendelse og lager kurven over objekter i bane fra 1957.
 3. **Nettleseren** regner posisjonene med SGP4, samme modell som banedataene er laget for
-   (satellite.js i en egen tråd). three.js tegner kloden og punktene, og ECharts tegner grafene.
+   (satellite.js i en egen tråd, `src/scripts/earth/worker.ts`). three.js tegner kloden og
+   punktene, og ECharts tegner grafene. Sidene bygges med Astro (`src/pages/`), og koden i
+   `src/scripts/` er TypeScript.
 
-Nivå 2: **`orbit/sol.py`** henter planettabellen, småplanetene og romsondebanene fra JPL og
+Nivå 2: **`pipeline/solar-system.ts`** henter planettabellen, småplanetene og romsondebanene fra JPL og
 fakta fra Wikidata. Sondebanene hentes per dag (Parker og Solar Orbiter hver sjette time) og
 tynnes ut slik at rette linjer mellom punktene aldri avviker mer enn 30 000 km fra JPLs bane.
-Voyager 1 går fra 26 416 punkter til 434. Regnestykkene i `docs/js/sol/kepler.js` testes mot
-posisjoner fra JPL Horizons (`tests/test_sol.py`).
+Voyager 1 går fra 26 416 punkter til 434. Regnestykkene i `src/scripts/solar-system/kepler.ts` testes
+mot posisjoner fra JPL Horizons (`kepler.test.ts`).
 
-Nivå 3: **`orbit/stjerner.py`** henter stjernene fra Gaia-arkivet med en ADQL-spørring og
+Nivå 3: **`pipeline/stars.ts`** henter stjernene fra Gaia-arkivet med en ADQL-spørring og
 sjekker at svaret har like mange rader som spørringen gir (arkivet stopper ellers ved 50 000).
 Posisjoner og farter regnes om til galaktiske koordinater og lagres binært, 23 byte per
 stjerne. Eksoplanetene bygges på nytt to ganger i døgnet og kobles til stjernene med Gaia-
@@ -733,8 +740,8 @@ Nivå 5 og 6:
 
 - **Avstandene** er regnet fra rødforskyvningen med Planck 2018 (Hubble-konstant 67,66, 31 %
   materie, flatt univers). Nivå 4 bruker de rundere tallene 70 og 30 %, så galaksene ligger
-  noen prosent lenger ut på nivå 5 og 6. Testene sjekker at Python og siden regner likt
-  (`tests/test_kosmos.py`).
+  noen prosent lenger ut på nivå 5 og 6. Testene sjekker at datajobben og siden regner likt
+  (`pipeline/cosmos.test.ts`).
 - **Hopene langt ute** er bare de tyngste. Lette hoper er for svake å se så langt unna.
 - **Superhopene** er Abell-hoper som ligger tett. Linjene går fra hver hop til midten av
   superhopen og er ikke tråder i rommet. Laniakea er merket ved midten, ikke tegnet.
@@ -773,7 +780,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | James Webb akkurat nå (nivå 2) | [STScI, JWST Observing Schedules](https://www.stsci.edu/jwst/science-execution/observing-schedules) | Offentlig, kreditert her |
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
-| Stjernebildene (nivå 3) | [d3-celestial](https://github.com/ofrohn/d3-celestial), Olaf Frohn: strekene og IAU-grensene | BSD 3-Clause, se `docs/data/stjernebilder-LICENSE.txt` |
+| Stjernebildene (nivå 3) | [d3-celestial](https://github.com/ofrohn/d3-celestial), Olaf Frohn: strekene og IAU-grensene | BSD 3-Clause, se `public/data/stars/constellations-LICENSE.txt` |
 | Meldingene til andre stjerner (nivå 3) | [Wikipedia, List of interstellar radio messages](https://en.wikipedia.org/wiki/List_of_interstellar_radio_messages); posisjoner fra Wikidata og Hipparcos | CC BY-SA 4.0 (Wikipedia), CC0 (Wikidata) |
 | Stjernenavn (nivå 3) | [IAU Catalog of Star Names](https://www.iau.org/public/themes/naming_stars/) | CC BY |
 | Eksoplanetene (nivå 3) | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) | NASA, kreditert her |
@@ -803,8 +810,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Grafer | [Apache ECharts](https://echarts.apache.org) 5.6.0 | Apache 2.0 |
 | Skrift | Inter og JetBrains Mono | SIL OFL 1.1 |
 
-three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere. Lisensfilene til bibliotekene og skriftene ligger ved siden av dem i `docs/vendor/` og
-`docs/fonts/`.
+three.js er låst til 0.183.2, siste versjon som virker i litt eldre nettlesere. Bibliotekene
+kommer fra npm (lisensene følger pakkene), og skriftene ligger med lisensfilene i
+`public/fonts/`.
 
 ## Oppsettet
 
