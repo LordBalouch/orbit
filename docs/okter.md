@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-20 (ombyggingen er ferdig og publisert, PR #50)
+Sist oppdatert: 2026-12-20 kveld (jordsiden delt i moduler, PR #51; nye idéer for Jorda venter på valg)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,21 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-20 kveld): jordsiden er delt i moduler** (PR #51, merge `862e9e8`).
+  `src/scripts/earth/main.ts` er 537 linjer (var 3 427): data, scene, worker, klokke,
+  `setMode`, `side()` og frame. Hver visning er en modul i `earth/modes/` (`history`, `crash`,
+  `debris`, `constellations`, `encounters`, `eclipses`, `now`, `light`, `norway`, `weather`),
+  resten i `earth/ui/` (`filters`, `dossier`, `ride`, `place`, `pointer`, `search`, `launch`,
+  `layers`, `about`). Hver eksporterer `createX(app)` og gir tilbake det de andre trenger; de
+  deler ett `App` (`earth/app.ts`) og kaller hverandre via `app.x.y()` når de kjører. Modulen
+  som eier et objekt, gjør jobben med det (f.eks. `app.wx.frame()`, `app.wx.setVisible()`,
+  `app.wx.at(lon, lat)` for stedskortet, `app.norway.tip()`), ellers ser ikke fallow at
+  klassemedlemmene brukes. oxlint: 0 advarsler på jordsiden. Rettet: `$` kaster når elementet
+  mangler; der det kan mangle, bruk `find()` (gir null) fra `format.ts` («Missing #live» to
+  ganger i sekundet før). Sidepanelet starter under venstre kolonne (`--hud-bottom` fra
+  `warp.ts`), så nedtellingen til oppskyting ikke dekker det. Sjekket i Chrome 90 uten feil.
+- **Idéer for Jorda lagt fram 2026-12-20, brukeren har ikke valgt.** Se «Neste steg» → «Nye
+  idéer for Jorda». Claude anbefalte 1, 2 og 4.
 - **Nyest (2026-12-20): ombyggingen er publisert** (PR #50, merge `f467a27`). Siden er nå
   Node 24 + TypeScript + Astro (`src/pages`, `src/scripts`, `pipeline/`), bygget til `dist/`,
   med vitest, oxlint, oxfmt og fallow, og engelske navn og adresser (gamle lenker virker).
@@ -613,9 +628,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       banedata. Live sjekket i Chrome 90 uten feil: alle sidene, `#mode=now`/`weather`,
       gamle lenker (`sol.html#velg=Jupiter` → `solar-system.html#select=Jupiter`,
       `#modus=rusk&velg=25544` → ISS).
-    - [ ] Valgfritt videre: dele `earth/main.ts` (~3500 linjer) i moduler (da forsvinner 33
-      oxlint-advarsler om `consistent-function-scoping`), og fallow «health». Ellers er
-      `improvements.md` ferdig (PixiJS valgt bort, three.js blir).
+    - [x] `earth/main.ts` delt i moduler (PR #51, se «Hvor vi slapp»). Igjen, valgfritt: fallow
+      «health» (store funksjoner andre steder). `improvements.md` er ferdig (PixiJS valgt bort,
+      three.js blir).
     - Sjekk i nettleser: bygg (`npm run build`), `npx astro preview` på 8771, Chrome 90 med
       `?lang=no`. Alle moduser og gamle lenker er sjekket uten feil etter `b2eedb9`.
     - Kjør: `npm install`, `npm run dev` (http://127.0.0.1:8770/orbit/), `npm run build` gir
@@ -623,6 +638,25 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       Telemetrien til Astro er slått av i npm-skriptene.
     - Utgangspunkt: oxlint 9 typer feil og ~300 advarsler, fallow 102 døde ting og
       vedlikeholdbarhet 81,5. Det rettes i (3).
+
+- **Nye idéer for Jorda (lagt fram 2026-12-20, ikke valgt ennå).** Brukeren spurte om flere
+  kule idéer for fanen Earth. Det som finnes fra før er tatt bort. Forslagene:
+  1. **Platetektonikk og Pangea:** plategrensene (PB2002), pilene for fart i cm/år, og en
+     glidebryter 250 millioner år tilbake (GPlates). Jordskjelvene ligger langs grensene.
+  2. **Havstrømmer og bølger:** partikkelsystemet fra vinden gjenbrukt for strømmer (OSCAR) og
+     bølgehøyde (WaveWatch III), samme ERDDAP som været og havet.
+  3. **Årstidene i ekte bilder:** Blue Marble, ett bilde per måned, så snøen og skogen følger
+     datoen (i «Lys»).
+  4. **Magnetfeltet:** feltlinjer, nordpolens vandring siden 1900 og Den sør-atlantiske
+     anomalien, regnet fra IGRF-koeffisientene uten nettjeneste.
+  5. **«Potetjorda»:** geoiden fra EGM2008, overdrevet.
+  6. **«Slik finner GPS deg»:** GPS- og Galileo-satellittene over horisonten der du klikker,
+     fra banedataene vi har.
+  7. **Ildkuler** (NASA CNEOS) og en kalender for meteorsvermer med radiant.
+  8. **Klimaet:** temperaturavviket 1880–nå som tidslapse, Keeling-kurven og sjøisen.
+  9. **«Over meg nå»:** himmelkuppel med alle satellittene over horisonten akkurat nå.
+
+  Claude anbefalte 1, 2 og 4. Kildene er ikke sjekket ennå; sjekk lisens og CORS før bygging.
 
 - **2026-12-18:** planen E–K er ferdig og publisert (PR #43–#49). Neste økt: sjekk at PR #49
   er live (`curl …/data/moter.json`, og `meetPanel` i `js/main.js`). Be så brukeren teste
@@ -794,6 +828,14 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 - **Lokal server:** `make serve` på port 8770.
 - **Chrome 90 kan ikke `:has()` i CSS.** Bruk en klasse i stedet (se `html.doc-html`). Eldre
   regler med `body:has(...)` virker bare i nyere nettlesere.
+- **Navnebytte med regex treffer også strenger og kommentarer** (da `main.ts` ble delt, ble
+  `"#side"` til `"#app.side"` og «the weather» til «the app.wx.weather»). Bruk TypeScripts
+  skanner (`ts.createScanner`) og sammenlign strengene med originalen etterpå.
+- **Testing av jordsiden i Chrome:** forhåndsvisningen svarer på `localhost:8771`, ikke
+  `127.0.0.1`. Tastetrykk må sendes til `document.body` (ikke `window`), ellers kaster
+  `closest`. Et klikk på kloden treffer nesten alltid en satellitt; skru av laget
+  «Satellitter» for å teste stedskortet. Nære møter fyller avstandslinja først etter noen
+  sekunder (workeren regner posisjonene for møtetiden).
 - **Introduksjonen vises ikke for roboter** (headless Chrome). Test med `?intro` i adressen.
 - **NOAA CoastWatch ERDDAP** tidsavbrøt fra Mac-en 2026-12-18. PacIOOS ERDDAP har de samme
   Coral Reef Watch-dataene (`dhw_5km`) og svarer raskt.
@@ -810,6 +852,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-16 – 2026-12-17 | Mac mini (Apple M4) | `~/kode/orbit` | Ny økt fra VS Code. Laget dette notatet og `CLAUDE.md`, publiserte PR #5–#41 (nivå 5 og 6, intro, engelsk, vær, tog, nordlys, i kveld, del, hva om, nedslag, historier, størrelser, teorier, kloder, himmelen herfra, radioboblen, strålesporing, Andromeda, kalenderen, formørkelser, Månen, avstandsstigen, DSN, JWST, kloder, grenser, månelista). Arbeidsgrenene er pushet. |
 
 | 2026-12-18 | Mac mini (Apple M4) | `~/kode/orbit` | Planene C–D og E–K: PR #41–#49 (bynavn, utsikt, Lys, Svermer, bilder fra rommet, havet, nære møter). Arbeidsgrenene er pushet. |
+| 2026-12-19 – 2026-12-20 | Mac mini (Apple M4) | `~/kode/orbit` | Ombyggingen etter `improvements.md` (PR #50), og jordsiden delt i moduler (PR #51, gren `earth-modules`). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -817,6 +860,10 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-20 kveld (Mac mini, `~/kode/orbit`):** brukeren ba om flere idéer for Jorda og så
+  «kjør del 1». Ni idéer lagt fram (se «Neste steg»), ikke valgt. `earth/main.ts` delt i
+  moduler, to eldre feil rettet (`$` kastet, nedtellingen dekket panelet), publisert som
+  PR #51 og sjekket i Chrome 90. Neste: brukeren velger blant idéene og tester.
 - **2026-12-20 (Mac mini, `~/kode/orbit`):** ombyggingen på grenen `node`: svarte hull,
   stjernene og solsystemet er flyttet til TypeScript, og alle datajobbene er i Node (Python er
   borte fra `orbit/`). Så jordsiden: alt i TypeScript med engelske lenker, CI på Node, Python
