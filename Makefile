@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters serve test lint fmt
 
 setup:
 	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
@@ -76,17 +76,20 @@ cosmos-build:
 
 cosmos: cosmos-fetch cosmos-build
 
-# Level 1: wind, temperature and rain over the Earth from GFS, for the next day.
-vaer:
-	$(PY) -m orbit.vaer
+# Level 1, daily: yesterday's picture of the Earth (NASA GIBS), wind, temperature and rain from
+# GFS for the next day, the sea surface temperature and the sea ice from NOAA Coral Reef Watch,
+# and close approaches over the next week and what falls down soon, from CelesTrak.
+yesterday:
+	node pipeline/yesterday.ts
 
-# Level 1: the sea surface temperature and the sea ice from NOAA Coral Reef Watch, today.
-hav:
-	$(PY) -m orbit.hav
+weather:
+	node pipeline/weather.ts
 
-# Level 1: close approaches over the next week and what falls down soon, from CelesTrak.
-moter:
-	$(PY) -m orbit.moter
+sea:
+	node pipeline/sea.ts
+
+encounters:
+	node pipeline/encounters.ts
 
 # The pages on http://127.0.0.1:8770/orbit/ (Astro's dev server; `npm run build` makes dist/).
 serve:
