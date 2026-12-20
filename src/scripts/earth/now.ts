@@ -3,18 +3,83 @@
    a dot for each, as big as its magnitude and coloured by its depth, with rings spreading from
    the ones of the last day and the big ones. */
 import * as THREE from "three";
-import { lonLat } from "./earth/scene.ts";
+import { lonLat, type OrbitScene } from "./scene.ts";
 
-export const QUAKE_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
+/** An earthquake from the USGS feed. */
+export interface Quake {
+  id: string;
+  m: number;
+  place: string;
+  t: number;
+  url: string;
+  tsunami: boolean;
+  alert: string | null;
+  felt: number | null;
+  lon: number;
+  lat: number;
+  depth: number;
+}
+interface QuakeFeature {
+  id: string;
+  properties: {
+    mag: number | null;
+    place: string | null;
+    time: number;
+    url: string;
+    tsunami: number;
+    alert: string | null;
+    felt: number | null;
+  };
+  geometry: { coordinates: [number, number, number] };
+}
+/** A kind of event in EONET, as the page shows it. */
+export interface Kind {
+  k: number;
+  color: string;
+  no: string;
+  en: string;
+  tab: [string, string];
+}
+/** An open event from EONET, where it was last seen. */
+export interface EarthEvent {
+  id: string;
+  title: string;
+  cat: string;
+  kind: Kind;
+  lon: number;
+  lat: number;
+  t: number;
+  mag: number | null;
+  unit: string | null;
+  track: number[][];
+  src: string | undefined;
+  start: number;
+}
+interface EonetEvent {
+  id: string;
+  title: string;
+  categories: { id: string }[];
+  sources?: { url: string }[];
+  geometry: {
+    type: string;
+    date: string;
+    coordinates: number[];
+    magnitudeValue: number | null;
+    magnitudeUnit: string | null;
+  }[];
+}
+
+export const QUAKE_URL =
+  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
 // Depth bands: the shallow quakes shake the ground most.
 export const DEPTHS = [
   { max: 70, color: "#fb7185", no: "grunne, 0–70 km", en: "shallow, 0–70 km" },
   { max: 300, color: "#f59e0b", no: "mellomdype, 70–300 km", en: "intermediate, 70–300 km" },
   { max: Infinity, color: "#38bdf8", no: "dype, over 300 km", en: "deep, over 300 km" },
 ];
-export const depthColor = (d) => DEPTHS.find((b) => d < b.max).color;
+export const depthColor = (d: number) => (DEPTHS.find((b) => d < b.max) ?? DEPTHS[2]).color;
 // Dot size in CSS pixels: from 3 at M 2.5 to about 17 at M 8.
-const sizeOf = (m) => 3 + Math.max(0, m - 2.5) * 2.5;
+const sizeOf = (m: number) => 3 + Math.max(0, m - 2.5) * 2.5;
 
 const VERT = `
 attribute float size; attribute vec3 color; attribute float pulse; attribute float idx;
@@ -46,13 +111,25 @@ void main() {
 }`;
 
 export class Quakes {
-  constructor(scene) {
+  scene: OrbitScene;
+  list: Quake[] = [];
+  when = 0;
+  mat: THREE.ShaderMaterial;
+  points: THREE.Points;
+
+  constructor(scene: OrbitScene) {
     this.scene = scene;
-    this.list = [];
-    this.when = 0;
     this.mat = new THREE.ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uScale: { value: Math.min(2, window.devicePixelRatio || 1) }, uSel: { value: -1 } },
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uScale: { value: Math.min(2, window.devicePixelRatio || 1) },
+        uSel: { value: -1 },
+      },
     });
     this.points = new THREE.Points(new THREE.BufferGeometry(), this.mat);
     this.points.renderOrder = 14;
@@ -64,14 +141,34 @@ export class Quakes {
   async load() {
     const r = await fetch(QUAKE_URL);
     if (!r.ok) throw new Error(`USGS ${r.status}`);
-    const j = await r.json();
+    const j = (await r.json()) as { features: QuakeFeature[] };
     const now = Date.now();
-    this.list = j.features.filter((f) => f.properties.mag != null).map((f) => {
-      const p = f.properties, [lon, lat, depth] = f.geometry.coordinates;
-      return { id: f.id, m: p.mag, place: p.place || "", t: p.time, url: p.url, tsunami: p.tsunami === 1, alert: p.alert, felt: p.felt, lon, lat, depth: Math.max(0, depth || 0) };
-    });
+    this.list = j.features
+      .filter((f) => f.properties.mag != null)
+      .map((f) => {
+        const p = f.properties,
+          [lon, lat, depth] = f.geometry.coordinates;
+        return {
+          id: f.id,
+          m: p.mag ?? 0,
+          place: p.place || "",
+          t: p.time,
+          url: p.url,
+          tsunami: p.tsunami === 1,
+          alert: p.alert,
+          felt: p.felt,
+          lon,
+          lat,
+          depth: Math.max(0, depth || 0),
+        };
+      });
     // Recent (the last day) or big (M 6 and up): rings spread from them.
-    const pos = [], col = [], size = [], pulse = [], idx = [], c = new THREE.Color();
+    const pos: number[] = [],
+      col: number[] = [],
+      size: number[] = [],
+      pulse: number[] = [],
+      idx: number[] = [];
+    const c = new THREE.Color();
     this.list.forEach((q, k) => {
       const v = lonLat(q.lon, q.lat, 1.004);
       pos.push(v.x, v.y, v.z);
@@ -94,20 +191,27 @@ export class Quakes {
     return this.list;
   }
 
-  setVisible(on) {
+  setVisible(on: boolean) {
     this.points.visible = on;
   }
-  select(k) {
+  select(k: number) {
     this.mat.uniforms.uSel.value = k;
   }
-  frame(now) {
+  frame(now: number) {
     if (this.points.visible) this.mat.uniforms.uTime.value = now / 1000;
   }
 
   // The quake under the pointer (screen px), on the side of the Earth that faces us.
-  pick(x, y, radius = 10) {
+  pick(x: number, y: number, radius = 10) {
     if (!this.points.visible || !this.list.length) return -1;
-    return nearestOnEarth(this.scene, this.points.geometry.attributes.position.array, this.list.length, x, y, (k) => radius + sizeOf(this.list[k].m) / 2);
+    return nearestOnEarth(
+      this.scene,
+      this.points.geometry.attributes.position.array as Float32Array,
+      this.list.length,
+      x,
+      y,
+      (k) => radius + sizeOf(this.list[k].m) / 2,
+    );
   }
 }
 
@@ -116,11 +220,29 @@ export class Quakes {
    own mark: wildfires orange diamonds, volcanoes red triangles, storms white rings with the track
    behind them, icebergs pale blue squares. */
 export const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
-export const KINDS = {
-  wildfires: { k: 0, color: "#fb923c", no: "Skogbrann", en: "Wildfire", tab: ["Branner", "Wildfires"] },
-  volcanoes: { k: 1, color: "#ef4444", no: "Vulkan", en: "Volcano", tab: ["Vulkaner", "Volcanoes"] },
+export const KINDS: Record<string, Kind> = {
+  wildfires: {
+    k: 0,
+    color: "#fb923c",
+    no: "Skogbrann",
+    en: "Wildfire",
+    tab: ["Branner", "Wildfires"],
+  },
+  volcanoes: {
+    k: 1,
+    color: "#ef4444",
+    no: "Vulkan",
+    en: "Volcano",
+    tab: ["Vulkaner", "Volcanoes"],
+  },
   severeStorms: { k: 2, color: "#f8fafc", no: "Storm", en: "Storm", tab: ["Stormer", "Storms"] },
-  seaLakeIce: { k: 3, color: "#a5f3fc", no: "Isfjell", en: "Iceberg", tab: ["Isfjell", "Icebergs"] },
+  seaLakeIce: {
+    k: 3,
+    color: "#a5f3fc",
+    no: "Isfjell",
+    en: "Iceberg",
+    tab: ["Isfjell", "Icebergs"],
+  },
 };
 const EV_VERT = `
 attribute float kind; attribute float idx; uniform float uScale; uniform float uSel; uniform float uOnly;
@@ -149,39 +271,72 @@ void main() {
 }`;
 
 export class Events {
-  constructor(scene) {
+  scene: OrbitScene;
+  list: EarthEvent[] = [];
+  when = 0;
+  group = new THREE.Group();
+  mat: THREE.ShaderMaterial;
+  only: Kind | null = null;
+  points: THREE.Points;
+  tracks = new THREE.Group();
+
+  constructor(scene: OrbitScene) {
     this.scene = scene;
-    this.list = [];
-    this.when = 0;
-    this.group = new THREE.Group();
     this.group.visible = false;
     scene.earth.add(this.group);
     this.mat = new THREE.ShaderMaterial({
-      vertexShader: EV_VERT, fragmentShader: EV_FRAG, transparent: true, depthTest: false, depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uScale: { value: Math.min(2, window.devicePixelRatio || 1) }, uSel: { value: -1 }, uOnly: { value: -1 } },
+      vertexShader: EV_VERT,
+      fragmentShader: EV_FRAG,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uScale: { value: Math.min(2, window.devicePixelRatio || 1) },
+        uSel: { value: -1 },
+        uOnly: { value: -1 },
+      },
     });
-    this.only = null;
     this.points = new THREE.Points(new THREE.BufferGeometry(), this.mat);
     this.points.renderOrder = 15;
     this.points.frustumCulled = false;
     this.group.add(this.points);
-    this.tracks = new THREE.Group();
     this.group.add(this.tracks);
   }
 
   async load() {
     const r = await fetch(EONET_URL);
     if (!r.ok) throw new Error(`EONET ${r.status}`);
-    const j = await r.json();
-    this.list = j.events.map((e) => {
+    const j = (await r.json()) as { events: EonetEvent[] };
+    this.list = j.events.flatMap((e): EarthEvent[] => {
       const kind = KINDS[e.categories[0]?.id];
       const pts = e.geometry.filter((g) => g.type === "Point");
       const g = pts[pts.length - 1];
-      return kind && g ? { id: e.id, title: e.title, cat: e.categories[0].id, kind, lon: g.coordinates[0], lat: g.coordinates[1], t: Date.parse(g.date),
-        mag: g.magnitudeValue, unit: g.magnitudeUnit, track: pts.map((p) => p.coordinates), src: e.sources?.[0]?.url, start: Date.parse(pts[0].date) } : null;
-    }).filter(Boolean);
-    const pos = [], col = [], kind = [], idx = [], c = new THREE.Color();
-    for (const l of this.tracks.children) l.geometry.dispose();
+      return kind && g
+        ? [
+            {
+              id: e.id,
+              title: e.title,
+              cat: e.categories[0].id,
+              kind,
+              lon: g.coordinates[0],
+              lat: g.coordinates[1],
+              t: Date.parse(g.date),
+              mag: g.magnitudeValue,
+              unit: g.magnitudeUnit,
+              track: pts.map((p) => p.coordinates),
+              src: e.sources?.[0]?.url,
+              start: Date.parse(pts[0].date),
+            },
+          ]
+        : [];
+    });
+    const pos: number[] = [],
+      col: number[] = [],
+      kind: number[] = [],
+      idx: number[] = [];
+    const c = new THREE.Color();
+    for (const l of this.tracks.children) (l as THREE.Line).geometry.dispose();
     this.tracks.clear();
     this.list.forEach((e, n) => {
       const v = lonLat(e.lon, e.lat, 1.0045);
@@ -191,10 +346,20 @@ export class Events {
       kind.push(e.kind.k);
       idx.push(n);
       if (e.cat === "severeStorms" && e.track.length > 1) {
-        const lp = [];
-        e.track.forEach(([lon, lat]) => lp.push(...lonLat(lon, lat, 1.0042).toArray()));
-        const line = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(lp, 3)),
-          new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.75, depthWrite: false }));
+        const lp: number[] = [];
+        for (const [lon, lat] of e.track) lp.push(...lonLat(lon, lat, 1.0042).toArray());
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(lp, 3),
+          ),
+          new THREE.LineBasicMaterial({
+            color: 0xf8fafc,
+            transparent: true,
+            opacity: 0.75,
+            depthWrite: false,
+          }),
+        );
         line.renderOrder = 14;
         this.tracks.add(line);
       }
@@ -211,32 +376,51 @@ export class Events {
     return this.list;
   }
 
-  setVisible(on) {
+  setVisible(on: boolean) {
     this.group.visible = on;
   }
   // Only one kind (an entry of KINDS), or all of them (null). The storm tracks go with the storms.
-  setKinds(K) {
+  setKinds(K: Kind | null) {
     this.only = K;
     this.mat.uniforms.uOnly.value = K ? K.k : -1;
     this.tracks.visible = !K || K.k === 2;
   }
-  select(k) {
+  select(k: number) {
     this.mat.uniforms.uSel.value = k;
   }
-  frame(now) {
+  frame(now: number) {
     if (this.group.visible) this.mat.uniforms.uTime.value = now / 1000;
   }
-  pick(x, y, radius = 11) {
+  pick(x: number, y: number, radius = 11) {
     if (!this.group.visible || !this.list.length) return -1;
-    return nearestOnEarth(this.scene, this.points.geometry.attributes.position.array, this.list.length, x, y, (k) => (!this.only || this.list[k].kind === this.only ? radius : 0));
+    return nearestOnEarth(
+      this.scene,
+      this.points.geometry.attributes.position.array as Float32Array,
+      this.list.length,
+      x,
+      y,
+      (k) => (!this.only || this.list[k].kind === this.only ? radius : 0),
+    );
   }
 }
 
 // The nearest of n points on the Earth (local positions) to the screen point (x, y), within
 // radius(k) px, on the side that faces the camera; -1 if none.
-function nearestOnEarth(scene, pos, n, x, y, radius) {
-  const cam = scene.camera, w = scene.width, h = scene.height, v = new THREE.Vector3(), toCam = new THREE.Vector3();
-  let best = -1, bestD = Infinity;
+function nearestOnEarth(
+  scene: OrbitScene,
+  pos: Float32Array,
+  n: number,
+  x: number,
+  y: number,
+  radius: (k: number) => number,
+) {
+  const cam = scene.camera,
+    w = scene.width,
+    h = scene.height,
+    v = new THREE.Vector3(),
+    toCam = new THREE.Vector3();
+  let best = -1,
+    bestD = Infinity;
   for (let k = 0; k < n; k++) {
     const r = radius(k);
     if (!r) continue;

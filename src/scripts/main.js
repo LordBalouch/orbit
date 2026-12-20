@@ -13,7 +13,7 @@ import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT,
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./earth/what-if.ts";
 import * as E from "./earth/eclipses.ts";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./earth/places.ts";
-import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
+import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./earth/now.ts";
 import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
 import { GROUPS, EVENTS, EVENT_WORDS, ownerNames, familyName } from "./earth/words.ts";
 import { epicDay, crewPhotos, photosNote } from "./earth/pictures.ts";
