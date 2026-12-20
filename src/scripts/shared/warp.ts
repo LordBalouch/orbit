@@ -216,11 +216,26 @@ const zoomOfLink = (href: string | null): number | undefined =>
 
 /** Set up what every level has: sound, the introduction, the language switch, sharing, and a
     menu that warps. */
+/* Where the top-left column ends, as --hud-bottom on the page, for the side panel under it.
+   The column grows when the menu wraps or the Earth's launch countdown shows. */
+function watchHudBottom(): void {
+  const hud = document.querySelector(".hud-tl");
+  if (!hud || !("ResizeObserver" in window)) return;
+  const set = () =>
+    document.documentElement.style.setProperty(
+      "--hud-bottom",
+      `${Math.round(hud.getBoundingClientRect().bottom)}px`,
+    );
+  new ResizeObserver(set).observe(hud);
+  set();
+}
+
 export function setupNav(level: number): void {
   setupSound(level);
   setupIntro(level, { warped: pending?.to === level });
   addLanguageButton();
   setupShare(titleOf(level));
+  watchHudBottom();
   for (const link of document.querySelectorAll<HTMLAnchorElement>(".levels a")) {
     const to = zoomOfLink(link.getAttribute("href"));
     if (!to || to === level) continue;
