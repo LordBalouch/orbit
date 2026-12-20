@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
+  },
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "ignorePatterns": ["dist/**", ".astro/**", "public/**", "node_modules/**"],
+  "rules": {
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/require-post-message-target-origin": "off",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": [
+          "__orbit",
+          "__theories",
+          "__solarSystem",
+          "__stars",
+          "__galaxies",
+          "__clusters",
+          "__universe",
+          "__blackHoles",
+          "__sizes",
+          "__calendar",
+          "__ladder",
+          "_Glon",
+          "_Glat",
+          "_RA",
+          "_DE"
+        ]
+      }
+    ],
+    "vitest/expect-expect": [
+      "error",
+      {
+        "assertFunctionNames": ["expect", "expect*"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["pipeline/**"],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    }
+  ]
+}

@@ -1,87 +1,111 @@
-PY := .venv/bin/python
-
-.PHONY: setup fetch build data sol sol-fetch sol-build stjerner stjerner-fetch stjerner-build galakser galakser-fetch galakser-build svarte svarte-fetch svarte-build kosmos kosmos-fetch kosmos-build vaer hav moter serve test lint fmt
+.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
-	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+	npm ci
 
-# Download the sources to data/raw/ (CelesTrak refuses the same data again within two hours).
+# Level 1: download the sources to data/raw/earth/ (CelesTrak refuses the same data again within
+# two hours), and turn them into the files the page reads (public/data/earth/).
 fetch:
-	$(PY) -m orbit.fetch
+	node pipeline/earth.ts fetch
 
-# Turn the downloads into the files the page reads (docs/data/).
 build:
-	$(PY) -m orbit.build
+	node pipeline/earth.ts build
 
 data: fetch build
 
+# Level 1, static: the countries and cities (Natural Earth) and the coming eclipses (NASA). Run
+# by hand now and then.
+places:
+	node pipeline/places.ts fetch && node pipeline/places.ts build
+
+eclipses:
+	node pipeline/eclipses.ts fetch && node pipeline/eclipses.ts build
+
 # Level 2, the solar system: JPL (planets, small bodies, spacecraft) and Wikidata. The result is
 # committed; run it now and then, not on a schedule.
-sol-fetch:
-	$(PY) -m orbit.sol fetch
+solar-system-fetch:
+	node pipeline/solar-system.ts fetch
 
-sol-build:
-	$(PY) -m orbit.sol build
+solar-system-build:
+	node pipeline/solar-system.ts build
 
-sol: sol-fetch sol-build
+solar-system: solar-system-fetch solar-system-build
 
-# Level 3. The Gaia download takes a few minutes; `stjerner-build` alone rebuilds from it.
-stjerner-fetch:
-	$(PY) -m orbit.stjerner fetch
+# Level 2, near Earth (NASA Sentry and CAD) and the James Webb schedule: daily in "Ferske data".
+near:
+	node pipeline/solar-system.ts near
 
-stjerner-build:
-	$(PY) -m orbit.stjerner build
+jwst:
+	node pipeline/jwst.ts
 
-stjerner: stjerner-fetch stjerner-build
+# Level 3. The Gaia download takes a few minutes; `stars-build` alone rebuilds from it.
+stars-fetch:
+	node pipeline/stars.ts fetch
+
+stars-build:
+	node pipeline/stars.ts build
+
+stars: stars-fetch stars-build
 
 # Level 4.
-galakser-fetch:
-	$(PY) -m orbit.galakser fetch
+galaxies-fetch:
+	node pipeline/galaxies.ts fetch
 
-galakser-build:
-	$(PY) -m orbit.galakser build
+galaxies-build:
+	node pipeline/galaxies.ts build
 
-galakser: galakser-fetch galakser-build
+galaxies: galaxies-fetch galaxies-build
 
 # The black holes: S stars, black holes in the Milky Way and other galaxies, and the mergers.
-svarte-fetch:
-	$(PY) -m orbit.svarte_hull fetch
+black-holes-fetch:
+	node pipeline/black-holes.ts fetch
 
-svarte-build:
-	$(PY) -m orbit.svarte_hull build
+black-holes-build:
+	node pipeline/black-holes.ts build
 
-svarte: svarte-fetch svarte-build
+black-holes: black-holes-fetch black-holes-build
 
 # Levels 5 and 6, the clusters and the observable universe. The quasar catalogue is 43 MB.
-kosmos-fetch:
-	$(PY) -m orbit.kosmos fetch
+cosmos-fetch:
+	node pipeline/cosmos.ts fetch
 
-kosmos-build:
-	$(PY) -m orbit.kosmos build
+cosmos-build:
+	node pipeline/cosmos.ts build
 
-kosmos: kosmos-fetch kosmos-build
+cosmos: cosmos-fetch cosmos-build
 
-# Level 1: wind, temperature and rain over the Earth from GFS, for the next day.
-vaer:
-	$(PY) -m orbit.vaer
+# Level 1, daily: yesterday's picture of the Earth (NASA GIBS), wind, temperature and rain from
+# GFS for the next day, the sea surface temperature and the sea ice from NOAA Coral Reef Watch,
+# and close approaches over the next week and what falls down soon, from CelesTrak.
+yesterday:
+	node pipeline/yesterday.ts
 
-# Level 1: the sea surface temperature and the sea ice from NOAA Coral Reef Watch, today.
-hav:
-	$(PY) -m orbit.hav
+weather:
+	node pipeline/weather.ts
 
-# Level 1: close approaches over the next week and what falls down soon, from CelesTrak.
-moter:
-	$(PY) -m orbit.moter
+sea:
+	node pipeline/sea.ts
 
-# The pages on http://127.0.0.1:8770 (level 1) and /sol.html (level 2) (it needs a server: browsers do not load workers from file://).
+encounters:
+	node pipeline/encounters.ts
+
+# Level 1, daily: the natural events (NASA EONET) and the latest pictures of the whole Earth
+# (NASA EPIC), so the page need not ask NASA on every visit.
+earth-now:
+	node pipeline/earth-now.ts
+
+# The pages on http://127.0.0.1:8770/orbit/ (Astro's dev server; `npm run build` makes dist/).
 serve:
-	python3 -m http.server 8770 --bind 127.0.0.1 --directory docs
+	npm run dev
 
 test:
-	$(PY) -m pytest
+	npm test
 
 lint:
-	.venv/bin/ruff check . && .venv/bin/ruff format --check .
+	npm run lint && npm run format:check
+
+typecheck:
+	npm run typecheck
 
 fmt:
-	.venv/bin/ruff format . && .venv/bin/ruff check --fix .
+	npm run format

@@ -1,0 +1,282 @@
+{
+ "source": "Wikipedia, List of interstellar radio messages (CC BY-SA 4.0); positions from Wikidata and Hipparcos",
+ "messages": [
+  {
+   "name": "Arecibo-meldingen",
+   "nameEn": "The Arecibo message",
+   "wiki": "Arecibo message",
+   "sent": "1974-11-16",
+   "target": "Messier 13",
+   "ra": 250.4235,
+   "dec": 36.4613,
+   "lightYears": 25000
+  },
+  {
+   "name": "Message to Altair",
+   "wiki": "Message to Altair",
+   "sent": "1983-08-15",
+   "target": "Altair",
+   "ra": 297.69583,
+   "dec": 8.86832,
+   "lightYears": 16.7
+  },
+  {
+   "name": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sent": "1999-05-24",
+   "target": "16 Cyg A",
+   "ra": 295.45454,
+   "dec": 50.52544,
+   "lightYears": 69
+  },
+  {
+   "name": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sent": "1999-06-30",
+   "target": "15 Sge",
+   "ra": 301.02592,
+   "dec": 17.07019,
+   "lightYears": 57
+  },
+  {
+   "name": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sent": "1999-06-30",
+   "target": "HD 178428",
+   "ra": 286.98867,
+   "dec": 16.85413,
+   "lightYears": 67
+  },
+  {
+   "name": "Cosmic Call 1",
+   "wiki": "Cosmic Call",
+   "sent": "1999-07-01",
+   "target": "Gliese 777",
+   "ra": 300.90587,
+   "dec": 29.89681,
+   "lightYears": 52
+  },
+  {
+   "name": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sent": "2001-08-29",
+   "target": "HD 197076",
+   "ra": 310.18778,
+   "dec": 19.93478,
+   "lightYears": 68
+  },
+  {
+   "name": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sent": "2001-09-03",
+   "target": "47 UMa",
+   "ra": 164.86655,
+   "dec": 40.43026,
+   "lightYears": 46
+  },
+  {
+   "name": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sent": "2001-09-03",
+   "target": "37 Gem",
+   "ra": 103.82778,
+   "dec": 25.3757,
+   "lightYears": 56
+  },
+  {
+   "name": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sent": "2001-09-03",
+   "target": "HD 126053",
+   "ra": 215.81314,
+   "dec": 1.24273,
+   "lightYears": 57
+  },
+  {
+   "name": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sent": "2001-09-04",
+   "target": "HD 76151",
+   "ra": 133.57579,
+   "dec": -5.43453,
+   "lightYears": 55
+  },
+  {
+   "name": "Teen Age Message",
+   "wiki": "Teen Age Message",
+   "sent": "2001-09-04",
+   "target": "HD 193664",
+   "ra": 304.37764,
+   "dec": 66.85297,
+   "lightYears": 57
+  },
+  {
+   "name": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sent": "2003-07-06",
+   "target": "Gliese 49",
+   "ra": 15.66208,
+   "dec": 62.345,
+   "lightYears": 32
+  },
+  {
+   "name": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sent": "2003-07-06",
+   "target": "Gliese 208",
+   "ra": 84.12913,
+   "dec": 11.32787,
+   "lightYears": 37
+  },
+  {
+   "name": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sent": "2003-07-06",
+   "target": "55 Cnc",
+   "ra": 133.14917,
+   "dec": 28.33083,
+   "lightYears": 41
+  },
+  {
+   "name": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sent": "2003-07-06",
+   "target": "HD 10307",
+   "ra": 25.44382,
+   "dec": 42.61381,
+   "lightYears": 41
+  },
+  {
+   "name": "Cosmic Call 2",
+   "wiki": "Cosmic Call",
+   "sent": "2003-07-06",
+   "target": "47 UMa",
+   "ra": 164.86655,
+   "dec": 40.43026,
+   "lightYears": 46
+  },
+  {
+   "name": "Across the Universe",
+   "wiki": "Across the Universe (message)",
+   "sent": "2008-02-04",
+   "target": "Polaris",
+   "ra": 37.95456,
+   "dec": 89.26411,
+   "lightYears": 433
+  },
+  {
+   "name": "A Message From Earth",
+   "wiki": "A Message From Earth",
+   "sent": "2008-10-09",
+   "target": "Gliese 581",
+   "ra": 229.86178,
+   "dec": -7.72227,
+   "lightYears": 20.3
+  },
+  {
+   "name": "Hello From Earth",
+   "wiki": "Hello From Earth",
+   "sent": "2009-08-28",
+   "target": "Gliese 581",
+   "ra": 229.86178,
+   "dec": -7.72227,
+   "lightYears": 20.3
+  },
+  {
+   "name": "RuBisCo Stars",
+   "wiki": "RuBisCo Stars",
+   "sent": "2009-11-09",
+   "target": "TZ Arietis",
+   "ra": 30.05399,
+   "dec": 13.05194,
+   "lightYears": 14.6
+  },
+  {
+   "name": "RuBisCo Stars",
+   "wiki": "RuBisCo Stars",
+   "sent": "2009-11-09",
+   "target": "Teegardens stjerne",
+   "targetEn": "Teegarden's Star",
+   "ra": 43.25371,
+   "dec": 16.88129,
+   "lightYears": 12.5
+  },
+  {
+   "name": "RuBisCo Stars",
+   "wiki": "RuBisCo Stars",
+   "sent": "2009-11-10",
+   "target": "Kappa¹ Ceti",
+   "ra": 49.8404,
+   "dec": 3.3702,
+   "lightYears": 29.8
+  },
+  {
+   "name": "Svar på Wow!-signalet",
+   "nameEn": "Wow! signal reply",
+   "wiki": "Wow! signal",
+   "sent": "2012-08-15",
+   "target": "HIP 34511",
+   "ra": 107.27105,
+   "dec": 15.42229,
+   "lightYears": 140
+  },
+  {
+   "name": "Svar på Wow!-signalet",
+   "nameEn": "Wow! signal reply",
+   "wiki": "Wow! signal",
+   "sent": "2012-08-15",
+   "target": "37 Gem",
+   "ra": 103.82788,
+   "dec": 25.37564,
+   "lightYears": 57
+  },
+  {
+   "name": "Svar på Wow!-signalet",
+   "nameEn": "Wow! signal reply",
+   "wiki": "Wow! signal",
+   "sent": "2012-08-15",
+   "target": "55 Cnc",
+   "ra": 133.15055,
+   "dec": 28.33139,
+   "lightYears": 41
+  },
+  {
+   "name": "Lone Signal",
+   "wiki": "Lone Signal",
+   "sent": "2013",
+   "target": "Gliese 526",
+   "ra": 206.4324,
+   "dec": 14.89152,
+   "lightYears": 17.6
+  },
+  {
+   "name": "A Simple Response",
+   "wiki": "A Simple Response to an Elemental Message",
+   "sent": "2016-10-10",
+   "target": "Polaris",
+   "ra": 37.95456,
+   "dec": 89.26411,
+   "lightYears": 433
+  },
+  {
+   "name": "Sónar Calling GJ 273b",
+   "wiki": "Sónar",
+   "sent": "2017-10-16",
+   "target": "Luytens stjerne",
+   "targetEn": "Luyten's Star",
+   "ra": 111.85208,
+   "dec": 5.22579,
+   "lightYears": 12.36
+  },
+  {
+   "name": "Sónar Calling GJ 273b",
+   "wiki": "Sónar",
+   "sent": "2018-05-14",
+   "target": "Luytens stjerne",
+   "targetEn": "Luyten's Star",
+   "ra": 111.85208,
+   "dec": 5.22579,
+   "lightYears": 12.36
+  }
+ ]
+}

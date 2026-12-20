@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // Vite uses it through the CSS transformer in astro.config.mjs, with no import.
+  "ignoreDependencies": ["lightningcss"]
+}

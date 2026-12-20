@@ -37,29 +37,28 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.13"
+          node-version: 24
+          cache: npm
+      - run: npm ci
 
       - name: Hent og bygg
         id: fresh
         continue-on-error: true
         run: |
-          python -m orbit.fetch celestrak wikidata earth
-          python -m orbit.fetch launches || echo "::warning::Fikk ikke hentet oppskytinger. Siden henter dem selv."
-          python -m orbit.build
-          python -m orbit.check "$LIVE/meta.json"
+          node pipeline/earth.ts fetch celestrak wikidata lines
+          node pipeline/earth.ts fetch launches || echo "::warning::Fikk ikke hentet oppskytinger. Siden henter dem selv."
+          node pipeline/earth.ts build
+          node pipeline/earth.ts check "$LIVE/earth/meta.json"
 
       - name: Behold dataene som er ute nå
         if: steps.fresh.outcome == 'failure'
         run: |
           echo "::warning::Nye data ble ikke brukt. Publiserer med dataene som er ute nå."
-          git checkout -- docs/data
-          for f in meta objekter historikk oppskytinger jorda; do
-            curl -fsS --retry 3 -o "docs/data/$f.json" "$LIVE/$f.json"
-          done
-          for f in tidsmaskin.json tidsmaskin.bin; do
-            curl -fsS --retry 3 -o "docs/data/$f" "$LIVE/$f" || echo "::warning::$f er ikke ute ennå, bruker kopien i repoet."
+          git checkout -- public/data/earth
+          for f in meta.json objects.json history.json launches.json lines.json time-machine.json time-machine.bin; do
+            { curl -fsS --retry 3 -o "/tmp/$f" "$LIVE/earth/$f" && mv "/tmp/$f" "public/data/earth/$f"; } || echo "::warning::$f er ikke ute ennå, bruker kopien i repoet."
           done
 
       # Level 3: the exoplanets (the stars change only with a new Gaia release). If this fails,
@@ -67,53 +66,62 @@ jobs:
       - name: Eksoplaneter
         continue-on-error: true
         run: |
-          python -m orbit.stjerner fetch navn eksoplaneter
-          python -m orbit.stjerner planeter
+          node pipeline/stars.ts fetch names exoplanets
+          node pipeline/stars.ts planets
 
       # Level 2: NASA's risk list and close approaches change as new observations come in. If
       # this fails, the lists in the repository are published.
       - name: Nær jorda
         continue-on-error: true
-        run: python -m orbit.sol naer
+        run: node pipeline/solar-system.ts near
 
       # Level 1: the Earth as the satellites saw it yesterday. If this fails, the picture in the
       # repository is published.
       - name: Jorda i går
         continue-on-error: true
-        run: python -m orbit.jordbilde
+        run: node pipeline/yesterday.ts
 
       # Level 1: the weather for the next day (GFS). If this fails, the weather in the repository
       # is published, and the page says how old it is.
       - name: Været
         continue-on-error: true
-        run: python -m orbit.vaer
+        run: node pipeline/weather.ts
 
       # Level 1: the sea surface temperature and the sea ice (NOAA Coral Reef Watch). If this
       # fails, the sea in the repository is published.
       - name: Havet
         continue-on-error: true
-        run: python -m orbit.hav
+        run: node pipeline/sea.ts
 
       # Level 1: the closest approaches in orbit over the next week and what falls down soon
       # (CelesTrak SOCRATES). After the build, which says which objects the page has.
       - name: Nære møter
         continue-on-error: true
-        run: python -m orbit.moter
+        run: node pipeline/encounters.ts
+
+      # Level 1: the natural events (EONET) and the latest pictures of the whole Earth (EPIC).
+      # If this fails, the page asks NASA itself, as it did before.
+      - name: Hendelser og EPIC
+        continue-on-error: true
+        run: node pipeline/earth-now.ts
 
       # Level 2: what the James Webb telescope is looking at this week. If this fails, the
       # schedule in the repository is published, and the page says when it runs out.
       - name: James Webb
         continue-on-error: true
-        run: python -m orbit.jwst
+        run: node pipeline/jwst.ts
 
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
-        run: python -m orbit.svarte_hull kollisjoner
+        run: node pipeline/black-holes.ts mergers
+
+      - name: Bygg siden
+        run: npm run build
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: docs
+          path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
 
