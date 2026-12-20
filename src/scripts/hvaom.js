@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { tr, LOCALE } from "./shared/language.ts";
 import { base, axis, MONO } from "./shared/chart-style.ts";
-import { collide, positions, remaining, spread, rates, RE } from "./kessler.js";
+import { collide, positions, remaining, spread, rates, RE } from "./earth/kessler.ts";
 
 const DEG = Math.PI / 180;
 const YEAR = 365.25 * 86400;

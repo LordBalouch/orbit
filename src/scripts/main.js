@@ -8,15 +8,15 @@ import * as W from "./shared/warp.ts";
 import * as T from "./shared/tour.ts";
 import { Tonight, candidates, compass, planetName } from "./ikveld.js";
 import { SpaceWeather, kpText, kpColor, sunHeight } from "./romvaer.js";
-import { Traffic, KINDS, delayText, vehName } from "./trafikk.js";
+import { Traffic, KINDS, delayText, vehicleName } from "./earth/traffic.ts";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./vaer.js";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
 import * as E from "./formork.js";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
-import { epicDay, crewPhotos, photosNote } from "./bilder.js";
-import { Ocean, SEA_STOPS, ANOM_STOPS, ICE_STOPS } from "./hav.js";
+import { epicDay, crewPhotos, photosNote } from "./earth/pictures.ts";
+import { Ocean, SEA_STOPS, ANOMALY_STOPS, ICE_STOPS } from "./earth/sea.ts";
 import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
 
 const STILL = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1443,7 +1443,7 @@ async function main() {
     const late = traffic.list.filter((x) => x.kind === "rail" && x.delay > 60).sort((a, b) => b.delay - a.delay).slice(0, 6);
     const ago = Math.round((Date.now() - traffic.when) / 1000);
     return `${head}<h3>${tr(`${nf.format(traffic.count("rail"))} tog og ${nf.format(traffic.count("ferry"))} ferjer`, `${nf.format(traffic.count("rail"))} trains and ${nf.format(traffic.count("ferry"))} ferries`)}</h3>
-      ${late.length ? `<div class="muted small">${tr("Mest forsinket", "Most delayed")}</div><ul class="list">${late.map((x) => `<li><button type="button" data-veh="${esc(x.id)}"><span>${esc(vehName(x))}</span><small>${esc(delayText(x.delay))}</small></button></li>`).join("")}</ul>` : `<p class="muted">${tr("Ingen tog er mer enn ett minutt forsinket.", "No train is more than a minute late.")}</p>`}
+      ${late.length ? `<div class="muted small">${tr("Mest forsinket", "Most delayed")}</div><ul class="list">${late.map((x) => `<li><button type="button" data-veh="${esc(x.id)}"><span>${esc(vehicleName(x))}</span><small>${esc(delayText(x.delay))}</small></button></li>`).join("")}</ul>` : `<p class="muted">${tr("Ingen tog er mer enn ett minutt forsinket.", "No train is more than a minute late.")}</p>`}
       <p class="note">${tr(`Fra Entur (NLOD), hentet for ${ago} s siden og på nytt hvert 20. sekund. Prikkene glir mellom posisjonene og ligger rundt et halvt minutt etter. Tog og ferjer vises bare i sanntid, ikke når du spoler.`, `From Entur (NLOD), fetched ${ago} s ago and again every 20 seconds. The dots glide between positions and are about half a minute behind. Trains and ferries show only in real time, not when you run the clock.`)}${traffic.error ? ` ${tr("Siste henting feilet.", "The last fetch failed.")}` : ""}</p>`;
   }
   let overheadTimer = 0;
@@ -1511,7 +1511,7 @@ async function main() {
       <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
       <button type="button" class="lg" data-aurora aria-pressed="${space.show}"><i style="background:#34d399"></i>${tr("Nordlys", "Aurora")}${space.ovation ? `<span>Kp ${space.kpNow().last ? space.kpNow().last.kp.toFixed(1) : "–"}</span>` : ""}</button>
       ${weather.layer === "temp" ? scale(TEMP_STOPS, " °C") : weather.layer === "rain" ? scale(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}
-      ${ocean.layer === "temp" ? scale(SEA_STOPS, " °C") : ocean.layer === "avvik" ? scale(ANOM_STOPS, " °C") : ocean.layer === "is" ? scale(ICE_STOPS, " %") : ""}`;
+      ${ocean.layer === "temperature" ? scale(SEA_STOPS, " °C") : ocean.layer === "anomaly" ? scale(ANOMALY_STOPS, " °C") : ocean.layer === "ice" ? scale(ICE_STOPS, " %") : ""}`;
   }
   function weatherPanel() {
     panel.hidden = false;
@@ -1544,15 +1544,15 @@ async function main() {
   function oceanSection() {
     const m = ocean.meta;
     if (!m) return "";
-    const day = new Date(`${m.dag}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+    const day = new Date(`${m.day}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
     const sign = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf1.format(Math.abs(v))}`;
     const btn = (k, no, en) => `<button type="button" class="btn small" data-olayer="${k}" aria-pressed="${ocean.layer === k}">${tr(no, en)}</button>`;
     return `<div class="kicker" style="margin-top:16px">${tr("Havet", "The sea")} · ${esc(day)}</div>
-      <div class="live"><div><span>${tr("Havflaten i snitt", "Sea surface, average")}</span><b>${nf1.format(m.snitt_c)} °C</b></div>
-        <div><span>${tr("Mot normalen", "Against normal")}</span><b>${sign(m.avvik_c)} °C</b></div>
-        <div><span>${tr("Varmest", "Warmest")}</span><b>${nf1.format(m.varmest.c)} °C</b></div></div>
-      <p>${tr("Havisen dekker", "The sea ice covers")} <b>${nf1.format(m.is_nord_mkm2)}</b> ${tr("millioner km² i nord og", "million km² in the north and")} <b>${nf1.format(m.is_sor_mkm2)}</b> ${tr("i sør.", "in the south.")}</p>
-      <div class="row">${btn("temp", "Havtemperatur", "Sea temperature")}${btn("avvik", "Mot normalen", "Against normal")}${btn("is", "Sjøis", "Sea ice")}</div>
+      <div class="live"><div><span>${tr("Havflaten i snitt", "Sea surface, average")}</span><b>${nf1.format(m.meanC)} °C</b></div>
+        <div><span>${tr("Mot normalen", "Against normal")}</span><b>${sign(m.anomalyC)} °C</b></div>
+        <div><span>${tr("Varmest", "Warmest")}</span><b>${nf1.format(m.warmest.c)} °C</b></div></div>
+      <p>${tr("Havisen dekker", "The sea ice covers")} <b>${nf1.format(m.iceNorthMkm2)}</b> ${tr("millioner km² i nord og", "million km² in the north and")} <b>${nf1.format(m.iceSouthMkm2)}</b> ${tr("i sør.", "in the south.")}</p>
+      <div class="row">${btn("temperature", "Havtemperatur", "Sea temperature")}${btn("anomaly", "Mot normalen", "Against normal")}${btn("ice", "Sjøis", "Sea ice")}</div>
       <p class="note">${tr("Fra NOAA Coral Reef Watch, satellittmålinger hver dag, 5 km. «Mot normalen» er avviket fra snittet for årstiden 1985–2012; rødt er hav som er varmere enn vanlig. Havisen er arealet med minst 15 % is, regnet på et rutenett på en halv grad, så tallet blir litt lavere enn NSIDC sitt.", "From NOAA Coral Reef Watch, satellite measurements every day, 5 km. «Against normal» is the difference from the average for the time of year 1985–2012; red is sea warmer than usual. The sea ice is the area with at least 15 % ice, counted on a half-degree grid, so the figure comes out a little lower than NSIDC's.")}</p>`;
   }
   function spaceSection() {
@@ -1728,7 +1728,7 @@ async function main() {
       /* no sea data: leave it out */
     }
     if (place.at?.[0] !== lon || place.at?.[1] !== lat) return;
-    const seaLine = sea ? `${nf1.format(sea.c)} °C${sea.anom != null ? ` (${sea.anom > 0 ? "+" : sea.anom < 0 ? "−" : ""}${nf1.format(Math.abs(sea.anom))} ${tr("mot normalen", "against normal")})` : ""}${sea.ice >= 15 ? ` · ${nf.format(sea.ice)} % ${tr("is", "ice")}` : ""}` : "";
+    const seaLine = sea ? `${nf1.format(sea.c)} °C${sea.anomaly != null ? ` (${sea.anomaly > 0 ? "+" : sea.anomaly < 0 ? "−" : ""}${nf1.format(Math.abs(sea.anomaly))} ${tr("mot normalen", "against normal")})` : ""}${sea.ice >= 15 ? ` · ${nf.format(sea.ice)} % ${tr("is", "ice")}` : ""}` : "";
     placeEl.innerHTML = `<button type="button" class="close" data-place="close" aria-label="${tr("Lukk", "Close")}">×</button>
       <div class="kicker">${tr("Stedet", "The place")} · ${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}</div>
       <h3>${c ? `${flag(c.iso)} ${esc(countryName(c))}` : tr("Havet", "The sea")}</h3>
@@ -1995,7 +1995,7 @@ async function main() {
       tip.hidden = false;
       tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
       const what = veh.kind === "rail" ? tr("Tog", "Train") : tr("Ferje", "Ferry");
-      tip.innerHTML = `<b>${esc(vehName(veh))}</b><span>${what}${veh.to ? ` ${tr("mot", "to")} ${esc(veh.to)}` : ""}${veh.delay != null ? ` · ${esc(delayText(veh.delay))}` : ""}${veh.op ? ` · ${esc(veh.op)}` : ""}</span>`;
+      tip.innerHTML = `<b>${esc(vehicleName(veh))}</b><span>${what}${veh.to ? ` ${tr("mot", "to")} ${esc(veh.to)}` : ""}${veh.delay != null ? ` · ${esc(delayText(veh.delay))}` : ""}${veh.op ? ` · ${esc(veh.op)}` : ""}</span>`;
       return;
     }
     if (state.mode === "naa") {
