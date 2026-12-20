@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-19 (ombyggingen: steg 1 og 2 ferdig på grenen `node`)
+Sist oppdatert: 2026-12-20 (ombyggingen: alle nivåene unntatt jorda er TypeScript på grenen `node`)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -526,10 +526,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       `setupPointer({clickable})`. `round` i `pipeline/shared/files.ts` regner nå nøyaktig som
       Python (hopene fikk 86 tall rettet på siste siffer). vitest: 57 tester.
       NB: Chrome 90 har ikke `Array.at()`: bruk `a[a.length - 1]` i nettleserkoden.
-    - [ ] Neste: solsystemet (`sol/*` med `SolScene` og `lin`, `orbit/sol.py`, `jwst.py`,
-      testene for sol, dsn, landinger, kloder), og til slutt jorda (`main.js` deles opp).
-      Nivå 3–6 importerer fortsatt `../sol/scene.js` og `../charts.js`. Avstandsstigen lenker
-      fortsatt med `#velg=` til solsystemet.
+    - [x] Solsystemet (`2e46be1` datajobben, `7eb40ea` siden): `node pipeline/solar-system.ts
+      fetch|build|near` (`make solar-system`, `make near`) og `node pipeline/jwst.ts`
+      (`make jwst`); utdata er sjekket like Python sine. Data i `public/data/solar-system/`
+      (`meta`, `planets`, `small-bodies`, `spacecraft`, `moons`, `near-earth`) og
+      `public/data/jwst.json` med engelske nøkler; rådata i `data/raw/solar-system/`. Siden:
+      `src/scripts/solar-system/` (`main`, `scene`, `charts`, `kepler`, `words`, `globes`,
+      `landings`, `dsn`, `stories`, `impact`, `impact-window`, `data`). Lenker: `#select=Earth |
+      Moon | Sun | -31 | near:99942 | <SPK-ID>`, `#mode=planets|spacecraft|near`,
+      `#story=voyager1&chapter=2`, `#landing=apollo-11`; gamle `velg`, `modus=smaa|planeter|
+      sonder|naer`, `historie`, `kapittel`, `naer:` og norske navn (Jorda, Månen, Sola) virker
+      og skrives om. Testkroken `window.__solarSystem`. Nytt delt: `shared/chart-style.ts`
+      (`nf`, `TEXT`, `axis` …); `charts.js` på nivå 1 importerer derfra. Scenen heter
+      `SolScene` i `solar-system/scene.ts`, og underklassene overstyrer `addStars`, `addSun`,
+      `addEcliptic`. Jordsiden leser `solar-system/planets.json` (`name === "Earth"`,
+      `elements`). Fjernet: `sol/*`, `nedslag.js`, `orbit/sol.py`, `orbit/jwst.py`, testene for
+      sol, dsn, landinger, kloder og jwst, og nedslagsdelen av `test_hvaom.py`. vitest: 83
+      tester; pytest og ruff grønne. Gamle lenker er testet i Chrome 90.
+    - [ ] Neste: jorda (nivå 1). `main.js` (2400 linjer) deles opp i TS-moduler, og resten av
+      Python (`fetch`, `build`, `check`, `formorkelser`, `hav`, `jordbilde`, `moter`, `steder`,
+      `vaer`) flyttes til `pipeline/`. Lint- og formatfunnene som er igjen, er i nivå 1-JS og
+      Astro-sidene.
     - [ ] Til README-steget: avsnittene om `make kosmos` og `tests/test_kosmos.py` må skrives om.
       Bildene i `public/img/` har fortsatt norske navn (bare `img/cosmos/` er flyttet).
     - [ ] Etterpå: CSS-opprydding (ingen `!important`, verktøylinja og forklaringen overlapper
@@ -733,6 +750,9 @@ Neste økt skal startes fra `~/kode/orbit`.
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-20 (Mac mini, `~/kode/orbit`):** ombyggingen på grenen `node`: svarte hull,
+  stjernene og solsystemet er flyttet til TypeScript, med datajobbene i Node. Neste: jorda.
 
 - **2026-12-18 (Mac mini, `~/kode/orbit`):** brukeren sa «kjør planC og D», så «kjør alle neste
   stegene». PR #41–#49 er publisert: kloden tydeligere, «Sitt på» og bakkespor, bynavn,
