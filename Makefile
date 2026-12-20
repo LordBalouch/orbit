@@ -1,9 +1,7 @@
-PY := .venv/bin/python
-
-.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters serve test lint fmt
+.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters serve test lint fmt typecheck
 
 setup:
-	python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt
+	npm ci
 
 # Level 1: download the sources to data/raw/earth/ (CelesTrak refuses the same data again within
 # two hours), and turn them into the files the page reads (public/data/earth/).
@@ -96,10 +94,13 @@ serve:
 	npm run dev
 
 test:
-	$(PY) -m pytest
+	npm test
 
 lint:
-	.venv/bin/ruff check . && .venv/bin/ruff format --check .
+	npm run lint && npm run format:check
+
+typecheck:
+	npm run typecheck
 
 fmt:
-	.venv/bin/ruff format . && .venv/bin/ruff check --fix .
+	npm run format

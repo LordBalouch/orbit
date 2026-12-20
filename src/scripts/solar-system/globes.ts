@@ -46,26 +46,26 @@ interface Picture {
   ring?: string;
 }
 
-/* Pictures of the surfaces (public/img/kloder, see the README for sources): file, longitude in
+/* Pictures of the surfaces (public/img/globes, see the README for sources): file, longitude in
    the middle of the picture, colour for a grey picture, brightness, and whether black means
    never photographed. The planets are coloured maps; most moons are grey mosaics from the
    spacecraft, given their own faint colour. */
 export const MAPS: Readonly<Record<string, Picture>> = {
-  Mercury: { f: "merkur" },
+  Mercury: { f: "mercury" },
   Venus: { f: "venus", atmo: ["#f3d9a4", 0.5, 0.03] },
   Earth: { f: "../earth/day", night: "../earth/night", atmo: ["#7cb8ff", 0.9, 0.025] },
   Mars: { f: "mars", atmo: ["#f0b48a", 0.35] },
   Jupiter: { f: "jupiter", atmo: ["#e8d9c0", 0.3] },
   Saturn: { f: "saturn", ring: "saturn-ring.png", atmo: ["#efe0bc", 0.3] },
   Uranus: { f: "uranus", atmo: ["#bdf1f6", 0.45] },
-  Neptune: { f: "neptun", atmo: ["#8fb5ff", 0.45] },
-  Moon: { f: "maanen", hi: "maanen-4k" },
+  Neptune: { f: "neptune", atmo: ["#8fb5ff", 0.45] },
+  Moon: { f: "moon", hi: "moon-4k" },
   Phobos: { f: "phobos", tint: "#c9b8a6", exp: 0.8 },
   Deimos: { f: "deimos", tint: "#d0c2b0", exp: 0.8 },
   Io: { f: "io", exp: 1.1 },
   Europa: { f: "europa", lon0: 180, tint: "#f2e6d2", exp: 1.15 },
-  Ganymede: { f: "ganymedes", lon0: 180, exp: 1.2 },
-  Callisto: { f: "kallisto", lon0: 180, tint: "#d8cbb8", exp: 2.4, gaps: true },
+  Ganymede: { f: "ganymede", lon0: 180, exp: 1.2 },
+  Callisto: { f: "callisto", lon0: 180, tint: "#d8cbb8", exp: 2.4, gaps: true },
   Mimas: { f: "mimas", exp: 1.25 },
   Enceladus: { f: "enceladus", exp: 1.75 },
   Tethys: { f: "tethys", exp: 1.5 },
@@ -84,7 +84,7 @@ export const MAPS: Readonly<Record<string, Picture>> = {
   Charon: { f: "charon", exp: 1.1 },
   Pluto: { f: "pluto", lon0: 180, gaps: true, tint: "#e6c9a8" },
 };
-export const MAP_DIR = "img/kloder/";
+export const MAP_DIR = "img/globes/";
 
 /** The picture's part of a globe's spec. */
 export function pictureOf(name: string): Partial<BodySpec> {

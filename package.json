@@ -10,6 +10,7 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --port 8770",
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "lint": "oxlint",
     "format": "oxfmt",

@@ -26,7 +26,7 @@ Rommet, i nettleseren, i seks nivåer fra jorda og ut til kanten av det observer
 tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
 (og inn igjen mot sola eller jorda). Menyen hopper på samme måte.
 
-![Kloden med alle aktive satellitter, og analysepanelet til høyre](docs/img/aktive.jpg)
+![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 
 Alt regnes ut på din maskin, også posisjonene til alle objektene mange ganger i sekundet.
 Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger ingen server.
@@ -167,15 +167,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 | Tidsmaskinen i 1973 | Jorda i går, med ISS låst |
 | --- | --- |
-| ![Tidsmaskinen i 1973: 4 674 objekter i bane](docs/img/tidsmaskin-1973.jpg) | ![Kloden med gårsdagens skyer og bylys på nattsiden](docs/img/jorda-i-gaar.jpg) |
+| ![Tidsmaskinen i 1973: 4 674 objekter i bane](public/img/screens/time-machine-1973.jpg) | ![Kloden med gårsdagens skyer og bylys på nattsiden](public/img/screens/earth-yesterday.jpg) |
 
 | Rusk fra tre hendelser | Mål låst: ISS |
 | --- | --- |
-| ![Ruskbitene fra de tre hendelsene, med forklaring](docs/img/rusk.jpg) | ![ISS valgt, med høyde, fart, passeringer og Wikipedia-tekst](docs/img/iss.jpg) |
+| ![Ruskbitene fra de tre hendelsene, med forklaring](public/img/screens/debris.jpg) | ![ISS valgt, med høyde, fart, passeringer og Wikipedia-tekst](public/img/screens/iss.jpg) |
 
 ## Nivå 2: solsystemet
 
-![Hovedbeltet mellom Mars og Jupiter, med grafene over avstand og banehelning](docs/img/sol-smaplaneter.jpg)
+![Hovedbeltet mellom Mars og Jupiter, med grafene over avstand og banehelning](public/img/screens/solar-system-small-bodies.jpg)
 
 - **Småplanetene beveger seg på skjermkortet.** Hver av de 39 700 prikkene har sine
   baneelementer, og skjermkortet løser Keplers ligning for alle sammen flere ganger i sekundet.
@@ -199,7 +199,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   den kan være det uten at månen blir mer enn halvt i skygge. Overflatene er kart fra
   romsondene (Galileo, Cassini, Voyager, New Horizons, MESSENGER og andre):
   - Kartene hentes først når kloden er noen få piksler stor, så siden laster ikke mer enn før.
-    De ligger i `docs/img/kloder/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
+    De ligger i `docs/img/globes/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
     kartene fra nivå 1, med bylysene på nattsiden.
   - Planetene snurrer etter IAUs rotasjonsmodeller, så jorda viser riktig dag og natt.
   - Tiden kan gå 30 minutter i sekundet, så planetene snurrer rolig. Flyr du til en klode
@@ -268,11 +268,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Lenker:** `sol.html#velg=-31` (Voyager 1), `#velg=Jupiter`, `#velg=Titan`, `#modus=naer`,
   `#velg=naer:99942` (Apophis).
 
-![Voyager 1 låst, 172 AU fra sola, signalet bruker 24 timer](docs/img/sol-voyager.jpg)
+![Voyager 1 låst, 172 AU fra sola, signalet bruker 24 timer](public/img/screens/solar-system-voyager.jpg)
 
 ## Nivå 3: stjernene
 
-![262 001 stjerner innenfor 326 lysår, med HR-diagrammet](docs/img/stjerner-nabolaget.jpg)
+![262 001 stjerner innenfor 326 lysår, med HR-diagrammet](public/img/screens/stars-neighbourhood.jpg)
 
 - **Alle stjernene innenfor 326 lysår** (100 parsec), 262 001 stykker, målt av romteleskopet
   Gaia. Hver prikk er en ekte stjerne, i sin egen farge, og så lys som den ville sett ut fra
@@ -303,11 +303,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Lenker:** `stjerner.html#velg=Sirius`, `#velg=sys:TRAPPIST-1`, `#modus=planeter`,
   `#himmel=Rigil Kentaurus`, `#himmel=Sola`, `#radio=1`.
 
-![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](docs/img/stjerner-trappist.jpg)
+![TRAPPIST-1: sju planeter, med den beboelige sonen i grønt](public/img/screens/stars-trappist.jpg)
 
 ## Nivå 4: galaksene
 
-![Andromedagalaksen låst, 2,5 millioner lysår unna](docs/img/galakser-andromeda.jpg)
+![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
 - **Nabolaget:** alle 869 kjente galakser innenfor omtrent 85 millioner lysår, hver med sin
   egen målte avstand og i sin egen størrelse. Melkeveien med Magellanske skyer, Andromeda,
@@ -331,11 +331,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Lenker:** `galakser.html#velg=Andromedagalaksen`, `#modus=store`, `#velg=hop:Comahopen`,
   `#kollisjon=17` (eller `76`).
 
-![Det store bildet: 43 507 galakser, med hopene merket](docs/img/galakser-store.jpg)
+![Det store bildet: 43 507 galakser, med hopene merket](public/img/screens/galaxies-large-scale.jpg)
 
 ## Nivå 5: hopene
 
-![Shapley-superhopen låst: 24 hoper, 700 millioner lysår unna](docs/img/hoper-shapley.jpg)
+![Shapley-superhopen låst: 24 hoper, 700 millioner lysår unna](public/img/screens/clusters-shapley.jpg)
 
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
@@ -352,7 +352,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ## Nivå 6: universet
 
-![Det observerbare universet: bakgrunnsstrålingen ytterst, kvasarene innenfor](docs/img/universet.jpg)
+![Det observerbare universet: bakgrunnsstrålingen ytterst, kvasarene innenfor](public/img/screens/universe.jpg)
 
 - **Kanten:** universet er 13,8 milliarder år gammelt, men kanten av det vi kan se er 46
   milliarder lysår unna, fordi rommet har utvidet seg mens lyset var på vei. Alle avstander er
@@ -372,11 +372,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale rett bort fra den.
 
-![Sola på nært hold, med korona](docs/img/sola.jpg)
+![Sola på nært hold, med korona](public/img/screens/sun.jpg)
 
 ## Svarte hull
 
-![Sagittarius A*: skyggen, ringen og banene til stjernene rundt, bøyd av hullet](docs/img/svarte-sgr.jpg)
+![Sagittarius A*: skyggen, ringen og banene til stjernene rundt, bøyd av hullet](public/img/screens/black-holes-sgr-a.jpg)
 
 - **Sagittarius A\*:** et svart hull på 4,3 millioner solmasser, 27 000 lysår unna. De 39
   stjernene rundt det går i banene som er målt gjennom 25 år. S2 går rundt på 16 år, kommer
@@ -400,7 +400,7 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 - **Lenker:** `svarte-hull.html#velg=S2`, `#velg=Sgr A*`, `#velg=GW150914`,
   `stjerner.html#velg=bh:Gaia BH3`, `galakser.html#velg=bh:M87`.
 
-![GW250114: to svarte hull på 34 og 32 solmasser rett før de smelter sammen](docs/img/svarte-kollisjon.jpg)
+![GW250114: to svarte hull på 34 og 32 solmasser rett før de smelter sammen](public/img/screens/black-holes-merger.jpg)
 
 ## Størrelser
 
@@ -478,7 +478,7 @@ Fysikken ligger i `docs/js/teorier/fysikk.js` og testes i `tests/test_teorier.py
 
 ## Turen
 
-![Turen ved ISS](docs/img/turen.jpg)
+![Turen ved ISS](public/img/screens/tour.jpg)
 
 Én knapp, **▶ Ta turen**, og kameraet flyr selv gjennom 22 stopp på alle nivåene: jorda nå,
 ISS, tidsmaskinen fra 1957, solsystemet, Saturn, Apophis, Voyager 1, stjernene, Proxima Centauri,
@@ -533,7 +533,7 @@ nettleseren, uten lydfiler. Lyden er av til du slår den på, og valget huskes.
 
 ## Én zoom
 
-![Hoppet fra nivå 3 til nivå 4](docs/img/warp.jpg)
+![Hoppet fra nivå 3 til nivå 4](public/img/screens/warp.jpg)
 
 Rull ut til kanten av et nivå, og en knapp nederst sier hvor du kommer: «Rull videre ut → Nivå
 3 · Stjernene». Ruller du videre, strekker stjernene seg til streker, og neste nivå åpner der

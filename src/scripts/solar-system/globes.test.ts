@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { MAPS } from "./globes.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
-const MAP_DIR = new URL("public/img/kloder/", ROOT);
+const MAP_DIR = new URL("public/img/globes/", ROOT);
 
 /** Width and height of a JPEG, from its frame header. */
 function jpegSize(path: URL): [number, number] {
