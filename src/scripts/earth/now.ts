@@ -4,6 +4,10 @@
    the ones of the last day and the big ones. */
 import * as THREE from "three";
 import { lonLat, type OrbitScene } from "./scene.ts";
+import { dailyFile } from "./daily-file.ts";
+import type { EonetEvent, EventsFile } from "../../../pipeline/earth-now.ts";
+
+const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
 
 /** An earthquake from the USGS feed. */
 interface Quake {
@@ -54,19 +58,6 @@ export interface EarthEvent {
   track: number[][];
   src: string | undefined;
   start: number;
-}
-interface EonetEvent {
-  id: string;
-  title: string;
-  categories: { id: string }[];
-  sources?: { url: string }[];
-  geometry: {
-    type: string;
-    date: string;
-    coordinates: number[];
-    magnitudeValue: number | null;
-    magnitudeUnit: string | null;
-  }[];
 }
 
 const QUAKE_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
@@ -218,7 +209,6 @@ export class Quakes {
    Tracker), the events still open from the last 30 days, open to the browser. Each kind has its
    own mark: wildfires orange diamonds, volcanoes red triangles, storms white rings with the track
    behind them, icebergs pale blue squares. */
-const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
 export const EVENT_KINDS: Record<string, EventKind> = {
   wildfires: {
     k: 0,
@@ -304,9 +294,13 @@ export class Events {
   }
 
   async load() {
-    const r = await fetch(EONET_URL);
-    if (!r.ok) throw new Error(`EONET ${r.status}`);
-    const j = (await r.json()) as { events: EonetEvent[] };
+    // The daily job's copy, or EONET itself when that is missing or old.
+    let j: { events: EonetEvent[] } | null = await dailyFile<EventsFile>("events.json");
+    if (!j) {
+      const r = await fetch(EONET_URL);
+      if (!r.ok) throw new Error(`EONET ${r.status}`);
+      j = (await r.json()) as { events: EonetEvent[] };
+    }
     this.list = j.events.flatMap((e): EarthEvent[] => {
       const kind = EVENT_KINDS[e.categories[0]?.id];
       const pts = e.geometry.filter((g) => g.type === "Point");

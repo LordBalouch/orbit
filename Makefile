@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters serve test lint fmt typecheck
+.PHONY: setup fetch build data places eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -88,6 +88,11 @@ sea:
 
 encounters:
 	node pipeline/encounters.ts
+
+# Level 1, daily: the natural events (NASA EONET) and the latest pictures of the whole Earth
+# (NASA EPIC), so the page need not ask NASA on every visit.
+earth-now:
+	node pipeline/earth-now.ts
 
 # The pages on http://127.0.0.1:8770/orbit/ (Astro's dev server; `npm run build` makes dist/).
 serve:

@@ -6,6 +6,10 @@
      are kept (ids such as iss040e071527, sts066-110-041 or SL3-33-156); the library's search
      is by words, so not every picture is exactly of that place. */
 import { tr } from "../shared/language.ts";
+import { dailyFile } from "./daily-file.ts";
+import type { EpicFile, EpicRow } from "../../../pipeline/earth-now.ts";
+
+const EPIC_URL = "https://epic.gsfc.nasa.gov/api/natural";
 
 export interface EpicPicture {
   url: string;
@@ -13,13 +17,6 @@ export interface EpicPicture {
   lat: number;
   lon: number;
   km: number | null;
-}
-
-interface EpicRow {
-  date: string;
-  image: string;
-  centroid_coordinates: { lat: number; lon: number };
-  dscovr_j2000_position?: { x: number; y: number; z: number };
 }
 
 interface CrewPhoto {
@@ -41,8 +38,9 @@ const json = <T>(r: Response, what: string) =>
 let epic: Promise<EpicPicture[]> | null = null;
 /** The latest day of EPIC pictures, oldest first. */
 export function epicDay(): Promise<EpicPicture[]> {
-  epic ??= fetch("https://epic.gsfc.nasa.gov/api/natural")
-    .then((r) => json<EpicRow[]>(r, "EPIC"))
+  // The daily job's copy, or EPIC itself when that is missing or old.
+  epic ??= dailyFile<EpicFile>("epic.json")
+    .then((file) => file?.pictures ?? fetch(EPIC_URL).then((r) => json<EpicRow[]>(r, "EPIC")))
     .then((list) =>
       list
         .map((e) => {

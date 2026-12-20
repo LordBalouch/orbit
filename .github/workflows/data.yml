@@ -99,6 +99,12 @@ jobs:
         continue-on-error: true
         run: node pipeline/encounters.ts
 
+      # Level 1: the natural events (EONET) and the latest pictures of the whole Earth (EPIC).
+      # If this fails, the page asks NASA itself, as it did before.
+      - name: Hendelser og EPIC
+        continue-on-error: true
+        run: node pipeline/earth-now.ts
+
       # Level 2: what the James Webb telescope is looking at this week. If this fails, the
       # schedule in the repository is published, and the page says when it runs out.
       - name: James Webb

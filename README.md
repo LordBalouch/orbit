@@ -70,8 +70,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   30 dagene): skogbranner (oransje ruter), vulkaner (røde trekanter), tropiske stormer (hvite
   ringer med sporet de har gått) og store isfjell (lyseblå firkanter), hver med kort og lenke
   til kilden. Knappene øverst i panelet (Alle, Jordskjelv, Branner, Vulkaner, Stormer,
-  Isfjell) velger hva kloden og lista viser, og kloden snur seg mot det du velger. Kode i
-  `src/scripts/earth/now.ts`. Lenke: `#mode=now`, eller for eksempel `#mode=now&show=volcanoes`.
+  Isfjell) velger hva kloden og lista viser, og kloden snur seg mot det du velger. Jordskjelvene
+  hentes rett fra USGS hvert femte minutt. Hendelsene og EPIC-bildene (under) hentes av den
+  daglige jobben (`pipeline/earth-now.ts`, `make earth-now`) og ligger med siden; er kopien
+  mer enn to døgn gammel, spør siden NASA selv. Kode i `src/scripts/earth/now.ts`. Lenke: `#mode=now`, eller for eksempel `#mode=now&show=volcanoes`.
 - **Hva er hvor.** Hold musa over kloden, så lyser landet under den opp i gult med navnet.
   Klikk hvor som helst på jorda (utenom en satellitt eller et skjelv), så får du et kort om
   stedet: landet med flagg, nærmeste by og storby, klokka der (byens tidssone), om sola er oppe,
@@ -570,7 +572,7 @@ stengt ute en stund. `make fetch` beholder da den forrige kopien og sier fra.
 
 ## Ferske data
 
-Nivå 1, bildet av jorda, været, listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og
+Nivå 1 (med bildet av jorda, været, naturhendelsene og EPIC-bildene), listene over objekter nær jorda på nivå 2, eksoplanetene på nivå 3 og
 kollisjonene mellom svarte hull får nye data to ganger i døgnet. Resten av nivå 2 og stjernene endrer seg sakte og bygges for hånd
 (`make solar-system`, `make stars`) innimellom. Jobben `Ferske data`
 (`.github/workflows/data.yml`) henter alt på nytt kl. 03.23 og 15.23 UTC, bygger siden med Astro og
@@ -764,10 +766,10 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
-| Naturhendelser (nivå 1, hentes live) | [NASA EONET](https://eonet.gsfc.nasa.gov/) v3, åpne hendelser siste 30 dager | Offentlig (NASA) |
+| Naturhendelser (nivå 1, hentes daglig) | [NASA EONET](https://eonet.gsfc.nasa.gov/) v3, åpne hendelser siste 30 dager | Offentlig (NASA) |
 | Land og byer til stedskortet (nivå 1) | [Natural Earth](https://www.naturalearthdata.com/) 1:50m, admin 0 countries og populated places | Offentlig eiendom |
 | Havtemperatur, avvik og sjøis (nivå 1) | [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov/) (CoralTemp og avvik, 5 km), via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.html) | Offentlig eiendom (NOAA) |
-| Hele jorda fra L1 (nivå 1, hentes live) | [NASA EPIC](https://epic.gsfc.nasa.gov/) på DSCOVR | Offentlig (NASA) |
+| Hele jorda fra L1 (nivå 1, lista hentes daglig, bildene fra NASA) | [NASA EPIC](https://epic.gsfc.nasa.gov/) på DSCOVR | Offentlig (NASA) |
 | Bilder tatt fra rommet (stedskortet, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | Offentlig (NASA), kreditert her |
 | Nære møter og det som faller ned (nivå 1) | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) og CelesTrak-listen over objekter som faller | Offentlige data, kreditert her |
 | Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |
