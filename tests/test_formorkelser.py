@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[1]
+
 
 def run_js(script: str):
     if not shutil.which("node"):
