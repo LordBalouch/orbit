@@ -6,15 +6,16 @@ import { OrbitScene, lonLat, sunDirection, moonDirection } from "./scene.js";
 import { Charts } from "./charts.js";
 import * as W from "./shared/warp.ts";
 import * as T from "./shared/tour.ts";
-import { Tonight, candidates, compass, planetName } from "./ikveld.js";
+import { Tonight, candidates, compass, planetName } from "./earth/tonight.ts";
 import { SpaceWeather, kpText, kpColor, sunHeight } from "./earth/space-weather.ts";
 import { Traffic, KINDS, delayText, vehicleName } from "./earth/traffic.ts";
 import { Weather, WeatherCharts, SPEEDUP, TEMP_STOPS, RAIN_STOPS, fromDir, fmtT, fmtWind, fmtRain, fmtLat } from "./earth/weather.ts";
-import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./hvaom.js";
+import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "./earth/what-if.ts";
 import * as E from "./formork.js";
 import { loadPlaces, countryAt, countryName, flag, nearestCity, zoneFor, sunTimes, CountryOutline, lonLatAt, GroundTrack, CityLabels, placesReady } from "./steder.js";
 import { Quakes, Events, KINDS as EV_KINDS, DEPTHS, depthColor } from "./jordanaa.js";
 import { tr, EN, LOCALE, WIKI } from "./shared/language.ts";
+import { GROUPS, EVENTS, EVENT_WORDS, ownerNames, familyName } from "./earth/words.ts";
 import { epicDay, crewPhotos, photosNote } from "./earth/pictures.ts";
 import { Ocean, SEA_STOPS, ANOMALY_STOPS, ICE_STOPS } from "./earth/sea.ts";
 import { Twilight, RINGS, SEASON_NAMES, under, moonPhase, phaseName, nextSeason, dayLength } from "./lys.js";
@@ -44,8 +45,7 @@ const FAMS = [
 ];
 const GEO_COLOR = "#fde68a";
 const MEET_A = "#22d3ee", MEET_B = "#f59e0b";
-const EVENTS = ["fengyun", "kollisjon", "kosmos1408"];
-const EVENT_COLORS = { fengyun: "#fb7185", kollisjon: "#f59e0b", kosmos1408: "#a78bfa" };
+const EVENT_COLORS = { fengyun: "#fb7185", collision: "#f59e0b", kosmos1408: "#a78bfa" };
 const DIM = "#475569";
 const NOR_COLOR = "#fbbf24";
 const TYPE_NO = EN ? { PAY: "Satellite", "R/B": "Rocket body", DEB: "Debris", UNK: "Unknown" } : { PAY: "Satellitt", "R/B": "Rakettrinn", DEB: "Rusk", UNK: "Ukjent" };
@@ -60,8 +60,8 @@ const FAMILY_WIKI = {
   NavIC: "Indian_Regional_Navigation_Satellite_System", QZSS: "Quasi-Zenith_Satellite_System",
   Planet: "Planet_Labs", Spire: "Spire_Global", Yaogan: "Yaogan",
 };
-const EVENT_WIKI = { fengyun: "2007_Chinese_anti-satellite_missile_test", kollisjon: "2009_satellite_collision", kosmos1408: "2021_Russian_anti-satellite_missile_test" };
-const OSLO = { lat: 59.91, lon: 10.75, navn: "Oslo" };
+const EVENT_WIKI = { fengyun: "2007_Chinese_anti-satellite_missile_test", collision: "2009_satellite_collision", kosmos1408: "2021_Russian_anti-satellite_missile_test" };
+const OSLO = { lat: 59.91, lon: 10.75, name: "Oslo" };
 const WARPS = [0, 1, 10, 100, 1000];
 
 // Colours for the point shader, as linear values (the last pass turns them back into display colours).
@@ -72,33 +72,25 @@ const dayTimeNo = (ms) => new Date(ms).toLocaleString(LOCALE, { weekday: "short"
 const period = (min) => (min >= 90 ? `${Math.floor(min / 60)} ${tr("t", "h")} ${Math.round(min % 60)} min` : `${nf1.format(min)} min`);
 
 async function load(name) {
-  const r = await fetch(`data/${name}.json`);
+  const r = await fetch(`data/earth/${name}.json`);
   if (!r.ok) throw new Error(`${name}: ${r.status}`);
   return r.json();
 }
 
 async function main() {
   if (STILL) document.body.classList.add("still");
-  const [meta, obj, history, launchSnap, earth] = await Promise.all(
-    ["meta", "objekter", "historikk", "oppskytinger", "jorda"].map(load),
+  const [meta, obj, history, launchSnap, outlines] = await Promise.all(
+    ["meta", "objects", "history", "launches", "lines"].map(load),
   );
-  // English names from the data, where it has them (older data does not).
-  if (EN) {
-    if (meta.grupper_en) meta.grupper = meta.grupper_en;
-    for (const e of Object.values(meta.hendelser)) {
-      e.navn = e.navn_en || e.navn;
-      e.tekst = e.tekst_en || e.tekst;
-    }
-    Object.assign(meta.eiere, meta.eiere_en || {});
-  }
+  const owners = ownerNames(meta.owners);
   const n = obj.norad.length;
-  const D = { ...obj, n, history, year: obj.start.map((s) => (s ? Number(s.slice(0, 4)) : 0)) };
+  const D = { ...obj, n, history, year: obj.launch.map((s) => (s ? Number(s.slice(0, 4)) : 0)) };
   const active = [];
-  for (let i = 0; i < n; i++) if (!D.hendelse[i]) active.push(i);
+  for (let i = 0; i < n; i++) if (!D.event[i]) active.push(i);
 
   // ---------- scene and worker ----------
   const scene = new OrbitScene($("#gl"), { still: STILL });
-  scene.setCoast(earth.kyst, earth.norge, earth.grenser || []);
+  scene.setCoast(outlines.coast, outlines.norway, outlines.borders);
   const colors = new Float32Array(n * 3), sizes = new Float32Array(n);
   scene.setObjects(n, colors, sizes);
   if (!STILL) scene.camera.position.set(2, 6, 22);
@@ -166,7 +158,7 @@ async function main() {
             if (state.mode !== "aktive") setMode("aktive");
             select(-1);
             scene.flyTo(new THREE.Vector3(), 4.3, 2400);
-            return tr(`Jorda akkurat nå, med ${nf.format(meta.aktive)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`, `The Earth right now, with ${nf.format(meta.aktive)} active satellites in orbit round it. The clouds are as the satellites saw them yesterday.`);
+            return tr(`Jorda akkurat nå, med ${nf.format(meta.active)} aktive satellitter i bane rundt den. Skyene er slik satellittene så dem i går.`, `The Earth right now, with ${nf.format(meta.active)} active satellites in orbit round it. The clouds are as the satellites saw them yesterday.`);
           },
           iss() {
             const i = D.norad.indexOf(25544);
@@ -194,63 +186,63 @@ async function main() {
   // Close calls: the approach shown (an index in moter.json) and its two objects in D.
   const mt = { data: null, loading: null, err: null, k: -1, ia: -1, ib: -1, t: 0, tick: 0 };
   const inMeet = (i) => i >= 0 && (i === mt.ia || i === mt.ib);
-  const inMode = (i) => (state.mode === "rusk" ? !!D.hendelse[i] : state.mode === "moter" ? !D.hendelse[i] || inMeet(i) : !D.hendelse[i]);
+  const inMode = (i) => (state.mode === "rusk" ? !!D.event[i] : state.mode === "moter" ? !D.event[i] || inMeet(i) : !D.event[i]);
   // Which constellation each object belongs to: an index in FAMS, FAMS.length for the rest of
   // the geostationary belt, or -1.
   const famOf = new Int8Array(n).fill(-1);
   for (let i = 0; i < n; i++) {
-    const k = FAMS.findIndex((f) => f[0] === D.familie[i]);
-    famOf[i] = k >= 0 ? k : D.bane[i] === "GEO" ? FAMS.length : -1;
+    const k = FAMS.findIndex((f) => f[0] === D.family[i]);
+    famOf[i] = k >= 0 ? k : D.class[i] === "GEO" ? FAMS.length : -1;
   }
   const famHidden = new Set();
   function pass(i, except) {
     if (!inMode(i)) return false;
-    if (state.mode === "norge" && D.eier[i] !== "NOR") return false;
-    if (state.mode === "aktive" && except !== "group" && state.hidden.has(D.gruppe[i])) return false;
+    if (state.mode === "norge" && D.owner[i] !== "NOR") return false;
+    if (state.mode === "aktive" && except !== "group" && state.hidden.has(D.group[i])) return false;
     if (state.mode === "svermer" && except !== "group" && famHidden.has(famOf[i])) return false;
-    if (state.mode === "rusk" && except !== "group" && state.event && D.hendelse[i] !== state.event) return false;
-    if (except !== "owner" && state.owner && D.eier[i] !== state.owner) return false;
-    const h = D.hoyde[i];
+    if (state.mode === "rusk" && except !== "group" && state.event && D.event[i] !== state.event) return false;
+    if (except !== "owner" && state.owner && D.owner[i] !== state.owner) return false;
+    const h = D.height[i];
     if (except !== "alt" && state.alt && (h < state.alt[0] || h >= state.alt[1])) return false;
     if (except !== "box" && state.box) {
       const b = state.box;
-      if (D.helning[i] < b.incl[0] || D.helning[i] > b.incl[1] || h < b.alt[0] || h > b.alt[1]) return false;
+      if (D.inclination[i] < b.incl[0] || D.inclination[i] > b.incl[1] || h < b.alt[0] || h > b.alt[1]) return false;
     }
     if (except !== "years" && state.years && (D.year[i] < state.years[0] || D.year[i] > state.years[1])) return false;
     return true;
   }
   function seriesSpec() {
     if (state.mode === "rusk") {
-      return { series: EVENTS.map((k) => ({ name: meta.hendelser[k].navn, color: EVENT_COLORS[k] })), seriesOf: (i) => (D.hendelse[i] ? EVENTS.indexOf(D.hendelse[i]) : -1) };
+      return { series: EVENTS.map((k) => ({ name: EVENT_WORDS[k].name, color: EVENT_COLORS[k] })), seriesOf: (i) => (D.event[i] ? EVENTS.indexOf(D.event[i]) : -1) };
     }
     if (state.mode === "svermer") {
-      return { series: [...FAMS.map(([name, color]) => ({ name, color })), { name: tr("Geostasjonære", "Geostationary"), color: GEO_COLOR }], seriesOf: (i) => (D.hendelse[i] ? -1 : famOf[i]) };
+      return { series: [...FAMS.map(([name, color]) => ({ name, color })), { name: tr("Geostasjonære", "Geostationary"), color: GEO_COLOR }], seriesOf: (i) => (D.event[i] ? -1 : famOf[i]) };
     }
-    return { series: meta.grupper.map((g, k) => ({ name: g, color: state.mode === "norge" ? NOR_COLOR : GROUP_COLORS[k] })), seriesOf: (i) => (D.hendelse[i] ? -1 : state.mode === "norge" ? (D.eier[i] === "NOR" ? D.gruppe[i] : -1) : D.gruppe[i]) };
+    return { series: GROUPS.map((g, k) => ({ name: g, color: state.mode === "norge" ? NOR_COLOR : GROUP_COLORS[k] })), seriesOf: (i) => (D.event[i] ? -1 : state.mode === "norge" ? (D.owner[i] === "NOR" ? D.group[i] : -1) : D.group[i]) };
   }
 
   function paint() {
     for (let i = 0; i < n; i++) {
       let c, s;
       if (state.mode === "rusk") {
-        c = D.hendelse[i] ? EVENT_COLORS[D.hendelse[i]] : DIM;
-        s = D.hendelse[i] ? 3.4 : 1.8;
+        c = D.event[i] ? EVENT_COLORS[D.event[i]] : DIM;
+        s = D.event[i] ? 3.4 : 1.8;
       } else if (state.mode === "norge") {
-        c = D.hendelse[i] ? DIM : D.eier[i] === "NOR" ? NOR_COLOR : GROUP_COLORS[D.gruppe[i]];
-        s = D.hendelse[i] ? 0 : D.eier[i] === "NOR" ? 8 : 2.2;
+        c = D.event[i] ? DIM : D.owner[i] === "NOR" ? NOR_COLOR : GROUP_COLORS[D.group[i]];
+        s = D.event[i] ? 0 : D.owner[i] === "NOR" ? 8 : 2.2;
       } else if (state.mode === "svermer") {
         const k = famOf[i];
-        c = D.hendelse[i] ? DIM : k < 0 ? "#334155" : k === FAMS.length ? GEO_COLOR : FAMS[k][1];
-        s = D.hendelse[i] ? 0 : k < 0 ? 1.4 : k === 0 ? 2.2 : 4.4;
+        c = D.event[i] ? DIM : k < 0 ? "#334155" : k === FAMS.length ? GEO_COLOR : FAMS[k][1];
+        s = D.event[i] ? 0 : k < 0 ? 1.4 : k === 0 ? 2.2 : 4.4;
       } else if (state.mode === "moter") {
         c = i === mt.ia ? MEET_A : i === mt.ib ? MEET_B : "#64748b";
-        s = inMeet(i) ? 9 : D.hendelse[i] ? 0 : 1.3;
+        s = inMeet(i) ? 9 : D.event[i] ? 0 : 1.3;
       } else if (state.mode === "vaer" || state.mode === "hvaom") {
         c = state.mode === "hvaom" ? "#64748b" : "#94a3b8";
-        s = D.hendelse[i] ? 0 : 1.3;
+        s = D.event[i] ? 0 : 1.3;
       } else {
-        c = D.hendelse[i] ? DIM : GROUP_COLORS[D.gruppe[i]];
-        s = D.hendelse[i] ? 0 : D.gruppe[i] === 0 ? 2.6 : 3.4;
+        c = D.event[i] ? DIM : GROUP_COLORS[D.group[i]];
+        s = D.event[i] ? 0 : D.group[i] === 0 ? 2.6 : 3.4;
       }
       const [r, g, b] = hex(c);
       colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
@@ -270,11 +262,11 @@ async function main() {
       shown += vis[i];
     }
     scene.setVisible(vis);
-    const total = state.mode === "rusk" ? n - active.length : state.mode === "norge" ? active.filter((i) => D.eier[i] === "NOR").length : active.length;
+    const total = state.mode === "rusk" ? n - active.length : state.mode === "norge" ? active.filter((i) => D.owner[i] === "NOR").length : active.length;
     $("#shown").innerHTML = `<b>${nf.format(shown)}</b> ${tr("av", "of")} ${nf.format(total)}`;
     legend();
     chips();
-    charts?.update({ ...seriesSpec(), pass, owner: state.owner, ownerNames: meta.eiere });
+    charts?.update({ ...seriesSpec(), pass, owner: state.owner, ownerNames: owners });
   }
   let applyTimer = 0;
   const applySoon = () => {
@@ -291,8 +283,8 @@ async function main() {
     const box = $("#legend");
     if (state.mode === "rusk") {
       box.innerHTML = EVENTS.map((k) => {
-        const e = meta.hendelser[k];
-        return `<button type="button" class="lg" data-event="${k}" aria-pressed="${!state.event || state.event === k}"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<span>${nf.format(e.vist)}</span></button>`;
+        const e = meta.events[k];
+        return `<button type="button" class="lg" data-event="${k}" aria-pressed="${!state.event || state.event === k}"><i style="background:${EVENT_COLORS[k]}"></i>${esc(EVENT_WORDS[k].name)}<span>${nf.format(e.shown)}</span></button>`;
       }).join("");
     } else if (state.mode === "svermer") {
       box.innerHTML = [...FAMS.map(([name, color], k) => [k, name, color]), [FAMS.length, tr("Geostasjonære", "Geostationary"), GEO_COLOR]]
@@ -302,13 +294,13 @@ async function main() {
     } else if (state.mode === "hvaom") {
       box.innerHTML = crashLegend();
     } else if (state.mode === "norge") {
-      const nor = active.filter((i) => D.eier[i] === "NOR").length;
+      const nor = active.filter((i) => D.owner[i] === "NOR").length;
       box.innerHTML = `<div class="lg"><i style="background:${NOR_COLOR}"></i>${tr("Norskeide satellitter", "Norwegian-owned satellites")}<span>${nf.format(nor)}</span></div>` +
         Object.keys(KINDS).map((k) => `<button type="button" class="lg" data-traffic="${k}" aria-pressed="${traffic.show[k]}"><i style="background:${KINDS[k].color}"></i>${k === "rail" ? tr("Tog nå", "Trains now") : tr("Ferjer nå", "Ferries now")}<span>${traffic.when ? nf.format(traffic.count(k)) : "…"}</span></button>`).join("");
     } else {
       const count = [0, 0, 0, 0];
-      for (const i of active) count[D.gruppe[i]]++;
-      box.innerHTML = meta.grupper.map((g, k) => `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${GROUP_COLORS[k]}"></i>${esc(g)}<span>${nf.format(count[k])}</span></button>`).join("");
+      for (const i of active) count[D.group[i]]++;
+      box.innerHTML = GROUPS.map((g, k) => `<button type="button" class="lg" data-group="${k}" aria-pressed="${!state.hidden.has(k)}"><i style="background:${GROUP_COLORS[k]}"></i>${esc(g)}<span>${nf.format(count[k])}</span></button>`).join("");
     }
   }
   $("#legend").addEventListener("click", (e) => {
@@ -343,7 +335,7 @@ async function main() {
     const c = [];
     if (state.alt) c.push(["alt", `${tr("Høyde", "Height")} ${nf.format(Math.round(state.alt[0]))}–${nf.format(Math.round(state.alt[1]))} km`]);
     if (state.box) c.push(["box", `${tr("Helning", "Inclination")} ${Math.round(state.box.incl[0])}–${Math.round(state.box.incl[1])}°, ${tr("høyde", "height")} ${nf.format(Math.round(state.box.alt[0]))}–${nf.format(Math.round(state.box.alt[1]))} km`]);
-    if (state.owner) c.push(["owner", `${tr("Eier", "Owner")}: ${meta.eiere[state.owner] || state.owner}`]);
+    if (state.owner) c.push(["owner", `${tr("Eier", "Owner")}: ${owners[state.owner] || state.owner}`]);
     if (state.years) c.push(["years", `${tr("Skutt opp", "Launched")} ${state.years[0]}–${state.years[1]}`]);
     $("#chips").innerHTML = c.map(([k, t]) => `<button type="button" class="chip" data-clear="${k}" title="${tr("Fjern filteret", "Remove the filter")}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("") +
       (c.length > 1 ? `<button type="button" class="chip ghost" data-clear="all">${tr("Nullstill", "Clear all")}</button>` : "");
@@ -433,8 +425,8 @@ async function main() {
      was, so that is spread at random: the picture is right in numbers and in where things are
      crowded, not in where each one was. */
   const TM_COLORS = ["#22d3ee", "#f59e0b", "#fb7185", "#64748b"];
-  const TM_ONE = ["Satellitter", "Rakettrinn", "Rusk", "Ukjent"];
-  const TM_LABEL = EN ? ["Satellites", "Rocket bodies", "Debris", "Unknown"] : TM_ONE;
+  const TM_ONE = ["payloads", "rocketBodies", "debris", "unknown"];
+  const TM_LABEL = EN ? ["Satellites", "Rocket bodies", "Debris", "Unknown"] : ["Satellitter", "Rakettrinn", "Rusk", "Ukjent"];
   const MILESTONES = EN
     ? [[1957, "Sputnik 1, the first satellite, 4 October."], [1958, "Vanguard 1. It is still in orbit, the oldest satellite up there."],
       [1961, "Yuri Gagarin, the first person in space."], [1963, "Syncom 2, the first satellite to go round as fast as the Earth turns."],
@@ -457,7 +449,7 @@ async function main() {
   async function loadHistory() {
     if (tm.loaded) return tm.loaded;
     tm.loaded = (async () => {
-      const [m, buf] = await Promise.all([fetch("data/tidsmaskin.json").then((r) => r.json()), fetch("data/tidsmaskin.bin").then((r) => r.arrayBuffer())]);
+      const [m, buf] = await Promise.all([fetch("data/earth/time-machine.json").then((r) => r.json()), fetch("data/earth/time-machine.bin").then((r) => r.arrayBuffer())]);
       const n = m.n, col = (k) => new Uint16Array(buf, k * 2 * n, n);
       const up = col(0), down = col(1), inc = col(2), apo = col(3), peri = col(4), kind = new Uint8Array(buf, 10 * n, n);
       const orb = new Float32Array(n * 4), ang = new Float32Array(n * 3), life = new Float32Array(n * 2), type = new Float32Array(n);
@@ -480,8 +472,8 @@ async function main() {
   }
   // How many were up at the end of the year (the catalogue's own count: the chart's numbers).
   const countsOf = (y) => {
-    const k = history.år.indexOf(y);
-    return TM_ONE.map((t) => (k >= 0 ? history.i_bane[t][k] : 0));
+    const k = history.years.indexOf(y);
+    return TM_ONE.map((t) => (k >= 0 ? history.inOrbit[t][k] : 0));
   };
   async function enterHistory() {
     if (state.selected >= 0) select(-1);
@@ -640,7 +632,7 @@ async function main() {
   }
   function crashPanel() {
     panel.hidden = false;
-    const ev = meta.hendelser.kollisjon, t = tOf(ks.x), f = crash.f;
+    const ev = meta.events.collision, t = tOf(ks.x), f = crash.f;
     panel.innerHTML = `<div class="tm ks"><div class="kicker">${tr("Hva om? · en kollisjon i bane", "What if? · a collision in orbit")}</div>
       <h2>${tr("Et utbrent rakettrinn og en satellitt kolliderer over Trøndelag", "A spent rocket stage and a satellite collide over central Norway")}</h2>
       <div class="tm-year" id="ks-t">${duration(t)}</div>
@@ -661,8 +653,8 @@ async function main() {
       <div class="kicker" style="margin-top:16px">${tr("Kessler-syndromet", "The Kessler syndrome")}</div>
       <p class="muted">${tr("Hver bit kan selv treffe noe og lage nye biter. Skjer det fortere enn lufta rydder, vokser ruskmengden av seg selv, selv om ingen skyter opp noe mer. Donald Kessler og Burton Cour-Palais beskrev det i 1978, og høyden rundt 800 km er der det er nærmest.", "Each piece can hit something itself and make new pieces. If that happens faster than the air clears them, the debris grows by itself, even if nothing more is launched. Donald Kessler and Burton Cour-Palais described it in 1978, and the heights round 800 km are where it is closest.")}
         <a href="https://${WIKI}.wikipedia.org/wiki/${EN ? "Kessler_syndrome" : "Kessler-syndromet"}" target="_blank" rel="noopener">Wikipedia ↗</a></p>
-      <button type="button" class="event" data-ks="rusk"><span class="ev-head"><i style="background:${EVENT_COLORS.kollisjon}"></i>${tr("Det har skjedd", "It has happened")}<time>${dateNo(ev.dato)}</time></span>
-        <span class="ev-text">${tr(`Iridium 33 og Kosmos 2251 traff hverandre omtrent 790 km over Sibir. ${nf.format(ev.i_katalogen)} biter kom i katalogen, og ${nf.format(ev.i_bane)} er fortsatt i bane. Klikk for å se dem.`, `Iridium 33 and Kosmos 2251 hit each other about 790 km above Siberia. ${nf.format(ev.i_katalogen)} pieces entered the catalogue, and ${nf.format(ev.i_bane)} are still in orbit. Click to see them.`)}</span></button>
+      <button type="button" class="event" data-ks="rusk"><span class="ev-head"><i style="background:${EVENT_COLORS.collision}"></i>${tr("Det har skjedd", "It has happened")}<time>${dateNo(ev.date)}</time></span>
+        <span class="ev-text">${tr(`Iridium 33 og Kosmos 2251 traff hverandre omtrent 790 km over Sibir. ${nf.format(ev.inCatalogue)} biter kom i katalogen, og ${nf.format(ev.inOrbit)} er fortsatt i bane. Klikk for å se dem.`, `Iridium 33 and Kosmos 2251 hit each other about 790 km above Siberia. ${nf.format(ev.inCatalogue)} pieces entered the catalogue, and ${nf.format(ev.inOrbit)} are still in orbit. Click to see them.`)}</span></button>
       <p class="note">${tr("Dette er en modell, ikke en hendelse. Objektene og stedet er tenkt, men begge slags finnes i disse høydene. Antall biter over 10 cm, størrelsen og farten de får, er fra NASAs standard bruddmodell. Banene vris av J2 og senkes av luftmotstand i en enkel atmosfære. Luftmotstanden er justert så modellen stemmer med kollisjonen i 2009: 30 % av bitene igjen etter 18 år. Sola kan likevel gjøre levetidene dobbelt så lange eller korte. Bitene treffer ikke noe her, så kaskaden er ikke med.", "This is a model, not an event. The objects and the place are made up, but both kinds are found at these heights. The number of pieces over 10 cm, their size and the speed they get are from NASA's standard breakup model. The orbits are turned by J2 and lowered by air drag in a simple atmosphere. The drag is adjusted so the model matches the 2009 collision: 30% of the pieces left after 18 years. Even so, the Sun can make the lifetimes twice as long or short. The pieces do not hit anything here, so the cascade is not shown.")}</p></div>`;
   }
   function crashSpread() {
@@ -712,7 +704,7 @@ async function main() {
     const w = b.dataset.ks;
     if (w === "rusk") {
       setMode("rusk");
-      state.event = "kollisjon";
+      state.event = "collision";
       side();
       apply();
     } else if (w === "play") {
@@ -759,9 +751,9 @@ async function main() {
   // ---------- constellations ----------
   const famCount = new Array(FAMS.length + 1).fill(0), famHeights = FAMS.map(() => []).concat([[]]);
   for (let i = 0; i < n; i++) {
-    if (famOf[i] < 0 || D.hendelse[i]) continue;
+    if (famOf[i] < 0 || D.event[i]) continue;
     famCount[famOf[i]]++;
-    famHeights[famOf[i]].push(D.hoyde[i]);
+    famHeights[famOf[i]].push(D.height[i]);
   }
   const famHeight = famHeights.map((h) => (h.sort((a, b) => a - b), h.length ? h[h.length >> 1] : 0));
   function famPanel() {
@@ -801,11 +793,11 @@ async function main() {
     panel.innerHTML = `<div class="kicker">${tr("Rusk i bane", "Debris in orbit")}</div><h2>${tr("Tre hendelser som fylte banene med rusk", "Three events that filled the orbits with debris")}</h2>
       <p class="muted">${tr("Bitene vises i fargen til hendelsen. Aktive satellitter er dempet. Klikk en hendelse for å vise bare den.", "The pieces show in the colour of their event. Active satellites are dimmed. Click an event to show only that one.")}</p>
       ${EVENTS.map((k) => {
-        const e = meta.hendelser[k];
+        const e = meta.events[k], words = EVENT_WORDS[k];
         return `<button type="button" class="event${state.event === k ? " on" : ""}" data-event="${k}">
-          <span class="ev-head"><i style="background:${EVENT_COLORS[k]}"></i>${esc(e.navn)}<time>${dateNo(e.dato)}</time></span>
-          <span class="ev-text">${esc(e.tekst)}</span>
-          <span class="ev-stats"><span><b>${nf.format(e.i_katalogen)}</b> ${tr("i katalogen", "in the catalogue")}</span><span><b>${nf.format(e.i_bane)}</b> ${tr("fortsatt i bane", "still in orbit")}</span><span><b>${nf.format(e.vist)}</b> ${tr("med banedata her", "with orbital data here")}</span></span>
+          <span class="ev-head"><i style="background:${EVENT_COLORS[k]}"></i>${esc(words.name)}<time>${dateNo(e.date)}</time></span>
+          <span class="ev-text">${esc(words.text)}</span>
+          <span class="ev-stats"><span><b>${nf.format(e.inCatalogue)}</b> ${tr("i katalogen", "in the catalogue")}</span><span><b>${nf.format(e.inOrbit)}</b> ${tr("fortsatt i bane", "still in orbit")}</span><span><b>${nf.format(e.shown)}</b> ${tr("med banedata her", "with orbital data here")}</span></span>
         </button>`;
       }).join("")}
       <p class="note">${tr("«I katalogen» er alle bitene som er sporet fra hendelsen. «Med banedata her» er dem CelesTrak publiserer ferske banedata for nå, og det er dem kloden viser. Noen biter som fortsatt regnes som i bane, mangler det. Små biter under omtrent 10 cm spores ikke og er ikke med.", "«In the catalogue» is every piece tracked from the event. «With orbital data here» is those CelesTrak publishes fresh orbital data for now, and those are what the globe shows. Some pieces still counted as in orbit lack it. Small pieces under about 10 cm are not tracked and are not included.")}</p>`;
@@ -850,7 +842,7 @@ async function main() {
     return el;
   });
   function meetLoad() {
-    mt.loading ||= fetch("data/moter.json")
+    mt.loading ||= fetch("data/earth/encounters.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d) => {
         mt.data = d;
@@ -866,14 +858,14 @@ async function main() {
     meetLoad().then(() => {
       if (state.mode !== "moter") return;
       const want = new URLSearchParams(location.hash.slice(1)).get("mote");
-      const k = want && mt.data ? mt.data.moter.findIndex((m) => `${m.a.norad}-${m.b.norad}` === want) : -1;
+      const k = want && mt.data ? mt.data.encounters.findIndex((m) => `${m.a.norad}-${m.b.norad}` === want) : -1;
       if (k >= 0) meetShow(k);
       else if (state.selected < 0) meetPanel();
     });
   }
   const meetName = (o) => {
     const i = byNorad.get(o.norad);
-    return esc(i >= 0 ? nice(i) : o.navn);
+    return esc(i >= 0 ? nice(i) : o.name);
   };
   const meetDist = (km) => (km < 1 ? `${nf.format(Math.round(km * 1000))} m` : `${nf1.format(km)} km`);
   // SOCRATES's largest possible probability: it does not know how well each orbit is known.
@@ -891,30 +883,30 @@ async function main() {
       panel.innerHTML = `${head}<p class="muted">${mt.err ? tr("Kunne ikke hente møtene.", "Could not fetch the close calls.") : tr("Henter …", "Loading …")}</p>`;
       return;
     }
-    const age = (Date.now() - Date.parse(d.hentet)) / 864e5;
-    const pct = Math.round((100 * d.med_starlink) / Math.max(1, d.under_1km));
-    const rows = d.moter.map((m, k) => [m, k]).filter(([m, k]) => k === mt.k || Date.parse(m.t) > Date.now()).slice(0, 12);
-    const shown = mt.k >= 0 ? d.moter[mt.k] : null;
+    const age = (Date.now() - Date.parse(d.fetched)) / 864e5;
+    const pct = Math.round((100 * d.withStarlink) / Math.max(1, d.under1km));
+    const rows = d.encounters.map((m, k) => [m, k]).filter(([m, k]) => k === mt.k || Date.parse(m.time) > Date.now()).slice(0, 12);
+    const shown = mt.k >= 0 ? d.encounters[mt.k] : null;
     const now = shown
-      ? `<div class="meet-now"><p><b class="ma">${meetName(shown.a)}</b> ${tr("og", "and")} <b class="mb">${meetName(shown.b)}</b> ${tr("passerer hverandre", "pass each other")} ${esc(meetWhen(mt.t))}: ${tr("nærmest", "closest")} ${meetDist(shown.km)} ${tr("i", "at")} ${nf1.format(shown.kms)} km/s. ${tr("Sannsynlighet for å treffe", "Chance of a hit")}: ${meetProb(shown.p)}.</p>
+      ? `<div class="meet-now"><p><b class="ma">${meetName(shown.a)}</b> ${tr("og", "and")} <b class="mb">${meetName(shown.b)}</b> ${tr("passerer hverandre", "pass each other")} ${esc(meetWhen(mt.t))}: ${tr("nærmest", "closest")} ${meetDist(shown.km)} ${tr("i", "at")} ${nf1.format(shown.kms)} km/s. ${tr("Sannsynlighet for å treffe", "Chance of a hit")}: ${meetProb(shown.probability)}.</p>
         <p class="mono" id="meet-live">&nbsp;</p>
         ${mt.ia < 0 || mt.ib < 0 ? `<p class="note">${tr("Bare den ene er i kartet vårt; den andre er rusk vi ikke viser.", "Only one of them is in our map; the other is debris we do not show.")}</p>` : ""}
         <div class="row"><button type="button" class="btn" data-meet="${mt.k}">${tr("Se igjen", "Watch again")}</button><button type="button" class="btn ghost" data-meet-off>${tr("Tilbake til nå", "Back to now")}</button></div></div>`
       : "";
-    const falls = d.faller.slice(0, 8).map((o) => {
-      const left = o.dager - age, i = byNorad.get(o.norad) ?? -1;
+    const falls = d.falling.slice(0, 8).map((o) => {
+      const left = o.days - age, i = byNorad.get(o.norad) ?? -1;
       const when = left < 1 ? tr("innen et døgn", "within a day") : `${tr("om ca.", "in about")} ${nf.format(Math.round(left))} ${tr("døgn", "days")}`;
-      const inner = `<b>${i >= 0 ? esc(nice(i)) : esc(o.navn)}</b><span class="mono">${when}</span><small>${nf.format(o.peri)}–${nf.format(o.apo)} km · ${esc(o.cospar)}</small>`;
+      const inner = `<b>${i >= 0 ? esc(nice(i)) : esc(o.name)}</b><span class="mono">${when}</span><small>${nf.format(o.perigee)}–${nf.format(o.apogee)} km · ${esc(o.cospar)}</small>`;
       return i >= 0 ? `<button type="button" class="meet" data-pick="${i}">${inner}</button>` : `<div class="meet off">${inner}</div>`;
     }).join("");
-    panel.innerHTML = `${head}<h2>${tr(`${nf.format(d.under_1km)} passeringer nærmere enn 1 km den neste uka`, `${nf.format(d.under_1km)} passes closer than 1 km in the next week`)}</h2>
-      <p class="muted">${tr(`${nf.format(d.under_100m)} av dem nærmere enn 100 m, og i ${pct} % er en Starlink-satellitt med. Operatørene flytter satellittene unna når faren blir for stor (Starlink gjør titusenvis av slike manøvrer i året), og det vet ikke beregningen om.`, `${nf.format(d.under_100m)} of them closer than 100 m, and ${pct} % involve a Starlink satellite. Operators move their satellites out of the way when the risk gets too high (Starlink makes tens of thousands of such manoeuvres a year), which the calculation does not know.`)}</p>
+    panel.innerHTML = `${head}<h2>${tr(`${nf.format(d.under1km)} passeringer nærmere enn 1 km den neste uka`, `${nf.format(d.under1km)} passes closer than 1 km in the next week`)}</h2>
+      <p class="muted">${tr(`${nf.format(d.under100m)} av dem nærmere enn 100 m, og i ${pct} % er en Starlink-satellitt med. Operatørene flytter satellittene unna når faren blir for stor (Starlink gjør titusenvis av slike manøvrer i året), og det vet ikke beregningen om.`, `${nf.format(d.under100m)} of them closer than 100 m, and ${pct} % involve a Starlink satellite. Operators move their satellites out of the way when the risk gets too high (Starlink makes tens of thousands of such manoeuvres a year), which the calculation does not know.`)}</p>
       ${now}
       <h3>${tr("De nærmeste", "The closest")}</h3>
       <p class="muted">${tr("Klikk ett for å se det skje: klokka spoles til et minutt før.", "Click one to watch it happen: the clock runs to a minute before.")}</p>
       <div class="meets">${rows.map(([m, k]) => {
         const can = byNorad.has(m.a.norad) || byNorad.has(m.b.norad);
-        return `<button type="button" class="meet${k === mt.k ? " on" : ""}" data-meet="${k}"${can ? "" : " disabled"}><b>${meetName(m.a)} ↔ ${meetName(m.b)}</b><span class="mono">${meetDist(m.km)}</span><small>${esc(meetWhen(Date.parse(m.t)))} · ${nf1.format(m.kms)} km/s · ${meetProb(m.p)}</small></button>`;
+        return `<button type="button" class="meet${k === mt.k ? " on" : ""}" data-meet="${k}"${can ? "" : " disabled"}><b>${meetName(m.a)} ↔ ${meetName(m.b)}</b><span class="mono">${meetDist(m.km)}</span><small>${esc(meetWhen(Date.parse(m.time)))} · ${nf1.format(m.kms)} km/s · ${meetProb(m.probability)}</small></button>`;
       }).join("")}</div>
       <h3>${tr("Faller ned snart", "Falling down soon")}</h3>
       <p class="muted">${tr("Lavest og raskest synkende. De fleste brenner opp i lufta; Starlink-satellittene senkes med vilje når de er utbrukt.", "The lowest and fastest sinking. Most burn up in the air; Starlink satellites are lowered on purpose when they are worn out.")}</p>
@@ -922,14 +914,14 @@ async function main() {
       <p class="note">${tr(`Fra CelesTrak: SOCRATES (alle møter innen 5 km de neste sju dagene) og listen over objekter som faller, hentet for ${meetSpan(age * 86400)} siden. Når de faller er et grovt anslag ut fra hvor fort banen krymper; solas aktivitet endrer lufta fra dag til dag. Prikkene møtes ikke på meteren her: banene regnes fram fra målinger som er opptil et døgn gamle, og bommer med noen km eller mer, mest jo lenger fram møtet er.`, `From CelesTrak: SOCRATES (every approach within 5 km over the next seven days) and the list of decaying objects, fetched ${meetSpan(age * 86400)} ago. When they fall is a rough estimate from how fast the orbit shrinks; the Sun's activity changes the air from day to day. The dots do not meet to the metre here: the orbits are worked forward from measurements up to a day old and miss by a few km or more, the more the further ahead the approach is.`)}</p>`;
   }
   function meetShow(k) {
-    const m = mt.data?.moter[k];
+    const m = mt.data?.encounters[k];
     if (!m) return;
     const ia = byNorad.get(m.a.norad) ?? -1, ib = byNorad.get(m.b.norad) ?? -1;
     if (ia < 0 && ib < 0) return;
     if (state.selected >= 0) select(-1);
-    Object.assign(mt, { k, ia, ib, t: Date.parse(m.t), min: Infinity });
-    meetMarks[0].querySelector("span").textContent = ia >= 0 ? nice(ia) : m.a.navn;
-    meetMarks[1].querySelector("span").textContent = ib >= 0 ? nice(ib) : m.b.navn;
+    Object.assign(mt, { k, ia, ib, t: Date.parse(m.time), min: Infinity });
+    meetMarks[0].querySelector("span").textContent = ia >= 0 ? nice(ia) : m.a.name;
+    meetMarks[1].querySelector("span").textContent = ib >= 0 ? nice(ib) : m.b.name;
     const h = new URLSearchParams(location.hash.slice(1));
     h.set("mote", `${m.a.norad}-${m.b.norad}`);
     window.history.replaceState(null, "", `#${h}`);
@@ -1003,24 +995,25 @@ async function main() {
   const ecl = new E.Eclipses(scene);
   const eo = { data: null, earth: null, sel: null, loading: null, showers: null };
   function eclLoad() {
-    eo.loading ??= Promise.all([fetch("data/formorkelser.json").then((r) => r.json()), fetch("data/solar-system/planets.json").then((r) => r.json())])
+    eo.loading ??= Promise.all([fetch("data/earth/eclipses.json").then((r) => r.json()), fetch("data/solar-system/planets.json").then((r) => r.json())])
       .then(([d, planets]) => {
         eo.data = d;
         eo.earth = planets.find((p) => p.name === "Earth");
       });
     return eo.loading;
   }
-  const eclKey = (sel) => `${sel.kind === "sol" ? "sol" : "maane"}-${sel.e.t.slice(0, 10)}`;
+  const eclKey = (sel) => `${sel.kind}-${sel.e.time.slice(0, 10)}`;
   function eclFind(key) {
     if (!key || !eo.data) return null;
-    const [kind, date] = key.split(/-(.+)/);
-    const e = (eo.data[kind] || []).find((x) => x.t.slice(0, 10) === date);
+    const [given, date] = key.split(/-(.+)/);
+    const kind = { sol: "solar", maane: "lunar" }[given] || given;
+    const e = (eo.data[kind] || []).find((x) => x.time.slice(0, 10) === date);
     return e ? { kind, e } : null;
   }
   // The next solar eclipse with a path, or the next lunar one if that comes first and is total.
   function eclDefault() {
-    const now = Date.now(), sol = eo.data.sol.find((e) => Date.parse(e.t) > now && e.sti.length);
-    return sol ? { kind: "sol", e: sol } : { kind: "maane", e: eo.data.maane.find((e) => Date.parse(e.t) > now) };
+    const now = Date.now(), solar = eo.data.solar.find((e) => Date.parse(e.time) > now && e.path.length);
+    return solar ? { kind: "solar", e: solar } : { kind: "lunar", e: eo.data.lunar.find((e) => Date.parse(e.time) > now) };
   }
   async function enterEclipses() {
     panel.hidden = false;
@@ -1038,8 +1031,8 @@ async function main() {
   }
   // Where to look from: over the greatest eclipse (solar), or the point under the Moon (lunar).
   function eclWhere(sel) {
-    const t = Date.parse(sel.e.t);
-    if (sel.kind === "maane") return E.underMoon(t);
+    const t = Date.parse(sel.e.time);
+    if (sel.kind === "lunar") return E.underMoon(t);
     const path = E.pathOf(sel.e);
     if (!path.length) return [state.observer.lon, state.observer.lat];
     return path.reduce((a, b) => (Math.abs(b.ms - t) < Math.abs(a.ms - t) ? b : a)).c;
@@ -1052,19 +1045,19 @@ async function main() {
     h.set("formork", eclKey(sel));
     window.history.replaceState(null, "", `#${h}`);
     if (fly) {
-      const t = Date.parse(sel.e.t), at = eclWhere(sel);
+      const t = Date.parse(sel.e.time), at = eclWhere(sel);
       scene.setTime(t, E.gmstOf(t));
       scene.earth.updateMatrixWorld(true);
       scene.flyTo(scene.earth.localToWorld(lonLat(at[0], at[1])), 2.6, 1800);
-      ecl.t0 = performance.now() - 7000 * (sel.kind === "maane" ? 1 : 0);
+      ecl.t0 = performance.now() - 7000 * (sel.kind === "lunar" ? 1 : 0);
     }
     eclPanel();
   }
   // What it looks like from where you are.
   function eclHere(sel) {
-    const o = state.observer, where = [o.lon, o.lat], name = esc(o.navn);
-    if (sel.kind === "maane") {
-      const up = E.distanceKm(E.underMoon(Date.parse(sel.e.t)), where) < (Math.PI / 2) * 6378;
+    const o = state.observer, where = [o.lon, o.lat], name = esc(o.name);
+    if (sel.kind === "lunar") {
+      const up = E.distanceKm(E.underMoon(Date.parse(sel.e.time)), where) < (Math.PI / 2) * 6378;
       return up ? tr(`Månen er oppe i ${name} når formørkelsen er størst.`, `The Moon is up in ${name} when the eclipse is greatest.`)
         : tr(`Månen er under horisonten i ${name} når formørkelsen er størst.`, `The Moon is below the horizon in ${name} when the eclipse is greatest.`);
     }
@@ -1076,7 +1069,7 @@ async function main() {
   }
   function eclPanel() {
     if (!eo.data || state.mode !== "formork") return;
-    const now = Date.now(), sel = eo.sel, e = sel.e, t = Date.parse(e.t), solar = sel.kind === "sol";
+    const now = Date.now(), sel = eo.sel, e = sel.e, t = Date.parse(e.time), solar = sel.kind === "solar";
     const type = solar ? E.SOLAR_TYPE[e.type] : E.LUNAR_TYPE[e.type];
     const what = solar ? (e.type === "T" ? tr("Total solformørkelse", "Total solar eclipse") : e.type === "A" ? tr("Ringformet solformørkelse", "Annular solar eclipse")
       : e.type === "H" ? tr("Hybrid solformørkelse", "Hybrid solar eclipse") : tr("Delvis solformørkelse", "Partial solar eclipse"))
@@ -1088,24 +1081,24 @@ async function main() {
       : ({ T: tr("Hele Månen går inn i jordskyggen og blir kobberrød av sollys som er bøyd gjennom jordas atmosfære.", "The whole Moon goes into the Earth's shadow and turns copper red from sunlight bent through the Earth's air."),
         P: tr("En del av Månen går inn i jordskyggen.", "Part of the Moon goes into the Earth's shadow."),
         N: tr("Månen går bare gjennom halvskyggen og blir litt mørkere. Det er lett å ikke legge merke til.", "The Moon only passes through the outer shadow and darkens a little. It is easy to miss.") })[e.type];
-    const sols = eo.data.sol.filter((x) => Date.parse(x.t) > now - 86400e3).slice(0, 10), moons = eo.data.maane.filter((x) => Date.parse(x.t) > now - 86400e3).slice(0, 8);
+    const sols = eo.data.solar.filter((x) => Date.parse(x.time) > now - 86400e3).slice(0, 10), moons = eo.data.lunar.filter((x) => Date.parse(x.time) > now - 86400e3).slice(0, 8);
     const item = (kind, x) => {
       const on = sel.e === x;
-      const ty = kind === "sol" ? E.SOLAR_TYPE[x.type] : E.LUNAR_TYPE[x.type];
-      const where = kind === "sol" ? E.places(x.sentral || x.sett) : E.places(x.sett);
-      return `<li><button type="button" data-ecl="${kind}-${x.t.slice(0, 10)}" aria-pressed="${on}"><span>${E.dateText(Date.parse(x.t))} <em class="muted">${esc(ty)}</em></span><small>${esc(where)}</small></button></li>`;
+      const ty = kind === "solar" ? E.SOLAR_TYPE[x.type] : E.LUNAR_TYPE[x.type];
+      const where = kind === "solar" ? E.places(x.central || x.seen) : E.places(x.seen);
+      return `<li><button type="button" data-ecl="${kind}-${x.time.slice(0, 10)}" aria-pressed="${on}"><span>${E.dateText(Date.parse(x.time))} <em class="muted">${esc(ty)}</em></span><small>${esc(where)}</small></button></li>`;
     };
     const lit = (l) => (l > 0.7 ? tr("sterkt måneskinn", "bright moonlight") : l > 0.35 ? tr("halvmåne", "half moon") : tr("lite måne", "little moonlight"));
     const showers = eo.showers.map((s) => `<li><div class="li"><span>${esc(s.name)} <em class="muted">${E.dateText(s.peak)}</em></span><small>${tr(`opptil ${nf.format(s.zhr)} i timen`, `up to ${nf.format(s.zhr)} an hour`)} · ${lit(s.lit)} (${Math.round(s.lit * 100)} %) · ${tr("fra", "from")} ${esc(s.parent)}</small></div></li>`).join("");
     panel.hidden = false;
     panel.innerHTML = `<div class="kicker">${tr("Formørkelser og stjerneskudd", "Eclipses and shooting stars")}</div><h2>${what}</h2>
-      <div class="live"><div><span>${tr("Dato", "Date")}</span><b>${E.dateText(t)}</b></div><div><span>${tr("Størst", "Greatest")}</span><b>${e.t.slice(11, 16)} UTC</b></div><div><span>${solar ? tr("Lengst", "Longest") : "Magnitude"}</span><b>${solar ? (e.varighet ? e.varighet.replace(/^0/, "") : "–") : new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(e.magnitude)}</b></div></div>
+      <div class="live"><div><span>${tr("Dato", "Date")}</span><b>${E.dateText(t)}</b></div><div><span>${tr("Størst", "Greatest")}</span><b>${e.time.slice(11, 16)} UTC</b></div><div><span>${solar ? tr("Lengst", "Longest") : "Magnitude"}</span><b>${solar ? (e.duration ? e.duration.replace(/^0/, "") : "–") : new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(e.magnitude)}</b></div></div>
       <p>${esc(explain)} <b>${eclHere(sel)}</b></p>
-      <p class="muted">${solar ? (e.sentral ? `${tr("Stripen går over", "The path crosses")} ${esc(E.places(e.sentral))}. ` : "") + `${tr("Delvis sett fra", "Partly seen from")} ${esc(E.places(e.sett))}.` : `${tr("Synlig fra", "Visible from")} ${esc(E.places(e.sett))}.`}</p>
+      <p class="muted">${solar ? (e.central ? `${tr("Stripen går over", "The path crosses")} ${esc(E.places(e.central))}. ` : "") + `${tr("Delvis sett fra", "Partly seen from")} ${esc(E.places(e.seen))}.` : `${tr("Synlig fra", "Visible from")} ${esc(E.places(e.seen))}.`}</p>
       <div class="kicker" style="margin-top:12px">${tr("Solformørkelser", "Solar eclipses")}</div>
-      <ul class="list stack">${sols.map((x) => item("sol", x)).join("")}</ul>
+      <ul class="list stack">${sols.map((x) => item("solar", x)).join("")}</ul>
       <div class="kicker" style="margin-top:12px">${tr("Måneformørkelser", "Lunar eclipses")}</div>
-      <ul class="list stack">${moons.map((x) => item("maane", x)).join("")}</ul>
+      <ul class="list stack">${moons.map((x) => item("lunar", x)).join("")}</ul>
       <div class="kicker" style="margin-top:12px">${tr("Stjerneskudd: de neste meteorsvermene", "Shooting stars: the next meteor showers")}</div>
       <ul class="list stack">${showers}</ul>
       <p class="note">${tr("Formørkelsene er fra NASA (Fred Espenak). Kloden går på formørkelsens egen klokke, og den svake skiven rundt skyggen er omtrent der sola er delvis dekket. Meteorsvermene er fra International Meteor Organization; tallet i timen er under en mørk himmel med radianten rett over deg, så regn med færre. Månen tar de svake.", "The eclipses are from NASA (Fred Espenak). The globe runs on the eclipse's own clock, and the faint disc round the shadow is roughly where the Sun is partly covered. The meteor showers are from the International Meteor Organization; the hourly number is for a dark sky with the radiant straight overhead, so expect fewer. The Moon washes out the faint ones.")}</p>`;
@@ -1275,7 +1268,7 @@ async function main() {
       <ul class="lrings">${RINGS.map(([, c, name, what]) => `<li><i class="lkey" style="background:${c}"></i><b>${tr(...name)}</b> <span class="muted">${tr(...what)}</span></li>`).join("")}</ul>
       <div class="kicker" style="margin-top:12px">${tr("Midnattssol og mørketid", "Midnight sun and polar night")}</div>
       ${polar}
-      <div class="kicker" style="margin-top:12px">${tr("Der du er", "Where you are")} · ${esc(o.navn)}</div>
+      <div class="kicker" style="margin-top:12px">${tr("Der du er", "Where you are")} · ${esc(o.name)}</div>
       <p>${here}</p>
       <div class="kicker" style="margin-top:12px">${tr("Neste", "Next")}: ${tr(...SEASON_NAMES[next.k])}</div>
       <p>${new Date(next.t).toLocaleString(LOCALE, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}, ${tr("om", "in")} ${nf.format(days)} ${days === 1 ? tr("dag", "day") : tr("dager", "days")}. ${tr("Sola står da rett over", "The Sun is then straight above")} ${[tr("ekvator", "the equator"), tr("Krepsens vendekrets (23,4° N)", "the Tropic of Cancer (23.4° N)"), tr("ekvator", "the equator"), tr("Steinbukkens vendekrets (23,4° S)", "the Tropic of Capricorn (23.4° S)")][next.k]}.</p>
@@ -1396,7 +1389,7 @@ async function main() {
   setInterval(() => tonightLoad(), 60e3);
   function tonightSection() {
     const o = state.observer, s = night.sky;
-    const where = o.navn === tr("deg", "you") ? tr("der du er", "where you are") : tr(`i ${esc(o.navn)}`, `in ${esc(o.navn)}`);
+    const where = o.name === tr("deg", "you") ? tr("der du er", "where you are") : tr(`i ${esc(o.name)}`, `in ${esc(o.name)}`);
     const head = `<div class="kicker">${tr(`På himmelen i kveld, ${where}`, `In the sky tonight, ${where}`)}</div>`;
     if (!s) return `${head}<p class="muted">${tr("Regner ut …", "Working it out …")}</p>`;
     if (!s.night) return `${head}<p class="muted">${tr("Det blir ikke mørkt det neste døgnet (midnattssol eller lyse netter).", "It does not get dark in the next day (midnight sun or light nights).")}</p>`;
@@ -1425,12 +1418,12 @@ async function main() {
   let overheadList = [];
   function norwayPanel() {
     panel.hidden = false;
-    const nor = active.filter((i) => D.eier[i] === "NOR").sort((a, b) => D.navn[a].localeCompare(D.navn[b]));
+    const nor = active.filter((i) => D.owner[i] === "NOR").sort((a, b) => D.name[a].localeCompare(D.name[b]));
     const over = overheadList.slice(0, 10);
     tonightLoad();
     panel.innerHTML = `${tonightSection()}<div class="kicker" style="margin-top:18px">${tr("Norge i rommet", "Norway in space")}</div><h2>${tr(`${nf.format(nor.length)} aktive satellitter eid fra Norge`, `${nf.format(nor.length)} active satellites owned from Norway`)}</h2>
-      <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${nf.format(D.hoyde[i])} km</small></button></li>`).join("")}</ul>
-      <div class="kicker" style="margin-top:18px">${tr(`Over ${esc(state.observer.navn)} nå`, `Over ${esc(state.observer.navn)} now`)}</div>
+      <ul class="list">${nor.map((i) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${nf.format(D.height[i])} km</small></button></li>`).join("")}</ul>
+      <div class="kicker" style="margin-top:18px">${tr(`Over ${esc(state.observer.name)} nå`, `Over ${esc(state.observer.name)} now`)}</div>
       <h3>${overheadList.length ? tr(`${nf.format(overheadList.length)} aktive objekter er mer enn 10° over horisonten`, `${nf.format(overheadList.length)} active objects are more than 10° above the horizon`) : tr("Regner ut …", "Working it out …")}</h3>
       <ul class="list">${over.map(([i, el]) => `<li><button type="button" data-pick="${i}"><span>${esc(nice(i))}</span><small>${el}° ${tr("over horisonten", "above the horizon")}</small></button></li>`).join("")}</ul>
       <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button></div>
@@ -1522,7 +1515,7 @@ async function main() {
     }
     const t = simNow(), [t0, t1] = weather.range, o = state.observer;
     const x = weather.sample(o.lon, o.lat, t), e = weather.extremes(t);
-    const where = o.navn === tr("deg", "you") ? tr("Der du er", "Where you are") : `${tr("I", "In")} ${esc(o.navn)}`;
+    const where = o.name === tr("deg", "you") ? tr("Der du er", "Where you are") : `${tr("I", "In")} ${esc(o.name)}`;
     const place = (p) => `${fmtLat(Math.round(p.lat))}, ${fmtLon(Math.round(p.lon))}`;
     const ext = [["hot", tr("Varmest", "Warmest"), fmtT(e.hot.value)], ["cold", tr("Kaldest", "Coldest"), fmtT(e.cold.value)],
       ["wind", tr("Mest vind", "Windiest"), fmtWind(e.wind.value)], ["rain", tr("Mest regn", "Wettest"), fmtRain(e.rain.value)]];
@@ -1568,7 +1561,7 @@ async function main() {
       <div class="live"><div><span>Kp</span><b style="color:${last ? kpColor(last.kp) : "inherit"}">${last ? `${last.kp.toFixed(1)} ${kpText(last.kp)}` : "–"}</b></div>
         <div><span>${tr("Solvind", "Solar wind")}</span><b>${space.wind ? `${nf.format(space.wind.proton_speed)} km/s` : "–"}</b></div>
         <div><span>Bz</span><b>${space.mag ? `${space.mag.bz_gsm > 0 ? "+" : ""}${space.mag.bz_gsm} nT` : "–"}</b></div>
-        <div class="wide"><span>${tr("Nordlys", "Aurora")} · ${o.navn === tr("deg", "you") ? tr("der du er", "where you are") : esc(o.navn)}</span><b>${tr(`Sjanse ${chance}`, `Chance ${chance}`)} · ${over ?? "–"} % ${tr("rett over", "overhead")}, ${north ?? "–"} % ${tr("mot polen", "towards the pole")} · ${dark ? tr("mørkt nå", "dark now") : tr("for lyst nå", "too light now")}</b></div></div>
+        <div class="wide"><span>${tr("Nordlys", "Aurora")} · ${o.name === tr("deg", "you") ? tr("der du er", "where you are") : esc(o.name)}</span><b>${tr(`Sjanse ${chance}`, `Chance ${chance}`)} · ${over ?? "–"} % ${tr("rett over", "overhead")}, ${north ?? "–"} % ${tr("mot polen", "towards the pole")} · ${dark ? tr("mørkt nå", "dark now") : tr("for lyst nå", "too light now")}</b></div></div>
       <p class="note">${tr(`Høyeste Kp varslet neste døgn: ${max != null ? max.toFixed(1) : "–"}. NOAAs skalaer nå: geomagnetisk storm G${g ?? 0}, strålingsstorm S${s ?? 0}, radioforstyrrelser R${r ?? 0}. Nordlyset er NOAAs OVATION-modell for den neste timen: prosent sjanse for nordlys rett over. Nordlys høyt over et sted rundt 1 000 km mot polen kan ses lavt på himmelen derfra. Kp 5 eller mer er en geomagnetisk storm.`, `Highest Kp forecast for the next day: ${max != null ? max.toFixed(1) : "–"}. NOAA's scales now: geomagnetic storm G${g ?? 0}, radiation storm S${s ?? 0}, radio blackout R${r ?? 0}. The aurora is NOAA's OVATION model for the next hour: per cent chance of aurora overhead. Aurora high over a place some 1,000 km towards the pole can be seen low in the sky from there. Kp 5 or more is a geomagnetic storm.`)}</p>`;
   }
   // The panel and the charts follow the clock: redrawn when the time on the page has moved
@@ -1579,7 +1572,7 @@ async function main() {
     if (!force && Math.abs(t - wxDrawn.t) < 900e3 && Date.now() - wxDrawn.real < 60e3 && o.lat === wxDrawn.lat && o.lon === wxDrawn.lon) return;
     wxDrawn = { t, lat: o.lat, lon: o.lon, real: Date.now() };
     if (state.selected < 0) weatherPanel();
-    wcharts?.draw(weather, { name: o.navn, lat: o.lat, lon: o.lon }, t);
+    wcharts?.draw(weather, { name: o.name, lat: o.lat, lon: o.lon }, t);
     if (kpChart && space.kp.length) space.drawKp(kpChart);
   }
   setInterval(() => weatherRefresh(), 1000);
@@ -1593,7 +1586,7 @@ async function main() {
   const actions = {
     locate() {
       navigator.geolocation?.getCurrentPosition((p) => {
-        state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, navn: tr("deg", "you") };
+        state.observer = { lat: p.coords.latitude, lon: p.coords.longitude, name: tr("deg", "you") };
         scene.setMarker(state.observer.lon, state.observer.lat);
         overheadLoop();
         if (state.mode === "vaer") weatherRefresh(true);
@@ -1768,7 +1761,7 @@ async function main() {
     if (b.dataset.place === "fly") return scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 1.9, 1800);
     if (b.dataset.place === "observer") {
       const city = nearestCity(lon, lat);
-      state.observer = { lat, lon, navn: city && city.km < 60 ? city.name : `${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}` };
+      state.observer = { lat, lon, name: city && city.km < 60 ? city.name : `${deg(lat, "N", "S")}, ${deg(lon, tr("Ø", "E"), tr("V", "W"))}` };
       scene.setMarker(lon, lat);
       overheadLoop();
       if (state.mode === "vaer") weatherRefresh(true);
@@ -1792,7 +1785,7 @@ async function main() {
 
   const nice = (i) => {
     const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
-    return (EN ? w?.en : w?.nb || w?.en) || D.navn[i];
+    return (EN ? w?.nameEn : w?.nameNo || w?.nameEn) || D.name[i];
   };
 
   // ---------- locking a target ----------
@@ -1885,33 +1878,33 @@ async function main() {
   function dossier(i) {
     panel.hidden = false;
     const w = D.wiki[i] >= 0 ? meta.wiki[D.wiki[i]] : null;
-    const owner = meta.eiere[D.eier[i]] || D.eier[i] || tr("Ukjent", "Unknown");
-    const site = meta.steder[D.sted[i]] || D.sted[i];
-    const years = D.start[i] ? (Date.now() - Date.parse(D.start[i])) / (365.25 * 864e5) : null;
-    const ev = D.hendelse[i] ? meta.hendelser[D.hendelse[i]] : null;
+    const owner = owners[D.owner[i]] || D.owner[i] || tr("Ukjent", "Unknown");
+    const site = meta.sites[D.site[i]] || D.site[i];
+    const years = D.launch[i] ? (Date.now() - Date.parse(D.launch[i])) / (365.25 * 864e5) : null;
+    const ev = D.event[i] ? EVENT_WORDS[D.event[i]] : null;
     const rows = [
       ["Type", TYPE_NO[D.type[i]] || D.type[i]],
-      [tr("Eier", "Owner"), `${owner}${D.eier[i] ? ` <span class="code">${esc(D.eier[i])}</span>` : ""}`, true],
-      w?.op ? [tr("Operatør", "Operator"), w.op] : null,
-      D.familie[i] ? [tr("Familie", "Family"), EN && D.familie[i] === "Romstasjoner" ? "Space stations" : D.familie[i]] : null,
-      [tr("Skutt opp", "Launched"), D.start[i] ? `${dateNo(D.start[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}` : tr("Ukjent", "Unknown"), true],
+      [tr("Eier", "Owner"), `${owner}${D.owner[i] ? ` <span class="code">${esc(D.owner[i])}</span>` : ""}`, true],
+      w?.operator ? [tr("Operatør", "Operator"), w.operator] : null,
+      D.family[i] ? [tr("Familie", "Family"), familyName(D.family[i])] : null,
+      [tr("Skutt opp", "Launched"), D.launch[i] ? `${dateNo(D.launch[i])}${site ? `<br><span class="muted">${esc(site)}</span>` : ""}` : tr("Ukjent", "Unknown"), true],
       years != null ? [tr("I bane i", "In orbit for"), `${nf.format(Math.floor(years))} ${tr("år", "years")}`] : null,
-      [tr("Bane", "Orbit"), ORBIT_NO[D.bane[i]]],
-      [tr("Høyde", "Height"), `${nf.format(D.perigeum[i])}–${nf.format(D.apogeum[i])} km`],
-      [tr("Helning", "Inclination"), `${nf1.format(D.helning[i])}°`],
-      [tr("Omløpstid", "Period"), period(D.periode[i])],
+      [tr("Bane", "Orbit"), ORBIT_NO[D.class[i]]],
+      [tr("Høyde", "Height"), `${nf.format(D.perigee[i])}–${nf.format(D.apogee[i])} km`],
+      [tr("Helning", "Inclination"), `${nf1.format(D.inclination[i])}°`],
+      [tr("Omløpstid", "Period"), period(D.period[i])],
       D.rcs[i] != null ? [tr("Radartverrsnitt", "Radar cross-section"), `${nf1.format(D.rcs[i])} m²`] : null,
-      [tr("Banedata fra", "Orbital data from"), new Date(D.epoke[i] * 1000).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"],
+      [tr("Banedata fra", "Orbital data from"), new Date(D.epoch[i] * 1000).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"],
     ].filter(Boolean);
     panel.innerHTML = `<div class="kicker">${tr("Mål låst", "Target locked")} · <span class="mono">NORAD ${D.norad[i]}</span>${D.cospar[i] ? ` · <span class="mono">${esc(D.cospar[i])}</span>` : ""}</div>
       <h2>${esc(nice(i))}</h2>
-      ${nice(i) !== D.navn[i] ? `<div class="muted mono small">${esc(D.navn[i])}</div>` : ""}
+      ${nice(i) !== D.name[i] ? `<div class="muted mono small">${esc(D.name[i])}</div>` : ""}
       <div class="live" id="live"><div><span>${tr("Høyde nå", "Height now")}</span><b>–</b></div><div><span>${tr("Fart", "Speed")}</span><b>–</b></div><div><span>${tr("Over", "Over")}</span><b>–</b></div></div>
       <div class="row"><button type="button" class="btn primary" data-act="follow" aria-pressed="${state.following}">${tr("Følg", "Follow")} <kbd>F</kbd></button><button type="button" class="btn" data-act="flyhere">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn" data-act="ride">${tr("Sitt på", "Ride along")}</button><button type="button" class="btn ghost" data-act="release">${tr("Slipp", "Let go")} <kbd>Esc</kbd></button></div>
       <dl class="facts">${rows.map(([k, v, raw]) => `<dt>${k}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>
-      <div class="kicker" style="margin-top:14px">${tr("Neste passeringer over", "Next passes over")} ${esc(state.observer.navn)}</div>
+      <div class="kicker" style="margin-top:14px">${tr("Neste passeringer over", "Next passes over")} ${esc(state.observer.name)}</div>
       <div id="passes" class="passes muted">${tr("Regner ut …", "Working it out …")}</div>
-      ${ev ? `<div class="kicker" style="margin-top:14px">${tr("Hendelsen", "The event")}</div><p class="ev-text">${esc(ev.tekst)}</p>` : ""}
+      ${ev ? `<div class="kicker" style="margin-top:14px">${tr("Hendelsen", "The event")}</div><p class="ev-text">${esc(ev.text)}</p>` : ""}
       <div id="wiki" class="wiki"></div>`;
     story(i, w, ev);
   }
@@ -1919,10 +1912,10 @@ async function main() {
   async function story(i, w, ev) {
     const box = $("#wiki");
     const tries = [];
-    if (w?.no && WIKI === "no") tries.push(["no", w.no, ""]);
-    if (w?.enw) tries.push(["en", w.enw, tr("fra engelsk Wikipedia", "")]);
-    if (D.familie[i] && FAMILY_WIKI[D.familie[i]]) tries.push(["en", FAMILY_WIKI[D.familie[i]], tr(`om ${D.familie[i]}-familien, fra engelsk Wikipedia`, `about the ${D.familie[i]} family`)]);
-    if (ev) tries.push(["en", EVENT_WIKI[D.hendelse[i]], tr("om hendelsen, fra engelsk Wikipedia", "about the event")]);
+    if (w?.wikiNo && WIKI === "no") tries.push(["no", w.wikiNo, ""]);
+    if (w?.wikiEn) tries.push(["en", w.wikiEn, tr("fra engelsk Wikipedia", "")]);
+    if (D.family[i] && FAMILY_WIKI[D.family[i]]) tries.push(["en", FAMILY_WIKI[D.family[i]], tr(`om ${D.family[i]}-familien, fra engelsk Wikipedia`, `about the ${D.family[i]} family`)]);
+    if (ev) tries.push(["en", EVENT_WIKI[D.event[i]], tr("om hendelsen, fra engelsk Wikipedia", "about the event")]);
     for (const [lang, title, note] of tries) {
       const s = await wiki(lang, title);
       if (state.selected !== i) return;
@@ -2028,12 +2021,12 @@ async function main() {
     }
     tip.hidden = false;
     tip.style.transform = `translate(${hoverXY.x + 14}px, ${hoverXY.y + 12}px)`;
-    tip.innerHTML = `<b>${esc(nice(i))}</b><span>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(meta.eiere[D.eier[i]] || D.eier[i])} · ${nf.format(D.hoyde[i])} km</span>`;
+    tip.innerHTML = `<b>${esc(nice(i))}</b><span>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(owners[D.owner[i]] || D.owner[i])} · ${nf.format(D.height[i])} km</span>`;
   }
 
   // ---------- search ----------
   const search = $("#search"), input = $("#search input"), results = $("#search ul");
-  const labels = Array.from({ length: n }, (_, i) => `${D.navn[i]} ${nice(i)} ${D.familie[i]}`.toLowerCase());
+  const labels = Array.from({ length: n }, (_, i) => `${D.name[i]} ${nice(i)} ${D.family[i]}`.toLowerCase());
   let hits = [], cursor = 0;
   function openSearch() {
     search.hidden = false;
@@ -2052,15 +2045,15 @@ async function main() {
       for (let i = 0; i < n && hits.length < 400; i++) {
         if ((num && D.norad[i] === num) || labels[i].includes(q)) hits.push(i);
       }
-      const score = (i) => (D.norad[i] === num ? -2 : nice(i).toLowerCase().startsWith(q) || D.navn[i].toLowerCase().startsWith(q) ? -1 : 0) + (D.wiki[i] >= 0 ? -0.5 : 0);
+      const score = (i) => (D.norad[i] === num ? -2 : nice(i).toLowerCase().startsWith(q) || D.name[i].toLowerCase().startsWith(q) ? -1 : 0) + (D.wiki[i] >= 0 ? -0.5 : 0);
       hits.sort((a, b) => score(a) - score(b));
       hits = hits.slice(0, 10);
     } else {
-      hits = ["ISS (ZARYA)", "HST", "CSS (TIANHE)", "NOAA 19"].map((s) => D.navn.indexOf(s)).filter((i) => i >= 0);
+      hits = ["ISS (ZARYA)", "HST", "CSS (TIANHE)", "NOAA 19"].map((s) => D.name.indexOf(s)).filter((i) => i >= 0);
     }
     cursor = 0;
     results.innerHTML = hits.length
-      ? hits.map((i, k) => `<li><button type="button" data-i="${i}" aria-selected="${k === cursor}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(meta.eiere[D.eier[i]] || D.eier[i])} · NORAD ${D.norad[i]}</small></button></li>`).join("")
+      ? hits.map((i, k) => `<li><button type="button" data-i="${i}" aria-selected="${k === cursor}"><span>${esc(nice(i))}</span><small>${esc(TYPE_NO[D.type[i]] || "")} · ${esc(owners[D.owner[i]] || D.owner[i])} · NORAD ${D.norad[i]}</small></button></li>`).join("")
       : `<li class="muted empty">${tr("Ingen treff.", "No matches.")}</li>`;
   }
   input.addEventListener("input", () => find(input.value));
@@ -2080,7 +2073,7 @@ async function main() {
   search.addEventListener("click", (e) => e.target === search && closeSearch());
   function goTo(i) {
     closeSearch();
-    if (!inMode(i)) setMode(D.hendelse[i] ? "rusk" : "aktive");
+    if (!inMode(i)) setMode(D.event[i] ? "rusk" : "aktive");
     select(i, true);
   }
 
@@ -2088,22 +2081,22 @@ async function main() {
   let launches = launchSnap;
   async function liveLaunches() {
     try {
-      const cached = JSON.parse(localStorage.getItem("orbit-ll2") || "null");
+      const cached = JSON.parse(localStorage.getItem("orbit-launches") || "null");
       if (cached && Date.now() - cached.t < 3600e3) return cached.data;
       const r = await fetch("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=12");
       if (!r.ok) return null;
       const data = (await r.json()).results.map((x) => ({
-        navn: x.name, tid: x.net, status: x.status?.abbrev, rakett: x.rocket?.configuration?.full_name, hvem: x.launch_service_provider?.name,
-        sted: x.pad?.name, omrade: x.pad?.location?.name, lat: Number(x.pad?.latitude), lon: Number(x.pad?.longitude),
-        oppdrag: x.mission?.name, bane: x.mission?.orbit?.name, om: (x.mission?.description || "").slice(0, 400), bilde: x.image,
+        name: x.name, time: x.net, status: x.status?.abbrev, rocket: x.rocket?.configuration?.full_name, provider: x.launch_service_provider?.name,
+        pad: x.pad?.name, area: x.pad?.location?.name, lat: Number(x.pad?.latitude), lon: Number(x.pad?.longitude),
+        mission: x.mission?.name, orbit: x.mission?.orbit?.name, about: (x.mission?.description || "").slice(0, 400), image: x.image,
       }));
-      localStorage.setItem("orbit-ll2", JSON.stringify({ t: Date.now(), data }));
+      localStorage.setItem("orbit-launches", JSON.stringify({ t: Date.now(), data }));
       return data;
     } catch (e) {
       return null;
     }
   }
-  const nextLaunch = () => launches.filter((l) => Date.parse(l.tid) > Date.now() - 600e3).sort((a, b) => Date.parse(a.tid) - Date.parse(b.tid))[0];
+  const nextLaunch = () => launches.filter((l) => Date.parse(l.time) > Date.now() - 600e3).sort((a, b) => Date.parse(a.tid) - Date.parse(b.tid))[0];
   function countdown() {
     const l = nextLaunch();
     const box = $("#launch");
@@ -2112,25 +2105,25 @@ async function main() {
       return;
     }
     box.hidden = false;
-    let s = Math.round((Date.parse(l.tid) - Date.now()) / 1000);
+    let s = Math.round((Date.parse(l.time) - Date.now()) / 1000);
     const sign = s < 0 ? "+" : "–";
     s = Math.abs(s);
     const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
     const pad = (x) => String(x).padStart(2, "0");
     $("#t-minus").textContent = `T${sign} ${d ? `${d}d ` : ""}${pad(h)}:${pad(m)}:${pad(ss)}`;
-    $("#launch-what").textContent = `${l.rakett || ""} · ${l.oppdrag || l.navn} · ${l.omrade || ""}`;
+    $("#launch-what").textContent = `${l.rocket || ""} · ${l.mission || l.name} · ${l.area || ""}`;
   }
   $("#launch").addEventListener("click", () => {
     const l = nextLaunch();
     if (!l) return;
     select(-1);
     panel.hidden = false;
-    const when = new Date(l.tid).toLocaleString(LOCALE, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-    panel.innerHTML = `<div class="kicker">${tr("Neste oppskyting", "Next launch")}</div><h2>${esc(l.oppdrag || l.navn)}</h2>
-      ${l.bilde ? `<img class="hero" src="${esc(l.bilde)}" alt="" loading="lazy">` : ""}
-      <dl class="facts"><dt>${tr("Når", "When")}</dt><dd>${esc(when)}</dd><dt>${tr("Rakett", "Rocket")}</dt><dd>${esc(l.rakett || "–")}</dd><dt>${tr("Hvem", "Who")}</dt><dd>${esc(l.hvem || "–")}</dd>
-      <dt>${tr("Fra", "From")}</dt><dd>${esc(l.sted || "")}<br><span class="muted">${esc(l.omrade || "")}</span></dd>${l.bane ? `<dt>${tr("Til", "To")}</dt><dd>${esc(l.bane)}</dd>` : ""}<dt>Status</dt><dd>${esc(l.status || "–")}</dd></dl>
-      ${l.om ? `<p>${esc(l.om)}</p>` : ""}
+    const when = new Date(l.time).toLocaleString(LOCALE, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    panel.innerHTML = `<div class="kicker">${tr("Neste oppskyting", "Next launch")}</div><h2>${esc(l.mission || l.name)}</h2>
+      ${l.image ? `<img class="hero" src="${esc(l.image)}" alt="" loading="lazy">` : ""}
+      <dl class="facts"><dt>${tr("Når", "When")}</dt><dd>${esc(when)}</dd><dt>${tr("Rakett", "Rocket")}</dt><dd>${esc(l.rocket || "–")}</dd><dt>${tr("Hvem", "Who")}</dt><dd>${esc(l.provider || "–")}</dd>
+      <dt>${tr("Fra", "From")}</dt><dd>${esc(l.pad || "")}<br><span class="muted">${esc(l.area || "")}</span></dd>${l.orbit ? `<dt>${tr("Til", "To")}</dt><dd>${esc(l.orbit)}</dd>` : ""}<dt>Status</dt><dd>${esc(l.status || "–")}</dd></dl>
+      ${l.about ? `<p>${esc(l.about)}</p>` : ""}
       <div class="note">${tr("Fra Launch Library 2 (The Space Devs). Tidspunktet kan flytte seg.", "From Launch Library 2 (The Space Devs). The time may change.")}</div>`;
     if (isFinite(l.lat) && isFinite(l.lon)) {
       scene.setMarker(l.lon, l.lat, 0xfb7185);
@@ -2288,10 +2281,10 @@ async function main() {
   });
 
   // ---------- about ----------
-  fetch("data/jordbilde.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
-    if (j) $("#earth-date").textContent = ` · ${tr("Jorda fra", "The Earth from")} ${new Date(`${j.dato}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })} (${j.satellitt})`;
+  fetch("data/earth/yesterday.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (j) $("#earth-date").textContent = ` · ${tr("Jorda fra", "The Earth from")} ${new Date(`${j.date}T12:00:00Z`).toLocaleDateString(LOCALE, { day: "numeric", month: "short" })} (${j.satellite})`;
   }).catch(() => {});
-  const fetched = new Date(meta.hentet);
+  const fetched = new Date(meta.fetched);
   $("#data-date").textContent = fetched.toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   // The data is refreshed twice a day. If it is days old, the refresh has stopped, and the
   // positions drift: say so instead of showing them as if they were exact.
@@ -2302,8 +2295,8 @@ async function main() {
     old.textContent = tr(`Banedataene er ${Math.floor(ageDays)} dager gamle, så posisjonene kan være merkbart feil.`, `The orbital data is ${Math.floor(ageDays)} days old, so the positions may be noticeably off.`);
   }
   $("#about-date").textContent = fetched.toLocaleString(LOCALE, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  $("#about-count").textContent = nf.format(meta.antall);
-  $("#about-active").textContent = nf.format(meta.aktive);
+  $("#about-count").textContent = nf.format(meta.count);
+  $("#about-active").textContent = nf.format(meta.active);
 
   // ---------- charts ----------
   charts = new Charts($("#analysis"), D, (key, value) => {
@@ -2313,7 +2306,7 @@ async function main() {
       applySoon();
     }
   });
-  charts.drawHistory(history, meta.hendelser);
+  charts.drawHistory(history, meta.events);
   paint();
   apply();
 

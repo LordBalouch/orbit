@@ -4,6 +4,7 @@
 
 import * as echarts from "echarts";
 import { tr } from "./shared/language.ts";
+import { EVENT_WORDS } from "./earth/words.ts";
 import { axis, base, MONO, nf, TEXT } from "./shared/chart-style.ts";
 
 // Height bins: even steps on a log scale, 150 km to 50 000 km.
@@ -60,7 +61,7 @@ export class Charts {
     });
     this.history.on("brushEnd", (e) => {
       const r = e.areas[0]?.coordRange;
-      const years = this.d.history.år;
+      const years = this.d.history.years;
       this.onFilter("years", r ? [years[Math.max(0, r[0])], years[Math.min(years.length - 1, r[1])]] : null);
     });
     this.owners.on("click", (e) => this.onFilter("owner", e.data?.code ?? null));
@@ -79,7 +80,7 @@ export class Charts {
     const hb = series.map(() => new Array(EDGES.length - 1).fill(0));
     for (let i = 0; i < n; i++) {
       const s = seriesOf(i);
-      if (s >= 0 && pass(i, "alt")) hb[s][binOf(d.hoyde[i])]++;
+      if (s >= 0 && pass(i, "alt")) hb[s][binOf(d.height[i])]++;
     }
     const labels = EDGES.slice(0, -1).map((e, k) => km(Math.sqrt(e * EDGES[k + 1])));
     this.height.setOption({
@@ -96,8 +97,8 @@ export class Charts {
     const pts = series.map(() => []), out = [];
     for (let i = 0; i < n; i++) {
       const s = seriesOf(i);
-      if (s < 0 || !(d.hoyde[i] > 100)) continue;
-      const p = [d.helning[i], Math.log10(d.hoyde[i])];
+      if (s < 0 || !(d.height[i] > 100)) continue;
+      const p = [d.inclination[i], Math.log10(d.height[i])];
       if (pass(i, "box")) pts[s].push(p);
       else out.push(p);
     }
@@ -118,7 +119,7 @@ export class Charts {
     const count = new Map();
     for (let i = 0; i < n; i++) {
       if (seriesOf(i) < 0 || !pass(i, "owner")) continue;
-      count.set(d.eier[i], (count.get(d.eier[i]) || 0) + 1);
+      count.set(d.owner[i], (count.get(d.owner[i]) || 0) + 1);
     }
     const top = [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).reverse();
     this.owners.setOption({
@@ -134,11 +135,11 @@ export class Charts {
   }
 
   drawHistory(history, events) {
-    const types = [["Satellitter", "#22d3ee", tr("Satellitter", "Satellites")], ["Rakettrinn", "#f59e0b", tr("Rakettrinn", "Rocket bodies")], ["Rusk", "#fb7185", tr("Rusk", "Debris")], ["Ukjent", "#64748b", tr("Ukjent", "Unknown")]];
-    const years = history.år;
+    const types = [["payloads", "#22d3ee", tr("Satellitter", "Satellites")], ["rocketBodies", "#f59e0b", tr("Rakettrinn", "Rocket bodies")], ["debris", "#fb7185", tr("Rusk", "Debris")], ["unknown", "#64748b", tr("Ukjent", "Unknown")]];
+    const years = history.years;
     // The events lie two years apart, so their names would collide on the chart: the lines carry
     // only the year, and the caption under the chart names them.
-    const lines = Object.values(events).map((e) => ({ xAxis: String(Number(e.dato.slice(0, 4))), name: e.navn,
+    const lines = Object.entries(events).map(([k, e]) => ({ xAxis: String(Number(e.date.slice(0, 4))), name: EVENT_WORDS[k].name,
       label: { show: false } }));
     this.history.setOption({
       grid: { left: 40, right: 10, top: 14, bottom: 24 },
@@ -146,10 +147,10 @@ export class Charts {
       yAxis: axis({ type: "value", splitNumber: 3, axisLabel: { color: TEXT, fontSize: 10, fontFamily: MONO, formatter: (v) => (v >= 1000 ? `${v / 1000}k` : v) } }),
       tooltip: { trigger: "axis", formatter: (ps) => `<b>${tr("Ved utgangen av", "At the end of")} ${ps[0].axisValue}</b><br>` + ps.map((p) => `${p.marker}${p.seriesName}: ${nf.format(p.value)}`).join("<br>") },
       series: types.map(([key, color, name], k) => ({
-        name, type: "line", stack: "a", symbol: "none", data: history.i_bane[key], smooth: false,
+        name, type: "line", stack: "a", symbol: "none", data: history.inOrbit[key], smooth: false,
         lineStyle: { width: 1, color }, areaStyle: { color, opacity: 0.28 },
         markLine: k === 0 ? { silent: false, symbol: "none", tooltip: { trigger: "item", formatter: (p) => p.name }, lineStyle: { color: "rgba(251,113,133,0.55)", type: "dashed" }, data: lines } : undefined,
-      })).concat([{ name: "år", type: "line", data: [], silent: true, markLine: { symbol: "none", silent: true, data: [] } }]),
+      })).concat([{ name: "year", type: "line", data: [], silent: true, markLine: { symbol: "none", silent: true, data: [] } }]),
     });
   }
   // The year shown by the time machine (null to clear), and the year it is compared with.

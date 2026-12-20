@@ -5,9 +5,9 @@
    The two orbits the objects were on are drawn as thin rings that turn the way J2 turns them. */
 
 import * as THREE from "three";
-import { tr, LOCALE } from "./shared/language.ts";
-import { base, axis, MONO } from "./shared/chart-style.ts";
-import { collide, positions, remaining, spread, rates, RE } from "./earth/kessler.ts";
+import { tr, LOCALE } from "../shared/language.ts";
+import { base, axis, MONO } from "../shared/chart-style.ts";
+import { collide, positions, remaining, spread, rates, RE } from "./kessler.ts";
 
 const DEG = Math.PI / 180;
 const YEAR = 365.25 * 86400;

@@ -146,11 +146,11 @@ export function openImpact(target: Target | null = null): void {
   box.hidden = false;
   render();
   if (!coast) {
-    fetch("data/jorda.json")
-      .then((r) => r.json() as Promise<{ kyst: number[][]; norge: number[][] }>)
+    fetch("data/earth/lines.json")
+      .then((r) => r.json() as Promise<{ coast: number[][]; norway: number[][] }>)
       .then((j) => {
         // Projected once: x, y and distance (km) for each point.
-        coast = [...j.kyst, ...j.norge].map((line) => {
+        coast = [...j.coast, ...j.norway].map((line) => {
           const out = new Float32Array((line.length / 2) * 3);
           for (let q = 0; q < line.length; q += 2)
             out.set(project(line[q], line[q + 1]), (q / 2) * 3);

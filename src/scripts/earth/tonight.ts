@@ -4,8 +4,8 @@
    dark). The night is from when the Sun is 6 degrees below the horizon (civil dusk) until it is
    6 degrees below again in the morning. */
 
-import * as K from "./solar-system/kepler.ts";
-import { tr } from "./shared/language.ts";
+import * as K from "../solar-system/kepler.ts";
+import { tr } from "../shared/language.ts";
 
 const DEG = Math.PI / 180, EPS = 23.4392911 * DEG, STEP = 10 * 60e3;
 const SEEN = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
@@ -97,14 +97,14 @@ export class Tonight {
    satellites (launched in the last two weeks, still flying in a line: a "Starlink train"). */
 export function candidates(D, active) {
   const named = [25544, 48274, 20580].map((x) => D.norad.indexOf(x)).filter((i) => i >= 0);
-  const big = active.filter((i) => D.rcs[i] != null && D.apogeum[i] < 2000 && !named.includes(i))
+  const big = active.filter((i) => D.rcs[i] != null && D.apogee[i] < 2000 && !named.includes(i))
     .sort((a, b) => D.rcs[b] - D.rcs[a]).slice(0, 25);
   const trains = new Map(), now = Date.now();
   for (const i of active) {
-    if (!/^STARLINK/.test(D.navn[i]) || !D.start[i] || !D.cospar[i]) continue;
-    if (now - Date.parse(D.start[i]) > 14 * 864e5) continue;
+    if (!/^STARLINK/.test(D.name[i]) || !D.launch[i] || !D.cospar[i]) continue;
+    if (now - Date.parse(D.launch[i]) > 14 * 864e5) continue;
     const key = D.cospar[i].slice(0, 8);
-    const g = trains.get(key) || { i, n: 0, start: D.start[i] };
+    const g = trains.get(key) || { i, n: 0, start: D.launch[i] };
     g.n++;
     trains.set(key, g);
   }

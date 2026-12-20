@@ -136,8 +136,8 @@ export class OrbitScene {
       return t;
     };
     this.earthMat = new THREE.ShaderMaterial({
-      uniforms: { uSun: { value: this.sun }, uDay: { value: load("img/jorda/dag.jpg") }, uSat: { value: load("img/jorda/i-gaar.jpg") },
-        uNight: { value: load("img/jorda/natt.jpg") }, uReady: { value: 0 }, uMap: { value: 0 }, uClouds: { value: 1 }, uLights: { value: 1 } },
+      uniforms: { uSun: { value: this.sun }, uDay: { value: load("img/earth/day.jpg") }, uSat: { value: load("img/earth/yesterday.jpg") },
+        uNight: { value: load("img/earth/night.jpg") }, uReady: { value: 0 }, uMap: { value: 0 }, uClouds: { value: 1 }, uLights: { value: 1 } },
       vertexShader: `varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){ vO = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
           gl_Position = projectionMatrix * viewMatrix * w; }`,

@@ -1,7 +1,7 @@
 /* ORBIT, level 1: eclipses and meteor showers.
 
-   Solar eclipses: the path of the Moon's shadow from NASA's tables (docs/data/formorkelser.json,
-   made by orbit/formorkelser.py), drawn on the globe as a band with the central line. While an
+   Solar eclipses: the path of the Moon's shadow from NASA's tables (data/earth/eclipses.json,
+   made by pipeline/eclipses.ts), drawn on the globe as a band with the central line. While an
    eclipse is shown, the globe runs on the eclipse's own clock, so the Earth turns and the day
    side is lit as it will be, and the shadow sweeps along the path. The faint disc round it is
    where the eclipse is partial, roughly (the real outline is not round).
@@ -69,8 +69,8 @@ export function nextShowers(earth, from, count = 10) {
 
 // The rows of a path table, with times in ms (the table gives only the time of day).
 export function pathOf(e) {
-  const t = Date.parse(e.t), day = Date.parse(e.t.slice(0, 10) + "T00:00:00Z");
-  return e.sti.map(([hm, nla, nlo, sla, slo, cla, clo, width, dur]) => {
+  const t = Date.parse(e.time), day = Date.parse(e.time.slice(0, 10) + "T00:00:00Z");
+  return e.path.map(([hm, nla, nlo, sla, slo, cla, clo, width, dur]) => {
     let ms = day + (Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3))) * 60e3;
     while (ms - t > 12 * 3600e3) ms -= 86400e3;
     while (t - ms > 12 * 3600e3) ms += 86400e3;
@@ -137,12 +137,12 @@ export class Eclipses {
     this.scene.points.visible = !on;
   }
 
-  // Show a solar eclipse (kind "sol") or a lunar one ("maane").
+  // Show a solar eclipse (kind "solar") or a lunar one ("lunar").
   show(e, kind) {
     this.e = e;
     this.kind = kind;
     this.t0 = performance.now();
-    const solar = kind === "sol";
+    const solar = kind === "solar";
     this.path = solar ? pathOf(e) : [];
     const has = this.path.length > 1;
     for (const o of [this.band, this.line, this.umbra, this.ring]) o.visible = solar && has;
@@ -170,7 +170,7 @@ export class Eclipses {
   // The span of the eclipse's own clock: along the path, or two hours either side.
   span() {
     if (this.path?.length > 1) return [this.path[0].ms, this.path[this.path.length - 1].ms];
-    const t = Date.parse(this.e.t);
+    const t = Date.parse(this.e.time);
     return [t - 2 * 3600e3, t + 2 * 3600e3];
   }
   // The time on the eclipse's clock now: the span plays in 14 seconds, over and over.
@@ -194,7 +194,7 @@ export class Eclipses {
     if (!this.e) return null;
     const ms = this.now(perf);
     this.scene.setTime(ms, gmstOf(ms));
-    if (this.kind === "sol" && this.path.length > 1) {
+    if (this.kind === "solar" && this.path.length > 1) {
       const { at, width } = this.shadowAt(ms), r = Math.max(width, 60) / 2 / RE;
       this.umbra.geometry.dispose();
       this.umbra.geometry = new THREE.SphereGeometry(1.004, 48, 4, 0, Math.PI * 2, 0, r);
@@ -203,7 +203,7 @@ export class Eclipses {
       this.ring.position.copy(p);
       this.ring.lookAt(p.clone().multiplyScalar(2));
       this.ring.scale.setScalar(Math.max(r, 0.012));
-    } else if (this.kind === "maane") {
+    } else if (this.kind === "lunar") {
       const at = underMoon(ms);
       place(this.moonUp, at);
       const p = lonLat(at[0], at[1], 1.004);

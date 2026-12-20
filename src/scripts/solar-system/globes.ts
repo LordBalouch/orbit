@@ -53,7 +53,7 @@ interface Picture {
 export const MAPS: Readonly<Record<string, Picture>> = {
   Mercury: { f: "merkur" },
   Venus: { f: "venus", atmo: ["#f3d9a4", 0.5, 0.03] },
-  Earth: { f: "../jorda/dag", night: "../jorda/natt", atmo: ["#7cb8ff", 0.9, 0.025] },
+  Earth: { f: "../earth/day", night: "../earth/night", atmo: ["#7cb8ff", 0.9, 0.025] },
   Mars: { f: "mars", atmo: ["#f0b48a", 0.35] },
   Jupiter: { f: "jupiter", atmo: ["#e8d9c0", 0.3] },
   Saturn: { f: "saturn", ring: "saturn-ring.png", atmo: ["#efe0bc", 0.3] },

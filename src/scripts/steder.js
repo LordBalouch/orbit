@@ -1,7 +1,7 @@
 /* ORBIT, level 1: what is where on the globe. The country under the pointer lights up with its
    name, and a click anywhere on the Earth gives a place card: the country, the nearest city,
    the time there, when the Sun rises and sets, and the weather. The countries and cities are
-   Natural Earth's (docs/data/steder.json, built by orbit/steder.py), fetched the first time
+   Natural Earth's (data/earth/places.json, built by pipeline/places.ts), fetched the first time
    they are needed. */
 import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -13,7 +13,7 @@ import { EN } from "./shared/language.ts";
 const DEG = Math.PI / 180;
 let data = null, loading = null;
 export function loadPlaces() {
-  loading ??= fetch("data/steder.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("steder.json")))).then((d) => (data = d));
+  loading ??= fetch("data/earth/places.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("places.json")))).then((d) => (data = d));
   return loading;
 }
 export const placesReady = () => !!data;
@@ -21,11 +21,11 @@ export const placesReady = () => !!data;
 // The country at (lon, lat): the bounding boxes first, then the rings (crossings, even-odd).
 export function countryAt(lon, lat) {
   if (!data) return null;
-  for (const c of data.land) {
-    const [w, s, e, n] = c.b;
+  for (const c of data.countries) {
+    const [w, s, e, n] = c.box;
     if (lat < s || lat > n || lon < w || lon > e) continue;
     let inside = false;
-    for (const r of c.p) {
+    for (const r of c.rings) {
       for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
         const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
         if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
@@ -47,11 +47,11 @@ const regionNames = (() => {
 export function countryName(c) {
   if (!c) return "";
   try {
-    if (c.iso && regionNames) return regionNames.of(c.iso) || c.en;
+    if (c.iso && regionNames) return regionNames.of(c.iso) || c.name;
   } catch {
     /* an unknown code */
   }
-  return c.en;
+  return c.name;
 }
 export const flag = (iso) => (iso && iso.length === 2 ? String.fromCodePoint(...[...iso.toUpperCase()].map((ch) => 0x1f1a5 + ch.charCodeAt(0))) : "");
 
@@ -67,7 +67,7 @@ export const cityName = (n) => (EN ? n : NB_CITY[n] || n);
 export function nearestCity(lon, lat) {
   if (!data) return null;
   let best = null, bestD = Infinity, big = null, bigD = Infinity;
-  for (const c of data.byer) {
+  for (const c of data.cities) {
     const d = km(lon, lat, c[1], c[2]);
     if (d < bestD) [best, bestD] = [c, d];
     if (c[3] >= 1e6 && d < bigD) [big, bigD] = [c, d];
@@ -123,7 +123,7 @@ export class CountryOutline {
     this.line.visible = !!c;
     if (!c) return;
     const pos = [];
-    for (const r of c.p) {
+    for (const r of c.rings) {
       for (let i = 0; i + 3 < r.length; i += 2) {
         const a = lonLat(r[i], r[i + 1], 1.006), b = lonLat(r[i + 2], r[i + 3], 1.006);
         pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
@@ -237,12 +237,12 @@ export class CityLabels {
     const h = cam.length() - 1;
     // Far out the globe is too small for names; they also give way while flying or riding fast.
     if (!this.on || !data || h > 2.2) return this.hide();
-    if (!this.local) this.local = data.byer.map((c) => lonLat(c[1], c[2], 1.0));
+    if (!this.local) this.local = data.cities.map((c) => lonLat(c[1], c[2], 1.0));
     // The smallest city worth a name at this height; close in (under 0.4 Earth radii) all of them.
     const minPop = h > 1.4 ? 2e6 : h > 0.8 ? 5e5 : h > 0.4 ? 1.5e5 : 0;
     const m = s.earth.matrixWorld, W = s.width, H = s.height, cand = [];
-    for (let i = 0; i < data.byer.length; i++) {
-      const c = data.byer[i];
+    for (let i = 0; i < data.cities.length; i++) {
+      const c = data.cities[i];
       // Capitals come along a little earlier than other cities of their size.
       if (c[3] < minPop / 4) break;
       if (c[3] < minPop && !c[6]) continue;
@@ -262,7 +262,7 @@ export class CityLabels {
     let k = 0;
     for (const { i, x, y, facing } of cand) {
       if (k >= this.max) break;
-      const c = data.byer[i], name = cityName(c[0]);
+      const c = data.cities[i], name = cityName(c[0]);
       const box = [x - 5, y - 9, x + name.length * 7 + 14, y + 9];
       if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       boxes.push(box);
