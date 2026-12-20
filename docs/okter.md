@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-20 (ombyggingen: hele nivå 1 er TypeScript, CI på Node; README og CSS gjenstår)
+Sist oppdatert: 2026-12-20 (ombyggingen er ferdig og publisert, PR #50)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-20): ombyggingen er publisert** (PR #50, merge `f467a27`). Siden er nå
+  Node 24 + TypeScript + Astro (`src/pages`, `src/scripts`, `pipeline/`), bygget til `dist/`,
+  med vitest, oxlint, oxfmt og fallow, og engelske navn og adresser (gamle lenker virker).
+  Python er borte. Detaljer under «Neste steg» → «Ombyggingen». Kjør: `make setup`,
+  `make serve` (http://127.0.0.1:8770/orbit/), `make test`, `make lint`, `make typecheck`.
+  Stiene lenger ned i notatet (`docs/js/…`, `orbit/*.py`, `#modus=…`) er historiske.
 - **Publisert:** alt til og med PR #7, «Nivå 5 Hopene og nivå 6 Universet», merget 2026-12-16
   (`4fb4dab`). Siden er live på https://lordbalouch.github.io/orbit/ og har sju sider:
   1 Jorda · 2 Solsystemet · 3 Stjernene · 4 Galaksene · 5 Hopene · Svarte hull · 6 Universet.
@@ -589,11 +595,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       borte; Makefile: `make setup|test|lint|typecheck|fmt` kaller npm. Bildene har engelske
       navn: `img/globes/` (fra `kloder`, `moon.jpg`, `mercury.jpg` …) og `img/screens/`
       (skjermbildene til README og Om-siden).
-    - [ ] Neste: README (mange gamle stier `docs/js/…`, `python -m orbit.…`, `#modus=…`,
-      `make sol` …), CSS-opprydding (ingen `!important`, overlapp ved 1400 px, norske
-      klassenavn som `level-sol`), fallow, mer data lagret lokalt. Publiser til slutt: PR
-      `node` → `main`, grønn CI, merge, sjekk live. Første «Ferske data» etter merge bruker
-      repo-kopien av dataene (`meta.fetched` 2026-12-14), det er ventet.
+    - [x] `8aacacf`: README skrevet om til Node/Astro, nye stier og engelske lenker. Alle 36
+      lenkene i README er åpnet i Chrome; de gamle leder til de nye.
+    - [x] `d25d85f`: CSS uten `!important` (redusert bevegelse: `var(--still, …)` på hver
+      animation/transition, `--still: none` i `prefers-reduced-motion`), uten `:has()` (body
+      får klassene `touring` og `at-edge`), nedtellingen til oppskyting står under klokka (den
+      dekket «Aktive»–«Lys» ved 1400 px), venstre kolonne stopper før høyre, `level-sol` →
+      `level-space`.
+    - [x] `6a2d9f7`: fallow 0 døde eksporter (fra 162), vedlikeholdbarhet 90,0. `.fallowrc.json`
+      ignorerer `lightningcss` (brukt av Vite). «health» klager fortsatt på kompleksitet
+      (store `frame`/`main`-funksjoner), ikke rettet.
+    - [x] `c27189c`: `pipeline/earth-now.ts` (`make earth-now`, steg «Hendelser og EPIC»)
+      lagrer `data/earth/events.json` (EONET) og `epic.json`; siden leser dem først
+      (`earth/daily-file.ts`) og spør NASA selv hvis de mangler eller er over 2 døgn gamle.
+    - [x] **Publisert 2026-12-20: PR #50, merge `f467a27`.** CI grønn (`e1131d0` ga testene
+      30 s; vær-testen tok 6,8 s på CI). «Ferske data» kjørte grønt i alle steg med ferske
+      banedata. Live sjekket i Chrome 90 uten feil: alle sidene, `#mode=now`/`weather`,
+      gamle lenker (`sol.html#velg=Jupiter` → `solar-system.html#select=Jupiter`,
+      `#modus=rusk&velg=25544` → ISS).
+    - [ ] Valgfritt videre: dele `earth/main.ts` (~3500 linjer) i moduler (da forsvinner 33
+      oxlint-advarsler om `consistent-function-scoping`), og fallow «health». Ellers er
+      `improvements.md` ferdig (PixiJS valgt bort, three.js blir).
     - Sjekk i nettleser: bygg (`npm run build`), `npx astro preview` på 8771, Chrome 90 med
       `?lang=no`. Alle moduser og gamle lenker er sjekket uten feil etter `b2eedb9`.
     - Kjør: `npm install`, `npm run dev` (http://127.0.0.1:8770/orbit/), `npm run build` gir
@@ -798,7 +820,8 @@ Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 - **2026-12-20 (Mac mini, `~/kode/orbit`):** ombyggingen på grenen `node`: svarte hull,
   stjernene og solsystemet er flyttet til TypeScript, og alle datajobbene er i Node (Python er
   borte fra `orbit/`). Så jordsiden: alt i TypeScript med engelske lenker, CI på Node, Python
-  helt borte, bildene med engelske navn. Neste: README, CSS, fallow, publisering.
+  helt borte, bildene med engelske navn, README, CSS, fallow, EONET/EPIC daglig. Publisert
+  som PR #50 og sjekket live. Neste: brukeren tester; valgfritt å dele `earth/main.ts`.
 
 - **2026-12-18 (Mac mini, `~/kode/orbit`):** brukeren sa «kjør planC og D», så «kjør alle neste
   stegene». PR #41–#49 er publisert: kloden tydeligere, «Sitt på» og bakkespor, bynavn,
