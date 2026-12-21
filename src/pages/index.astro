@@ -200,6 +200,15 @@ import TopBar from "../components/TopBar.astro";
     </div>
   </TopBar>
   <header class="hud hud-tl">
+    <button type="button" id="launch" class="launch" hidden>
+      <span class="kicker" data-en="Next launch">
+        Neste oppskyting
+      </span>
+      <span id="t-minus" class="mono t"></span>
+      <span id="launch-what" class="what"></span>
+    </button>
+  </header>
+  <div class="hud dock">
     <div class="clockline">
       <span id="status" class="status" data-state="live">
         LIVE
@@ -253,14 +262,7 @@ import TopBar from "../components/TopBar.astro";
         NÅ
       </button>
     </div>
-    <button type="button" id="launch" class="launch" hidden>
-      <span class="kicker" data-en="Next launch">
-        Neste oppskyting
-      </span>
-      <span id="t-minus" class="mono t"></span>
-      <span id="launch-what" class="what"></span>
-    </button>
-  </header>
+  </div>
 
   <div class="hud hud-tr">
     <div class="shown" data-en='Showing &lt;span id="shown"&gt;&lt;/span&gt;'>

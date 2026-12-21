@@ -218,7 +218,8 @@ const zoomOfLink = (href: string | null): number | undefined =>
     menu that warps. */
 /* Where the top-left column ends, as --hud-bottom on the page, for the side panel under it, and
    where the top-right one ends, as --hudr-bottom, for the analysis. The columns grow when the
-   Earth's launch countdown shows or the legend changes. */
+   Earth's launch countdown shows or the legend changes. And how much the dock lifts what sits
+   at the bottom in the middle, as --dock-lift. */
 function watchHudBottom(): void {
   if (!("ResizeObserver" in window)) return;
   // The left column for the side panel, the right one for the analysis under it.
@@ -236,6 +237,17 @@ function watchHudBottom(): void {
     new ResizeObserver(set).observe(hud);
     set();
   }
+  // The dock: how far what sits at the bottom in the middle must move up to clear it.
+  const dock = document.querySelector(".dock");
+  if (!dock) return;
+  const lift = () =>
+    document.documentElement.style.setProperty(
+      "--dock-lift",
+      `${Math.max(0, Math.round(window.innerHeight - dock.getBoundingClientRect().top - 44))}px`,
+    );
+  new ResizeObserver(lift).observe(dock);
+  window.addEventListener("resize", lift);
+  lift();
 }
 
 export function setupNav(level: number): void {
