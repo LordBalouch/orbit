@@ -62,7 +62,7 @@ export function createLayers(app: App) {
     if (k === "sat")
       scene.points.visible =
         on &&
-        !["eclipses", "now", "history", "light", "plates", "magnetic", "geoid"].includes(
+        !["eclipses", "now", "history", "light", "plates", "magnetic", "geoid", "climate"].includes(
           state.mode,
         );
     else if (k === "countries") app.place.outline.show(on ? app.place.spot.c : null);

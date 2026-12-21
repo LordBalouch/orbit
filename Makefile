@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates magnetic seasons geoid eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -25,6 +25,10 @@ plates:
 # The coefficients of the magnetic field (IGRF), new every five years. Static.
 magnetic:
 	node pipeline/magnetic.ts fetch && node pipeline/magnetic.ts build
+
+# The climate since 1880 (GISTEMP via NOAA PSL), CO2 and the Arctic sea ice. Changes monthly.
+climate:
+	node pipeline/climate.ts
 
 # The geoid (EGM2008, via GeographicLib) for «Potetjorda». Static.
 geoid:

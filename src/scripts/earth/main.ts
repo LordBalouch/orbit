@@ -45,6 +45,7 @@ import { createWeather } from "./modes/weather.ts";
 import { createPlates } from "./modes/plates.ts";
 import { createMagnetic } from "./modes/magnetic.ts";
 import { createGeoid } from "./modes/geoid.ts";
+import { createClimate } from "./modes/climate.ts";
 import type { SeaLayer } from "./sea.ts";
 
 /** Where the Earth's lines are: the coasts, Norway's and the borders. */
@@ -242,6 +243,7 @@ async function main() {
   app.plates = createPlates(app);
   app.magnetic = createMagnetic(app);
   app.geoid = createGeoid(app);
+  app.climate = createClimate(app);
   app.ride = createRide(app);
   app.place = createPlace(app);
   app.dossier = createDossier(app);
@@ -268,6 +270,7 @@ async function main() {
       plates: app.plates.panel,
       magnetic: app.magnetic.panel,
       geoid: app.geoid.panel,
+      climate: app.climate.panel,
     }[state.mode as Exclude<Mode, "active">];
     if (draw) draw();
     else panel.hidden = true;
@@ -326,7 +329,7 @@ async function main() {
     );
     document.body.dataset.mode = mode;
     app.wx.setVisible(mode === "weather");
-    scene.setWeatherLines(["weather", "now", "magnetic", "geoid"].includes(mode));
+    scene.setWeatherLines(["weather", "now", "magnetic", "geoid", "climate"].includes(mode));
     app.norway.setVisible(mode === "norway");
     app.crash.setVisible(mode === "whatif");
     app.ecl.setVisible(mode === "eclipses");
@@ -341,9 +344,10 @@ async function main() {
     }
     app.magnetic.setVisible(mode === "magnetic");
     app.light.setVisible(mode === "light");
+    app.climate.setVisible(mode === "climate");
     app.fam.setVisible(mode === "constellations");
     app.now.filter();
-    if (["now", "light", "plates", "magnetic", "geoid"].includes(mode))
+    if (["now", "light", "plates", "magnetic", "geoid", "climate"].includes(mode))
       scene.points.visible = false;
     app.filters.paint();
     app.filters.apply();
@@ -381,6 +385,7 @@ async function main() {
       else if (mode === "plates") app.plates.enter();
       else if (mode === "magnetic") app.magnetic.enter();
       else if (mode === "geoid") app.geoid.enter();
+      else if (mode === "climate") app.climate.enter();
       // Far enough out to see the navigation satellites and the geostationary ring, a little
       // above the equator.
       else if (mode === "constellations")
@@ -490,6 +495,7 @@ async function main() {
     app.plates.frame(now);
     app.magnetic.frame(now);
     app.geoid.frame(now);
+    app.climate.frame(now);
     app.fam.frame();
     app.meet.frame();
     scene.frame(now);

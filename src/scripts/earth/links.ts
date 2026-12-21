@@ -16,7 +16,8 @@ export type Mode =
   | "encounters"
   | "plates"
   | "magnetic"
-  | "geoid";
+  | "geoid"
+  | "climate";
 export const MODES: Mode[] = [
   "debris",
   "norway",
@@ -31,6 +32,7 @@ export const MODES: Mode[] = [
   "plates",
   "magnetic",
   "geoid",
+  "climate",
 ];
 // Links from before the page was in English: #modus=rusk&velg=25544 and so on. They are read
 // once and the address rewritten with the new names.

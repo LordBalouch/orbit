@@ -73,13 +73,15 @@ export interface GridPlace {
   columns: number;
   lat0: number;
   lon0: number;
+  /** Degrees between grid points (1 if left out). */
+  step?: number;
 }
 
 /** A sphere just above the ground, coloured from a texture with one texel per grid point;
     clear (alpha 0) where there is nothing to show, and outside the rows of the grid. */
 export function gridSphere(
   scene: { earth: THREE.Object3D },
-  { rows: R, columns: C, lat0, lon0 }: GridPlace,
+  { rows: R, columns: C, lat0, lon0, step = 1 }: GridPlace,
   radius: number,
 ): [THREE.DataTexture, THREE.Mesh] {
   const tex = new THREE.DataTexture(
@@ -100,15 +102,16 @@ export function gridSphere(
       uLon0: { value: lon0 },
       uR: { value: R },
       uC: { value: C },
+      uStep: { value: step },
     },
     transparent: true,
     depthWrite: false,
     vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uTex; uniform float uLat0; uniform float uLon0; uniform float uR; uniform float uC; varying vec3 vP;
+    fragmentShader: `uniform sampler2D uTex; uniform float uLat0; uniform float uLon0; uniform float uR; uniform float uC; uniform float uStep; varying vec3 vP;
       void main() {
         vec3 p = normalize(vP);
         float lat = degrees(asin(p.y)), lon = degrees(atan(-p.z, p.x));
-        vec2 uv = vec2((lon - uLon0) / (uC) + 0.5 / uC, (uLat0 - lat) / uR + 0.5 / uR);
+        vec2 uv = vec2((lon - uLon0) / uStep / uC + 0.5 / uC, (uLat0 - lat) / uStep / uR + 0.5 / uR);
         if (uv.y < 0.0 || uv.y > 1.0) discard;
         vec4 c = texture2D(uTex, uv);
         if (c.a < 0.02) discard;

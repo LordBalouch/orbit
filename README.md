@@ -162,6 +162,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   live). Grensene er PB2002 (Bird 2003), kystlinjene Müller m.fl. 2019 fra GPlates Web
   Service. `make plates` (for hånd) lager `public/data/earth/plates.json` og
   `public/data/earth/pangea/*.json`. Lenke: `#mode=plates&ma=200`.
+- **Klima.** Visningen «Klima» (`#mode=climate&climyear=1950`) farger kloden etter hvor mye varmere
+  eller kaldere hvert år siden 1880 var enn snittet for 1951–1980 (NASA GISTEMP v4, hvert 4°),
+  med glidebryter og «Spill av fra 1880». Varmestripene viser hele jorda år for år (klikk en
+  stripe for å se året), og panelet viser avviket der du er og hvor mye varmere de siste ti
+  årene har vært enn 1880–1909 (Oslo: 2,4 °C, hele jorda 1,3 °C), CO₂ ved Mauna Loa siden 1959
+  og havisen i Arktis i september siden 1979. `pipeline/climate.ts` (`make climate`, for hånd)
+  henter rutenettet som binær DAP2 fra NOAA PSL (raskere enn tekst) og lagrer årssnittene i
+  `public/data/earth/climate.bin` (590 kB); hele jorda er snittet av rutene vektet etter areal
+  og stemmer med NASAs egne tall innen 0,03 °C.
 - **Potetjorda.** Visningen «Potetjorda» (`#mode=geoid&geoidx=15000`) viser geoiden: hvor havet
   ville stått over eller under den glatte ellipsen hvis det lå helt stille og bare fulgte
   tyngdekraften, fra −106,9 m i Indiahavet sør for Sri Lanka til +85,7 m over Ny-Guinea. Kloden
@@ -826,6 +835,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Havstrømmer (nivå 1) | [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.html), havhøyde og geostrofiske strømmer fra altimetri | Offentlig eiendom (NOAA) |
 | Bølger (nivå 1) | WaveWatch III (NOAA/NCEP) via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html) | Fritt å bruke og dele |
 | Årstidene i «Lys» (nivå 1) | [NASA Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), topografi og havbunn, én for hver måned i 2004 (Reto Stöckli, NASA Earth Observatory) | Offentlig (NASA) |
+| Klima (nivå 1) | [NASA GISTEMP v4](https://data.giss.nasa.gov/gistemp/) via [NOAA PSL](https://psl.noaa.gov/data/gridded/data.gistemp.html); CO₂ fra [NOAA GML Mauna Loa](https://gml.noaa.gov/ccgg/trends/); havisen fra [NSIDC Sea Ice Index](https://nsidc.org/data/g02135) v4 | Offentlig (NASA, NOAA); NSIDC fritt med kreditering |
 | Potetjorda (nivå 1) | EGM2008, National Geospatial-Intelligence Agency, 5-minutters rutenett fra [GeographicLib](https://geographiclib.sourceforge.io/C++/doc/geoid.html) | Offentlig (NGA) |
 | Magnetfeltet (nivå 1) | [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), International Association of Geomagnetism and Aeronomy, via NOAA NCEI | Offentlig, fritt å bruke |
 | Plategrensene (nivå 1) | [PB2002](http://peterbird.name/oldFTP/PB2002/), Peter Bird, «An updated digital model of plate boundaries», G³ 4(3), 2003 | Fritt for forskning og undervisning, kreditert her |
