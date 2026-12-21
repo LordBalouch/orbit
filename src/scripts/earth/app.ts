@@ -28,6 +28,7 @@ import type { createWeather } from "./modes/weather.ts";
 import type { createPlates } from "./modes/plates.ts";
 import type { createMagnetic } from "./modes/magnetic.ts";
 import type { createGeoid } from "./modes/geoid.ts";
+import type { createClimate } from "./modes/climate.ts";
 
 /** What the page shows and which filters are on. */
 export interface State {
@@ -132,6 +133,7 @@ export interface App {
   plates: Part<typeof createPlates>;
   magnetic: Part<typeof createMagnetic>;
   geoid: Part<typeof createGeoid>;
+  climate: Part<typeof createClimate>;
 }
 
 export async function load<T>(name: string): Promise<T> {

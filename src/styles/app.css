@@ -3226,7 +3226,10 @@ body[data-mode="magnetic"] #toggle-analysis,
 body[data-mode="magnetic"] .shown,
 body[data-mode="geoid"] .analysis,
 body[data-mode="geoid"] #toggle-analysis,
-body[data-mode="geoid"] .shown {
+body[data-mode="geoid"] .shown,
+body[data-mode="climate"] .analysis,
+body[data-mode="climate"] #toggle-analysis,
+body[data-mode="climate"] .shown {
   display: none;
 }
 .nowtabs {
@@ -3592,6 +3595,29 @@ body[data-mode="constellations"] #legend {
   align-items: center;
   gap: 10px;
   font-size: 12px;
+}
+
+/* «Klima»: the warming stripes (one per year, the chosen one outlined) and the small charts. */
+.clim-stripes {
+  display: flex;
+  height: 34px;
+  margin-top: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.clim-stripes i {
+  flex: 1;
+}
+.clim-stripes i.on {
+  box-shadow: inset 0 0 0 2px #fff;
+  flex: 3;
+}
+.clim-spark {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin-top: 6px;
 }
 
 /* «Lys»: the seasons in real pictures, a day-of-the-year slider under two buttons. */

@@ -56,15 +56,17 @@ export function createPointer(app: App) {
       show(vehicle);
       return;
     }
-    if (["now", "plates", "magnetic", "geoid"].includes(state.mode)) {
-      const html =
-        state.mode === "now"
-          ? app.now.tip(x, y)
-          : state.mode === "plates"
-            ? app.plates.tip(x, y)
-            : state.mode === "geoid"
-              ? app.geoid.tip(x, y)
-              : app.magnetic.tip(x, y);
+    // The views that say what is under the pointer themselves.
+    const own: Partial<Record<string, () => string | null>> = {
+      now: () => app.now.tip(x, y),
+      plates: () => app.plates.tip(x, y),
+      magnetic: () => app.magnetic.tip(x, y),
+      geoid: () => app.geoid.tip(x, y),
+      climate: () => app.climate.tip(x, y),
+    };
+    const tipHere = own[state.mode];
+    if (tipHere) {
+      const html = tipHere();
       canvas.style.cursor = html ? "pointer" : "grab";
       show(html);
       if (html) return;
