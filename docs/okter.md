@@ -39,9 +39,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `.tour-orb` der månen er `i::after` som går rundt, `tourglow`-puls, `.running` = rød «Stopp
   turen»). Sidepanelets `max-height` bruker `--hudbl-h` (målt i `warp.ts`). Temasidene har ikke
   turen (hadde det ikke før heller).
-  **Neste steg:** 6 delene av panelet som knapper på en tredje rad under visningene, egne for
-  hver visning på alle nivåer, og hver visnings handlingsknapper («Spill av året», «Vis dagens
-  jord» …) i dokken over tid og fart.
+  **Steg 6a publisert** (PR #67): `shared/parts.ts` (`setupParts`, kalt fra `setupNav`) lager
+  `.partrow` i `.topbar` fra `.kicker`-overskriftene i `#side` (MutationObserver, én gang per
+  frame). Klikk blar dit, scroll markerer `.on`, «Skjul» = `body.side-folded` (visibility
+  hidden, åpnes igjen ved ny visning/valg). `html.with-parts` gir `--bar` 98/144px, og
+  `orbit:bar`-hendelsen får `watchHudBottom` til å måle på nytt.
+  **Neste steg:** 6b hver visnings handlingsknapper («Spill av året», «Vis dagens jord» …) fra
+  panelet til dokken over tid og fart. Krever arbeid per visning (knappene er i panel-HTML).
 - **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
   løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
   (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
