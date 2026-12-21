@@ -35,6 +35,10 @@ med tastene for nivået, introduksjonen og «Slik virker ORBIT».
 Øverst til høyre står filteret: hvor mye som vises og fargene du slår av og på, med Lag og
 Kart på Jorda. × lukker det til én linje. Analysen under legges sammen med ▾. Begge valgene
 huskes (`src/scripts/shared/panels.ts`).
+Når en visning har et panel til venstre, får delene av det egne knapper på en tredje rad under
+visningene. Et klikk blar panelet dit, og knappen for delen du leser lyser. «Skjul» tar bort
+panelet; en del, en annen visning eller et nytt valg henter det fram igjen
+(`src/scripts/shared/parts.ts`, som leser overskriftene i panelet).
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 

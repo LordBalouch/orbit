@@ -15,6 +15,7 @@ import { PREFERS_STILL } from "./environment.ts";
 import { setupIntro } from "./intro.ts";
 import { addLanguageButton, LOCALE, tr } from "./language.ts";
 import { PAGES, pageAtZoom } from "./pages.ts";
+import { setupParts } from "./parts.ts";
 import { setupShare } from "./share.ts";
 import { setupSound, whoosh } from "./sound.ts";
 import { session } from "./storage.ts";
@@ -235,6 +236,8 @@ function watchHudBottom(): void {
         `${Math.round(hud.getBoundingClientRect().bottom)}px`,
       );
     new ResizeObserver(set).observe(hud);
+    // The row of parts under the views moves the columns without resizing them.
+    addEventListener("orbit:bar", set);
     set();
   }
   // The bottom left (the tour and the data line): the side panel stops above it.
@@ -268,6 +271,7 @@ export function setupNav(level: number): void {
   addLanguageButton();
   setupShare(titleOf(level));
   watchHudBottom();
+  setupParts();
   for (const link of document.querySelectorAll<HTMLAnchorElement>(".levels a")) {
     const to = zoomOfLink(link.getAttribute("href"));
     if (!to || to === level) continue;
