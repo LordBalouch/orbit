@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: setup fetch build data places plates magnetic eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -21,6 +21,10 @@ places:
 # The plate boundaries (PB2002) and the coastlines back to Pangaea (GPlates). Static.
 plates:
 	node pipeline/plates.ts fetch && node pipeline/plates.ts build
+
+# The coefficients of the magnetic field (IGRF), new every five years. Static.
+magnetic:
+	node pipeline/magnetic.ts fetch && node pipeline/magnetic.ts build
 
 eclipses:
 	node pipeline/eclipses.ts fetch && node pipeline/eclipses.ts build
