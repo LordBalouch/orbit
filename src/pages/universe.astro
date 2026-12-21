@@ -73,16 +73,24 @@ import TopBar from "../components/TopBar.astro";
     </div>
   </div>
 
-  <div class="hud hud-tr">
-    <div class="shown" data-en='Showing &lt;span id="shown"&gt;&lt;/span&gt;'>
-      Viser <span id="shown"></span>
-    </div>
-    <div id="legend" class="legend"></div>
-    <div class="tools">
-      <button type="button" id="toggle-analysis" class="btn" aria-pressed="true" data-en="Analysis">
-        Analyse
+  <div class="hud hud-tr filter">
+    <div class="filter-head">
+      <div class="shown" data-en='Showing &lt;span id="shown"&gt;&lt;/span&gt;'>
+        Viser <span id="shown"></span>
+      </div>
+      <button
+        type="button"
+        id="toggle-filter"
+        class="icon-btn"
+        aria-expanded="true"
+        title="Lukk filteret"
+        data-en-title="Close the filter"
+      >
+        ×
       </button>
     </div>
+    <div id="legend" class="legend"></div>
+    <div class="tools"></div>
   </div>
   <div class="hud corner">
     <button type="button" id="open-search" class="btn" data-en="Search <kbd>⌘K</kbd>">
@@ -94,8 +102,20 @@ import TopBar from "../components/TopBar.astro";
 
   <section id="analysis" class="panel analysis" aria-label="Analyse" data-en-aria-label="Analysis">
     <div class="a-head">
-      <div class="kicker" data-en="Analysis · drag in a chart to select quasars">
-        Analyse · dra i en graf for å velge kvasarer
+      <div class="a-top">
+        <div class="kicker" data-en="Analysis · drag in a chart to select quasars">
+          Analyse · dra i en graf for å velge kvasarer
+        </div>
+        <button
+          type="button"
+          id="toggle-analysis"
+          class="icon-btn"
+          aria-expanded="true"
+          title="Legg sammen analysen"
+          data-en-title="Fold the analysis"
+        >
+          ▾
+        </button>
       </div>
       <div id="chips" class="chips"></div>
     </div>

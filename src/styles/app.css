@@ -658,8 +658,72 @@ div.lg {
   gap: 10px;
   scrollbar-width: thin;
 }
+/* Folded with ▾: only the heading stays. */
 body.no-analysis .analysis {
+  bottom: auto;
+  overflow: hidden;
+}
+body.no-analysis .analysis > :not(.a-head),
+body.no-analysis .analysis .chips {
   display: none;
+}
+.a-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* The filter at the top right: what is shown, the colours and the layers, in one card that
+   closes with × to a single line. */
+.hud-tr.filter {
+  box-sizing: border-box;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 10px 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+}
+.filter .legend .lg {
+  background: rgba(255, 255, 255, 0.03);
+}
+.filter .tools {
+  justify-content: flex-end;
+}
+.filter .tools:empty {
+  display: none;
+}
+.filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hud-tr.filter.closed {
+  padding-bottom: 8px;
+}
+.filter.closed .legend,
+.filter.closed .tools {
+  display: none;
+}
+.icon-btn {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
 }
 /* The collision with Andromeda: the light's journey, the views and the analysis step aside. */
 body.collide #warp,

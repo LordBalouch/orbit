@@ -18,6 +18,7 @@ import {
   writeHash,
 } from "../shared/explorer.ts";
 import { EN, LOCALE, tr } from "../shared/language.ts";
+import { setupCards } from "../shared/panels.ts";
 import type { Group } from "../shared/linked-charts.ts";
 import { PlayClock } from "../shared/play-clock.ts";
 import { setupTour } from "../shared/tour.ts";
@@ -2092,11 +2093,7 @@ async function main() {
     const from = e.target as Element;
     if (from.id === "about" || from.closest("[data-close]")) about.hidden = true;
   });
-  $("#toggle-analysis").addEventListener("click", () => {
-    const closed = document.body.classList.toggle("no-analysis");
-    $("#toggle-analysis").setAttribute("aria-pressed", String(!closed));
-    setTimeout(() => charts?.resize(), 50);
-  });
+  setupCards(() => charts?.resize());
 
   // ---------- about ----------
   $("#data-date").textContent = new Date(meta.fetched).toLocaleDateString(LOCALE, {
