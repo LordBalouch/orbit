@@ -159,6 +159,7 @@ export function createHistory(app: App) {
     app.plates.setVisible(false);
     app.magnetic.setVisible(false);
     app.geoid.setVisible(false);
+    app.fam.setVisible(false);
     app.light.setVisible(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;

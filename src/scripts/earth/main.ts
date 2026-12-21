@@ -341,7 +341,7 @@ async function main() {
     }
     app.magnetic.setVisible(mode === "magnetic");
     app.light.setVisible(mode === "light");
-    app.fam.ring.visible = mode === "constellations";
+    app.fam.setVisible(mode === "constellations");
     app.now.filter();
     if (["now", "light", "plates", "magnetic", "geoid"].includes(mode))
       scene.points.visible = false;
@@ -490,6 +490,7 @@ async function main() {
     app.plates.frame(now);
     app.magnetic.frame(now);
     app.geoid.frame(now);
+    app.fam.frame();
     app.meet.frame();
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.
