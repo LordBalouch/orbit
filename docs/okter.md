@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: Platene PR #52 og havstrømmer/bølger PR #53 publisert; magnetfeltet pågår)
+Sist oppdatert: 2026-12-21 (Jorda: Platene, havstrømmer/bølger og Magnetfeltet publisert, PR #52–#54)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -22,8 +22,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     (CoastWatch `nesdisSSH1day`, ligger ~3 uker etter) og WaveWatch III (PacIOOS `ww3_global`;
     CoastWatch `NWW3_Global_Best` videresender dit). Strømmene utelatt innen 3° fra ekvator.
     Felles fargelag: `gridSphere()` i `sea.ts`.
-  - **4 Magnetfeltet: pågår** på grenen `earth-magnetic` (IGRF-14 fra NOAA/IAGA, regnet i
-    nettleseren: feltstyrke, feltlinjer, polvandring 1900–2030, kompass der du er).
+  - **4 Magnetfeltet publisert** (PR #54): ny visning `#mode=magnetic&magyear=1950` (ikke
+    `year`, den bruker Tidsmaskinen). `pipeline/magnetic.ts` (`make magnetic`, for hånd, ny
+    IGRF hvert femte år) lager `igrf.json`; `earth/magnetic.ts` regner feltet (Schmidt-
+    Legendre, testet mot lukkede formler og mot Oslo/polene), feltstyrke som farge,
+    feltlinjer (RK2 fra bakken), dippolenes spor (søk i stadig mindre felt), dipolaksen.
+    Jorda er regnet som kule (Oslo: 73,2° helning mot ~74° i NOAAs kalkulator).
+  - Rettet underveis: Tidsmaskinen skjuler nå platene og magnetfeltet (`setMode("history")`
+    returnerer før `setVisible`-kallene, så `enterHistory` må skjule nye lag selv).
+  - **Neste:** be brukeren teste Platene, Magnetfeltet og strøm/bølger i Vær, og velge blant
+    de resterende idéene (3, 5–9 i «Nye idéer for Jorda»).
 - **Nyest (2026-12-20 kveld): jordsiden er delt i moduler** (PR #51, merge `862e9e8`).
   `src/scripts/earth/main.ts` er 537 linjer (var 3 427): data, scene, worker, klokke,
   `setMode`, `side()` og frame. Hver visning er en modul i `earth/modes/` (`history`, `crash`,
@@ -654,7 +662,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     - Utgangspunkt: oxlint 9 typer feil og ~300 advarsler, fallow 102 døde ting og
       vedlikeholdbarhet 81,5. Det rettes i (3).
 
-- **Nye idéer for Jorda (lagt fram 2026-12-20, ikke valgt ennå).** Brukeren spurte om flere
+- **Nye idéer for Jorda (lagt fram 2026-12-20; 1, 2 og 4 er bygget 2026-12-21).** Brukeren spurte om flere
   kule idéer for fanen Earth. Det som finnes fra før er tatt bort. Forslagene:
   1. **Platetektonikk og Pangea:** plategrensene (PB2002), pilene for fart i cm/år, og en
      glidebryter 250 millioner år tilbake (GPlates). Jordskjelvene ligger langs grensene.
@@ -858,6 +866,14 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
   (lav relativ fart). Filtrer på relativ fart ≥ 1 km/s.
 - **Python fra python.org på Mac-en** har ikke sertifikater: bruk `.venv/bin/python` (certifi).
 - **BSD `sed` kan ikke `\b`.** Bruk Python for å endre navn.
+- **Nye lag på jordsiden må skjules i `enterHistory`** (`modes/history.ts`): Tidsmaskinen går
+  utenom de vanlige `setVisible`-kallene i `setMode`.
+- **Glød:** fargelag over hele kloden blåses ut av bloom. Visninger med slike lag bør slå på
+  `scene.setWeatherLines(true)` (høyere terskel), og fargene dempes.
+- **ERDDAP hos PacIOOS** kan gi 503 en kort stund; prøv igjen. CoastWatch videresender
+  WaveWatch III dit (302).
+- **vitest skjuler `console.log`** i tester som passerer; bruk `--silent=false`. Ikke kjør
+  vitest med `--root /` (søker hele disken).
 
 ## Hvor øktene har kjørt
 
@@ -868,12 +884,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 
 | 2026-12-18 | Mac mini (Apple M4) | `~/kode/orbit` | Planene C–D og E–K: PR #41–#49 (bynavn, utsikt, Lys, Svermer, bilder fra rommet, havet, nære møter). Arbeidsgrenene er pushet. |
 | 2026-12-19 – 2026-12-20 | Mac mini (Apple M4) | `~/kode/orbit` | Ombyggingen etter `improvements.md` (PR #50), og jordsiden delt i moduler (PR #51, gren `earth-modules`). |
+| 2026-12-21 | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: Platene, havstrømmer/bølger og Magnetfeltet (PR #52–#54, grenene `earth-plates`, `earth-currents`, `earth-magnetic`). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-21 (Mac mini, `~/kode/orbit`):** brukeren valgte idé 1, 2 og 4 («kjør 1,2,4 hvis
+  alt går greit, bare fortsett videre»). Bygget og publisert Platene (PR #52), havstrømmer og
+  bølger (PR #53) og Magnetfeltet (PR #54), hver sjekket i Chrome 90 uten konsollfeil.
 
 - **2026-12-20 kveld (Mac mini, `~/kode/orbit`):** brukeren ba om flere idéer for Jorda og så
   «kjør del 1». Ni idéer lagt fram (se «Neste steg»), ikke valgt. `earth/main.ts` delt i
