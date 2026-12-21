@@ -47,6 +47,7 @@ import {
 import { openImpact } from "./impact-window.ts";
 import * as K from "./kepler.ts";
 import { LANDINGS, MARS_LANDINGS, SITES, type Landing, local, onMars } from "./landings.ts";
+import { MarsNow } from "./mars.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -758,6 +759,7 @@ async function main() {
     return { centre: [...tmp] as Vector, up, sunAlt };
   }
   const siteRadius = (j: number) => (onMars(j) ? radiusAU[marsK] : moonRadius(moons[moonK]));
+  const mars = new MarsNow(() => mars.fill());
   function siteCard() {
     const box = document.querySelector("#site");
     if (!box) return;
@@ -784,8 +786,10 @@ async function main() {
         ],
         [tr("Sola der nå", "The Sun there now"), '<span id="site-sun">–</span>', true],
       ])}
-      <div class="row"><button type="button" class="btn" data-act="sitefly">${tr("Fly hit", "Fly here")}</button><a class="btn ghost" href="https://en.wikipedia.org/wiki/${l.wiki}" target="_blank" rel="noopener">Wikipedia ↗</a></div></div>`;
+      <div class="row"><button type="button" class="btn" data-act="sitefly">${tr("Fly hit", "Fly here")}</button><a class="btn ghost" href="https://en.wikipedia.org/wiki/${l.wiki}" target="_blank" rel="noopener">Wikipedia ↗</a></div>
+      ${l.rover ? `<div id="mars-route" data-rover="${l.rover}"></div>` : ""}</div>`;
     siteLive(K.jdOf(simNow()));
+    mars.fill();
   }
   function siteLive(jd: number) {
     const el = document.querySelector("#site-sun");
@@ -1091,9 +1095,10 @@ async function main() {
           ],
           mapSource(p.name) ? [tr("Overflaten", "Surface"), mapSource(p.name)] : null,
         ])}
-        ${sel.k === marsK ? sitesList(true) : ""}
+        ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(p.wikiNo, p.wikiEn), NOT_FOUND);
+      if (sel.k === marsK) mars.fill();
     } else if (sel.kind === "craft") {
       const c = craft[sel.k];
       const off = c.launch && Math.abs(Date.parse(c.launch) - Date.parse(c.jplStart)) > 5 * 864e5;
