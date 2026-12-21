@@ -51,6 +51,7 @@ import { MarsNow } from "./mars.ts";
 import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weather.ts";
 import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
+import { Gallery } from "./gallery.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -197,6 +198,9 @@ function sitesList(mars = false) {
 }
 const startOf = (x: JwstVisit) => Date.parse(x.start);
 const category = (x: JwstVisit) => esc(jwstCategory(x.category));
+
+/** Where the pictures of a world go in its panel (gallery.ts fills it). */
+const galleryBox = (world: string) => `<div id="gallery" data-world="${esc(world)}"></div>`;
 
 async function main() {
   if (STILL) document.body.classList.add("still");
@@ -961,6 +965,7 @@ async function main() {
   });
   sw.load();
   wireWeigh(panel, bodyName);
+  const gallery = new Gallery(() => gallery.fill());
   const keyOf = (sel: Sel): string => {
     switch (sel.kind) {
       case "small":
@@ -1131,9 +1136,11 @@ async function main() {
         ])}
         ${weighHtml("Sun", bodyName)}
         <div id="sun-space"></div>
+        ${galleryBox("Sun")}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(s.wikiNo, s.wikiEn), NOT_FOUND);
       fillSun();
+      gallery.fill();
       void sw.sun.load().then(fillSun);
     } else if (sel.kind === "planet") {
       const p = planets[sel.k];
@@ -1175,9 +1182,11 @@ async function main() {
         ${lagrangeHtml(sel.k)}
         ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
+        ${galleryBox(p.name)}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(p.wikiNo, p.wikiEn), NOT_FOUND);
       if (sel.k === marsK) mars.fill();
+      gallery.fill();
     } else if (sel.kind === "craft") {
       const c = craft[sel.k];
       const off = c.launch && Math.abs(Date.parse(c.launch) - Date.parse(c.jplStart)) > 5 * 864e5;
@@ -1227,7 +1236,9 @@ async function main() {
         ${sel.k === moonK ? orbitersHtml("Moon", bodyName) : ""}
         ${sel.k === moonK ? sitesList() : ""}
         ${moonList(m.parent, sel.k)}
+        ${galleryBox(m.name)}
         <div id="wiki" class="wiki"></div>`;
+      gallery.fill();
       void tell(sel, titles(m.wikiNo, m.wikiEn), NOT_FOUND);
     } else if (sel.kind === "near") nearDossier(sel);
     else smallDossier(sel);
@@ -1404,7 +1415,9 @@ async function main() {
         ])}
         ${D.dwarf[i] ? weighHtml(D.name[i].replace(/^\d+ /, ""), bodyName) : ""}
         ${i === plutoK ? moonList("Pluto") : ""}
+        ${D.dwarf[i] ? galleryBox(D.name[i].replace(/^\d+ /, "")) : ""}
         <div id="wiki" class="wiki"></div>`;
+    gallery.fill();
     const t = D.wiki[i];
     void tell(sel, t ? titles(t.replace("_", " "), t) : [], t ? NO_ARTICLE : NO_NAME);
   }

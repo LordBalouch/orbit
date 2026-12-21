@@ -339,6 +339,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
   ser ned på banen. Hos Jupiter viser «Vis bare trojanerne» de to svermene som ligger rundt
   L4 og L5.
+- **Bilder og film fra NASA.** Panelet for sola, planetene, månene og dvergplanetene viser ni
+  bilder og tre filmer fra NASA Image and Video Library, hentet live med et søk som passer
+  kloden (Cassini for Saturn, Galileo for Europa …). Tegninger, illustrasjoner og opptak fra
+  oppskytinger filtreres bort. Trykk åpner bildet stort eller filmen hos NASA.
+  `src/scripts/solar-system/gallery.ts`.
 - **Hvem er hvor nå.** Panelet for Merkur, Månen, Mars og Jupiter lister sondene som er der nå,
   og de som nylig er avsluttet (Mars Odyssey og MAVEN). Oversikten over planetene samler alt,
   med Hera ved asteroiden Didymos. Lista føres for hånd i `src/scripts/solar-system/missions.ts`
@@ -931,6 +936,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Rutene til roverne (nivå 2) | [NASA JPL, MMGIS-kartene for MSL og Mars 2020](https://mars.nasa.gov/maps/location/) | Offentlig |
 | Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
 | Tyngdekraften på klodene (nivå 2) | [JPL, Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) og [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), GM og radius | Offentlig (NASA/JPL) |
+| Bilder og film av klodene (nivå 2, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | NASA, fritt med kreditering ([retningslinjer](https://www.nasa.gov/nasa-brand-center/images-and-media/)) |
 | Koronamasseutbrudd (nivå 2) | [NASA CCMC, DONKI](https://kauai.ccmc.gsfc.nasa.gov/DONKI/), via [api.nasa.gov](https://api.nasa.gov/) | Offentlig (NASA) |
 | Solflekkene på kloden (nivå 2) | [NASA Solar Dynamics Observatory](https://sdo.gsfc.nasa.gov/data/), HMI i synlig lys | Fri bruk, NASA/SDO |
 | Solvindens fart (nivå 2, hentes live) | [NOAA SWPC](https://www.swpc.noaa.gov/products/real-time-solar-wind), målt ved L1 | Offentlig eiendom |
