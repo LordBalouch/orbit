@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (alle ti Jord-idéene er publisert, PR #52–#61; venter på at brukeren tester)
+Sist oppdatert: 2026-12-21 (nivå 2-planen: steg 1 Mars og steg 2 Sola publisert, PR #69–#71; fortsetter med steg 3)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,17 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-21 natt): nivå 2-planen kjøres «i ett strekk»**, brukeren ser på alt til
+  slutt. **Steg 2 Sola publisert** (PR #71, merge `471f5c6`): `pipeline/space-weather.ts`
+  (DONKI CME via api.nasa.gov, `NASA_API_KEY` valgfri, ellers DEMO_KEY; SDO
+  `latest_1024_HMIIC.jpg` → `public/img/sun/hmi.jpg`), steget «Romvær» i data.yml,
+  `make space-weather`. Klienten `solar-system/space-weather.ts` (`SpaceWeather`, `cmeDistance`,
+  `cmeDirection`, `windPitch`): solflekkene på jordsiden av sola (sjekket at de havner der
+  SDO-bildet har dem; dagens flekker er små), Parker-spiral med 5 armer og vindfart live fra
+  NOAA, CME-skall med kantglød (shader), trykk i lista spoler og fremhever det valgte. Rettet
+  også `.moonbar[hidden]` (tom mørk pille under sola). **Neste:** steg 3 vekt på klodene +
+  Lagrange/trojanere, så 4 hvem går i bane hvor + kalender, 5 bilder/video, 6 skarpere kart +
+  Saturns ringer, 7 interstellare + meteorsvermer.
 - **Nyest (2026-12-21 natt): ny knappeplassering, steg 1 publisert** (PR #62, merge på main):
   `src/components/TopBar.astro` på de ti nivåsidene (ikke about/theories). Nivåene som store
   faner (`.levels a.lvl`, LevelNav gir `lvl` når siden ikke har `navClass`), temaene mindre.
