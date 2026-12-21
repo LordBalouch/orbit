@@ -156,6 +156,8 @@ export function createHistory(app: App) {
     scene.showNorway(false);
     app.wx.setVisible(false);
     app.norway.setVisible(false);
+    app.plates.setVisible(false);
+    app.magnetic.setVisible(false);
     scene.setVisible(new Float32Array(n));
     scene.points.visible = false;
     $("#legend").innerHTML = TM_LABEL.slice(0, 3)

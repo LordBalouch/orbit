@@ -3220,7 +3220,10 @@ body[data-mode="now"] #legend {
 /* level 1: the plates */
 body[data-mode="plates"] .analysis,
 body[data-mode="plates"] #toggle-analysis,
-body[data-mode="plates"] .shown {
+body[data-mode="plates"] .shown,
+body[data-mode="magnetic"] .analysis,
+body[data-mode="magnetic"] #toggle-analysis,
+body[data-mode="magnetic"] .shown {
   display: none;
 }
 .nowtabs {

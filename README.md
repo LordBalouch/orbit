@@ -144,6 +144,14 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   live). Grensene er PB2002 (Bird 2003), kystlinjene Müller m.fl. 2019 fra GPlates Web
   Service. `make plates` (for hånd) lager `public/data/earth/plates.json` og
   `public/data/earth/pangea/*.json`. Lenke: `#mode=plates&ma=200`.
+- **Magnetfeltet.** Visningen «Magnetfeltet» farger kloden etter hvor sterkt jordas magnetfelt er
+  ved bakken, tegner feltlinjene ut i rommet og ned igjen, sporet til de magnetiske polene fra
+  1900 til 2030 og aksen til den beste dipolen. Panelet viser hvor kompasset peker der du er
+  (misvisning og helning), hvor nordpolen er nå og hvor fort den flytter seg, og Den
+  sør-atlantiske anomalien, der feltet er svakest. En glidebryter går fra 1900 til 2030.
+  Alt regnes i nettleseren fra koeffisientene til IGRF-14 (IAGA), som `make magnetic` henter
+  til `public/data/earth/igrf.json`. Jorda er regnet som en kule. Lenke:
+  `#mode=magnetic&magyear=1950`.
 - **Nære møter.** Visningen «Nære møter» viser hvor mange ganger to objekter i bane passerer
   hverandre nærmere enn 1 km den neste uka, og de nærmeste med tid, avstand, fart og den største
   mulige sannsynligheten for treff. Klikk et møte, så spoles klokka til et minutt før, og kameraet
@@ -790,6 +798,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Nære møter og det som faller ned (nivå 1) | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) og CelesTrak-listen over objekter som faller | Offentlige data, kreditert her |
 | Havstrømmer (nivå 1) | [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.html), havhøyde og geostrofiske strømmer fra altimetri | Offentlig eiendom (NOAA) |
 | Bølger (nivå 1) | WaveWatch III (NOAA/NCEP) via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html) | Fritt å bruke og dele |
+| Magnetfeltet (nivå 1) | [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), International Association of Geomagnetism and Aeronomy, via NOAA NCEI | Offentlig, fritt å bruke |
 | Plategrensene (nivå 1) | [PB2002](http://peterbird.name/oldFTP/PB2002/), Peter Bird, «An updated digital model of plate boundaries», G³ 4(3), 2003 | Fritt for forskning og undervisning, kreditert her |
 | Kystlinjene tilbake til Pangea og hvor du var (nivå 1) | Platemodellen til Müller m.fl. 2019 (Tectonics), via [GPlates Web Service](https://gws.gplates.org/) (EarthByte, Universitetet i Sydney) | CC BY 4.0 |
 | Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |

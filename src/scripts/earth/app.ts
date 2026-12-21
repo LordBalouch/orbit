@@ -26,6 +26,7 @@ import type { createLight } from "./modes/light.ts";
 import type { createNorway } from "./modes/norway.ts";
 import type { createWeather } from "./modes/weather.ts";
 import type { createPlates } from "./modes/plates.ts";
+import type { createMagnetic } from "./modes/magnetic.ts";
 
 /** What the page shows and which filters are on. */
 export interface State {
@@ -128,6 +129,7 @@ export interface App {
   norway: Part<typeof createNorway>;
   wx: Part<typeof createWeather>;
   plates: Part<typeof createPlates>;
+  magnetic: Part<typeof createMagnetic>;
 }
 
 export async function load<T>(name: string): Promise<T> {
