@@ -328,6 +328,17 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   - Nært nok henter siden et skarpere kart av Månen, 4096 × 2048 (4 MB), i stedet for det
     vanlige.
   - Navn på det som ligger bak en låst klode, skjules.
+- **Hva veier du der?** Lås en planet, en måne, sola eller en dvergplanet, og skriv hva du
+  veier hjemme: panelet viser hva vekta ville vist der, hvor høyt et hopp på en halv meter blir
+  (på Deimos 2,9 km, siden tyngden svekkes på vei opp), hvor lenge en ball bruker fra to meter,
+  og farten som trengs for å komme seg løs for godt, med søyler for de andre klodene. På
+  kjempeplanetene gjelder tallene i skyene, der trykket er som på jorda. Tyngdekraften er
+  GM/R² fra JPLs verdier, i `src/scripts/solar-system/gravity.ts`. Vekta huskes i nettleseren.
+- **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
+  følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
+  jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
+  ser ned på banen. Hos Jupiter viser «Vis bare trojanerne» de to svermene som ligger rundt
+  L4 og L5.
 - **Sola nå.** Lås sola, så får du det samme som på nivå 1 (bilder fra SDO, solflekktallet,
   utbrudd og varsler), og mer:
   - **Dagens solflekker på kloden.** Siden som vender mot jorda, får flekkene fra SDOs bilde av
@@ -912,6 +923,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Været på Mars (nivå 2) | [NASA, Mars Weather (REMS, Centro de Astrobiología)](https://science.nasa.gov/mission/msl-curiosity/) | Offentlig, kreditert her |
 | Rutene til roverne (nivå 2) | [NASA JPL, MMGIS-kartene for MSL og Mars 2020](https://mars.nasa.gov/maps/location/) | Offentlig |
 | Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
+| Tyngdekraften på klodene (nivå 2) | [JPL, Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) og [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), GM og radius | Offentlig (NASA/JPL) |
 | Koronamasseutbrudd (nivå 2) | [NASA CCMC, DONKI](https://kauai.ccmc.gsfc.nasa.gov/DONKI/), via [api.nasa.gov](https://api.nasa.gov/) | Offentlig (NASA) |
 | Solflekkene på kloden (nivå 2) | [NASA Solar Dynamics Observatory](https://sdo.gsfc.nasa.gov/data/), HMI i synlig lys | Fri bruk, NASA/SDO |
 | Solvindens fart (nivå 2, hentes live) | [NOAA SWPC](https://www.swpc.noaa.gov/products/real-time-solar-wind), målt ved L1 | Offentlig eiendom |

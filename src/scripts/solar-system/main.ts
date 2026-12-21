@@ -49,6 +49,7 @@ import * as K from "./kepler.ts";
 import { LANDINGS, MARS_LANDINGS, SITES, type Landing, local, onMars } from "./landings.ts";
 import { MarsNow } from "./mars.ts";
 import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weather.ts";
+import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -94,6 +95,8 @@ const LIGHT_S_PER_AU = 499.004784;
 const LD_AU = 384400 / AU_KM;
 const SUN_R = 6.957e8 / AU_M;
 const PLUTO_R = 1188.3e3 / AU_M;
+/** «Jupiters trojanere» in GROUPS. */
+const TROJAN_GROUP = 2;
 const DEG = Math.PI / 180;
 // The data is valid from the first satellite to 2050 (the planet table ends there).
 const T_MIN = K.msOf(2436115.5);
@@ -688,6 +691,35 @@ async function main() {
     return { el, j, x: 0, y: 0, on: false, w: l.name.length * 6.6 + 8 };
   });
   const siteP: Vector = [0, 0, 0];
+
+  // ---------- the Lagrange points of the locked planet ----------
+  let lagOn = false;
+  const lagEls = ["L1", "L2", "L3", "L4", "L5"].map((name) => {
+    const el = document.createElement("span");
+    el.className = "label site lag";
+    el.innerHTML = `<i></i><b>${name}</b>`;
+    el.hidden = true;
+    labelBox.appendChild(el);
+    return el;
+  });
+  const lagV: Vector = [0, 0, 0];
+  function drawLagrange(jd: number) {
+    const sel = state.selection;
+    const on = lagOn && sel?.kind === "planet";
+    if (!on) {
+      for (const el of lagEls) el.hidden = true;
+      return;
+    }
+    const p = planetAt(sel.k, jd, [0, 0, 0]);
+    planetAt(sel.k, jd + 1, lagV);
+    const v = lagV.map((c, i) => c - p[i]);
+    lagrangePoints(p, v, massRatio(planets[sel.k].name)).forEach((q, j) => {
+      const s = scene.screen(q);
+      const el = lagEls[j];
+      el.hidden = !s || s.x < -20 || s.y < -20 || s.x > scene.width + 20 || s.y > scene.height + 20;
+      if (s && !el.hidden) el.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    });
+  }
   interface Placed {
     x: number;
     y: number;
@@ -927,6 +959,7 @@ async function main() {
     fillSun();
   });
   sw.load();
+  wireWeigh(panel, bodyName);
   const keyOf = (sel: Sel): string => {
     switch (sel.kind) {
       case "small":
@@ -1095,6 +1128,7 @@ async function main() {
           ["Radius", `${nf.format(Math.round((s.radius ?? 0) / 1000))} km`],
           [tr("Kilde", "Source"), "Wikidata"],
         ])}
+        ${weighHtml("Sun", bodyName)}
         <div id="sun-space"></div>
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(s.wikiNo, s.wikiEn), NOT_FOUND);
@@ -1136,6 +1170,8 @@ async function main() {
           ],
           mapSource(p.name) ? [tr("Overflaten", "Surface"), mapSource(p.name)] : null,
         ])}
+        ${weighHtml(p.name, bodyName)}
+        ${lagrangeHtml(sel.k)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(p.wikiNo, p.wikiEn), NOT_FOUND);
@@ -1185,12 +1221,58 @@ async function main() {
           ],
           mapSource(m.name) ? [tr("Overflaten", "Surface"), mapSource(m.name)] : null,
         ])}${note ? `<p class="note">${note}</p>` : ""}
+        ${weighHtml(m.name, bodyName)}
         ${sel.k === moonK ? sitesList() : ""}
         ${moonList(m.parent, sel.k)}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(m.wikiNo, m.wikiEn), NOT_FOUND);
     } else if (sel.kind === "near") nearDossier(sel);
     else smallDossier(sel);
+  }
+
+  // The Lagrange points of a planet, and who is parked at them or swarms round them.
+  const lagLabel = () =>
+    lagOn
+      ? tr("Skjul Lagrange-punktene", "Hide the Lagrange points")
+      : tr("Vis Lagrange-punktene", "Show the Lagrange points");
+  const TROJANS: Record<string, [string, string]> = {
+    Mercury: ["Ingen kjente trojanere ennå.", "No known trojans yet."],
+    Venus: [
+      "Én kjent følger Venus en stund ved L4: 2013 ND15.",
+      "One known follows Venus for a while at L4: 2013 ND15.",
+    ],
+    Earth: [
+      "To kjente trojanere, begge ved L4: 2010 TK7 og 2020 XL5. Ved L1, mot sola, står SOHO, ACE, Wind, DSCOVR og Aditya-L1 og ser på sola uten at jorda er i veien. Ved L2, på nattsiden, står James Webb og Euclid: der er sola, jorda og månen i samme retning, så teleskopet kan skjerme seg mot alle tre på en gang.",
+      "Two known trojans, both at L4: 2010 TK7 and 2020 XL5. At L1, towards the Sun, SOHO, ACE, Wind, DSCOVR and Aditya-L1 watch the Sun with Earth never in the way. At L2, on the night side, are James Webb and Euclid: there the Sun, Earth and Moon lie in one direction, so the telescope can shield itself from all three at once.",
+    ],
+    Mars: [
+      "En håndfull kjente trojanere, de fleste ved L5, som 5261 Eureka.",
+      "A handful of known trojans, most at L5, such as 5261 Eureka.",
+    ],
+    Jupiter: [
+      "Tusenvis, i to svermer: «grekerne» ved L4 og «trojanerne» ved L5. NASAs Lucy flyr forbi flere av dem fra 2027.",
+      "Thousands, in two swarms: the Greeks at L4 and the Trojans at L5. NASA's Lucy flies past several of them from 2027.",
+    ],
+    Saturn: ["Ingen kjente trojanere ennå.", "No known trojans yet."],
+    Uranus: [
+      "To kjente, begge ved L4: 2011 QF99 og 2014 YX49.",
+      "Two known, both at L4: 2011 QF99 and 2014 YX49.",
+    ],
+    Neptune: ["Rundt tretti kjente, ved både L4 og L5.", "About thirty known, at both L4 and L5."],
+  };
+  function lagrangeHtml(k: number) {
+    const name = planets[k].name;
+    const a = hypot(planetAt(k, K.jdOf(simNow())));
+    const l1 = (a * Math.cbrt(massRatio(name) / 3) * AU_M) / 1e9;
+    const t = TROJANS[name];
+    return `<div class="kicker" style="margin-top:14px">${tr("Lagrange-punktene", "The Lagrange points")}</div>
+      <p>${tr(
+        `Fem steder der tyngden fra sola og ${esc(bodyName(name))} og farten rundt sola går opp, så noe kan følge planeten uten å drive bort. L1 og L2 ligger på linja mot sola, ${nf1.format(l1)} millioner km fra planeten; L3 på andre siden av sola; L4 og L5 60° foran og bak i banen. L4 og L5 er stabile: der samler det seg asteroider, trojanere.`,
+        `Five places where the pull of the Sun and ${esc(bodyName(name))} and the speed round the Sun balance, so something can keep pace with the planet without drifting away. L1 and L2 lie on the line to the Sun, ${nf1.format(l1)} million km from the planet; L3 across the Sun; L4 and L5 60° ahead and behind along the orbit. L4 and L5 are stable: asteroids gather there, the trojans.`,
+      )}</p>
+      ${t ? `<p>${tr(...t)}</p>` : ""}
+      <div class="row"><button type="button" class="btn" data-act="lagrange" data-dock aria-pressed="${lagOn}">${lagLabel()}</button>${name === "Jupiter" ? `<button type="button" class="btn ghost" data-act="trojans" aria-pressed="${state.group === TROJAN_GROUP}">${tr("Vis bare trojanerne", "Show only the trojans")}</button>` : ""}</div>
+      <p class="note">${tr("Zoom inn mot planeten for å se L1 og L2 skilt fra den.", "Zoom in on the planet to see L1 and L2 apart from it.")}</p>`;
   }
 
   function nearDossier(sel: Sel) {
@@ -1317,6 +1399,7 @@ async function main() {
             true,
           ],
         ])}
+        ${D.dwarf[i] ? weighHtml(D.name[i].replace(/^\d+ /, ""), bodyName) : ""}
         ${i === plutoK ? moonList("Pluto") : ""}
         <div id="wiki" class="wiki"></div>`;
     const t = D.wiki[i];
@@ -1814,6 +1897,41 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    lagrange: () => {
+      lagOn = !lagOn;
+      $$('[data-act="lagrange"]').forEach((b) => {
+        b.setAttribute("aria-pressed", String(lagOn));
+        b.textContent = lagLabel();
+      });
+      const sel = state.selection;
+      if (lagOn && sel?.kind === "planet") {
+        toggleFollow(false);
+        // Almost straight from above, leaning a little away from the planet, so it sits high
+        // in the picture with L4 and L5 on either side and L3 low.
+        const p = planetAt(sel.k, K.jdOf(simNow()));
+        const a = hypot(p);
+        scene.flyTo([0, 0, 0], a * 4, 1800, [(-0.1 * p[0]) / a, (-0.1 * p[1]) / a, 1]);
+      }
+    },
+    // Only the trojans among the small bodies, seen from above Jupiter's orbit.
+    trojans: (b) => {
+      if (state.mode !== "small") setMode("small", false);
+      state.group = state.group === TROJAN_GROUP ? null : TROJAN_GROUP;
+      apply();
+      $$('[data-act="trojans"]').forEach((t) =>
+        t.setAttribute("aria-pressed", String(state.group === TROJAN_GROUP)),
+      );
+      if (state.group === TROJAN_GROUP) {
+        if (!lagOn) actions.lagrange(b);
+        toggleFollow(false);
+        const p = planetAt(
+          planets.findIndex((q) => q.name === "Jupiter"),
+          K.jdOf(simNow()),
+        );
+        const a = hypot(p);
+        scene.flyTo([0, 0, 0], 18, 1800, [(-0.15 * p[0]) / a, (-0.15 * p[1]) / a, 1]);
+      }
+    },
     wind: () => {
       sw.wind = !sw.wind;
       fillSun();
@@ -2327,12 +2445,14 @@ async function main() {
       scene.setMarkerSize(MOON0 + j, moonShown[j] ? 6 * fade(px) : 0);
     }
     if (plutoK >= 0) scene.setBody(PLUTO_B, smallAt(plutoK, jd, tmp));
+    // The ejections and the wind belong to the Sun: shown while it is the target.
+    const sunOn = state.selection?.kind === "sun";
     if (sw.data)
       scene.placeCmes(
-        sw.data.cmes.map((c) => cmeDistance(c, ms)),
+        sw.data.cmes.map((c) => (sunOn ? cmeDistance(c, ms) : null)),
         sw.focus,
       );
-    scene.setWind(sw.wind, windPitch(sw.speed ?? 400), sw.turn(ms));
+    scene.setWind(sw.wind && sunOn, windPitch(sw.speed ?? 400), sw.turn(ms));
     if (state.mode === "near")
       for (let k = 0; k < NO; k++) scene.setMarker(NEAR0 + k, nearAt(k, jd, tmp));
     scene.markerSize!.needsUpdate = true;
@@ -2358,6 +2478,7 @@ async function main() {
     drawSpot(sj, jd);
     drawLabels(jd);
     drawSites();
+    drawLagrange(jd);
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
