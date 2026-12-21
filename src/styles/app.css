@@ -3620,6 +3620,35 @@ body[data-mode="constellations"] #legend {
   margin-top: 6px;
 }
 
+/* «Sola nå» in «Vær»: the Sun from SDO, two buttons under it, and NOAA's latest notices. */
+.sun-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.sun-now img {
+  display: block;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #000;
+}
+.sun-now .row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sun-alerts {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.sun-alerts small {
+  color: var(--text-3);
+}
+
 /* «Lys»: the seasons in real pictures, a day-of-the-year slider under two buttons. */
 .seasons .row {
   display: flex;
