@@ -89,6 +89,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og BeiDou, og resten av det geostasjonære beltet, med beltet tegnet som en ring 35 786 km over
   ekvator. Kameraet trekker seg langt ut, så navigasjonssatellittene 20 000 km opp synes.
   Panelet viser eier, antall, typisk høyde og hva svermen er til; klikk én for å vise bare den.
+  **Slik finner GPS deg:** linjer fra der du er til hver navigasjonssatellitt (GPS, GLONASS,
+  Galileo, BeiDou) som står mer enn 10° over horisonten, hvor mange av hvert system, og hvor god
+  spredningen over himmelen er (PDOP, regnet i nettleseren i `src/scripts/earth/gnss.ts`), med
+  hvor nøyaktig posisjonen da blir. Velg et annet sted i stedskortet for å se himmelen der.
 - **Lys.** Visningen «Lys» (`#mode=light`) viser hvor det er dag, natt og skumring akkurat nå:
   ringer rundt punktet der sola står rett over for soloppgang og solnedgang og for borgerlig,
   nautisk og astronomisk skumring (6, 12 og 18° under horisonten), merker der sola og Månen står

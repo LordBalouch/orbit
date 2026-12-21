@@ -2,14 +2,24 @@
 
 import * as THREE from "three";
 import { tr } from "../../shared/language.ts";
-import { esc, nf } from "../format.ts";
+import { esc, find, nf, nf1 } from "../format.ts";
+import { NavSky, NAV_SYSTEMS, MASK_DEG, type SkyCount } from "../gnss.ts";
 import { FAMS, GEO_COLOR } from "../words.ts";
 import type { App } from "../app.ts";
 
 type FamRow = [k: number, name: string, color: string, owner: string, what: string];
 
+const pdopWord = (p: number) =>
+  p < 2
+    ? tr("utmerket", "excellent")
+    : p < 4
+      ? tr("god", "good")
+      : p < 6
+        ? tr("middels", "moderate")
+        : tr("dårlig", "poor");
+
 export function createConstellations(app: App) {
-  const { scene, D, n, panel } = app;
+  const { scene, D, n, panel, state } = app;
   // Which constellation each object belongs to: an index in FAMS, FAMS.length for the rest of
   // the geostationary belt, or -1.
   const famOf = new Int8Array(n).fill(-1);
@@ -46,6 +56,7 @@ export function createConstellations(app: App) {
     ];
     panel.innerHTML = `<div class="kicker">${tr("Svermer i bane", "Constellations in orbit")}</div><h2>${tr("Hvem som har hva, og hvor høyt", "Who has what, and how high")}</h2>
       <p class="muted">${tr("Hver sverm har sin farge, resten er dempet. Klikk en for å vise bare den, klikk igjen for alle. Navigasjonssatellittene går rundt 20 000 km opp, så kloden er langt unna.", "Each constellation has its colour, the rest are dimmed. Click one to show only it, again for all. The navigation satellites go round some 20,000 km up, so the globe is far away.")}</p>
+      <div id="gnss"></div>
       <div class="fams">${rows
         .map(
           ([
@@ -60,7 +71,53 @@ export function createConstellations(app: App) {
         )
         .join("")}</div>
       <p class="note">${tr("Antallet er aktive satellitter i katalogen fra CelesTrak nå. Høyden er midtverdien for svermen.", "The counts are active satellites in the CelesTrak catalogue now. The height is the median for the constellation.")}</p>`;
+    gnssDraw();
   }
+
+  /* How satellite navigation finds you: a line from where you are to each navigation satellite
+     above your horizon, how many of each system, and how good their spread is. */
+  const navOf = new Int8Array(n).fill(-1);
+  for (let i = 0; i < n; i++)
+    if (!D.event[i]) navOf[i] = NAV_SYSTEMS.indexOf(D.family[i] as (typeof NAV_SYSTEMS)[number]);
+  const navFam = NAV_SYSTEMS.map((s) => FAMS.findIndex((f) => f[0] === s));
+  const navSky = new NavSky(
+    scene,
+    navFam.map((k) => FAMS[k][1]),
+  );
+  let sky: SkyCount | null = null;
+  function gnssDraw() {
+    const box = find("#gnss");
+    if (!box || !sky) return;
+    const o = state.observer,
+      you = o.name === tr("deg", "you"),
+      who = you ? tr("der du er", "where you are") : esc(o.name),
+      where = you ? who : `${tr("i", "in")} ${esc(o.name)}`,
+      total = sky.per.reduce((a, b) => a + b, 0),
+      p = sky.pdop;
+    const fix = Number.isFinite(p)
+      ? tr(
+          `Spredningen gir PDOP <b>${nf1.format(p)}</b> (${pdopWord(p)}): med rundt 3 m feil i hver avstand blir posisjonen nøyaktig til omtrent ${nf.format(Math.max(1, Math.round(p * 3)))} m.`,
+          `Their spread gives a PDOP of <b>${nf1.format(p)}</b> (${pdopWord(p)}): with about 3 m of error in each range, the position is good to some ${nf.format(Math.max(1, Math.round(p * 3)))} m.`,
+        )
+      : tr(
+          "For få synlige satellitter til å finne posisjonen.",
+          "Too few satellites in sight to find the position.",
+        );
+    box.innerHTML = `<div class="kicker" style="margin-top:14px">${tr("Slik finner GPS deg", "How GPS finds you")} · ${who}</div>
+      <div class="live">${NAV_SYSTEMS.map((s, k) => `<div><span><i class="lkey" style="background:${FAMS[navFam[k]][1]}"></i>${s}</span><b>${sky?.per[k] ?? 0}</b></div>`).join("")}</div>
+      <p>${tr(
+        `<b>${total}</b> navigasjonssatellitter står mer enn ${MASK_DEG}° over horisonten ${where} nå; linjene går fra deg til hver av dem. Telefonen måler hvor lenge signalet har vært på vei fra hver (en milliondels sekund er 300 m), og med fire avstander finner den både hvor du er og hva klokka er.`,
+        `<b>${total}</b> navigation satellites are more than ${MASK_DEG}° above the horizon ${where} now; the lines go from you to each. Your phone measures how long the signal took from each (a millionth of a second is 300 m), and with four ranges it finds both where you are and what the time is.`,
+      )} ${fix}</p>
+      <p class="note">${tr(
+        "Jo mer spredt satellittene er over himmelen, desto skarpere krysser avstandene hverandre. Klokkene om bord går 38 milliondels sekund raskere i døgnet enn på bakken (relativitetsteorien), og det rettes for; ellers ville posisjonen drevet over 10 km om dagen. Velg et annet sted i stedskortet for å se himmelen der.",
+        "The more spread the satellites are across the sky, the more sharply the ranges cross. The clocks on board run 38 millionths of a second a day faster than on the ground (relativity), and that is corrected for; otherwise the position would drift more than 10 km a day. Pick another place in the place card to see the sky there.",
+      )}</p>`;
+  }
+  window.setInterval(
+    () => state.mode === "constellations" && state.selected < 0 && !document.hidden && gnssDraw(),
+    2000,
+  );
   function famSolo(k: number) {
     // Showing only one hides the others and the satellites outside the constellations (-1).
     const all = FAMS.length + 1,
@@ -97,6 +154,20 @@ export function createConstellations(app: App) {
     count: famCount,
     panel: famPanel,
     solo: famSolo,
-    ring: geoRing,
+    setVisible(on: boolean) {
+      geoRing.visible = on;
+      navSky.setVisible(on);
+    },
+    // The lines follow the satellites; the systems hidden in the list are left out.
+    frame() {
+      if (state.mode !== "constellations") return;
+      sky = navSky.update(
+        state.observer.lon,
+        state.observer.lat,
+        navOf,
+        (k) => !famHidden.has(navFam[k]),
+      );
+      if (!find("#gnss")?.firstChild) gnssDraw();
+    },
   };
 }
