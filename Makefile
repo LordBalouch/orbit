@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -64,6 +64,10 @@ near:
 
 jwst:
 	node pipeline/jwst.ts
+
+# Level 2: the weather in Gale crater and the rovers' routes, daily in "Ferske data".
+mars:
+	node pipeline/mars.ts
 
 # Level 3. The Gaia download takes a few minutes; `stars-build` alone rebuilds from it.
 stars-fetch:

@@ -314,6 +314,17 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   til Perseverance og Zhurong i 2021. Det virker som på Månen: ringer på kloden, «Fly hit», og om
   det er dag eller natt der nå. Mars snurrer på 24 t 37 min, så tiden settes ned til sanntid.
   Lenke: `solar-system.html#select=Mars&landing=curiosity`.
+  - **Været i Gale-krateret.** Panelet for Mars viser den siste målingen fra værstasjonen på
+    Curiosity: lufta og bakken, trykket (under én prosent av jordas), himmelen, sola opp og ned
+    og årstiden. To grafer viser det siste marsåret: trykket stiger og synker fordi en del av
+    lufta fryser til tørris på polen som har vinter. Noen få målinger som er åpenbart feil
+    (30 °C fra naboene) tas bort.
+  - **Ruta til Curiosity og Perseverance**, som et lite kart med målestokk, hvor langt de har
+    kjørt og hvor høyt de har klatret. Perseverance har nå kjørt lenger enn Opportunity.
+  - **De ferskeste bildene.** Seks rå bilder fra roveren, hentet rett fra NASA mens du ser på,
+    med landskapskameraene (Navcam, Mastcam) først.
+  - Været og rutene hentes av `pipeline/mars.ts` i «Ferske data» (`public/data/mars.json`);
+    visningen er `src/scripts/solar-system/mars.ts`.
   - Nært nok henter siden et skarpere kart av Månen, 4096 × 2048 (4 MB), i stedet for det
     vanlige.
   - Navn på det som ligger bak en låst klode, skjules.
@@ -883,6 +894,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Småplanetene (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) | NASA/JPL, kreditert her |
 | Romsondebaner og måner (nivå 2) | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | NASA/JPL, kreditert her |
 | Deep Space Network akkurat nå (nivå 2) | [NASA DSN Now](https://eyes.nasa.gov/dsn/dsn.html) (`dsn.xml` og `config.xml`), hentet i nettleseren | NASA, kreditert her |
+| Været på Mars (nivå 2) | [NASA, Mars Weather (REMS, Centro de Astrobiología)](https://science.nasa.gov/mission/msl-curiosity/) | Offentlig, kreditert her |
+| Rutene til roverne (nivå 2) | [NASA JPL, MMGIS-kartene for MSL og Mars 2020](https://mars.nasa.gov/maps/location/) | Offentlig |
+| Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
 | James Webb akkurat nå (nivå 2) | [STScI, JWST Observing Schedules](https://www.stsci.edu/jwst/science-execution/observing-schedules) | Offentlig, kreditert her |
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |

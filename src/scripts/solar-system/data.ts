@@ -187,3 +187,39 @@ export interface JwstFile {
   fetched: string;
   visits: JwstVisit[];
 }
+
+/** The weather in Gale crater, from Curiosity's REMS station (public/data/mars.json). */
+export interface MarsWeather {
+  station: string;
+  latest: {
+    date: string;
+    sol: number;
+    /** The season: the Sun's longitude seen from Mars, 0 = northern spring. */
+    ls: number | null;
+    min: number | null;
+    max: number | null;
+    /** Pascal. */
+    pressure: number | null;
+    groundMin: number | null;
+    groundMax: number | null;
+    sky: string | null;
+    uv: string | null;
+    sunrise: string | null;
+    sunset: string | null;
+  };
+  /** [sol, Ls, min °C, max °C, pressure Pa], in time order. */
+  sols: [number, number | null, number | null, number | null, number | null][];
+}
+
+/** A rover's route: [east longitude, latitude, height in m], a point every 80 m. */
+export interface MarsRoute {
+  km: number;
+  sol: number | null;
+  points: [number, number, number][];
+}
+
+export interface MarsFile {
+  fetched: string;
+  weather: MarsWeather;
+  routes: Partial<Record<"curiosity" | "perseverance", MarsRoute>>;
+}

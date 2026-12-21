@@ -117,6 +117,12 @@ jobs:
         continue-on-error: true
         run: node pipeline/jwst.ts
 
+      # Level 2: the weather on Mars (Curiosity) and the rovers' routes. If this fails, the copy
+      # in the repository is published.
+      - name: Mars
+        continue-on-error: true
+        run: node pipeline/mars.ts
+
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
         run: node pipeline/black-holes.ts mergers
