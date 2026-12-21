@@ -50,6 +50,7 @@ import { LANDINGS, MARS_LANDINGS, SITES, type Landing, local, onMars } from "./l
 import { MarsNow } from "./mars.ts";
 import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weather.ts";
 import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
+import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -1172,6 +1173,7 @@ async function main() {
         ])}
         ${weighHtml(p.name, bodyName)}
         ${lagrangeHtml(sel.k)}
+        ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(p.wikiNo, p.wikiEn), NOT_FOUND);
@@ -1222,6 +1224,7 @@ async function main() {
           mapSource(m.name) ? [tr("Overflaten", "Surface"), mapSource(m.name)] : null,
         ])}${note ? `<p class="note">${note}</p>` : ""}
         ${weighHtml(m.name, bodyName)}
+        ${sel.k === moonK ? orbitersHtml("Moon", bodyName) : ""}
         ${sel.k === moonK ? sitesList() : ""}
         ${moonList(m.parent, sel.k)}
         <div id="wiki" class="wiki"></div>`;
@@ -1798,7 +1801,8 @@ async function main() {
         <p class="muted">${tr("Avstandene er ekte. Planetene er tegnet som lysende punkter, for i riktig størrelse ville de vært usynlige herfra.", "The distances are real. The planets are drawn as glowing points, because at true size they would be invisible from here.")}</p>
         <ul class="list">${planets.map((p, k) => `<li><button type="button" data-pick="planet:${k}"><span>${esc(bodyName(p.name))}</span><small>${nf2.format(hypot(planetAt(k, jd)))} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
         <div class="kicker" style="margin-top:16px">${tr("Dvergplaneter", "Dwarf planets")}</div>
-        <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.name[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>`;
+        <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.name[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
+        ${whereHtml(bodyName)}`;
     } else if (state.mode === "spacecraft") {
       panel.hidden = false;
       const order = craft.map((_, k) => k).sort((a, b) => craft[a].t0 - craft[b].t0);
@@ -1815,6 +1819,7 @@ async function main() {
       panel.innerHTML = `<div class="kicker">${tr("Romsondene", "The spacecraft")}</div><h2>${tr("16 romsonder og banene de faktisk fløy", "16 spacecraft and the paths they actually flew")}</h2>
         <p class="muted">${tr("Sterk linje er banen så langt, svak er resten: JPLs prognose eller banen før datoen du ser på. Dra i tidslinjen for å se dem skytes opp.", "The bright line is the path so far, the faint one the rest: JPL&#39;s forecast, or the path before the date you are looking at. Drag the timeline to watch them launch.")}</p>
         <div id="dsn-box"></div><div id="jwst-box"></div>
+        ${calendarHtml(Date.now(), (name) => craft.findIndex((c) => c.name === name))}
         ${kicker(tr("Alle sondene", "All the spacecraft"))}
         <ul class="list">${rows.join("")}</ul>${storyList()}`;
       renderDsn();
@@ -1897,6 +1902,13 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // A day in the calendar: wind the clock there and lock on the spacecraft, if it is drawn.
+    calgo: (b) => {
+      const k = Number(b.dataset.k);
+      setTime(Number(b.dataset.ms));
+      setWarp(1);
+      if (k >= 0) select({ kind: "craft", k }, true);
+    },
     lagrange: () => {
       lagOn = !lagOn;
       $$('[data-act="lagrange"]').forEach((b) => {

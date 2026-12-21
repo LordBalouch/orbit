@@ -4395,3 +4395,23 @@ body[data-mode="encounters"] #legend {
 .label.site.lag {
   color: #c4b5fd;
 }
+/* Who is in orbit where (level 2). */
+.orbiters {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.orbiters li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.orbiters li small {
+  display: block;
+  color: var(--muted, #94a3b8);
+}
+.orbiters.ended b {
+  color: var(--muted, #94a3b8);
+}
+.list.calendar li.past span {
+  color: var(--muted, #94a3b8);
+}
