@@ -237,6 +237,18 @@ function watchHudBottom(): void {
     new ResizeObserver(set).observe(hud);
     set();
   }
+  // The bottom left (the tour and the data line): the side panel stops above it.
+  const bl = document.querySelector(".hud-bl");
+  if (bl) {
+    const height = () =>
+      document.documentElement.style.setProperty(
+        "--hudbl-h",
+        `${Math.round(window.innerHeight - bl.getBoundingClientRect().top)}px`,
+      );
+    new ResizeObserver(height).observe(bl);
+    addEventListener("resize", height);
+    height();
+  }
   // The dock: how far what sits at the bottom in the middle must move up to clear it.
   const dock = document.querySelector(".dock");
   if (!dock) return;

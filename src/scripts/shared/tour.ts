@@ -248,8 +248,18 @@ let running: Running | null = null;
 let level = 0;
 let actions: TourActions = {};
 
-const startLabel = () => tr("▶ Ta turen", "▶ Take the tour");
-const tourButton = () => document.querySelector<HTMLElement>(".tour-btn");
+/** The pill at the bottom left: a moon going round its planet, the label, and a line under it. */
+function paintButton(on: boolean): void {
+  const button = document.querySelector<HTMLElement>(".tour-btn");
+  if (!button) return;
+  button.classList.toggle("running", on);
+  button.querySelector("b")!.textContent = on
+    ? tr("Stopp turen", "Stop the tour")
+    : tr("Ta turen", "Take the tour");
+  button.querySelector("small")!.textContent = on
+    ? tr("eller Esc", "or Esc")
+    : tr("fra ISS til universets kant", "from the ISS to the edge of the universe");
+}
 
 function tourCard(): HTMLElement {
   if (card) return card;
@@ -275,15 +285,16 @@ function tourCard(): HTMLElement {
 export function setupTour(at: number, pageActions: TourActions): void {
   level = at;
   actions = pageActions;
-  const tools = document.querySelector(".hud-tr .tools");
-  if (tools && !tools.querySelector(".tour-btn")) {
+  const corner = document.querySelector(".hud-bl");
+  if (corner && !corner.querySelector(".tour-btn")) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn tour-btn";
-    button.textContent = startLabel();
+    button.className = "tour-btn";
+    button.innerHTML = `<span class="tour-orb" aria-hidden="true"><i></i></span><span><b></b><small></small></span>`;
     button.title = tr("En guidet tur gjennom alle nivåene", "A guided tour through all the levels");
     button.addEventListener("click", () => (running ? stop() : start()));
-    tools.prepend(button);
+    corner.prepend(button);
+    paintButton(false);
   }
   const saved = readTour();
   if (saved && STEPS[saved.step]?.level === level) run(saved.step);
@@ -302,7 +313,7 @@ function stop(): void {
   writeTour(null);
   card?.classList.remove("on");
   document.body.classList.remove("touring");
-  tourButton()?.replaceChildren(startLabel());
+  paintButton(false);
 }
 
 function run(index: number): void {
@@ -325,7 +336,7 @@ function run(index: number): void {
   // For the CSS: the edge prompt and the hints keep out of the way (no :has() in Chrome 90).
   document.body.classList.add("touring");
   chime();
-  tourButton()?.replaceChildren(tr("■ Stopp turen", "■ Stop the tour"));
+  paintButton(true);
   const ms = (PREFERS_STILL ? 1 : current.seconds) * 1000;
   running = { step: index, ms, left: ms, from: performance.now(), paused: false };
   drawBar();
