@@ -35,8 +35,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `#toggle-analysis` er flyttet inn i `.a-top` i analysens overskrift (▾/▸); `body.no-analysis`
   legger den sammen til overskriften i stedet for å skjule den. Felles kode i
   `shared/panels.ts` (`setupCards`), lagret i `orbit-filter-closed` / `orbit-analysis-closed`.
-  **Neste steg i rekkefølge:** 5 «Ta turen»-knappen nede til venstre (måne i bane, puls; ligger
-  nå i `.hud-tr .tools`, satt inn av `tour.ts`), 6 delene av panelet som knapper.
+  **Steg 5 publisert** (PR #66): `tour.ts` setter `.tour-btn` først i `.hud-bl` (pille med
+  `.tour-orb` der månen er `i::after` som går rundt, `tourglow`-puls, `.running` = rød «Stopp
+  turen»). Sidepanelets `max-height` bruker `--hudbl-h` (målt i `warp.ts`). Temasidene har ikke
+  turen (hadde det ikke før heller).
+  **Neste steg:** 6 delene av panelet som knapper på en tredje rad under visningene, egne for
+  hver visning på alle nivåer, og hver visnings handlingsknapper («Spill av året», «Vis dagens
+  jord» …) i dokken over tid og fart.
 - **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
   løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
   (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
