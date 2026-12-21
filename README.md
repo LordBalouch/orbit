@@ -74,6 +74,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   hentes rett fra USGS hvert femte minutt. Hendelsene og EPIC-bildene (under) hentes av den
   daglige jobben (`pipeline/earth-now.ts`, `make earth-now`) og ligger med siden; er kopien
   mer enn to døgn gammel, spør siden NASA selv. Kode i `src/scripts/earth/now.ts`. Lenke: `#mode=now`, eller for eksempel `#mode=now&show=volcanoes`.
+  **Ildkuler** (`#mode=now&show=fireballs`): de 888 ildkulene med kjent sted som amerikanske
+  myndigheters sensorer har sett siden 1988, fra NASA/JPL CNEOS: prikker etter energien (gule
+  det siste året, ringer fra 1 kilotonn), de største og de nyeste i lista, og et kort med tid,
+  energi i kilotonn TNT, høyde og fart. Den største er Tsjeljabinsk 15. februar 2013 (441 kt).
+  CNEOS sitt API er stengt for nettlesere, så den daglige jobben (`pipeline/earth-now.ts`)
+  henter lista til `public/data/earth/fireballs.json`.
 - **Hva er hvor.** Hold musa over kloden, så lyser landet under den opp i gult med navnet.
   Klikk hvor som helst på jorda (utenom en satellitt eller et skjelv), så får du et kort om
   stedet: landet med flagg, nærmeste by og storby, klokka der (byens tidssone), om sola er oppe,
@@ -810,6 +816,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
+| Ildkuler (nivå 1, hentes daglig) | [NASA/JPL CNEOS Fireball Data API](https://ssd-api.jpl.nasa.gov/doc/fireball.html), målinger fra amerikanske myndigheters sensorer | Offentlig (NASA/JPL) |
 | Naturhendelser (nivå 1, hentes daglig) | [NASA EONET](https://eonet.gsfc.nasa.gov/) v3, åpne hendelser siste 30 dager | Offentlig (NASA) |
 | Land og byer til stedskortet (nivå 1) | [Natural Earth](https://www.naturalearthdata.com/) 1:50m, admin 0 countries og populated places | Offentlig eiendom |
 | Havtemperatur, avvik og sjøis (nivå 1) | [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov/) (CoralTemp og avvik, 5 km), via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.html) | Offentlig eiendom (NOAA) |

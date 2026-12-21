@@ -100,18 +100,16 @@ void main() {
   gl_FragColor = vec4(c, a);
 }`;
 
-export class Quakes {
+/* Dots on the globe, each with its colour and size, some with rings spreading from them, one
+   that can be picked out. The earthquakes and the fireballs are drawn this way. */
+class Dots {
   scene: OrbitScene;
-  list: Quake[] = [];
-  when = 0;
   mat: THREE.ShaderMaterial;
   points: THREE.Points;
-  private readonly url: string;
+  private sizes: number[] = [];
 
-  /** The quakes of a USGS feed: by default the last week from magnitude 2.5. */
-  constructor(scene: OrbitScene, url = QUAKE_URL) {
+  constructor(scene: OrbitScene) {
     this.scene = scene;
-    this.url = url;
     this.mat = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -129,6 +127,74 @@ export class Quakes {
     this.points.frustumCulled = false;
     this.points.visible = false;
     scene.earth.add(this.points);
+  }
+
+  protected draw<T extends { lon: number; lat: number }>(
+    list: readonly T[],
+    color: (d: T) => string,
+    size: (d: T) => number,
+    pulse: (d: T) => boolean,
+  ) {
+    const pos: number[] = [],
+      col: number[] = [],
+      sz: number[] = [],
+      pl: number[] = [],
+      idx: number[] = [];
+    const c = new THREE.Color();
+    list.forEach((d, k) => {
+      const v = lonLat(d.lon, d.lat, 1.004);
+      pos.push(v.x, v.y, v.z);
+      c.set(color(d));
+      col.push(c.r, c.g, c.b);
+      sz.push(size(d));
+      pl.push(pulse(d) ? 1 : 0);
+      idx.push(k);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute("size", new THREE.Float32BufferAttribute(sz, 1));
+    g.setAttribute("pulse", new THREE.Float32BufferAttribute(pl, 1));
+    g.setAttribute("idx", new THREE.Float32BufferAttribute(idx, 1));
+    this.points.geometry.dispose();
+    this.points.geometry = g;
+    this.sizes = sz;
+    this.select(-1);
+  }
+
+  setVisible(on: boolean) {
+    this.points.visible = on;
+  }
+  select(k: number) {
+    this.mat.uniforms.uSel.value = k;
+  }
+  frame(now: number) {
+    if (this.points.visible) this.mat.uniforms.uTime.value = now / 1000;
+  }
+
+  // The dot under the pointer (screen px), on the side of the Earth that faces us.
+  pick(x: number, y: number, radius = 10) {
+    if (!this.points.visible || !this.sizes.length) return -1;
+    return nearestOnEarth(
+      this.scene,
+      this.points.geometry.attributes.position.array as Float32Array,
+      this.sizes.length,
+      x,
+      y,
+      (k) => radius + this.sizes[k] / 2,
+    );
+  }
+}
+
+export class Quakes extends Dots {
+  list: Quake[] = [];
+  when = 0;
+  private readonly url: string;
+
+  /** The quakes of a USGS feed: by default the last week from magnitude 2.5. */
+  constructor(scene: OrbitScene, url = QUAKE_URL) {
+    super(scene);
+    this.url = url;
   }
 
   async load() {
@@ -156,55 +222,55 @@ export class Quakes {
         };
       });
     // Recent (the last day) or big (M 6 and up): rings spread from them.
-    const pos: number[] = [],
-      col: number[] = [],
-      size: number[] = [],
-      pulse: number[] = [],
-      idx: number[] = [];
-    const c = new THREE.Color();
-    this.list.forEach((q, k) => {
-      const v = lonLat(q.lon, q.lat, 1.004);
-      pos.push(v.x, v.y, v.z);
-      c.set(depthColor(q.depth));
-      col.push(c.r, c.g, c.b);
-      size.push(sizeOf(q.m));
-      pulse.push(now - q.t < 864e5 || q.m >= 6 ? 1 : 0);
-      idx.push(k);
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    g.setAttribute("size", new THREE.Float32BufferAttribute(size, 1));
-    g.setAttribute("pulse", new THREE.Float32BufferAttribute(pulse, 1));
-    g.setAttribute("idx", new THREE.Float32BufferAttribute(idx, 1));
-    this.points.geometry.dispose();
-    this.points.geometry = g;
+    this.draw(
+      this.list,
+      (q) => depthColor(q.depth),
+      (q) => sizeOf(q.m),
+      (q) => now - q.t < 864e5 || q.m >= 6,
+    );
     this.when = now;
-    this.select(-1);
     return this.list;
   }
+}
 
-  setVisible(on: boolean) {
-    this.points.visible = on;
-  }
-  select(k: number) {
-    this.mat.uniforms.uSel.value = k;
-  }
-  frame(now: number) {
-    if (this.points.visible) this.mat.uniforms.uTime.value = now / 1000;
-  }
+/* Fireballs: small rocks from space that burst in the air, as US government sensors saw them
+   since 1988 (NASA/JPL CNEOS, kept by pipeline/earth-now.ts). A bigger dot is more energy; the
+   last year is bright, older ones dimmer; rings spread from those of a kiloton or more. */
+interface Fireball {
+  t: number;
+  lat: number;
+  lon: number;
+  /** The energy of the impact, in kilotons of TNT. */
+  kt: number;
+  /** Height of the brightest flash, km. */
+  alt: number | null;
+  /** Speed, km/s. */
+  vel: number | null;
+}
+export const FIREBALL_NEW = "#fbbf24";
+export const FIREBALL_OLD = "#c2410c";
 
-  // The quake under the pointer (screen px), on the side of the Earth that faces us.
-  pick(x: number, y: number, radius = 10) {
-    if (!this.points.visible || !this.list.length) return -1;
-    return nearestOnEarth(
-      this.scene,
-      this.points.geometry.attributes.position.array as Float32Array,
-      this.list.length,
-      x,
-      y,
-      (k) => radius + sizeOf(this.list[k].m) / 2,
+export class Fireballs extends Dots {
+  list: Fireball[] = [];
+  fetched = 0;
+
+  async load() {
+    const r = await fetch("data/earth/fireballs.json");
+    if (!r.ok) throw new Error(`fireballs.json ${r.status}`);
+    const j = (await r.json()) as {
+      fetched: string;
+      list: [number, number, number, number, number | null, number | null][];
+    };
+    this.fetched = Date.parse(j.fetched);
+    this.list = j.list.map(([t, lat, lon, kt, alt, vel]) => ({ t, lat, lon, kt, alt, vel }));
+    const now = Date.now();
+    this.draw(
+      this.list,
+      (f) => (now - f.t < 365 * 864e5 ? FIREBALL_NEW : FIREBALL_OLD),
+      (f) => 3 + Math.max(0, Math.log10(f.kt) + 1.5) * 5,
+      (f) => f.kt >= 1,
     );
+    return this.list;
   }
 }
 

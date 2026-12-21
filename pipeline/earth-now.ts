@@ -4,8 +4,10 @@
      icebergs), from NASA's EONET.
    - The latest day of pictures of the whole Earth from NASA's EPIC camera on DSCOVR. The
      pictures themselves stay at NASA; this is the list of them.
+   - Every fireball US government sensors have seen and located since 1988, from NASA/JPL's
+     CNEOS (its API is closed to the browser, so it is kept here).
 
-     node pipeline/earth-now.ts   # to data/earth/events.json and data/earth/epic.json
+     node pipeline/earth-now.ts   # to data/earth/events.json, epic.json and fireballs.json
 
    The page reads these first. If one is missing or more than two days old, it asks NASA itself,
    as before. */
@@ -18,6 +20,8 @@ export const EVENTS = `${OUT}events.json`;
 export const EPIC = `${OUT}epic.json`;
 export const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30";
 export const EPIC_URL = "https://epic.gsfc.nasa.gov/api/natural";
+export const FIREBALLS = `${OUT}fireballs.json`;
+export const FIREBALL_URL = "https://ssd-api.jpl.nasa.gov/fireball.api?req-loc=true";
 /** The kinds of event the page shows (the EONET category ids). */
 export const EVENT_CATEGORIES = ["wildfires", "volcanoes", "severeStorms", "seaLakeIce"];
 
@@ -90,6 +94,46 @@ export function trimPictures(rows: readonly EpicRow[]): EpicRow[] {
   }));
 }
 
+export interface FireballsFile {
+  fetched: string;
+  /** [time (ms), lat, lon, impact energy (kt TNT), height (km) or null, speed (km/s) or null],
+      newest first. */
+  list: [number, number, number, number, number | null, number | null][];
+}
+
+const num = (v: string | null) => (v == null || v === "" ? null : Number(v));
+
+/** The CNEOS answer into the page's list: signed degrees, numbers, the time in ms. */
+export function packFireballs(api: { fields: string[]; data: (string | null)[][] }) {
+  const col = (name: string) => {
+    const k = api.fields.indexOf(name);
+    if (k < 0) throw new Error(`CNEOS: mangler ${name}`);
+    return k;
+  };
+  const [date, kt, lat, latDir, lon, lonDir, alt, vel] = [
+    "date",
+    "impact-e",
+    "lat",
+    "lat-dir",
+    "lon",
+    "lon-dir",
+    "alt",
+    "vel",
+  ].map(col);
+  return api.data
+    .filter((r) => r[lat] != null && r[lon] != null && r[kt] != null)
+    .map((r): FireballsFile["list"][number] => [
+      Date.parse(`${(r[date] ?? "").replace(" ", "T")}Z`),
+      (r[latDir] === "S" ? -1 : 1) * Number(r[lat]),
+      (r[lonDir] === "W" ? -1 : 1) * Number(r[lon]),
+      Number(r[kt]),
+      num(r[alt]),
+      num(r[vel]),
+    ])
+    .filter((f) => f.slice(0, 4).every((v) => Number.isFinite(v)))
+    .sort((a, b) => b[0] - a[0]);
+}
+
 type Get = (url: string) => Promise<string>;
 
 export async function fetchEvents(
@@ -111,6 +155,15 @@ export async function fetchPictures(
   return { fetched: now.toISOString(), pictures: trimPictures(rows) };
 }
 
+export async function fetchFireballs(
+  get: Get = (u) => getText(u, { timeoutSeconds: 60 }),
+  now = new Date(),
+): Promise<FireballsFile> {
+  const list = packFireballs(JSON.parse(await get(FIREBALL_URL)));
+  if (list.length < 100) throw new Error(`CNEOS: bare ${list.length} ildkuler`);
+  return { fetched: now.toISOString(), list };
+}
+
 async function main(): Promise<void> {
   ensureDir(OUT);
   // Each is on its own: if one source is down, the other is still saved.
@@ -118,11 +171,17 @@ async function main(): Promise<void> {
   for (const [what, path, job] of [
     ["EONET", EVENTS, fetchEvents],
     ["EPIC", EPIC, fetchPictures],
+    ["CNEOS", FIREBALLS, fetchFireballs],
   ] as const) {
     try {
       const file = await job();
       writeJson(path, file);
-      const n = "events" in file ? file.events.length : file.pictures.length;
+      const n =
+        "events" in file
+          ? file.events.length
+          : "pictures" in file
+            ? file.pictures.length
+            : file.list.length;
       console.log(`${what}: ${n} til ${path.slice(path.indexOf("public/"))}`);
     } catch (error) {
       failed++;
