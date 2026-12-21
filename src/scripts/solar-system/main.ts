@@ -46,7 +46,7 @@ import {
 } from "./globes.ts";
 import { openImpact } from "./impact-window.ts";
 import * as K from "./kepler.ts";
-import { LANDINGS, type Landing, local } from "./landings.ts";
+import { LANDINGS, MARS_LANDINGS, SITES, type Landing, local, onMars } from "./landings.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -171,15 +171,23 @@ const flow = (ls: readonly Dsn.Link[]) => {
 const dishes = (ls: readonly Dsn.Link[]) =>
   [...new Set(ls.map((l) => `${l.siteName} ${l.size} m`))].join(", ");
 const fade = (px: number) => Math.max(0, Math.min(1, 1 - (px - 2) / 6));
-function sitesList() {
+function sitesList(mars = false) {
   const crew = LANDINGS.filter((l) => l.kind === "crew").length;
-  return `${kicker(tr("Landingsstedene", "The landing sites"))}
-    <p class="muted small">${tr(
-      `${LANDINGS.length} landinger som har virket. ${crew} hadde mennesker om bord: tolv astronauter gikk på Månen fra 1969 til 1972. Trykk på et sted i lista eller på ringene på kloden.`,
-      `${LANDINGS.length} landings that worked. ${crew} carried people: twelve astronauts walked on the Moon from 1969 to 1972. Tap a site in the list or a ring on the globe.`,
-    )}</p>
+  const n = mars ? MARS_LANDINGS.length : LANDINGS.length;
+  const intro = mars
+    ? tr(
+        `${n} landinger som har virket, fra Mars 3 i 1971 til Zhurong i 2021. Curiosity og Perseverance kjører fortsatt. Trykk på et sted i lista eller på ringene på kloden.`,
+        `${n} landings that worked, from Mars 3 in 1971 to Zhurong in 2021. Curiosity and Perseverance are still driving. Tap a site in the list or a ring on the globe.`,
+      )
+    : tr(
+        `${n} landinger som har virket. ${crew} hadde mennesker om bord: tolv astronauter gikk på Månen fra 1969 til 1972. Trykk på et sted i lista eller på ringene på kloden.`,
+        `${n} landings that worked. ${crew} carried people: twelve astronauts walked on the Moon from 1969 to 1972. Tap a site in the list or a ring on the globe.`,
+      );
+  const items = SITES.map((l, j) => [l, j] as const).filter(([, j]) => onMars(j) === mars);
+  return `${kicker(mars ? tr("Landingsstedene på Mars", "The landing sites on Mars") : tr("Landingsstedene", "The landing sites"))}
+    <p class="muted small">${intro}</p>
     <div id="site"></div>
-    <ul class="list sites">${LANDINGS.map((l, j) => `<li><button type="button" data-act="site" data-j="${j}" aria-pressed="false"><span><i class="dot ${l.kind}"></i>${esc(l.name)}</span><small>${yearOfSite(l)} · ${esc(l.who[EN ? 1 : 0].split(" · ")[0])}</small></button></li>`).join("")}</ul>`;
+    <ul class="list sites">${items.map(([l, j]) => `<li><button type="button" data-act="site" data-j="${j}" aria-pressed="false"><span><i class="dot ${l.kind}"></i>${esc(l.name)}</span><small>${yearOfSite(l)} · ${esc(l.who[EN ? 1 : 0].split(" · ")[0])}</small></button></li>`).join("")}</ul>`;
 }
 const startOf = (x: JwstVisit) => Date.parse(x.start);
 const category = (x: JwstVisit) => esc(jwstCategory(x.category));
@@ -666,9 +674,10 @@ async function main() {
     return Object.assign(l, { el });
   });
 
-  // ---------- the landing sites on the Moon ----------
-  const siteVec = LANDINGS.map((l) => local(l.lat, l.lon));
-  const sites = LANDINGS.map((l, j) => {
+  // ---------- the landing sites on the Moon and Mars ----------
+  const siteVec = SITES.map((l) => local(l.lat, l.lon));
+  const siteGlobe = (j: number) => (onMars(j) ? marsK : MOON_G);
+  const sites = SITES.map((l, j) => {
     const el = document.createElement("span");
     el.className = `label site ${l.kind}`;
     el.innerHTML = `<i></i><b>${esc(l.name)}</b>`;
@@ -688,12 +697,14 @@ async function main() {
   // Shown once the Moon is big on screen, only on the side facing us; a name that would overlap
   // one already placed is left out, but its ring stays.
   function drawSites() {
-    const px = MOON_G >= 0 ? scene.bodyPixels(MOON_G) : 0;
+    const moonPx = MOON_G >= 0 ? scene.bodyPixels(MOON_G) : 0;
+    const marsPx = marsK >= 0 ? scene.bodyPixels(marsK) : 0;
     const placed: Placed[] = [];
     const order =
       state.site >= 0 ? [sites[state.site], ...sites.filter((s) => s.j !== state.site)] : sites;
     for (const st of order) {
-      const c = px > 110 ? scene.bodySurface(MOON_G, siteVec[st.j], siteP) : -1;
+      const px = onMars(st.j) ? marsPx : moonPx;
+      const c = px > 110 ? scene.bodySurface(siteGlobe(st.j), siteVec[st.j], siteP) : -1;
       const s = c > 0.1 ? scene.screen(siteP) : null;
       st.on =
         Boolean(s) &&
@@ -725,11 +736,19 @@ async function main() {
   }
   // Where a site is now (ecliptic), its upward direction, and how high the Sun stands there.
   function siteNow(j: number, jd: number) {
-    moonAt(moonK, jd, tmp);
-    scene.setBody(MOON_G, tmp);
-    moonAxes(moonK, jd, MOON_G);
-    scene.bodySurface(MOON_G, siteVec[j], siteP);
-    const r = moonRadius(moons[moonK]);
+    const g = siteGlobe(j);
+    if (onMars(j)) {
+      planetAt(marsK, jd, tmp);
+      scene.setBody(g, tmp);
+      const [x, pole] = planetAxes("Mars", jd);
+      scene.setBodyAxes(g, x, pole);
+    } else {
+      moonAt(moonK, jd, tmp);
+      scene.setBody(g, tmp);
+      moonAxes(moonK, jd, g);
+    }
+    scene.bodySurface(g, siteVec[j], siteP);
+    const r = siteRadius(j);
     const up: Vector = [0, 1, 2].map((i) => (siteP[i] - tmp[i]) / r) as Vector;
     const L = hypot(tmp);
     const sunAlt =
@@ -738,6 +757,7 @@ async function main() {
       ) / DEG;
     return { centre: [...tmp] as Vector, up, sunAlt };
   }
+  const siteRadius = (j: number) => (onMars(j) ? radiusAU[marsK] : moonRadius(moons[moonK]));
   function siteCard() {
     const box = document.querySelector("#site");
     if (!box) return;
@@ -748,11 +768,11 @@ async function main() {
       box.innerHTML = "";
       return;
     }
-    const l = LANDINGS[state.site];
+    const l = SITES[state.site];
     const L = EN ? 1 : 0;
     const ns = l.lat >= 0 ? "N" : "S";
     const ew = l.lon >= 0 ? tr("Ø", "E") : tr("V", "W");
-    box.innerHTML = `<div class="site-card"><div class="kicker">${l.kind === "crew" ? tr("Med mennesker", "Crewed") : tr("Robot", "Robotic")} · ${yearOfSite(l)}</div><h3>${esc(l.name)}</h3>
+    box.innerHTML = `<div class="site-card"><div class="kicker">${l.kind === "crew" ? tr("Med mennesker", "Crewed") : onMars(state.site) ? `Mars · ${tr("robot", "robotic")}` : tr("Robot", "Robotic")} · ${yearOfSite(l)}</div><h3>${esc(l.name)}</h3>
       <p>${esc(l.text[L])}</p>
       ${facts([
         [tr("Landet", "Landed"), dateNo(Date.parse(`${l.date}T12:00:00Z`))],
@@ -784,21 +804,21 @@ async function main() {
   }
   // Pick a site: lock on the Moon if it is not already, show the site, and fly over it.
   function openSite(j: number, fly = true) {
-    if (!(state.selection?.kind === "moon" && state.selection.k === moonK))
-      select({ kind: "moon", k: moonK }, false);
+    const world: Sel = onMars(j) ? { kind: "planet", k: marsK } : { kind: "moon", k: moonK };
+    if (!same(state.selection, world)) select(world, false);
     state.site = j;
     const hash = new URLSearchParams(location.hash.slice(1));
-    hash.set("landing", LANDINGS[j].id);
+    hash.set("landing", SITES[j].id);
     writeHash(hash);
     siteCard();
     if (fly) flySite(j);
   }
-  // Straight above the site, with the Moon filling the picture; the clock slows to real time so
-  // the site does not turn away (the Moon turns 13° a day).
+  // Straight above the site, with the globe filling the picture; the clock slows to real time so
+  // the site does not turn away (the Moon turns 13° a day, Mars once in 24 h 37 min).
   function flySite(j: number) {
     const s = siteNow(j, K.jdOf(simNow()));
-    if (Math.abs(warp()) > 3600) setWarp(1);
-    scene.flyTo(s.centre, moonRadius(moons[moonK]) * 2.6, undefined, s.up);
+    if (Math.abs(warp()) > 3600 || (onMars(j) && Math.abs(warp()) > 60)) setWarp(1);
+    scene.flyTo(s.centre, siteRadius(j) * 2.6, undefined, s.up);
     toggleFollow(true);
   }
 
@@ -1071,6 +1091,7 @@ async function main() {
           ],
           mapSource(p.name) ? [tr("Overflaten", "Surface"), mapSource(p.name)] : null,
         ])}
+        ${sel.k === marsK ? sitesList(true) : ""}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(p.wikiNo, p.wikiEn), NOT_FOUND);
     } else if (sel.kind === "craft") {
@@ -1913,7 +1934,7 @@ async function main() {
     const r = canvas.getBoundingClientRect();
     const sj = siteAt(hoverXY.x - r.left, hoverXY.y - r.top);
     if (sj >= 0) {
-      const l = LANDINGS[sj];
+      const l = SITES[sj];
       canvas.style.cursor = "pointer";
       showTip(hoverXY, l.name, `${yearOfSite(l)} · ${l.place[EN ? 1 : 0]}`);
       return;
@@ -2340,9 +2361,9 @@ async function main() {
   if (storyParam && STORIES.some((s) => s.id === storyParam))
     startStory(storyParam, Math.max(0, (Number(chapterParam) || 1) - 1));
   else if (want) goTo(want);
-  // #select=Moon&landing=apollo-11: a landing site on the Moon.
-  const landing = LANDINGS.findIndex((l) => l.id === params.get("landing"));
-  if (landing >= 0 && moonK >= 0 && !storyParam) openSite(landing);
+  // #select=Moon&landing=apollo-11 or #select=Mars&landing=curiosity: a landing site.
+  const landing = SITES.findIndex((l) => l.id === params.get("landing"));
+  if (landing >= 0 && (onMars(landing) ? marsK : moonK) >= 0 && !storyParam) openSite(landing);
   Object.assign(window, {
     __solarSystem: {
       scene,
@@ -2356,7 +2377,7 @@ async function main() {
       craft,
       planets,
       openSite,
-      LANDINGS,
+      SITES,
       dsn,
     },
   });

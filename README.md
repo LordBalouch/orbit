@@ -309,6 +309,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   lese hva som skjedde der, og om det er dag eller natt der nå (Månen snurrer én gang på
   29,5 dager). Klokka går da i sanntid, så stedet ikke snurrer bort. Lenke:
   `solar-system.html#select=Moon&landing=apollo-11`. Data i `src/scripts/solar-system/landings.ts`.
+- **Landingsstedene på Mars.** Lås Mars, så får du de elleve landingene som har virket, fra Mars 3
+  i 1971 (20 sekunder) via Viking, Pathfinder, Spirit, Opportunity, Phoenix, Curiosity og InSight
+  til Perseverance og Zhurong i 2021. Det virker som på Månen: ringer på kloden, «Fly hit», og om
+  det er dag eller natt der nå. Mars snurrer på 24 t 37 min, så tiden settes ned til sanntid.
+  Lenke: `solar-system.html#select=Mars&landing=curiosity`.
   - Nært nok henter siden et skarpere kart av Månen, 4096 × 2048 (4 MB), i stedet for det
     vanlige.
   - Navn på det som ligger bak en låst klode, skjules.
