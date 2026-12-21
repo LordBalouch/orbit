@@ -197,6 +197,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   OVATION-modell for den neste timen. Panelet viser Kp-indeksen, solvinden, NOAAs skalaer for
   storm og sjansen for nordlys der du er, og om det er mørkt nok. Grafen viser Kp de siste tre
   døgnene og varselet. Alt hentes fra NOAA SWPC av nettleseren, hvert tiende minutt.
+- **Sola nå.** Under romværet står sola slik NASAs Solar Dynamics Observatory ser den de siste
+  minuttene: i synlig lys, der solflekkene synes som svarte prikker, eller koronaen i ekstremt
+  ultrafiolett. Under er solflekktallet og solsyklusen hver måned siden 1950 med NOAAs varsel,
+  største røntgenutbrudd (flare) og antall M- og X-utbrudd de siste sju døgnene fra GOES, og NOAAs
+  siste varsler. Data fra NOAA SWPC hentes av nettleseren; bildene vises rett fra NASA.
 - **Formørkelser og stjerneskudd.** Alle sol- og måneformørkelser fram til 2035, fra NASA (Fred
   Espenak). Velg en solformørkelse, og stripen der sola blir helt dekket tegnes på kloden. Kloden
   går så på formørkelsens egen klokke: jorda snur seg og dagsiden lyses som den vil, og skyggen
@@ -825,6 +830,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Jorda (der bildet mangler data) og bylysene | NASA Blue Marble Next Generation og Black Marble 2016 (via Wikimedia Commons og NASA Earth Observatory) | NASA, fritt |
 | Været (nivå 1) | Værmodellen GFS fra NOAA/NCEP, via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ncep_global.html) (University of Hawaii), med [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/NCEP_Global_Best.html) som reserve | Fritt å bruke og dele |
 | Nordlys, Kp og solvind (nivå 1, hentes live) | [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov), OVATION og Kp | Offentlig eiendom |
+| Solflekktall, solsyklus, utbrudd og varsler (nivå 1, hentes live) | [NOAA SWPC](https://www.swpc.noaa.gov/products/solar-cycle-progression), GOES røntgen og varsler | Offentlig eiendom |
+| Bilder av sola (nivå 1, vises live) | [NASA Solar Dynamics Observatory](https://sdo.gsfc.nasa.gov/data/), HMI og AIA 193 Å | Fri bruk, NASA/SDO |
 | Ildkuler (nivå 1, hentes daglig) | [NASA/JPL CNEOS Fireball Data API](https://ssd-api.jpl.nasa.gov/doc/fireball.html), målinger fra amerikanske myndigheters sensorer | Offentlig (NASA/JPL) |
 | Naturhendelser (nivå 1, hentes daglig) | [NASA EONET](https://eonet.gsfc.nasa.gov/) v3, åpne hendelser siste 30 dager | Offentlig (NASA) |
 | Land og byer til stedskortet (nivå 1) | [Natural Earth](https://www.naturalearthdata.com/) 1:50m, admin 0 countries og populated places | Offentlig eiendom |

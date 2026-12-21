@@ -3,6 +3,7 @@
 import * as echarts from "echarts";
 import { lonLat } from "../scene.ts";
 import { SpaceWeather, kpText, kpColor, sunHeight } from "../space-weather.ts";
+import { SunNow } from "../sun.ts";
 import {
   Weather,
   WeatherCharts,
@@ -77,6 +78,7 @@ export function createWeather(app: App) {
     if (state.mode === "weather" && state.selected < 0) weatherPanel();
   }
   const space = new SpaceWeather(scene);
+  const sunNow = new SunNow();
   let kpChart: echarts.ECharts | null = null;
   space.onUpdate(() => {
     if (state.mode !== "weather") return;
@@ -92,6 +94,10 @@ export function createWeather(app: App) {
       real: 0,
     };
   async function enterWeather() {
+    sunNow.load().then(
+      () => state.mode === "weather" && state.selected < 0 && weatherPanel(),
+      () => {},
+    );
     Promise.all([currents.load(), waves.load()]).then(
       () => state.mode === "weather" && state.selected < 0 && weatherPanel(),
       () => {},
@@ -159,6 +165,7 @@ export function createWeather(app: App) {
       <div class="live"><div><span>${tr("Temperatur", "Temperature")}</span><b>${fmtT(x.T)}</b></div><div><span>${tr("Vind", "Wind")}</span><b>${fmtWind(Math.hypot(x.u, x.v))} ${fromDir(x.u, x.v)}</b></div><div><span>${tr("Regn", "Rain")}</span><b>${fmtRain(x.rain)}</b></div></div>
       <div class="row"><button type="button" class="btn" data-act="locate">${tr("Bruk min posisjon", "Use my location")}</button><button type="button" class="btn" data-wx="here">${tr("Fly hit", "Fly here")}</button></div>
       ${spaceSection()}
+      ${sunNow.section()}
       ${oceanSection()}
       <div class="kicker" style="margin-top:16px">${tr("Ytterpunktene på jorda nå", "The extremes on Earth now")}</div>
       <ul class="list">${ext.map(([k, name, v]) => `<li><button type="button" data-wx="${k}"><span>${name} · <b>${v}</b></span><small>${place(e[k])}</small></button></li>`).join("")}</ul>
@@ -323,9 +330,15 @@ export function createWeather(app: App) {
     }
     return { wx, sea };
   }
+  // The picture of the Sun: the spots or the corona.
+  function sunPicture(k: "spots" | "corona") {
+    sunNow.picture = k;
+    if (state.selected < 0) weatherPanel();
+  }
   return {
     weather,
     legendClick,
+    sunPicture,
     at,
     setVisible(on: boolean) {
       weather.setVisible(on);
