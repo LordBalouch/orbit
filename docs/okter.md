@@ -20,8 +20,11 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   hjørnet til høyre; 2) panelet åpnes som knapper under nivå/visning, egne for hver visning
   (Claude tolker: en tredje rad med delene, f.eks. Lys: Oversikt, Årstidene, Skumringen …, og
   hver knapp åpner panelet med den delen); 3) tastatur-hjelpen inn bak «?»; 4) samme oppsett på
-  alle nivåer. **Neste steg i rekkefølge:** 2 dokken nederst i midten (knapper for visningen
-  over tid og fart), 3 verktøyene ned til høyre + tastaturhjelp bak ?, 4 filteret (åpent, ×) og
+  alle nivåer. **Steg 2 publisert** (PR #63): `.dock` nederst i midten med `.clockline`,
+  fartsknappene (`.seg`) og `.timeline` (egen linje over), flyttet ut av `.hud-tl` på de sju
+  sidene med tid. `--dock-lift` (warp.ts) løfter stedskort, ride, tour, toast, hint, moonbar og
+  edge. Knappene for visningen i dokken er IKKE gjort ennå (hører til steg 6, panelet).
+  **Neste steg i rekkefølge:** 3 verktøyene ned til høyre + tastaturhjelp bak ?, 4 filteret (åpent, ×) og
   analysen (kan legges sammen), 5 «Ta turen»-knappen nede til venstre (måne i bane, puls), 6
   delene av panelet som knapper.
 - **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
