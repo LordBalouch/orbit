@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: Platene, havstrømmer/bølger og Magnetfeltet publisert, PR #52–#54)
+Sist oppdatert: 2026-12-21 (Jorda: årstidene i Lys publisert, PR #55; jobber videre med idé 5–10)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,22 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-21 kveld): brukeren sa «fortsett med de neste stegene»**, altså de resterende
+  idéene for Jorda (3, 5–10) i rekkefølge, uten å stoppe.
+  - **3 Årstidene publisert** (PR #55, merge `ea8f4e1`): i «Lys», `#mode=light&season=1`. Tolv
+    Blue Marble-bilder (2004, én per måned, `public/img/earth/seasons/`, `make seasons` med
+    `sips`) tones etter datoen (`monthBlend` i `earth/seasons.ts`, midten av hver kalendermåned).
+    `scene.setGround(a, b, mix)` (uniform `uSeason` tar bort gårsdagens satellittbilde).
+    «Spill av året» går hele døgn (30/s) med samme klokkeslett; kameraet dreies med
+    `earth.rotation.y` mens datoen flyttes, ellers snurrer kloden én gang i året under det.
+    Lys-panelet skriver nå bare `#light-main` på nytt hvert 2. s, så boksene står. Tidsmaskinen
+    skjuler nå også Lys.
+  - **Plassering av resten** (Claude bestemte, så menyen ikke blir for bred): 5 «Potetjorda» blir
+    egen visning; 6 GPS i Svermer, 7 ildkuler i Jorda nå, 8 klima i Vær, 10 sola sammen med
+    romværet i Vær (nordlys og Kp finnes allerede i `space-weather.ts`), 9 «Over meg nå» fra
+    stedskortet.
+  - **5 pågår**: geoiden fra GeographicLib `egm2008-5.pgm` (SourceForge, offset −108, skala
+    0,003, origo 90N 0E, 4320×2161).
 - **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
   bare fortsett videre»).
   - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
