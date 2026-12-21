@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: årstidene i Lys publisert, PR #55; jobber videre med idé 5–10)
+Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda og GPS publisert, PR #55–#57; jobber videre med idé 7–10)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -23,8 +23,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     egen visning; 6 GPS i Svermer, 7 ildkuler i Jorda nå, 8 klima i Vær, 10 sola sammen med
     romværet i Vær (nordlys og Kp finnes allerede i `space-weather.ts`), 9 «Over meg nå» fra
     stedskortet.
-  - **5 pågår**: geoiden fra GeographicLib `egm2008-5.pgm` (SourceForge, offset −108, skala
-    0,003, origo 90N 0E, 4320×2161).
+  - **5 Potetjorda publisert** (PR #56, merge `801efed`): ny visning `#mode=geoid&geoidx=15000`.
+    `pipeline/geoid.ts` (`make geoid`, for hånd) leser GeographicLibs `egm2008-5.pgm`
+    (SourceForge; offset −108, skala 0,003, origo 90N 0E, 4320×2161) til `geoid.bin` (1°,
+    int16 dm, 130 kB). `earth/geoid.ts`: `geoidAt` (bilineær), `Potato` (SphereGeometry
+    360×180 forskjøvet på CPU, farge per hjørne, kontinentene fra dagkartet), `pick` finner
+    punktet på den overdrevne flaten med fire kulesnitt. Skjuler globen, atmosfæren og dagens
+    kyster. **Fallgruve:** Platene og Potetjorda bruker begge `setToday`; i `setMode` skjules
+    den som går av først, ellers skrur Platene kystene på igjen.
+  - **6 GPS publisert** (PR #57, merge `74fa7db`): i Svermer, øverst i panelet (`#gnss`).
+    `earth/gnss.ts`: `NavSky` (linjer fra observatøren til navigasjonssatellittene over 10°,
+    oppdatert hvert bilde i `app.fam.frame()`), `dop()` (PDOP/GDOP, testet mot håndregnet
+    tilfelle). Oslo: 37–39 satellitter, PDOP 0,8–0,9. Tidsmaskinen skjuler nå ringen og linjene
+    (`app.fam.setVisible`).
+  - **Fallgruve, CI:** `gh pr checks N --watch` rett etter `gh pr create` kan avslutte med 0 før
+    sjekkene finnes. PR #56 ble merget mens CI kjørte (den ble grønn etterpå). Bruk heller
+    `sleep 15`, så `gh run watch <id> --exit-status`.
+  - **Neste:** 7 ildkuler (CNEOS) og meteorsvermer i Jorda nå, 8 klima i Vær, 10 sola i Vær,
+    9 «Over meg nå» fra stedskortet.
 - **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
   bare fortsett videre»).
   - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
