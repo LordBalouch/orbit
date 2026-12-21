@@ -27,6 +27,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
      (Lag og forklaringen slått sammen).
   5. Analysen som skuff på høyre kant, lukket som standard.
   6. Tidslinja nederst i midten: LIVE, dato/klokke, pause, ×1–×1000, NÅ.
+  **Brukerens svar samme kveld (forslag 2, skissen er oppdatert):** ingen venstre skinne.
+  Øverst nivåknappene som nå, bare litt større (Jorda, Solsystemet … og temaene mindre ved
+  siden av). Trykk et nivå, så legger visningene (Aktive, Rusk …) seg på en rad rett under, i
+  de fire fargegruppene. Filteret (Starlink blå, andre bredbånd lilla …) står fortsatt over
+  analysen, åpent men kan lukkes. Nederst i midten en «dokk»: knappene for visningen (Spill av
+  året, Vis dagens jord …) over tid og fart (×1–×1000, NÅ); brukeren foreslo farten der, Claude
+  er enig. «Ta turen» får en egen, synlig knapp nede til venstre med en liten måne i bane og et
+  svakt pulserende lys. Claude la Lyd og NO·EN nede til høyre for å få plass øverst.
+  Nedtellingen til oppskyting står over panelet til venstre. Venter på svar på åpne spørsmål
+  (se svaret i økten): bunnlinja, panelet, andre nivåer.
   Fire knappetyper: navigasjon (uten ramme), bryter (med fargeprikk), handling (tynn ramme),
   hovedknapp (fylt cyan, høyst én). Cyan betyr bare «her er du». Tastatur-hjelpen flyttes bak
   «?». Samme skall på alle nivåer. Mobil senere: skinnen blir fanelinje nederst.
