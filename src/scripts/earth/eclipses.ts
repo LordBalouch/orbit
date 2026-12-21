@@ -18,6 +18,9 @@ import * as THREE from "three";
 import { lonLat, sunDirection, type OrbitScene } from "./scene.ts";
 import * as K from "../solar-system/kepler.ts";
 import { tr, EN, LOCALE } from "../shared/language.ts";
+import { SHOWERS, whenLongitude } from "../shared/showers.ts";
+
+export { whenLongitude };
 import type { LunarEclipse, PathRow, SolarEclipse } from "../../../pipeline/eclipses.ts";
 
 export type { LunarEclipse, SolarEclipse };
@@ -44,76 +47,12 @@ interface PathPoint {
   width: number | null;
   dur: number | null;
 }
-interface Shower {
-  key: string;
-  name: string;
-  lambda: number;
-  zhr: number;
-  ra: number;
-  dec: number;
-  v: number;
-  parent: string;
-}
 
 const DEG = Math.PI / 180,
   RE = 6378.137;
 export const gmstOf = (ms: number) =>
   ((((280.46061837 + 360.98564736629 * (K.jdOf(ms) - 2451545)) % 360) + 360) % 360) * DEG;
 
-/* The main showers (IMO Meteor Shower Calendar): key, name NO, name EN, solar longitude of the
-   peak (J2000), zenithal hourly rate, radiant right ascension and declination (degrees), speed
-   (km/s), the parent body. */
-const SHOWERS: Shower[] = (
-  [
-    ["QUA", "Kvadrantidene", "Quadrantids", 283.15, 80, 230, 49, 41, "2003 EH1"],
-    ["LYR", "Lyridene", "Lyrids", 32.32, 18, 271, 34, 49, "C/1861 G1 (Thatcher)"],
-    ["ETA", "Eta-akvaridene", "Eta Aquariids", 45.5, 50, 338, -1, 66, "1P/Halley"],
-    [
-      "SDA",
-      "Sørlige delta-akvaridene",
-      "Southern Delta Aquariids",
-      127,
-      25,
-      340,
-      -16,
-      41,
-      "96P/Machholz",
-    ],
-    ["PER", "Perseidene", "Perseids", 140.0, 100, 48, 58, 59, "109P/Swift–Tuttle"],
-    ["DRA", "Drakonidene", "Draconids", 195.4, 10, 262, 54, 20, "21P/Giacobini–Zinner"],
-    ["ORI", "Orionidene", "Orionids", 208, 20, 95, 16, 66, "1P/Halley"],
-    ["LEO", "Leonidene", "Leonids", 235.27, 10, 152, 22, 71, "55P/Tempel–Tuttle"],
-    ["GEM", "Geminidene", "Geminids", 262.2, 150, 112, 33, 35, "3200 Phaethon"],
-    ["URS", "Ursidene", "Ursids", 270.7, 10, 217, 76, 33, "8P/Tuttle"],
-  ] as const
-).map(([key, no, en, lambda, zhr, ra, dec, v, parent]) => ({
-  key,
-  name: EN ? en : no,
-  lambda,
-  zhr,
-  ra,
-  dec,
-  v,
-  parent,
-}));
-
-// The Sun's longitude (degrees, J2000) seen from the Earth at Julian day jd.
-function solarLongitude(earth: Earth, jd: number) {
-  const e = K.planetPosition(earth.elements, jd);
-  return (((Math.atan2(-e[1], -e[0]) / DEG) % 360) + 360) % 360;
-}
-// The time (ms) after `from` when the Sun reaches longitude `lambda`.
-export function whenLongitude(earth: Earth, lambda: number, from: number) {
-  let jd = K.jdOf(from);
-  const ahead = (l: number) => (((lambda - l) % 360) + 360) % 360;
-  jd += ahead(solarLongitude(earth, jd)) / 0.9856;
-  for (let k = 0; k < 4; k++) {
-    let d = lambda - solarLongitude(earth, jd);
-    d = ((d + 540) % 360) - 180;
-    jd += d / 0.9856;
-  }
-  return (jd - 2440587.5) * 86400000;
-}
 // How much of the Moon is lit (0 to 1) at ms.
 export function moonLit(earth: Earth, ms: number) {
   const jd = K.jdOf(ms),

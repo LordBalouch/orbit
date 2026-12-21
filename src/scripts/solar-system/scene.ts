@@ -557,6 +557,27 @@ export class SolScene {
     });
   }
 
+  private visitorLines?: THREE.Group;
+  /** The paths of the interstellar visitors (ecliptic triples, AU), or null to hide them. */
+  setVisitors(paths: readonly Float32Array[] | null): void {
+    if (!paths) {
+      if (this.visitorLines) this.visitorLines.visible = false;
+      return;
+    }
+    if (!this.visitorLines) {
+      this.visitorLines = new THREE.Group();
+      for (const pts of paths)
+        this.visitorLines.add(
+          new THREE.Line(
+            this.lineGeometry(pts),
+            new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.75 }),
+          ),
+        );
+      this.scene.add(this.visitorLines);
+    }
+    this.visitorLines.visible = true;
+  }
+
   private cmeMeshes: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>[] = [];
   /** The coronal mass ejections as caps of a sphere round the Sun, each in its direction (an
       ecliptic unit vector) and as wide as it is (half-width in radians). */
