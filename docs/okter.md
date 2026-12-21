@@ -30,8 +30,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `.help-menu` oppover med tastene (første `<span>` med `kbd` i `.hud-bl`, flyttes inn), knappen
   «Introduksjon» og lenken «Slik virker ORBIT» (ikke lenger i bunnteksten). Om-siden beholder ?
   ved logoen. «Ta turen» (`tour.ts`), Analyse, Lag og Kart står fortsatt i `.hud-tr .tools`.
-  **Neste steg i rekkefølge:** 4 filteret (åpent, ×) og analysen (kan legges sammen), 5 «Ta
-  turen»-knappen nede til venstre (måne i bane, puls), 6 delene av panelet som knapper.
+  **Steg 4 publisert** (PR #65, merge `467ea86`): `.hud-tr.filter` er ett kort med
+  `.filter-head` («Viser …» + `#toggle-filter` ×/▾), fargene og `.tools` (Lag/Kart, BH/Radio).
+  `#toggle-analysis` er flyttet inn i `.a-top` i analysens overskrift (▾/▸); `body.no-analysis`
+  legger den sammen til overskriften i stedet for å skjule den. Felles kode i
+  `shared/panels.ts` (`setupCards`), lagret i `orbit-filter-closed` / `orbit-analysis-closed`.
+  **Neste steg i rekkefølge:** 5 «Ta turen»-knappen nede til venstre (måne i bane, puls; ligger
+  nå i `.hud-tr .tools`, satt inn av `tour.ts`), 6 delene av panelet som knapper.
 - **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
   løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
   (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
