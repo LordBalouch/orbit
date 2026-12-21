@@ -51,12 +51,12 @@ interface Picture {
    never photographed. The planets are coloured maps; most moons are grey mosaics from the
    spacecraft, given their own faint colour. */
 export const MAPS: Readonly<Record<string, Picture>> = {
-  Mercury: { f: "mercury" },
-  Venus: { f: "venus", atmo: ["#f3d9a4", 0.5, 0.03] },
+  Mercury: { f: "mercury", hi: "mercury-4k" },
+  Venus: { f: "venus", hi: "venus-4k", atmo: ["#f3d9a4", 0.5, 0.03] },
   Earth: { f: "../earth/day", night: "../earth/night", atmo: ["#7cb8ff", 0.9, 0.025] },
-  Mars: { f: "mars", atmo: ["#f0b48a", 0.35] },
-  Jupiter: { f: "jupiter", atmo: ["#e8d9c0", 0.3] },
-  Saturn: { f: "saturn", ring: "saturn-ring.png", atmo: ["#efe0bc", 0.3] },
+  Mars: { f: "mars", hi: "mars-4k", atmo: ["#f0b48a", 0.35] },
+  Jupiter: { f: "jupiter", hi: "jupiter-4k", atmo: ["#e8d9c0", 0.3] },
+  Saturn: { f: "saturn", hi: "saturn-4k", ring: "saturn-ring.png", atmo: ["#efe0bc", 0.3] },
   Uranus: { f: "uranus", atmo: ["#bdf1f6", 0.45] },
   Neptune: { f: "neptune", atmo: ["#8fb5ff", 0.45] },
   Moon: { f: "moon", hi: "moon-4k" },
