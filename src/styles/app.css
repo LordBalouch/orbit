@@ -4415,3 +4415,26 @@ body[data-mode="encounters"] #legend {
 .list.calendar li.past span {
   color: var(--muted, #94a3b8);
 }
+/* Films of a world from NASA (level 2). */
+.gallery-videos {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.gallery-videos a {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+  color: inherit;
+  text-decoration: none;
+  font-size: 12px;
+}
+.gallery-videos img {
+  width: 72px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #0b1220;
+}
