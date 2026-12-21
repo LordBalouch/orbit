@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda og GPS publisert, PR #55–#57; jobber videre med idé 7–10)
+Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda, GPS og ildkuler publisert, PR #55–#58; jobber videre med idé 8–10)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -39,8 +39,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **Fallgruve, CI:** `gh pr checks N --watch` rett etter `gh pr create` kan avslutte med 0 før
     sjekkene finnes. PR #56 ble merget mens CI kjørte (den ble grønn etterpå). Bruk heller
     `sleep 15`, så `gh run watch <id> --exit-status`.
-  - **Neste:** 7 ildkuler (CNEOS) og meteorsvermer i Jorda nå, 8 klima i Vær, 10 sola i Vær,
-    9 «Over meg nå» fra stedskortet.
+  - **7 Ildkuler publisert** (PR #58, merge `6563bd0`): fane i Jorda nå,
+    `#mode=now&show=fireballs`. CNEOS-API-et har ikke CORS, så `pipeline/earth-now.ts` henter
+    `fireballs.json` daglig (`packFireballs`). `now.ts`: `Dots` (felles tegning) med `Quakes` og
+    `Fireballs`. Meteorsvermene fantes alt i Formørkelser; panelet lenker dit. `show=` fjernes nå
+    fra lenka når du forlater Jorda nå.
+  - **Neste:** 8 klima i Vær, 10 sola i Vær, 9 «Over meg nå» fra stedskortet.
 - **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
   bare fortsett videre»).
   - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
