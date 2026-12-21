@@ -262,7 +262,7 @@ export function createPlates(app: App) {
       <input type="range" id="pl-ma" min="0" max="${MAX_MA}" step="10" value="${MAX_MA - ma}" aria-label="${tr("Millioner år siden", "Million years ago")}">
       <div class="ticks"><span>250</span><span>200</span><span>150</span><span>100</span><span>50</span><span>${tr("i dag", "today")}</span></div>
       <div class="row">
-        <button type="button" class="btn primary" data-pl="play">${st.playing ? "❚❚ Pause" : tr("▶ Fra Pangea til i dag", "▶ From Pangaea to today")}</button>
+        <button type="button" class="btn primary" data-pl="play" data-dock>${st.playing ? "❚❚ Pause" : tr("▶ Fra Pangea til i dag", "▶ From Pangaea to today")}</button>
         <button type="button" class="btn" data-pl="250">${tr("Pangea", "Pangaea")}</button>
         <button type="button" class="btn" data-pl="0">${tr("I dag", "Today")}</button>
       </div>`;

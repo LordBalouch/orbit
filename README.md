@@ -39,6 +39,9 @@ Når en visning har et panel til venstre, får delene av det egne knapper på en
 visningene. Et klikk blar panelet dit, og knappen for delen du leser lyser. «Skjul» tar bort
 panelet; en del, en annen visning eller et nytt valg henter det fram igjen
 (`src/scripts/shared/parts.ts`, som leser overskriftene i panelet).
+De store handlingene i en visning («▶ Spill av året», «Vis dagens jord», «▶ Fra Pangea til i dag»,
+«Fly inn til hullet» …) står i dokken over klokka. Panelet eier dem fortsatt: knappene er merket
+`data-dock`, og dokken viser kopier som trykker på dem (`src/scripts/shared/dock-actions.ts`).
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 

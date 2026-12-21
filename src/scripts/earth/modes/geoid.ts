@@ -72,7 +72,7 @@ export function createGeoid(app: App) {
       <input type="range" id="geoid-x" min="0" max="${MAX_SCALE}" step="250" value="${x}" aria-label="${tr("Overdrivelse", "Exaggeration")}">
       <div class="ticks"><span>${tr("kule", "ball")}</span><span>×5 000</span><span>×10 000</span><span>×15 000</span></div>
       <div class="row">
-        <button type="button" class="btn primary" data-geoid="grow">${tr("▶ Fra kule til potet", "▶ From ball to potato")}</button>
+        <button type="button" class="btn primary" data-geoid="grow" data-dock>${tr("▶ Fra kule til potet", "▶ From ball to potato")}</button>
       </div>`;
     const g = potato.grid;
     if (!g) {

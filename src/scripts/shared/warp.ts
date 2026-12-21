@@ -11,6 +11,7 @@
    Levels are named by their number on the zoom (see pages.ts). */
 
 import type { PerspectiveCamera, Vector3 } from "three";
+import { setupDockActions } from "./dock-actions.ts";
 import { PREFERS_STILL } from "./environment.ts";
 import { setupIntro } from "./intro.ts";
 import { addLanguageButton, LOCALE, tr } from "./language.ts";
@@ -272,6 +273,7 @@ export function setupNav(level: number): void {
   setupShare(titleOf(level));
   watchHudBottom();
   setupParts();
+  setupDockActions();
   for (const link of document.querySelectorAll<HTMLAnchorElement>(".levels a")) {
     const to = zoomOfLink(link.getAttribute("href"));
     if (!to || to === level) continue;

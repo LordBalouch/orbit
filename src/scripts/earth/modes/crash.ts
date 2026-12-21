@@ -112,7 +112,7 @@ export function createCrash(app: App) {
       <div class="tm-sub">${tr("etter kollisjonen", "after the collision")}</div>
       <input type="range" id="ks-x" min="0" max="1000" step="1" value="${Math.round(ks.x * 1000)}" aria-label="${tr("Tid etter kollisjonen", "Time after the collision")}">
       <div class="row">
-        <button type="button" class="btn primary" data-ks="play">${ks.playing ? "❚❚ Pause" : tr("▶ Spill av", "▶ Play")}</button>
+        <button type="button" class="btn primary" data-ks="play" data-dock>${ks.playing ? "❚❚ Pause" : tr("▶ Spill av", "▶ Play")}</button>
         ${KS_JUMPS.map(([s, label]) => `<button type="button" class="btn" data-ks="${s}">${label}</button>`).join("")}
       </div>
       <div class="kicker" style="margin-top:14px">${tr("Høyde", "Height")}</div>

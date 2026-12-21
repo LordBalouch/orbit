@@ -175,8 +175,8 @@ export class CollisionView {
     this.panel.hidden = false;
     this.panel.innerHTML = `<div class="kicker">${tr("Simulering · fremtiden", "Simulation · the future")}</div><h2>${tr("Melkeveien møter Andromeda", "The Milky Way meets Andromeda")}</h2>
       <div class="live" id="collision-live"></div>
-      <div class="row"><button type="button" class="btn primary" data-act="play" aria-pressed="${this.running}">${playLabel}</button>
-        <button type="button" class="btn" data-act="restart">${tr("Fra start", "Restart")}</button>
+      <div class="row"><button type="button" class="btn primary" data-act="play" data-dock aria-pressed="${this.running}">${playLabel}</button>
+        <button type="button" class="btn" data-act="restart" data-dock>${tr("Fra start", "Restart")}</button>
         <button type="button" class="btn ghost" data-act="exit">${tr("Avslutt", "Close")} <kbd>Esc</kbd></button></div>
       ${this.auto ? "" : `<div class="row"><button type="button" class="btn ghost" data-act="auto">${tr("La kameraet følge med", "Let the camera follow")}</button></div>`}
       <div class="kicker spaced">${tr("Andromedas fart sidelengs", "Andromeda&#39;s sideways speed")}</div>

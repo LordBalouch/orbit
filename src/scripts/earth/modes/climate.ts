@@ -125,7 +125,7 @@ export function createClimate(app: App) {
       <input type="range" id="clim-year" min="${f.first}" max="${f.last}" step="1" value="${y}" aria-label="${tr("År", "Year")}">
       <div class="ticks"><span>${f.first}</span><span>1920</span><span>1960</span><span>2000</span><span>${f.last}</span></div>
       <div class="row">
-        <button type="button" class="btn primary" data-clim="play">${st.playing ? "❚❚ Pause" : tr(`▶ Spill av fra ${f.first}`, `▶ Play from ${f.first}`)}</button>
+        <button type="button" class="btn primary" data-clim="play" data-dock>${st.playing ? "❚❚ Pause" : tr(`▶ Spill av fra ${f.first}`, `▶ Play from ${f.first}`)}</button>
         <button type="button" class="btn" data-clim="last">${tr("Siste år", "Latest year")}</button>
       </div>
       <div class="kicker" style="margin-top:12px">${tr("Varmestripene", "The warming stripes")}</div>

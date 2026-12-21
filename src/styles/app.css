@@ -1268,6 +1268,19 @@ html.with-views.with-parts {
   margin-left: auto;
   color: var(--text-3);
 }
+/* The view's big actions in the dock, over the time; the panel keeps the real buttons, hidden. */
+.dock-actions {
+  order: -2;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.dock-actions[hidden],
+html.dock-acts #side [data-dock] {
+  display: none;
+}
 body.side-folded .side {
   visibility: hidden;
 }
