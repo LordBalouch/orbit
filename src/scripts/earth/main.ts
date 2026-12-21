@@ -42,6 +42,7 @@ import { createNow } from "./modes/now.ts";
 import { createLight } from "./modes/light.ts";
 import { createNorway } from "./modes/norway.ts";
 import { createWeather } from "./modes/weather.ts";
+import { createPlates } from "./modes/plates.ts";
 import type { SeaLayer } from "./sea.ts";
 
 /** Where the Earth's lines are: the coasts, Norway's and the borders. */
@@ -236,6 +237,7 @@ async function main() {
   app.light = createLight(app);
   app.norway = createNorway(app);
   app.wx = createWeather(app);
+  app.plates = createPlates(app);
   app.ride = createRide(app);
   app.place = createPlace(app);
   app.dossier = createDossier(app);
@@ -259,6 +261,7 @@ async function main() {
       light: app.light.panel,
       constellations: app.fam.panel,
       encounters: app.meet.panel,
+      plates: app.plates.panel,
     }[state.mode as Exclude<Mode, "active">];
     if (draw) draw();
     else panel.hidden = true;
@@ -321,10 +324,11 @@ async function main() {
     app.norway.setVisible(mode === "norway");
     app.crash.setVisible(mode === "whatif");
     app.ecl.setVisible(mode === "eclipses");
+    app.plates.setVisible(mode === "plates");
     app.light.setVisible(mode === "light");
     app.fam.ring.visible = mode === "constellations";
     app.now.filter();
-    if (mode === "now" || mode === "light") scene.points.visible = false;
+    if (mode === "now" || mode === "light" || mode === "plates") scene.points.visible = false;
     app.filters.paint();
     app.filters.apply();
     if (state.selected < 0) side();
@@ -358,6 +362,7 @@ async function main() {
       if (mode === "whatif") app.crash.enter();
       else if (mode === "now") app.now.enter();
       else if (mode === "encounters") app.meet.enter();
+      else if (mode === "plates") app.plates.enter();
       // Far enough out to see the navigation satellites and the geostationary ring, a little
       // above the equator.
       else if (mode === "constellations")
@@ -464,6 +469,7 @@ async function main() {
     app.place.frame();
     if (!app.layers.on.sat) scene.points.visible = false;
     app.light.frame(t);
+    app.plates.frame(now);
     app.meet.frame();
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.

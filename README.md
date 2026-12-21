@@ -128,6 +128,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   (minst 15 % is, regnet på et rutenett på en halv grad). Stedskortet viser havet der du klikker.
   Fra NOAA Coral Reef Watch (daglige satellittmålinger, 5 km), hentet hver dag av
   `pipeline/sea.ts` fra ERDDAP hos PacIOOS til `public/data/earth/sea.json` og `sea.bin`.
+- **Platene.** Visningen «Platene» tegner grensene mellom kontinentalplatene i fire farger etter
+  hva som skjer der: spredning (havrygger og riftdaler), subduksjon, kollisjon og grenser der
+  platene glir forbi hverandre. Jordskjelvene over 4,5 den siste måneden (USGS, live) ligger
+  oppå, farget etter dybden. Hold pekeren over en grense for platene og farten i cm/år. En
+  glidebryter går 250 millioner år tilbake, ti millioner år om gangen, til Pangea, og
+  «Fra Pangea til i dag» spiller det av. Panelet sier hvor stedet ditt lå da (GPlates,
+  live). Grensene er PB2002 (Bird 2003), kystlinjene Müller m.fl. 2019 fra GPlates Web
+  Service. `make plates` (for hånd) lager `public/data/earth/plates.json` og
+  `public/data/earth/pangea/*.json`. Lenke: `#mode=plates&ma=200`.
 - **Nære møter.** Visningen «Nære møter» viser hvor mange ganger to objekter i bane passerer
   hverandre nærmere enn 1 km den neste uka, og de nærmeste med tid, avstand, fart og den største
   mulige sannsynligheten for treff. Klikk et møte, så spoles klokka til et minutt før, og kameraet
@@ -772,6 +781,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Hele jorda fra L1 (nivå 1, lista hentes daglig, bildene fra NASA) | [NASA EPIC](https://epic.gsfc.nasa.gov/) på DSCOVR | Offentlig (NASA) |
 | Bilder tatt fra rommet (stedskortet, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | Offentlig (NASA), kreditert her |
 | Nære møter og det som faller ned (nivå 1) | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) og CelesTrak-listen over objekter som faller | Offentlige data, kreditert her |
+| Plategrensene (nivå 1) | [PB2002](http://peterbird.name/oldFTP/PB2002/), Peter Bird, «An updated digital model of plate boundaries», G³ 4(3), 2003 | Fritt for forskning og undervisning, kreditert her |
+| Kystlinjene tilbake til Pangea og hvor du var (nivå 1) | Platemodellen til Müller m.fl. 2019 (Tectonics), via [GPlates Web Service](https://gws.gplates.org/) (EarthByte, Universitetet i Sydney) | CC BY 4.0 |
 | Jordskjelv (nivå 1, hentes live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), alle skjelv fra M 2,5 siste sju døgn | Offentlig eiendom |
 | Tog og ferjer i Norge (nivå 1, hentes live) | [Entur, sanntidsposisjoner](https://developer.entur.org/pages-real-time-vehicle-positions) | NLOD |
 | Kystlinjer, landegrenser og Norges grense | [Natural Earth](https://www.naturalearthdata.com) | Fritt (public domain) |

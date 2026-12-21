@@ -375,7 +375,7 @@ export class CityLabels {
       cam = s.camera.position;
     const h = cam.length() - 1;
     // Far out the globe is too small for names; they also give way while flying or riding fast.
-    if (!this.on || !data || h > 2.2) {
+    if (!this.on || !data || h > 2.2 || !s.today) {
       this.hide();
       return;
     }

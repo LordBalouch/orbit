@@ -3217,6 +3217,12 @@ body[data-mode="now"] .analysis,
 body[data-mode="now"] #legend {
   display: none;
 }
+/* level 1: the plates */
+body[data-mode="plates"] .analysis,
+body[data-mode="plates"] #toggle-analysis,
+body[data-mode="plates"] .shown {
+  display: none;
+}
 .nowtabs {
   display: flex;
   flex-wrap: wrap;

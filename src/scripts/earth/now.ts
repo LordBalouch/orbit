@@ -106,9 +106,12 @@ export class Quakes {
   when = 0;
   mat: THREE.ShaderMaterial;
   points: THREE.Points;
+  private readonly url: string;
 
-  constructor(scene: OrbitScene) {
+  /** The quakes of a USGS feed: by default the last week from magnitude 2.5. */
+  constructor(scene: OrbitScene, url = QUAKE_URL) {
     this.scene = scene;
+    this.url = url;
     this.mat = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
@@ -129,7 +132,7 @@ export class Quakes {
   }
 
   async load() {
-    const r = await fetch(QUAKE_URL);
+    const r = await fetch(this.url);
     if (!r.ok) throw new Error(`USGS ${r.status}`);
     const j = (await r.json()) as { features: QuakeFeature[] };
     const now = Date.now();
