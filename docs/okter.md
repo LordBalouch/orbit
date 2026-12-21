@@ -9,7 +9,28 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-21 kveld): alle ti idéene for Jorda er ferdige og publisert** (PR #52–#61).
+- **Nyest (2026-12-21 sen kveld): brukeren synes knappene er uoversiktlige** og ba om en
+  løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
+  (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
+  ingen kode skrevet.** Forslaget:
+  1. Topplinje over hele bredden: logo, én knapp «Nivå 1 · Jorda ▾» som åpner nivåmenyen
+     (nivå 1–6 med en linje hver, og temaene Svarte hull, Størrelser, Kalenderen, Avstandene,
+     Teorier), nedtellingen til oppskyting i midten, verktøy til høyre (▶ Ta turen, Søk, Del,
+     Lyd, NO·EN, ?).
+  2. Venstre skinne (84 px) med alle visningene, ikon og navn, i fire fargegrupper:
+     Satellitter blå `#60a5fa` (Aktive, Rusk, Svermer, Norge, Nære møter), Jorda nå amber
+     `#f59e0b` (Vær, Hendelser = Jorda nå, Lys, Klima), Formen fiolett `#a78bfa` (Platene,
+     Magnetfeltet, Potetjorda), Tid rosa `#fb7185` (Tidsmaskin, Hva om?, Formørkelser).
+  3. Panelet rett ved skinnen, med gruppefargen som stripe øverst, tittel, skjul-knapp, og
+     seksjonene som sammenleggbare rader.
+  4. Kartkortet øverst til høyre: «viser N», fargebryterne, fargeskalaen og «Flere lag ▾»
+     (Lag og forklaringen slått sammen).
+  5. Analysen som skuff på høyre kant, lukket som standard.
+  6. Tidslinja nederst i midten: LIVE, dato/klokke, pause, ×1–×1000, NÅ.
+  Fire knappetyper: navigasjon (uten ramme), bryter (med fargeprikk), handling (tynn ramme),
+  hovedknapp (fylt cyan, høyst én). Cyan betyr bare «her er du». Tastatur-hjelpen flyttes bak
+  «?». Samme skall på alle nivåer. Mobil senere: skinnen blir fanelinje nederst.
+- **2026-12-21 kveld: alle ti idéene for Jorda er ferdige og publisert** (PR #52–#61).
   **Neste:** be brukeren teste dem (lista under), rette det de finner, og så spørre hva som skal
   bygges videre. Fortsatt venter: mobil, fly og skip («vent med fly og skip»), og spill og quiz
   helt til slutt.
