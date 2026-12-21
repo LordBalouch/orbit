@@ -19,6 +19,7 @@ import {
 import { tr, LOCALE } from "../../shared/language.ts";
 import { $, STILL, esc, nf, nf1 } from "../format.ts";
 import { Ocean, SEA_STOPS, ANOMALY_STOPS, ICE_STOPS, type SeaLayer } from "../sea.ts";
+import { Currents, Waves, WAVE_STOPS, CURRENT_SPEEDUP } from "../currents.ts";
 import type { App } from "../app.ts";
 
 const wxWhen = (ms: number) =>
@@ -34,6 +35,18 @@ const scaleBar = (stops: readonly (readonly [number, string])[], unit: string) =
   `<div class="wx-scale"><i style="background:linear-gradient(90deg,${stops.map((st) => st[1]).join(",")})"></i><span>${nf.format(stops[0][0])}${unit}</span><span>${nf.format(stops[stops.length - 1][0])}${unit}</span></div>`;
 const place = (p: { lat: number; lon: number }) =>
   `${fmtLat(Math.round(p.lat))}, ${fmtLon(Math.round(p.lon))}`;
+const compass = (deg: number) =>
+  tr("N NØ Ø SØ S SV V NV", "N NE E SE S SW W NW").split(" ")[
+    Math.round((((deg % 360) + 360) % 360) / 45) % 8
+  ];
+const motionBtn = (k: "currents" | "waves", on: boolean, no: string, en: string) =>
+  `<button type="button" class="btn small" data-olayer="${k}" aria-pressed="${on}">${tr(no, en)}</button>`;
+const dayOf = (iso: string, hour: boolean) =>
+  new Date(iso.length > 10 ? iso : `${iso}T12:00:00Z`).toLocaleString(LOCALE, {
+    day: "numeric",
+    month: "long",
+    ...(hour ? { hour: "2-digit", minute: "2-digit" } : {}),
+  });
 const sign = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf1.format(Math.abs(v))}`;
 
 export function createWeather(app: App) {
@@ -41,9 +54,25 @@ export function createWeather(app: App) {
   const weather = new Weather(scene, { still: STILL });
   // The sea (hav.js): one of its layers instead of the weather's temperature or rain.
   const ocean = new Ocean(scene);
-  function setOcean(k: SeaLayer) {
-    ocean.setLayer(ocean.layer === k ? "none" : k);
-    if (ocean.layer !== "none") weather.setLayer("none");
+  // The sea in motion: the currents as streams (on top of anything) and the waves as a colour
+  // (one of the colours, like the sea's layers).
+  const currents = new Currents(scene);
+  const waves = new Waves(scene);
+  function setOcean(k: SeaLayer | "waves" | "currents") {
+    if (k === "currents") currents.setShow(!currents.show);
+    else if (k === "waves") {
+      waves.setShow(!waves.show);
+      if (waves.show) {
+        ocean.setLayer("none");
+        weather.setLayer("none");
+      }
+    } else {
+      ocean.setLayer(ocean.layer === k ? "none" : k);
+      if (ocean.layer !== "none") {
+        weather.setLayer("none");
+        waves.setShow(false);
+      }
+    }
     app.filters.legend();
     if (state.mode === "weather" && state.selected < 0) weatherPanel();
   }
@@ -63,6 +92,10 @@ export function createWeather(app: App) {
       real: 0,
     };
   async function enterWeather() {
+    Promise.all([currents.load(), waves.load()]).then(
+      () => state.mode === "weather" && state.selected < 0 && weatherPanel(),
+      () => {},
+    );
     ocean.load().then(
       () => state.mode === "weather" && state.selected < 0 && weatherPanel(),
       () => {},
@@ -94,6 +127,7 @@ export function createWeather(app: App) {
       <button type="button" class="lg" data-wind aria-pressed="${weather.wind}"><i style="background:#bfeaff"></i>${tr("Vind", "Wind")}</button>
       <button type="button" class="lg" data-aurora aria-pressed="${space.show}"><i style="background:#34d399"></i>${tr("Nordlys", "Aurora")}${space.ovation ? `<span>Kp ${space.kpNow().last?.kp.toFixed(1) ?? "–"}</span>` : ""}</button>
       ${weather.layer === "temperature" ? scaleBar(TEMP_STOPS, " °C") : weather.layer === "rain" ? scaleBar(RAIN_STOPS, tr(" mm/t", " mm/h")) : ""}
+      ${waves.show ? scaleBar(WAVE_STOPS, " m") : ""}
       ${ocean.layer === "temperature" ? scaleBar(SEA_STOPS, " °C") : ocean.layer === "anomaly" ? scaleBar(ANOMALY_STOPS, " °C") : ocean.layer === "ice" ? scaleBar(ICE_STOPS, " %") : ""}`;
   }
   function weatherPanel() {
@@ -148,7 +182,23 @@ export function createWeather(app: App) {
         <div><span>${tr("Varmest", "Warmest")}</span><b>${nf1.format(m.warmest.c)} °C</b></div></div>
       <p>${tr("Havisen dekker", "The sea ice covers")} <b>${nf1.format(m.iceNorthMkm2)}</b> ${tr("millioner km² i nord og", "million km² in the north and")} <b>${nf1.format(m.iceSouthMkm2)}</b> ${tr("i sør.", "in the south.")}</p>
       <div class="row">${btn("temperature", "Havtemperatur", "Sea temperature")}${btn("anomaly", "Mot normalen", "Against normal")}${btn("ice", "Sjøis", "Sea ice")}</div>
-      <p class="note">${tr("Fra NOAA Coral Reef Watch, satellittmålinger hver dag, 5 km. «Mot normalen» er avviket fra snittet for årstiden 1985–2012; rødt er hav som er varmere enn vanlig. Havisen er arealet med minst 15 % is, regnet på et rutenett på en halv grad, så tallet blir litt lavere enn NSIDC sitt.", "From NOAA Coral Reef Watch, satellite measurements every day, 5 km. «Against normal» is the difference from the average for the time of year 1985–2012; red is sea warmer than usual. The sea ice is the area with at least 15 % ice, counted on a half-degree grid, so the figure comes out a little lower than NSIDC's.")}</p>`;
+      <p class="note">${tr("Fra NOAA Coral Reef Watch, satellittmålinger hver dag, 5 km. «Mot normalen» er avviket fra snittet for årstiden 1985–2012; rødt er hav som er varmere enn vanlig. Havisen er arealet med minst 15 % is, regnet på et rutenett på en halv grad, så tallet blir litt lavere enn NSIDC sitt.", "From NOAA Coral Reef Watch, satellite measurements every day, 5 km. «Against normal» is the difference from the average for the time of year 1985–2012; red is sea warmer than usual. The sea ice is the area with at least 15 % ice, counted on a half-degree grid, so the figure comes out a little lower than NSIDC's.")}</p>
+      ${motionSection()}`;
+  }
+  function motionSection() {
+    const c = currents.meta,
+      w = waves.meta;
+    if (!c && !w) return "";
+    return `<div class="kicker" style="margin-top:16px">${tr("Strømmer og bølger", "Currents and waves")}</div>
+      ${
+        w
+          ? `<div class="live"><div><span>${tr("Bølgehøyde i snitt", "Wave height, average")}</span><b>${nf1.format(w.meanM)} m</b></div>
+        <div><span>${tr("Høyest", "Highest")}</span><b>${nf1.format(w.highest.m)} m</b></div>
+        <div><span>${tr("Hav med over 4 m", "Sea with over 4 m")}</span><b>${nf.format(Math.round(w.over4 * 100))} %</b></div></div>`
+          : ""
+      }
+      <div class="row">${motionBtn("currents", currents.show, "Havstrømmer", "Currents")}${motionBtn("waves", waves.show, "Bølger", "Waves")}${w ? `<button type="button" class="btn small" data-wx="wave">${tr("Fly til de høyeste bølgene", "Fly to the highest waves")}</button>` : ""}</div>
+      <p class="note">${tr(`Strømmene er havstrømmene i overflaten regnet ut fra havhøyden som satellittene måler (NOAA CoastWatch${c ? `, ${esc(dayOf(c.day, false))}` : ""}). Der havet står høyere, renner vannet rundt toppen, slik Golfstrømmen og Kuroshio gjør. De går ${nf.format(CURRENT_SPEEDUP)} ganger fortere enn vannet, og nær ekvator virker ikke metoden, så der er de utelatt. Bølgene er den signifikante bølgehøyden, snittet av den høyeste tredjedelen av bølgene, fra bølgemodellen WaveWatch III${w ? ` for ${esc(dayOf(w.time, true))}` : ""}.`, `The streams are the surface currents worked out from the height of the sea that the satellites measure (NOAA CoastWatch${c ? `, ${esc(dayOf(c.day, false))}` : ""}). Where the sea stands higher, the water flows round the top, as the Gulf Stream and the Kuroshio do. They move ${nf.format(CURRENT_SPEEDUP)} times faster than the water, and close to the equator the method does not work, so they are left out there. The waves are the significant wave height, the average of the highest third of the waves, from the wave model WaveWatch III${w ? ` for ${esc(dayOf(w.time, true))}` : ""}.`)}</p>`;
   }
   function spaceSection() {
     const head = `<div class="kicker" style="margin-top:16px">${tr("Romvær og nordlys nå", "Space weather and aurora now")}</div>`;
@@ -204,7 +254,15 @@ export function createWeather(app: App) {
     if (kpChart && space.kp.length) space.drawKp(kpChart);
   }
   window.setInterval(() => weatherRefresh(), 1000);
-  function weatherFly(kind: "here" | "hot" | "cold" | "wind" | "rain") {
+  function weatherFly(kind: "here" | "hot" | "cold" | "wind" | "rain" | "wave") {
+    if (kind === "wave") {
+      if (waves.meta) {
+        const { lon, lat } = waves.meta.highest;
+        scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 2.2);
+        if (!waves.show) setOcean("waves");
+      }
+      return;
+    }
     if (!weather.meta) return;
     const p = kind === "here" ? state.observer : weather.extremes(app.simNow())[kind];
     if (!p) return;
@@ -217,7 +275,10 @@ export function createWeather(app: App) {
       weather.setLayer(
         weather.layer === b.dataset.wlayer ? "none" : (b.dataset.wlayer as WeatherLayer),
       );
-      if (weather.layer !== "none") ocean.setLayer("none");
+      if (weather.layer !== "none") {
+        ocean.setLayer("none");
+        waves.setShow(false);
+      }
     } else if (b.dataset.olayer) setOcean(b.dataset.olayer as SeaLayer);
     else if (b.dataset.wind != null) weather.setWind(!weather.wind);
     else return false;
@@ -246,6 +307,20 @@ export function createWeather(app: App) {
     } catch {
       /* no sea data: leave it out */
     }
+    try {
+      await Promise.all([currents.load(), waves.load()]);
+      const w = waves.at(lon, lat),
+        c = currents.at(lon, lat);
+      const parts = [
+        w &&
+          `${tr("bølger", "waves")} ${nf1.format(w.m)} m ${tr("fra", "from")} ${compass(w.from)}, ${nf.format(Math.round(w.s))} s`,
+        c &&
+          `${tr("strøm", "current")} ${nf1.format(Math.hypot(c[0], c[1]))} m/s ${tr("mot", "towards")} ${compass((Math.atan2(c[0], c[1]) * 180) / Math.PI)}`,
+      ].filter(Boolean);
+      if (parts.length) sea = [sea, parts.join(" · ")].filter(Boolean).join(" · ");
+    } catch {
+      /* no currents or waves: leave them out */
+    }
     return { wx, sea };
   }
   return {
@@ -255,10 +330,13 @@ export function createWeather(app: App) {
     setVisible(on: boolean) {
       weather.setVisible(on);
       ocean.setVisible(on);
+      currents.setVisible(on);
+      waves.setVisible(on);
       space.setVisible(on);
     },
     frame(t: number, dt: number, running: boolean) {
       weather.frame(t, dt, running);
+      currents.frame(dt, running);
       space.frame(Math.abs(t - Date.now()) < 3 * 3600e3);
     },
     ocean,
