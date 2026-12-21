@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (nivå 2-planen: steg 1–3 publisert, PR #69–#72; fortsetter med steg 4)
+Sist oppdatert: 2026-12-21 (nivå 2-planen: steg 1–5 publisert, PR #69–#74; fortsetter med steg 6)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -24,8 +24,15 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   hopp med 1/r-potensial (Deimos 2,9 km), fall fra 2 m, unnslipningsfart, søyler.
   Lagrange: `lagrangePoints`/`massRatio`, DOM-ringer `.label.site.lag` i `drawLagrange`,
   `data-act="lagrange"` (ser ned fra 4a med litt helning) og `trojans` (Jupiter, `state.group`
-  = 2). **Neste:** 4 hvem går i bane hvor + kalender, 5 bilder/video, 6 skarpere kart +
-  Saturns ringer, 7 interstellare + meteorsvermer.
+  = 2). **Steg 4 publisert** (PR #73): `solar-system/missions.ts`, håndført liste (sjekket
+  21.12.2026 med nettsøk: MAVEN tapt 6.12.2025 og gitt opp 2026, Mars Odyssey slått av
+  7.12.2026, BepiColombo i Merkur-bane 21.11.2026, Hera ved Didymos nov. 2026, Europa Clipper
+  forbi jorda 3.12.2026, Juno fortsatt i drift) i panelene for Merkur/Månen/Mars/Jupiter og
+  oversikten over planetene; kalenderen i panelet for romsondene (`data-act="calgo"` spoler og
+  låser sonden). **Oppdater lista når noe endrer seg.** **Steg 5 publisert** (PR #74):
+  `solar-system/gallery.ts` henter 9 bilder + 3 filmer live fra images-api.nasa.gov (CORS ok)
+  med søk per klode, filtrerer tegninger/oppskytinger; `#gallery` i panelene. **Neste:** 6
+  skarpere kart + Saturns ringer, 7 interstellare + meteorsvermer.
 - **Nyest (2026-12-21 natt): ny knappeplassering, steg 1 publisert** (PR #62, merge på main):
   `src/components/TopBar.astro` på de ti nivåsidene (ikke about/theories). Nivåene som store
   faner (`.levels a.lvl`, LevelNav gir `lvl` når siden ikke har `navClass`), temaene mindre.
