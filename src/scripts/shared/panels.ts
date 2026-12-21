@@ -2,8 +2,8 @@
    colours to switch on and off) and the analysis under it. The filter closes with × to a single
    line, the analysis folds with ▾ to its heading. Both are remembered between visits. */
 
-import { tr } from "./language";
-import { local } from "./storage";
+import { tr } from "./language.ts";
+import { local } from "./storage.ts";
 
 function foldable(
   button: HTMLButtonElement,

@@ -1223,6 +1223,59 @@ body.collide #toggle-bh {
 html.with-views {
   --bar: 104px;
 }
+html.with-parts {
+  --bar: 98px;
+}
+html.with-views.with-parts {
+  --bar: 144px;
+}
+/* The third row: the parts of the side panel, under the views. */
+.partrow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 var(--gap);
+  border-top: 1px solid rgba(120, 190, 255, 0.08);
+  background: #08141f;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.partrow[hidden] {
+  display: none;
+}
+.partrow button {
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.partrow button:hover {
+  color: var(--text);
+}
+.partrow button.on {
+  color: var(--accent);
+  border-color: rgba(34, 211, 238, 0.35);
+  background: rgba(34, 211, 238, 0.08);
+}
+.partrow .part-fold {
+  margin-left: auto;
+  color: var(--text-3);
+}
+body.side-folded .side {
+  visibility: hidden;
+}
+body.side-folded .partrow button.on {
+  color: var(--text-2);
+  border-color: transparent;
+  background: transparent;
+}
 .topbar {
   position: fixed;
   top: 0;
