@@ -3288,6 +3288,8 @@ body[data-mode="climate"] .shown {
   bottom: 74px;
   transform: translateX(-50%);
   width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
   padding: 14px 16px 6px;
   z-index: 10;
 }
@@ -3618,6 +3620,39 @@ body[data-mode="constellations"] #legend {
   width: 100%;
   height: 54px;
   margin-top: 6px;
+}
+
+/* «Over meg nå» in the place card: the dome of the sky beside the counts. */
+.place-sky {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 4px 0 8px;
+}
+.place-sky canvas {
+  flex: none;
+  width: 180px;
+  height: 180px;
+}
+.place-sky .live {
+  margin-top: 0;
+}
+.sky-groups {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.sky-groups i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.sky-groups b {
+  color: var(--text);
 }
 
 /* «Sola nå» in «Vær»: the Sun from SDO, two buttons under it, and NOAA's latest notices. */
