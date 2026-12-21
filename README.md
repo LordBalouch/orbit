@@ -22,7 +22,7 @@ Rommet, i nettleseren, i seks nivåer fra jorda og ut til kanten av det observer
   banene til 39 stjerner rundt det, lys som bøyes rundt skyggen, og 282 kollisjoner målt med
   gravitasjonsbølger, med lyden av signalet. Knappen «Svarte hull» viser dem også på nivå 3 og 4.
 
-**▶ Ta turen** øverst til høyre flyr deg gjennom alt, fra ISS til bakgrunnsstrålingen, med en kort
+**Ta turen** (pillen med månen nede til venstre) flyr deg gjennom alt, fra ISS til bakgrunnsstrålingen, med en kort
 tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
 (og inn igjen mot sola eller jorda). Menyen hopper på samme måte.
 
