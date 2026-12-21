@@ -280,9 +280,9 @@ async function main() {
     const pick = closest(e, "[data-pick]");
     if (pick) app.select(Number(pick.dataset.pick), true);
     const wx = closest(e, "[data-wx]");
-    if (wx) app.wx.fly(wx.dataset.wx as "here" | "hot" | "cold" | "wind" | "rain");
+    if (wx) app.wx.fly(wx.dataset.wx as "here" | "hot" | "cold" | "wind" | "rain" | "wave");
     const ol = closest(e, "[data-olayer]");
-    if (ol) return app.wx.setOcean(ol.dataset.olayer as SeaLayer);
+    if (ol) return app.wx.setOcean(ol.dataset.olayer as SeaLayer | "waves" | "currents");
     const act = closest(e, "[data-act]")?.dataset.act;
     if (act === "locate") {
       navigator.geolocation?.getCurrentPosition((p) =>

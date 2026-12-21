@@ -53,7 +53,7 @@ interface SeaPoint {
 }
 
 const rgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
-function ramp(stops: Stops, v: number): number[] {
+export function ramp(stops: Stops, v: number): number[] {
   if (v <= stops[0][0]) return rgb(stops[0][1]);
   for (let k = 1; k < stops.length; k++)
     if (v <= stops[k][0]) {
@@ -66,6 +66,61 @@ function ramp(stops: Stops, v: number): number[] {
   return rgb(stops[stops.length - 1][1]);
 }
 const signed = (byte: number) => (byte << 24) >> 24;
+
+/** Where a grid of points lies: the first row (from the north) and column, one degree apart. */
+export interface GridPlace {
+  rows: number;
+  columns: number;
+  lat0: number;
+  lon0: number;
+}
+
+/** A sphere just above the ground, coloured from a texture with one texel per grid point;
+    clear (alpha 0) where there is nothing to show, and outside the rows of the grid. */
+export function gridSphere(
+  scene: { earth: THREE.Object3D },
+  { rows: R, columns: C, lat0, lon0 }: GridPlace,
+  radius: number,
+): [THREE.DataTexture, THREE.Mesh] {
+  const tex = new THREE.DataTexture(
+    new Uint8Array(R * C * 4),
+    C,
+    R,
+    THREE.RGBAFormat,
+    THREE.UnsignedByteType,
+  );
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.RepeatWrapping;
+  // Each point is a texel centre: from the angles on the sphere to the grid's rows and columns.
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uTex: { value: tex },
+      uLat0: { value: lat0 },
+      uLon0: { value: lon0 },
+      uR: { value: R },
+      uC: { value: C },
+    },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex; uniform float uLat0; uniform float uLon0; uniform float uR; uniform float uC; varying vec3 vP;
+      void main() {
+        vec3 p = normalize(vP);
+        float lat = degrees(asin(p.y)), lon = degrees(atan(-p.z, p.x));
+        vec2 uv = vec2((lon - uLon0) / (uC) + 0.5 / uC, (uLat0 - lat) / uR + 0.5 / uR);
+        if (uv.y < 0.0 || uv.y > 1.0) discard;
+        vec4 c = texture2D(uTex, uv);
+        if (c.a < 0.02) discard;
+        gl_FragColor = c;
+      }`,
+  });
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 160, 80), material);
+  sphere.renderOrder = 2;
+  sphere.visible = false;
+  scene.earth.add(sphere);
+  return [tex, sphere];
+}
 
 const getOk = (url: string) => fetch(url).then((r) => (r.ok ? r : Promise.reject(new Error(url))));
 
@@ -100,45 +155,8 @@ export class Ocean {
     return this.loading;
   }
 
-  private build({ rows: R, columns: C, lat0, lon0 }: SeaMeta) {
-    const tex = new THREE.DataTexture(
-      new Uint8Array(R * C * 4),
-      C,
-      R,
-      THREE.RGBAFormat,
-      THREE.UnsignedByteType,
-    );
-    tex.magFilter = THREE.LinearFilter;
-    tex.minFilter = THREE.LinearFilter;
-    tex.wrapS = THREE.RepeatWrapping;
-    this.tex = tex;
-    // Each point is a texel centre: from the angles on the sphere to the grid's rows and columns.
-    const material = new THREE.ShaderMaterial({
-      uniforms: {
-        uTex: { value: tex },
-        uLat0: { value: lat0 },
-        uLon0: { value: lon0 },
-        uR: { value: R },
-        uC: { value: C },
-      },
-      transparent: true,
-      depthWrite: false,
-      vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform sampler2D uTex; uniform float uLat0; uniform float uLon0; uniform float uR; uniform float uC; varying vec3 vP;
-        void main() {
-          vec3 p = normalize(vP);
-          float lat = degrees(asin(p.y)), lon = degrees(atan(-p.z, p.x));
-          vec2 uv = vec2((lon - uLon0) / (uC) + 0.5 / uC, (uLat0 - lat) / uR + 0.5 / uR);
-          vec4 c = texture2D(uTex, uv);
-          if (c.a < 0.02) discard;
-          gl_FragColor = c;
-        }`,
-    });
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(1.0025, 160, 80), material);
-    sphere.renderOrder = 2;
-    sphere.visible = false;
-    this.sphere = sphere;
-    this.scene.earth.add(sphere);
+  private build(meta: SeaMeta) {
+    [this.tex, this.sphere] = gridSphere(this.scene, meta, 1.0025);
   }
 
   private paint() {

@@ -93,6 +93,12 @@ jobs:
         continue-on-error: true
         run: node pipeline/sea.ts
 
+      # Level 1: the surface currents (altimetry) and the waves (WaveWatch III). If one fails,
+      # the other is still written, and the copy in the repository is published.
+      - name: Havstrømmer og bølger
+        continue-on-error: true
+        run: node pipeline/currents.ts
+
       # Level 1: the closest approaches in orbit over the next week and what falls down soon
       # (CelesTrak SOCRATES). After the build, which says which objects the page has.
       - name: Nære møter
