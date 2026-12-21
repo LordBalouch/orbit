@@ -24,9 +24,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   fartsknappene (`.seg`) og `.timeline` (egen linje over), flyttet ut av `.hud-tl` på de sju
   sidene med tid. `--dock-lift` (warp.ts) løfter stedskort, ride, tour, toast, hint, moonbar og
   edge. Knappene for visningen i dokken er IKKE gjort ennå (hører til steg 6, panelet).
-  **Neste steg i rekkefølge:** 3 verktøyene ned til høyre + tastaturhjelp bak ?, 4 filteret (åpent, ×) og
-  analysen (kan legges sammen), 5 «Ta turen»-knappen nede til venstre (måne i bane, puls), 6
-  delene av panelet som knapper.
+  **Steg 3 publisert** (PR #64, merge `afe8019`): `<div class="hud corner">` nede til høyre på
+  de ti sidene. Søk står i markupen; Lyd, Del og NO·EN legges dit av `sound.ts`, `share.ts` og
+  `language.ts`, rekkefølgen styres med CSS `order`. «?» (`intro.ts` `addHelpButton`) åpner
+  `.help-menu` oppover med tastene (første `<span>` med `kbd` i `.hud-bl`, flyttes inn), knappen
+  «Introduksjon» og lenken «Slik virker ORBIT» (ikke lenger i bunnteksten). Om-siden beholder ?
+  ved logoen. «Ta turen» (`tour.ts`), Analyse, Lag og Kart står fortsatt i `.hud-tr .tools`.
+  **Neste steg i rekkefølge:** 4 filteret (åpent, ×) og analysen (kan legges sammen), 5 «Ta
+  turen»-knappen nede til venstre (måne i bane, puls), 6 delene av panelet som knapper.
 - **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
   løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
   (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
