@@ -9,7 +9,22 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-21 sen kveld): brukeren synes knappene er uoversiktlige** og ba om en
+- **Nyest (2026-12-21 natt): ny knappeplassering, steg 1 publisert** (PR #62, merge på main):
+  `src/components/TopBar.astro` på de ti nivåsidene (ikke about/theories). Nivåene som store
+  faner (`.levels a.lvl`, LevelNav gir `lvl` når siden ikke har `navClass`), temaene mindre.
+  Visningene (`#mode`, flyttet ut av `.hud-tr`) i `.viewrow` rett under; `html.with-views`
+  setter `--bar: 104px` (ellers 58px). Jorda: `data-group` sat/now/form/time + `.view-sep`.
+  `.hud-tl`/`.hud-tr` starter under `--bar`; analysen bruker `--hudr-bottom` (målt i
+  `warp.ts`) i stedet for faste topper. ?-knappen står etter logoen.
+  **Brukerens svar på spørsmålene:** 1) flytt alle verktøy (Søk, Del, Lyd, NO·EN, ?) ned i
+  hjørnet til høyre; 2) panelet åpnes som knapper under nivå/visning, egne for hver visning
+  (Claude tolker: en tredje rad med delene, f.eks. Lys: Oversikt, Årstidene, Skumringen …, og
+  hver knapp åpner panelet med den delen); 3) tastatur-hjelpen inn bak «?»; 4) samme oppsett på
+  alle nivåer. **Neste steg i rekkefølge:** 2 dokken nederst i midten (knapper for visningen
+  over tid og fart), 3 verktøyene ned til høyre + tastaturhjelp bak ?, 4 filteret (åpent, ×) og
+  analysen (kan legges sammen), 5 «Ta turen»-knappen nede til venstre (måne i bane, puls), 6
+  delene av panelet som knapper.
+- **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
   løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
   (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
   ingen kode skrevet.** Forslaget:
