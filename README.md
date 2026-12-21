@@ -152,6 +152,14 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   live). Grensene er PB2002 (Bird 2003), kystlinjene Müller m.fl. 2019 fra GPlates Web
   Service. `make plates` (for hånd) lager `public/data/earth/plates.json` og
   `public/data/earth/pangea/*.json`. Lenke: `#mode=plates&ma=200`.
+- **Potetjorda.** Visningen «Potetjorda» (`#mode=geoid&geoidx=15000`) viser geoiden: hvor havet
+  ville stått over eller under den glatte ellipsen hvis det lå helt stille og bare fulgte
+  tyngdekraften, fra −106,9 m i Indiahavet sør for Sri Lanka til +85,7 m over Ny-Guinea. Kloden
+  tegnes med høydene blåst opp (glidebryter fra kule til ×15 000, «Fra kule til potet» vokser den
+  fram) og farget etter høyden, med kontinentene litt lysere enn havet. Panelet viser høyden der
+  du er (Oslo: +39,2 m, det GPS-en må trekke fra for å vise høyde over havet), og pekeren viser
+  høyden der den er. Fra EGM2008 (`pipeline/geoid.ts`, `make geoid`, for hånd), ett punkt per
+  grad i `public/data/earth/geoid.bin` (130 kB).
 - **Magnetfeltet.** Visningen «Magnetfeltet» farger kloden etter hvor sterkt jordas magnetfelt er
   ved bakken, tegner feltlinjene ut i rommet og ned igjen, sporet til de magnetiske polene fra
   1900 til 2030 og aksen til den beste dipolen. Panelet viser hvor kompasset peker der du er
@@ -807,6 +815,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Havstrømmer (nivå 1) | [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.html), havhøyde og geostrofiske strømmer fra altimetri | Offentlig eiendom (NOAA) |
 | Bølger (nivå 1) | WaveWatch III (NOAA/NCEP) via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html) | Fritt å bruke og dele |
 | Årstidene i «Lys» (nivå 1) | [NASA Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), topografi og havbunn, én for hver måned i 2004 (Reto Stöckli, NASA Earth Observatory) | Offentlig (NASA) |
+| Potetjorda (nivå 1) | EGM2008, National Geospatial-Intelligence Agency, 5-minutters rutenett fra [GeographicLib](https://geographiclib.sourceforge.io/C++/doc/geoid.html) | Offentlig (NGA) |
 | Magnetfeltet (nivå 1) | [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), International Association of Geomagnetism and Aeronomy, via NOAA NCEI | Offentlig, fritt å bruke |
 | Plategrensene (nivå 1) | [PB2002](http://peterbird.name/oldFTP/PB2002/), Peter Bird, «An updated digital model of plate boundaries», G³ 4(3), 2003 | Fritt for forskning og undervisning, kreditert her |
 | Kystlinjene tilbake til Pangea og hvor du var (nivå 1) | Platemodellen til Müller m.fl. 2019 (Tectonics), via [GPlates Web Service](https://gws.gplates.org/) (EarthByte, Universitetet i Sydney) | CC BY 4.0 |

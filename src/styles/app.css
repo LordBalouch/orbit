@@ -3223,7 +3223,10 @@ body[data-mode="plates"] #toggle-analysis,
 body[data-mode="plates"] .shown,
 body[data-mode="magnetic"] .analysis,
 body[data-mode="magnetic"] #toggle-analysis,
-body[data-mode="magnetic"] .shown {
+body[data-mode="magnetic"] .shown,
+body[data-mode="geoid"] .analysis,
+body[data-mode="geoid"] #toggle-analysis,
+body[data-mode="geoid"] .shown {
   display: none;
 }
 .nowtabs {

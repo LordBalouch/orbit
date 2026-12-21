@@ -185,6 +185,8 @@ export function createFilters(app: App) {
       box.innerHTML = app.plates.legend();
     } else if (state.mode === "magnetic") {
       box.innerHTML = app.magnetic.legend();
+    } else if (state.mode === "geoid") {
+      box.innerHTML = app.geoid.legend();
     } else {
       const count = [0, 0, 0, 0];
       for (const i of active) count[D.group[i]]++;

@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates magnetic seasons eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: setup fetch build data places plates magnetic seasons geoid eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -25,6 +25,10 @@ plates:
 # The coefficients of the magnetic field (IGRF), new every five years. Static.
 magnetic:
 	node pipeline/magnetic.ts fetch && node pipeline/magnetic.ts build
+
+# The geoid (EGM2008, via GeographicLib) for «Potetjorda». Static.
+geoid:
+	node pipeline/geoid.ts fetch && node pipeline/geoid.ts build
 
 # The twelve monthly Blue Marble pictures (NASA, 2004) for the seasons in «Lys», 2048×1024.
 # Static. Scales with sips, so it runs on macOS.
