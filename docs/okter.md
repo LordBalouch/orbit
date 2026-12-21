@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (nivå 2-planen: steg 1 Mars og steg 2 Sola publisert, PR #69–#71; fortsetter med steg 3)
+Sist oppdatert: 2026-12-21 (nivå 2-planen: steg 1–3 publisert, PR #69–#72; fortsetter med steg 4)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -17,8 +17,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `cmeDirection`, `windPitch`): solflekkene på jordsiden av sola (sjekket at de havner der
   SDO-bildet har dem; dagens flekker er små), Parker-spiral med 5 armer og vindfart live fra
   NOAA, CME-skall med kantglød (shader), trykk i lista spoler og fremhever det valgte. Rettet
-  også `.moonbar[hidden]` (tom mørk pille under sola). **Neste:** steg 3 vekt på klodene +
-  Lagrange/trojanere, så 4 hvem går i bane hvor + kalender, 5 bilder/video, 6 skarpere kart +
+  også `.moonbar[hidden]` (tom mørk pille under sola). Skallene og vinden vises bare når sola
+  er valgt. **Steg 3 publisert** (PR #72, merge `197fc5d`): `solar-system/gravity.ts` med
+  GM/radius-tabell (JPL) for sola, planetene, 21 måner og Ceres/Pluto/Eris/Haumea;
+  `weighHtml`/`wireWeigh` (vekt i `localStorage` `orbit-kg`, regnet relativt til jorda),
+  hopp med 1/r-potensial (Deimos 2,9 km), fall fra 2 m, unnslipningsfart, søyler.
+  Lagrange: `lagrangePoints`/`massRatio`, DOM-ringer `.label.site.lag` i `drawLagrange`,
+  `data-act="lagrange"` (ser ned fra 4a med litt helning) og `trojans` (Jupiter, `state.group`
+  = 2). **Neste:** 4 hvem går i bane hvor + kalender, 5 bilder/video, 6 skarpere kart +
   Saturns ringer, 7 interstellare + meteorsvermer.
 - **Nyest (2026-12-21 natt): ny knappeplassering, steg 1 publisert** (PR #62, merge på main):
   `src/components/TopBar.astro` på de ti nivåsidene (ikke about/theories). Nivåene som store
