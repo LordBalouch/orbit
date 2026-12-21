@@ -51,7 +51,9 @@ test("every page has the menu, and the menu has the calendar", () => {
   const dir = new URL("../../pages/", import.meta.url);
   const pages = readdirSync(dir).filter((f) => f.endsWith(".astro") && !f.startsWith("["));
   expect(pages.length).toBeGreaterThanOrEqual(11);
-  for (const page of pages) expect(readFileSync(new URL(page, dir), "utf8")).toContain("<LevelNav");
+  // The levels' pages have the menu in their top bar, the document pages on their own.
+  for (const page of pages)
+    expect(readFileSync(new URL(page, dir), "utf8")).toMatch(/<(LevelNav|TopBar)\b/);
   const menu = readFileSync(new URL("../shared/pages.ts", import.meta.url), "utf8");
   expect(menu).toContain('href: "calendar.html"');
 });

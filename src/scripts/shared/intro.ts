@@ -281,8 +281,8 @@ function showHint(at: number): void {
 }
 
 function addHelpButton(): void {
-  const brand = document.querySelector(".hud-tl .brand");
-  if (!brand || brand.querySelector(".help-btn")) return;
+  const brand = document.querySelector(".topbar .brand");
+  if (!brand || document.querySelector(".help-btn")) return;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "btn help-btn";
@@ -290,7 +290,7 @@ function addHelpButton(): void {
   button.title = tr("Introduksjon og hjelp", "Introduction and help");
   button.setAttribute("aria-label", button.title);
   button.addEventListener("click", () => openIntro(0));
-  brand.append(button);
+  brand.after(button);
 }
 
 function addAboutLink(): void {

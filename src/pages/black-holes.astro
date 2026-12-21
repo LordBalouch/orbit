@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import LevelNav from "../components/LevelNav.astro";
+import TopBar from "../components/TopBar.astro";
 ---
 
 <Layout
@@ -31,15 +31,17 @@ import LevelNav from "../components/LevelNav.astro";
   </div>
   <div id="tip" class="tip" hidden></div>
 
-  <header class="hud hud-tl">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · Black holes&lt;/small&gt;">
-        <b>ORBIT</b>
-        <small>Tema · Svarte hull</small>
-      </div>
+  <TopBar current="black-holes">
+    <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
+      <button type="button" data-mode="centre" aria-pressed="true">
+        Sagittarius A*
+      </button>
+      <button type="button" data-mode="mergers" aria-pressed="false" data-en="Mergers">
+        Kollisjoner
+      </button>
     </div>
-    <LevelNav current="black-holes" />
+  </TopBar>
+  <header class="hud hud-tl">
     <div class="clockline">
       <span id="status" class="status" data-state="live" data-en="TODAY">
         I DAG
@@ -54,14 +56,6 @@ import LevelNav from "../components/LevelNav.astro";
   </header>
 
   <div class="hud hud-tr">
-    <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
-      <button type="button" data-mode="centre" aria-pressed="true">
-        Sagittarius A*
-      </button>
-      <button type="button" data-mode="mergers" aria-pressed="false" data-en="Mergers">
-        Kollisjoner
-      </button>
-    </div>
     <div class="shown" data-en='Showing &lt;span id="shown"&gt;&lt;/span&gt;'>
       Viser <span id="shown"></span>
     </div>

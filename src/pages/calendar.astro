@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import LevelNav from "../components/LevelNav.astro";
+import TopBar from "../components/TopBar.astro";
 ---
 
 <Layout
@@ -18,16 +18,8 @@ import LevelNav from "../components/LevelNav.astro";
     data-en-aria-label="The history of the universe as one year, with today on the right. Scroll to zoom in towards today, or use the arrow keys."
   ></canvas>
 
-  <header class="hud hud-tl">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · The cosmic calendar&lt;/small&gt;">
-        <b>ORBIT</b>
-        <small>Tema · Den kosmiske kalenderen</small>
-      </div>
-    </div>
-    <LevelNav current="calendar" />
-  </header>
+  <TopBar current="calendar" />
+  <header class="hud hud-tl"></header>
 
   <div class="hud hud-tr">
     <div class="tools"></div>
