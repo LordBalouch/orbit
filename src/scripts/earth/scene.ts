@@ -247,6 +247,10 @@ export class OrbitScene {
       uniforms: {
         uSun: { value: this.sun },
         uDay: { value: load("img/earth/day.jpg") },
+        uMonthA: { value: null },
+        uMonthB: { value: null },
+        uMonthMix: { value: 0 },
+        uSeason: { value: 0 },
         uSat: { value: load("img/earth/yesterday.jpg") },
         uNight: { value: load("img/earth/night.jpg") },
         uReady: { value: 0 },
@@ -257,7 +261,8 @@ export class OrbitScene {
       vertexShader: `varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){ vO = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz;
           gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady; uniform float uMap; uniform float uClouds; uniform float uLights;
+      fragmentShader: `uniform vec3 uSun; uniform sampler2D uDay; uniform sampler2D uSat; uniform sampler2D uNight; uniform float uReady; uniform float uMap;
+        uniform sampler2D uMonthA; uniform sampler2D uMonthB; uniform float uMonthMix; uniform float uSeason; uniform float uClouds; uniform float uLights;
         varying vec3 vN; varying vec3 vW; varying vec3 vO;
         void main(){
           vec3 n = normalize(vN), o = normalize(vO), v = normalize(cameraPosition - vW);
@@ -274,9 +279,11 @@ export class OrbitScene {
           // Longitude and latitude from the point on the sphere (same axes as lonLat()).
           vec2 uv = vec2(atan(-o.z, o.x) / 6.2831853 + .5, asin(clamp(o.y, -1., 1.)) / 3.1415927 + .5);
           vec3 ground = pow(texture2D(uDay, uv).rgb, vec3(2.2));
+          // The seasons: the Blue Marble of the two months either side of the date, blended.
+          if (uSeason > .5) ground = pow(mix(texture2D(uMonthA, uv).rgb, texture2D(uMonthB, uv).rgb, uMonthMix), vec3(2.2));
           vec3 sat = pow(texture2D(uSat, uv).rgb, vec3(2.2));
           float bright = dot(sat, vec3(.3, .5, .2));
-          float has = smoothstep(0.002, 0.012, bright) * (1. - uMap) * uClouds;
+          float has = smoothstep(0.002, 0.012, bright) * (1. - uMap) * uClouds * (1. - uSeason);
           vec3 surf = mix(ground, sat, has);
           float cloud = has * smoothstep(0.18, 0.6, bright);
           float sea = smoothstep(0.02, 0.0, ground.r + ground.g * .5 - ground.b * .6) * (1. - cloud);
@@ -379,6 +386,17 @@ export class OrbitScene {
   setToday(on: boolean) {
     this.today = on;
     for (const k of ["borders", "coast"] as const) this.setLayer(k, this.layerState[k] !== false);
+  }
+
+  /* The seasons: the ground from two monthly Blue Marble pictures, blended (mix 0 is a, 1 is b),
+     without yesterday's satellite picture, which belongs to one day only. Null puts back the
+     usual ground. */
+  setGround(a: THREE.Texture | null, b: THREE.Texture | null = a, mix = 0) {
+    const u = this.earthMat.uniforms;
+    u.uSeason.value = a && b ? 1 : 0;
+    u.uMonthA.value = a;
+    u.uMonthB.value = b;
+    u.uMonthMix.value = mix;
   }
 
   /* «Kart»: the Blue Marble without yesterday's clouds, evenly lit, with stronger lines. */

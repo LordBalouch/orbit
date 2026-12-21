@@ -97,6 +97,14 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   jevndøgn eller solverv. Alt regnes ut i nettleseren fra klokka (`src/scripts/earth/light.ts`); spol tiden
   for å se skumringen gli over kloden. Under panelet er det siste bildet av hele jorda fra NASAs
   EPIC-kamera på DSCOVR, 1,5 millioner km unna mot sola, og pilene blar gjennom dagens bilder.
+  **Årstidene i ekte bilder** (`#mode=light&season=1`): knappen «Vis årstidene» bytter
+  gårsdagens satellittbilde mot NASAs Blue Marble for måneden (ett bilde uten skyer for hver
+  måned i 2004), tonet over i neste måned etter datoen på klokka, så snøen legger seg over
+  Canada og Sibir om vinteren og skogen blir grønn om sommeren. Glidebryteren flytter datoen
+  gjennom året med samme klokkeslett, og «Spill av året» går 30 dager i sekundet, så du ser
+  skillet mellom dag og natt vippe med årstidene. Kameraet følger Jorda mens datoen flyttes.
+  De tolv bildene (`public/img/earth/seasons/`, 2048×1024, til sammen 4,8 MB) lastes først når
+  årstidene slås på, og lages med `make seasons` (macOS, bruker `sips`).
 - **Bynavn.** Når du zoomer inn mot kloden, kommer bynavnene fram: de største først, og flere
   jo nærmere du er. Byene midt i bildet går foran dem ute ved kanten, hovedsteder (gul prikk)
   kommer litt før andre byer på samme størrelse, og ingen navn legger seg over hverandre. Byene
@@ -798,6 +806,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Nære møter og det som faller ned (nivå 1) | [CelesTrak SOCRATES](https://celestrak.org/SOCRATES/) og CelesTrak-listen over objekter som faller | Offentlige data, kreditert her |
 | Havstrømmer (nivå 1) | [NOAA CoastWatch](https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.html), havhøyde og geostrofiske strømmer fra altimetri | Offentlig eiendom (NOAA) |
 | Bølger (nivå 1) | WaveWatch III (NOAA/NCEP) via [PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html) | Fritt å bruke og dele |
+| Årstidene i «Lys» (nivå 1) | [NASA Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), topografi og havbunn, én for hver måned i 2004 (Reto Stöckli, NASA Earth Observatory) | Offentlig (NASA) |
 | Magnetfeltet (nivå 1) | [IGRF-14](https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field), International Association of Geomagnetism and Aeronomy, via NOAA NCEI | Offentlig, fritt å bruke |
 | Plategrensene (nivå 1) | [PB2002](http://peterbird.name/oldFTP/PB2002/), Peter Bird, «An updated digital model of plate boundaries», G³ 4(3), 2003 | Fritt for forskning og undervisning, kreditert her |
 | Kystlinjene tilbake til Pangea og hvor du var (nivå 1) | Platemodellen til Müller m.fl. 2019 (Tectonics), via [GPlates Web Service](https://gws.gplates.org/) (EarthByte, Universitetet i Sydney) | CC BY 4.0 |
