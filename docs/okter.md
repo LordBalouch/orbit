@@ -31,7 +31,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Rettet underveis: Tidsmaskinen skjuler nå platene og magnetfeltet (`setMode("history")`
     returnerer før `setVisible`-kallene, så `enterHistory` må skjule nye lag selv).
   - **Neste:** be brukeren teste Platene, Magnetfeltet og strøm/bølger i Vær, og velge blant
-    de resterende idéene (3, 5–9 i «Nye idéer for Jorda»).
+    de resterende idéene (3, 5–10 i «Nye idéer for Jorda»; 10 = solstormer og solflekker, notert for senere).
 - **Nyest (2026-12-20 kveld): jordsiden er delt i moduler** (PR #51, merge `862e9e8`).
   `src/scripts/earth/main.ts` er 537 linjer (var 3 427): data, scene, worker, klokke,
   `setMode`, `side()` og frame. Hver visning er en modul i `earth/modes/` (`history`, `crash`,
@@ -678,6 +678,10 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   7. **Ildkuler** (NASA CNEOS) og en kalender for meteorsvermer med radiant.
   8. **Klimaet:** temperaturavviket 1880–nå som tidslapse, Keeling-kurven og sjøisen.
   9. **«Over meg nå»:** himmelkuppel med alle satellittene over horisonten akkurat nå.
+  10. **Solstormer og solflekker** (brukerens notat 2026-12-21, «for senere»): solflekkene
+      (svarte flekker) på Sola, solstormer og utbrudd (CME), Kp-indeks og nordlysovalen over
+      Jorda. Mulige kilder: NOAA SWPC (Kp, OVATION-nordlys, solflekktall), NASA DONKI (CME,
+      flares), SDO-bilder av Sola. Henger sammen med magnetfeltet. Ikke sjekket lisens/CORS.
 
   Claude anbefalte 1, 2 og 4. Kildene er ikke sjekket ennå; sjekk lisens og CORS før bygging.
 
