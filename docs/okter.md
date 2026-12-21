@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (nivå 2-planen: steg 1–5 publisert, PR #69–#74; fortsetter med steg 6)
+Sist oppdatert: 2026-12-22 (hele nivå 2-planen publisert, PR #69–#76; venter på at brukeren ser gjennom og korrigerer)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-22 natt): hele nivå 2-planen er publisert** (PR #69–#76). Brukeren sa
+  «kjør rekkefølgen … one go, så ser vi på det til slutt … og korrigerer eller flere ideer».
+  **Neste: brukeren tester og sier hva som skal rettes**, eller ber om flere idéer. Det som er
+  nytt, og hvor det vises (`solar-system.html`):
+  1. Mars: landinger, vær, ruter, råbilder (lås Mars).
+  2. Sola: flekker på kloden, solvind-spiral, CME-skall og -liste (lås sola). Romvær hentes i
+     «Ferske data» (`NASA_API_KEY` valgfri secret).
+  3. «Hva veier du der?» på alle kloder; Lagrange-punktene og «Vis bare trojanerne» (Jupiter).
+  4. «Romsonder ved X nå» (Merkur, Månen, Mars, Jupiter), «Hvem er hvor nå» i
+     planetoversikten, Kalenderen i romsondepanelet. Håndført i `missions.ts`, sjekket
+     21.12.2026: hold den oppdatert.
+  5. Bilder og film fra NASA i hvert klodepanel (`gallery.ts`, live).
+  6. 4k-kart for Merkur/Venus/Mars/Jupiter/Saturn (lastes nær), Saturns ringskygger.
+  7. Interstellare besøkende (planetoversikten, «Vis banene») og meteorsvermene med kometene
+     (`visitors.ts`; svermtabellen er nå `shared/showers.ts`, delt med nivå 1). **Steg 7
+     publisert** (PR #76, merge `53a3c04`). **Steg 6 publisert** (PR #75): `*-4k.jpg` i
+     `public/img/globes/` (fra Solar System Scope 8k, skalert med `sips`), ringskygge i
+     overflateshaderen (`uRing`, `uRingMap`) og planetskygge/motlys i ringshaderen.
+  Mulige finpusser: Lyridene mangler kometen (Thatcher er ikke i dataene); valgt komets bane er
+  grov (få punkter); solflekkene er små i dag (1024-bildet); Lagrange-visningen skjuler L3 bak
+  månelinja av og til.
 - **Nyest (2026-12-21 natt): nivå 2-planen kjøres «i ett strekk»**, brukeren ser på alt til
   slutt. **Steg 2 Sola publisert** (PR #71, merge `471f5c6`): `pipeline/space-weather.ts`
   (DONKI CME via api.nasa.gov, `NASA_API_KEY` valgfri, ellers DEMO_KEY; SDO
@@ -1054,6 +1075,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-21 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: årstidene, Potetjorda, GPS, ildkuler, Klima, Sola nå og Over meg nå (PR #55–#61). Arbeidsgrenene er pushet. |
 | 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Knappeopprydningen steg 1–6: topplinje, dokk, verktøyhjørnet, filterkortet, Ta turen-pillen, delene som knapper og handlingene i dokken (PR #62–#68). Grenene `ui-*` er pushet. |
 | 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Brukeren ba om idéer for nivå 2 Solsystemet (bedre bilder, landinger, Curiosity, bilder/video, sola, vær, gravitasjon). Claude la fram ca. 30 forslag i ni grupper med anbefalt rekkefølge; Brukeren svarte «kjør rekkefølgen … one go», så ser vi på det til slutt. **Steg 1 Mars publisert:** PR #69 (11 marslandinger, felles kode `SITES`/`onMars` i `landings.ts`) og PR #70 (`pipeline/mars.ts` → `public/data/mars.json`: REMS-vær siste marsår + rutene fra MMGIS; `solar-system/mars.ts` `MarsNow`: værkort, rutekart, seks rå bilder live fra NASA – NASA blokkerer HeadlessChrome, test med vanlig UA via CDP). **Neste:** 2 levende sol (SDO + solvind), 3 vekt på klodene + Lagrange/trojanere, 4 hvem går i bane hvor + kalender, 5 bilder/video per klode, 6 skarpere kart + Saturns ringer, 7 interstellare + meteorsvermer. Toppforslag: Mars-landinger + rover-ruter + været på Mars + råbilder; levende sol (SDO); vekta di på klodene + Lagrange/trojanere; hvem som går i bane rundt hvor nå; NASA-bilder/video per klode; interstellare besøkende (3I/ATLAS); meteorsvermer ↔ kometer; skarpere kart (Mars-relieff, Saturns ringer). |
+| 2026-12-22 natt | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 2-planen kjørt ferdig i ett strekk: sola (#71), vekt + Lagrange (#72), hvem er hvor + kalender (#73), NASA-galleri (#74), 4k-kart + Saturns ringskygger (#75), interstellare besøkende + meteorsvermer (#76). Banesondestatus sjekket med nettsøk (MAVEN tapt, Odyssey slått av, BepiColombo ved Merkur, Juno i drift). Alle grener merget og pushet. Venter på brukerens gjennomgang. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
