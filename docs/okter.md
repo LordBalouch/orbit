@@ -1029,6 +1029,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-21 | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: Platene, havstrømmer/bølger og Magnetfeltet (PR #52–#54, grenene `earth-plates`, `earth-currents`, `earth-magnetic`). |
 | 2026-12-21 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: årstidene, Potetjorda, GPS, ildkuler, Klima, Sola nå og Over meg nå (PR #55–#61). Arbeidsgrenene er pushet. |
 | 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Knappeopprydningen steg 1–6: topplinje, dokk, verktøyhjørnet, filterkortet, Ta turen-pillen, delene som knapper og handlingene i dokken (PR #62–#68). Grenene `ui-*` er pushet. |
+| 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Brukeren ba om idéer for nivå 2 Solsystemet (bedre bilder, landinger, Curiosity, bilder/video, sola, vær, gravitasjon). Claude la fram ca. 30 forslag i ni grupper med anbefalt rekkefølge; **venter på brukerens valg**. Toppforslag: Mars-landinger + rover-ruter + været på Mars + råbilder; levende sol (SDO); vekta di på klodene + Lagrange/trojanere; hvem som går i bane rundt hvor nå; NASA-bilder/video per klode; interstellare besøkende (3I/ATLAS); meteorsvermer ↔ kometer; skarpere kart (Mars-relieff, Saturns ringer). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
