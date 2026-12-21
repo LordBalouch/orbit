@@ -216,18 +216,26 @@ const zoomOfLink = (href: string | null): number | undefined =>
 
 /** Set up what every level has: sound, the introduction, the language switch, sharing, and a
     menu that warps. */
-/* Where the top-left column ends, as --hud-bottom on the page, for the side panel under it.
-   The column grows when the menu wraps or the Earth's launch countdown shows. */
+/* Where the top-left column ends, as --hud-bottom on the page, for the side panel under it, and
+   where the top-right one ends, as --hudr-bottom, for the analysis. The columns grow when the
+   Earth's launch countdown shows or the legend changes. */
 function watchHudBottom(): void {
-  const hud = document.querySelector(".hud-tl");
-  if (!hud || !("ResizeObserver" in window)) return;
-  const set = () =>
-    document.documentElement.style.setProperty(
-      "--hud-bottom",
-      `${Math.round(hud.getBoundingClientRect().bottom)}px`,
-    );
-  new ResizeObserver(set).observe(hud);
-  set();
+  if (!("ResizeObserver" in window)) return;
+  // The left column for the side panel, the right one for the analysis under it.
+  for (const [sel, name] of [
+    [".hud-tl", "--hud-bottom"],
+    [".hud-tr", "--hudr-bottom"],
+  ]) {
+    const hud = document.querySelector(sel);
+    if (!hud) continue;
+    const set = () =>
+      document.documentElement.style.setProperty(
+        name,
+        `${Math.round(hud.getBoundingClientRect().bottom)}px`,
+      );
+    new ResizeObserver(set).observe(hud);
+    set();
+  }
 }
 
 export function setupNav(level: number): void {

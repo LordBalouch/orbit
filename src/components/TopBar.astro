@@ -1,0 +1,32 @@
+---
+/* The top of every level: the logo and the levels on one line, and when the page has views
+   (the slot, the page's #mode group), those on a row right under, joined to the chosen level. */
+import LevelNav from "./LevelNav.astro";
+import type { PageKey } from "../scripts/shared/pages.ts";
+
+interface Props {
+  current: PageKey;
+}
+const { current } = Astro.props;
+const views = Astro.slots.has("default");
+---
+
+<header class:list={["topbar", { "with-views": views }]}>
+  <div class="topbar-row">
+    <a class="brand" href="./" aria-label="ORBIT">
+      <span class="logo" aria-hidden="true"></span>
+      <b>ORBIT</b>
+    </a>
+    <LevelNav current={current} />
+  </div>
+  {views && (
+    <div class="viewrow">
+      <slot />
+    </div>
+  )}
+</header>
+{views && (
+  <script is:inline>
+    document.documentElement.classList.add("with-views");
+  </script>
+)}

@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import LevelNav from "../components/LevelNav.astro";
+import TopBar from "../components/TopBar.astro";
 ---
 
 <Layout
@@ -18,16 +18,8 @@ import LevelNav from "../components/LevelNav.astro";
     data-en-aria-label="An illustration of the rung, and the ladder showing how far each method reaches."
   ></canvas>
 
-  <header class="hud hud-tl">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <div data-en="&lt;b&gt;ORBIT&lt;/b&gt;&lt;small&gt;Theme · The distance ladder&lt;/small&gt;">
-        <b>ORBIT</b>
-        <small>Tema · Avstandsstigen</small>
-      </div>
-    </div>
-    <LevelNav current="distances" />
-  </header>
+  <TopBar current="distances" />
+  <header class="hud hud-tl"></header>
 
   <div class="hud hud-tr">
     <div class="tools"></div>

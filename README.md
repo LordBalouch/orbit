@@ -26,6 +26,10 @@ Rommet, i nettleseren, i seks nivåer fra jorda og ut til kanten av det observer
 tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
 (og inn igjen mot sola eller jorda). Menyen hopper på samme måte.
 
+Øverst på hvert nivå står nivåene som store faner og temaene mindre ved siden av. Rett under
+ligger visningene for nivået du står på. På Jorda er de delt i fire fargegrupper: satellitter
+(blå), jorda nå (amber), formen (fiolett) og tid (rosa). Linja er `src/components/TopBar.astro`.
+
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 
 Alt regnes ut på din maskin, også posisjonene til alle objektene mange ganger i sekundet.

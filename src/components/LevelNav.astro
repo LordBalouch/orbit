@@ -12,7 +12,7 @@ const { current } = Astro.props;
   {PAGES.map((page) => (
     <a
       href={page.href}
-      class={page.navClass}
+      class={page.navClass ?? "lvl"}
       aria-current={page.key === current ? "page" : undefined}
       data-en={page.nav[1]}
     >
