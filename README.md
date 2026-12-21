@@ -339,6 +339,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
   ser ned på banen. Hos Jupiter viser «Vis bare trojanerne» de to svermene som ligger rundt
   L4 og L5.
+- **Hvem er hvor nå.** Panelet for Merkur, Månen, Mars og Jupiter lister sondene som er der nå,
+  og de som nylig er avsluttet (Mars Odyssey og MAVEN). Oversikten over planetene samler alt,
+  med Hera ved asteroiden Didymos. Lista føres for hånd i `src/scripts/solar-system/missions.ts`
+  og sier når den sist ble sjekket.
+- **Kalenderen** i panelet for romsondene: det som har skjedd de siste tre månedene og det som
+  kommer, fra BepiColombo ved Merkur til Lucy ved trojanerne i 2033. Trykk på en hendelse for å
+  spole dit og låse på sonden.
 - **Sola nå.** Lås sola, så får du det samme som på nivå 1 (bilder fra SDO, solflekktallet,
   utbrudd og varsler), og mer:
   - **Dagens solflekker på kloden.** Siden som vender mot jorda, får flekkene fra SDOs bilde av
