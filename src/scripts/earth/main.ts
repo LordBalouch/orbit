@@ -9,6 +9,7 @@ import * as W from "../shared/warp.ts";
 import * as T from "../shared/tour.ts";
 import { loadPlaces, placesReady } from "./places.ts";
 import { tr, EN } from "../shared/language.ts";
+import { setupCards } from "../shared/panels.ts";
 import { $, $$, closest, STILL, esc, nf } from "./format.ts";
 import { MODES, legacyHash, hashSet, hashParams, type Mode } from "./links.ts";
 import type { Catalogue, EarthMeta, History, Launch, Objects } from "./data.ts";
@@ -444,13 +445,9 @@ async function main() {
       ((e.target as HTMLElement).id === "about" || closest(e, "[data-close]")) &&
       ($("#about").hidden = true),
   );
-  $("#toggle-analysis").addEventListener("click", () => {
-    const open = document.body.classList.toggle("no-analysis");
-    $("#toggle-analysis").setAttribute("aria-pressed", String(!open));
-    window.setTimeout(() => {
-      app.charts?.resize();
-      app.wx.resize();
-    }, 50);
+  setupCards(() => {
+    app.charts?.resize();
+    app.wx.resize();
   });
 
   // ---------- charts ----------

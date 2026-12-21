@@ -3,6 +3,7 @@
    labels. */
 
 import { EN, LOCALE, tr } from "./language.ts";
+import { setupCards } from "./panels.ts";
 
 export { PREFERS_STILL as STILL } from "./environment.ts";
 
@@ -229,12 +230,7 @@ export function setupPanels(charts: () => { resize(): void } | null): void {
     const from = e.target as Element;
     if (from === about || from.closest("[data-close]")) about.hidden = true;
   });
-  const toggle = element("#toggle-analysis");
-  toggle.addEventListener("click", () => {
-    const closed = document.body.classList.toggle("no-analysis");
-    toggle.setAttribute("aria-pressed", String(!closed));
-    setTimeout(() => charts()?.resize(), 50);
-  });
+  setupCards(() => charts()?.resize());
 }
 
 // ---------- the light's journey ----------

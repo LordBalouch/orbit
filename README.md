@@ -32,6 +32,9 @@ ligger visningene for nivået du står på. På Jorda er de delt i fire fargegru
 Klokka, farten og dato-glidebryteren står i en dokk nederst i midten. Verktøyene samles i
 hjørnet nede til høyre: Søk, Del, Lyd, NO · EN og **?**. Spørsmålstegnet åpner en liten meny
 med tastene for nivået, introduksjonen og «Slik virker ORBIT».
+Øverst til høyre står filteret: hvor mye som vises og fargene du slår av og på, med Lag og
+Kart på Jorda. × lukker det til én linje. Analysen under legges sammen med ▾. Begge valgene
+huskes (`src/scripts/shared/panels.ts`).
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 
