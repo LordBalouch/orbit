@@ -1865,6 +1865,9 @@ body.sky .edge {
   backdrop-filter: blur(12px);
   box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.9);
 }
+.moonbar[hidden] {
+  display: none;
+}
 .moonbar .mb-title {
   font-family: var(--mono);
   font-size: 10.5px;
@@ -4330,4 +4333,11 @@ body[data-mode="encounters"] #legend {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.cmes small {
+  line-height: 1.5;
+}
+.cme-earth {
+  color: #fbbf24;
+  font-weight: 500;
 }

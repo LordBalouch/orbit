@@ -487,6 +487,126 @@ export class SolScene {
     this.orbitGroup = group;
     this.scene.add(group);
   }
+  /** Today's sunspots on the Sun: the SDO picture, the direction to the Earth when it was taken,
+      and the Sun's north pole (ecliptic unit vectors). */
+  setSunSpots(url: string, earth: Point, pole: Point): void {
+    const mat = this.sunMat;
+    if (!mat) return;
+    const e = toThree(earth, new THREE.Vector3()).normalize();
+    const n = toThree(pole, new THREE.Vector3());
+    const up = n.sub(e.clone().multiplyScalar(n.dot(e))).normalize();
+    // Seen from the Earth, looking along -e with north up, west is to the right.
+    const right = e.clone().negate().cross(up).normalize();
+    new THREE.TextureLoader().load(url, (tex) => {
+      mat.uniforms.uSpots.value = tex;
+      mat.uniforms.uHasSpots.value = 1;
+    });
+    mat.uniforms.uE.value.copy(e);
+    mat.uniforms.uUp.value.copy(up);
+    mat.uniforms.uRt.value.copy(right);
+  }
+
+  private windGroup?: THREE.Group;
+  /** The solar wind as a Parker spiral: arms in the ecliptic that trail behind the turning Sun.
+      auPerRad: how far the wind gets while the Sun turns one radian (speed / spin); turn: the
+      Sun's angle now. */
+  setWind(on: boolean, auPerRad = 0.78, turn = 0): void {
+    if (!on) {
+      if (this.windGroup) this.windGroup.visible = false;
+      return;
+    }
+    const ARMS = 5;
+    const N = 240;
+    const OUT = 6;
+    if (!this.windGroup) {
+      this.windGroup = new THREE.Group();
+      for (let k = 0; k < ARMS; k++) {
+        // Bright near the Sun, fading outwards as the wind thins.
+        const col = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) {
+          const f = 1 - (0.85 * i) / (N - 1);
+          col.set([0.98 * f, 0.75 * f, 0.14 * f], i * 3);
+        }
+        const geo = new THREE.BufferGeometry()
+          .setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3))
+          .setAttribute("color", new THREE.BufferAttribute(col, 3));
+        this.windGroup.add(
+          new THREE.Line(
+            geo,
+            new THREE.LineBasicMaterial({
+              vertexColors: true,
+              transparent: true,
+              opacity: 0.7,
+              blending: THREE.AdditiveBlending,
+            }),
+          ),
+        );
+      }
+      this.scene.add(this.windGroup);
+    }
+    this.windGroup.visible = true;
+    this.windGroup.children.forEach((line, k) => {
+      const attr = (line as THREE.Line).geometry.getAttribute("position") as THREE.BufferAttribute;
+      for (let i = 0; i < N; i++) {
+        const r = 0.02 + (OUT * i) / (N - 1);
+        const a = turn + (k * 2 * Math.PI) / ARMS - r / auPerRad;
+        // Ecliptic (x, y, 0) in three.js is (x, 0, -y).
+        attr.setXYZ(i, r * Math.cos(a), 0, -r * Math.sin(a));
+      }
+      attr.needsUpdate = true;
+    });
+  }
+
+  private cmeMeshes: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>[] = [];
+  /** The coronal mass ejections as caps of a sphere round the Sun, each in its direction (an
+      ecliptic unit vector) and as wide as it is (half-width in radians). */
+  setCmes(list: readonly { dir: Point; half: number }[]): void {
+    for (const m of this.cmeMeshes) {
+      this.scene.remove(m);
+      m.geometry.dispose();
+      m.material.dispose();
+    }
+    const yAxis = new THREE.Vector3(0, 1, 0);
+    this.cmeMeshes = list.map(({ dir, half }) => {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 40, 10, 0, Math.PI * 2, 0, half),
+        // Brighter where the shell is seen edge on, so it reads as a thin front of gas, not a
+        // disk that tints everything behind it.
+        new THREE.ShaderMaterial({
+          uniforms: { uA: { value: 0 } },
+          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal);
+            vec4 mv = modelViewMatrix * vec4(position, 1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `uniform float uA; varying vec3 vN; varying vec3 vV;
+            void main(){ float rim = 1. - abs(dot(normalize(vN), normalize(vV)));
+              gl_FragColor = vec4(vec3(1., .54, .3), uA * (.04 + .96 * rim * rim * rim)); }`,
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      mesh.quaternion.setFromUnitVectors(yAxis, toThree(dir, new THREE.Vector3()).normalize());
+      mesh.visible = false;
+      this.scene.add(mesh);
+      return mesh;
+    });
+  }
+  /** How far out each ejection is now, in AU, or null when it is not on its way; `focus` is the
+      one picked in the list, which stands out while the others step back. */
+  placeCmes(r: readonly (number | null)[], focus = -1): void {
+    this.cmeMeshes.forEach((m, k) => {
+      const d = r[k];
+      m.visible = d !== null && d !== undefined && d > 0.005;
+      if (!m.visible || d === null || d === undefined) return;
+      m.scale.setScalar(d);
+      // Fades as it spreads out, and is gone well before the edge of the planets' region.
+      const fade = Math.min(1, Math.max(0, (4 - d) / 2.5));
+      const pick = focus < 0 ? 1 : k === focus ? 5 : 0.12;
+      m.material.uniforms.uA.value = 0.4 * pick * fade * Math.min(1, 1.2 / (d + 0.4));
+      m.visible = fade > 0;
+    });
+  }
+
   highlightOrbit(k: number): void {
     this.orbitLines?.forEach((l, j) => {
       l.material.opacity = j === k ? 0.95 : 0.32;
@@ -775,17 +895,40 @@ export class SolScene {
       });
     /* The Sun up close: boiling granules (drawn with noise, not a picture), darker towards the
        edge as the real Sun is (limb darkening), and slowly changing. */
+    /* On the side facing the Earth, today's sunspots from SDO (setSunSpots): the picture is the
+       disk seen from the Earth, solar north up, so each point is looked up where it lies on the
+       disk. The picture is already darker at the edge, so only how much darker than a smooth
+       disk it is counts: that is the spots. */
     const sunMat = (this.sunMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
-      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = normalize(position); vN = normalize(normalMatrix * normal);
+      uniforms: {
+        uTime: { value: 0 },
+        uSpots: { value: null },
+        uHasSpots: { value: 0 },
+        uE: { value: new THREE.Vector3(1, 0, 0) },
+        uRt: { value: new THREE.Vector3(0, 0, 1) },
+        uUp: { value: new THREE.Vector3(0, 1, 0) },
+      },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; void main(){ vP = normalize(position); vN = normalize(normalMatrix * normal);
+        vW = normalize(mat3(modelMatrix) * position);
         vec4 mv = modelViewMatrix * vec4(position, 1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP; ${NOISE_GLSL}
+      fragmentShader: `uniform float uTime; uniform sampler2D uSpots; uniform float uHasSpots; uniform vec3 uE; uniform vec3 uRt; uniform vec3 uUp;
+        varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; ${NOISE_GLSL}
         void main(){ float mu = max(dot(normalize(vN), vV), 0.);
           float t = uTime * .02;
           float gran = snoise(vP * 70. + t) * .6 + snoise(vP * 160. - t * 1.7) * .4;
           float big = snoise(vP * 6. + t * .3);
           float limb = .3 + .7 * pow(mu, .6);
           vec3 c = mix(vec3(1., .5, .16), vec3(1., .93, .72), clamp(.55 + .35 * gran + .12 * big, 0., 1.));
+          vec3 w = normalize(vW);
+          float face = dot(w, uE);
+          if (uHasSpots > .5 && face > .05) {
+            vec2 uv = .5 + .47 * vec2(dot(w, uRt), dot(w, uUp));
+            float L = dot(texture2D(uSpots, uv).rgb, vec3(.3, .59, .11));
+            // A spot is much darker than its surroundings, but the picture's spots are only a
+            // few pixels wide and blurred, so even a little darker counts.
+            float spot = .06 + .94 * smoothstep(.6, .93, L / (.7 * (.4 + .6 * face)));
+            c *= mix(1., spot, smoothstep(.08, .3, face));
+          }
           gl_FragColor = vec4(pow(c, vec3(2.2)) * limb * (1.05 + .3 * gran), 1.); }`,
     }));
     this.bodySpecs = list;

@@ -328,6 +328,21 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   - Nært nok henter siden et skarpere kart av Månen, 4096 × 2048 (4 MB), i stedet for det
     vanlige.
   - Navn på det som ligger bak en låst klode, skjules.
+- **Sola nå.** Lås sola, så får du det samme som på nivå 1 (bilder fra SDO, solflekktallet,
+  utbrudd og varsler), og mer:
+  - **Dagens solflekker på kloden.** Siden som vender mot jorda, får flekkene fra SDOs bilde av
+    sola i synlig lys, der de faktisk er. Bildet hentes av «Ferske data» og ligger i
+    `public/img/sun/hmi.jpg`, siden SDO ikke lar andre sider lese bildene sine fra et skript.
+  - **Solvinden som spiral.** Farten måles ved L1 og hentes live fra NOAA. «Vis solvinden»
+    tegner Parker-spiralen ut forbi Jupiter: vinden går rett ut, men sola snurrer under den, så
+    strømmene legger seg i en spiral som er strammere jo saktere vinden er.
+  - **Koronamasseutbrudd.** Utbruddene fra de siste 30 dagene er oransje skall på vei ut, med
+    ekte retning, bredde og fart. Lista viser når NASAs modell (WSA-ENLIL) sier de treffer jorda,
+    planetene og romsondene. Trykk på ett for å spole til det og se det gå.
+  - Hentes av `pipeline/space-weather.ts` i «Ferske data» (`public/data/space-weather.json`).
+    Med hemmeligheten `NASA_API_KEY` i repoet brukes en egen nøkkel til api.nasa.gov; ellers
+    brukes den åpne `DEMO_KEY`, som holder til ett kall om dagen. Visningen er
+    `src/scripts/solar-system/space-weather.ts`.
 - **Nær jorda:** NASAs lister over asteroider og kometer som kommer nær. *Størst risiko* er
   NASAs risikoliste (Sentry) med sjansen for treff og Torino-skalaen. *Kommer nærmest* er de
   nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
@@ -897,6 +912,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Været på Mars (nivå 2) | [NASA, Mars Weather (REMS, Centro de Astrobiología)](https://science.nasa.gov/mission/msl-curiosity/) | Offentlig, kreditert her |
 | Rutene til roverne (nivå 2) | [NASA JPL, MMGIS-kartene for MSL og Mars 2020](https://mars.nasa.gov/maps/location/) | Offentlig |
 | Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
+| Koronamasseutbrudd (nivå 2) | [NASA CCMC, DONKI](https://kauai.ccmc.gsfc.nasa.gov/DONKI/), via [api.nasa.gov](https://api.nasa.gov/) | Offentlig (NASA) |
+| Solflekkene på kloden (nivå 2) | [NASA Solar Dynamics Observatory](https://sdo.gsfc.nasa.gov/data/), HMI i synlig lys | Fri bruk, NASA/SDO |
+| Solvindens fart (nivå 2, hentes live) | [NOAA SWPC](https://www.swpc.noaa.gov/products/real-time-solar-wind), målt ved L1 | Offentlig eiendom |
 | James Webb akkurat nå (nivå 2) | [STScI, JWST Observing Schedules](https://www.stsci.edu/jwst/science-execution/observing-schedules) | Offentlig, kreditert her |
 | Nær jorda (nivå 2) | [JPL Sentry](https://cneos.jpl.nasa.gov/sentry/) og [Close Approach Data](https://cneos.jpl.nasa.gov/ca/) | NASA/JPL, kreditert her |
 | Stjernene (nivå 3) | [ESA Gaia DR3](https://www.cosmos.esa.int/web/gaia/dr3) og Hipparcos, via [Gaia-arkivet](https://gea.esac.esa.int/archive/) | ESA/Gaia/DPAC, kreditert her (CC BY-SA 3.0 IGO) |
