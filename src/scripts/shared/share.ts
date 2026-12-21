@@ -21,7 +21,7 @@ interface Recording {
 let recording: Recording | null = null;
 
 export function setupShare(title: string): void {
-  const tools = document.querySelector(".hud-tr .tools");
+  const tools = document.querySelector(".corner");
   const gl = document.querySelector<HTMLCanvasElement>("#gl");
   if (!tools || !gl || tools.querySelector(".share-btn")) return;
   const wrap = document.createElement("div");

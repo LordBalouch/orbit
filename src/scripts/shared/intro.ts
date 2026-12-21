@@ -280,22 +280,68 @@ function showHint(at: number): void {
   setTimeout(dismiss, 16000);
 }
 
+/* The ? in the corner at the bottom right opens a small menu upwards: the keys for this page
+   (moved here from the footer), the introduction and the page about how ORBIT works. Pages
+   without the corner (the about page) keep the ? next to the logo, which opens the intro. */
 function addHelpButton(): void {
+  if (document.querySelector(".help-btn")) return;
+  const corner = document.querySelector(".corner");
   const brand = document.querySelector(".topbar .brand");
-  if (!brand || document.querySelector(".help-btn")) return;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "btn help-btn";
   button.textContent = "?";
-  button.title = tr("Introduksjon og hjelp", "Introduction and help");
+  button.title = tr("Hjelp, taster og introduksjon", "Help, keys and introduction");
   button.setAttribute("aria-label", button.title);
-  button.addEventListener("click", () => openIntro(0));
-  brand.after(button);
+  if (!corner) {
+    if (!brand) return;
+    button.addEventListener("click", () => openIntro(0));
+    brand.after(button);
+    return;
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "help";
+  const menu = document.createElement("div");
+  menu.className = "help-menu";
+  menu.hidden = true;
+  const keys = [...document.querySelectorAll(".hud-bl > span")].find((span) =>
+    span.querySelector("kbd"),
+  );
+  if (keys) {
+    keys.classList.add("help-keys");
+    menu.append(keys);
+  }
+  const intro = document.createElement("button");
+  intro.type = "button";
+  intro.textContent = tr("Introduksjon", "Introduction");
+  const how = document.createElement("a");
+  how.href = "about.html";
+  how.textContent = tr("Slik virker ORBIT", "How ORBIT works");
+  menu.append(intro, how);
+  wrap.append(button, menu);
+  corner.append(wrap);
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  };
+  button.setAttribute("aria-haspopup", "true");
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setOpen(Boolean(menu.hidden));
+  });
+  intro.addEventListener("click", () => {
+    setOpen(false);
+    openIntro(0);
+  });
+  document.addEventListener("click", (event) => {
+    if (!wrap.contains(event.target as Node)) setOpen(false);
+  });
 }
 
 function addAboutLink(): void {
   const about = document.querySelector("#open-about");
-  if (!about || document.querySelector(".how-link")) return;
+  if (!about || document.querySelector(".corner") || document.querySelector(".how-link")) return;
   const link = document.createElement("a");
   link.href = "about.html";
   link.className = "how-link";

@@ -29,7 +29,9 @@ tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten
 Øverst på hvert nivå står nivåene som store faner og temaene mindre ved siden av. Rett under
 ligger visningene for nivået du står på. På Jorda er de delt i fire fargegrupper: satellitter
 (blå), jorda nå (amber), formen (fiolett) og tid (rosa). Linja er `src/components/TopBar.astro`.
-Klokka, farten og dato-glidebryteren står i en dokk nederst i midten.
+Klokka, farten og dato-glidebryteren står i en dokk nederst i midten. Verktøyene samles i
+hjørnet nede til høyre: Søk, Del, Lyd, NO · EN og **?**. Spørsmålstegnet åpner en liten meny
+med tastene for nivået, introduksjonen og «Slik virker ORBIT».
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 
@@ -579,7 +581,7 @@ hva som er ekte og hva som er pynt, og teknologien.
 ## Norsk og engelsk
 
 Hele ORBIT finnes på norsk og engelsk: alle nivåene, turen, introduksjonen, grafene og
-«Slik virker ORBIT». Knappen **NO · EN** øverst til høyre bytter, og valget huskes. Første
+«Slik virker ORBIT». Knappen **NO · EN** nede til høyre bytter, og valget huskes. Første
 besøk får norsk hvis nettleseren er på norsk (nb, nn eller no), ellers engelsk. `?lang=en` eller
 `?lang=no` i adressen velger språk direkte. Fortellingen fra Wikipedia hentes fra den
 engelske eller norske utgaven, etter språket.
@@ -592,7 +594,7 @@ Teksten står i begge språk side om side: HTML-en har den norske teksten og `da
 
 ## Del
 
-**Del** øverst til høyre, på alle nivåene, har tre valg:
+**Del** nede til høyre, på alle nivåene, har tre valg:
 
 - **Kopier lenke til visningen.** Lenken åpner samme nivå, visning og mål.
 - **Lagre bilde.** En PNG av 3D-bildet i full oppløsning, med en tynn linje nederst: ORBIT,
@@ -605,7 +607,7 @@ ikke med, bare 3D-bildet.
 
 ## Lyd
 
-**♪ Lyd** øverst til høyre (eller `M`) slår på romlyd: en lav, langsom tone som er dypere jo
+**♪ Lyd** nede til høyre (eller `M`) slår på romlyd: en lav, langsom tone som er dypere jo
 lenger ut du er, et svakt sus og nå og da en klokketone som ekker bort. Warp-overgangen suser,
 og turen klinger ved hvert stopp. Når en kollisjon spilles, dempes romlyden. Alt lages i
 nettleseren, uten lydfiler. Lyden er av til du slår den på, og valget huskes.
