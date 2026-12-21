@@ -205,7 +205,7 @@ export function createHistory(app: App) {
       <input type="range" id="tm-year" min="1957" max="${tmNow()}" step="1" value="${y}" aria-label="${tr("År", "Year")}">
       <div class="ticks"><span>1957</span><span>1975</span><span>1990</span><span>2007</span><span>${tmNow()}</span></div>
       <div class="row">
-        <button type="button" class="btn primary" data-tm="play">${tm.playing ? "❚❚ Pause" : tr("▶ Spill av fra 1957", "▶ Play from 1957")}</button>
+        <button type="button" class="btn primary" data-tm="play" data-dock>${tm.playing ? "❚❚ Pause" : tr("▶ Spill av fra 1957", "▶ Play from 1957")}</button>
         <button type="button" class="btn" data-tm="1973">1973</button><button type="button" class="btn" data-tm="2000">2000</button>
         <button type="button" class="btn" data-tm="now">${tr("I dag", "Today")}</button>
       </div>

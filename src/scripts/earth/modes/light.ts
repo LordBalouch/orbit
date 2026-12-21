@@ -126,8 +126,8 @@ export function createLight(app: App) {
       on = seasons.on;
     if (!seasonBox.firstChild)
       seasonBox.innerHTML = `<div class="kicker" style="margin-top:12px">${tr("Årstidene i ekte bilder", "The seasons in real pictures")}</div>
-      <div class="row"><button type="button" class="btn small" data-season="on"></button>
-        <button type="button" class="btn small primary" data-season="play"></button></div>
+      <div class="row"><button type="button" class="btn small" data-season="on" data-dock></button>
+        <button type="button" class="btn small primary" data-season="play" data-dock></button></div>
       <label class="season-range"><span id="season-date">${dateText(t)}</span>
         <input type="range" id="season-day" min="0" max="364" step="1" value="${dayOfYear(t)}" aria-label="${tr("Dag i året", "Day of the year")}"></label>
       <p class="note" id="season-note"></p>`;

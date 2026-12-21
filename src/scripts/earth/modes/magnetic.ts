@@ -150,7 +150,7 @@ export function createMagnetic(app: App) {
       <input type="range" id="mag-year" min="${FIRST_YEAR}" max="${LAST_YEAR}" step="1" value="${y}" aria-label="${tr("År", "Year")}">
       <div class="ticks"><span>1900</span><span>1950</span><span>2000</span><span>2030</span></div>
       <div class="row">
-        <button type="button" class="btn primary" data-magt="play">${st.playing ? "❚❚ Pause" : tr("▶ Spill av fra 1900", "▶ Play from 1900")}</button>
+        <button type="button" class="btn primary" data-magt="play" data-dock>${st.playing ? "❚❚ Pause" : tr("▶ Spill av fra 1900", "▶ Play from 1900")}</button>
         <button type="button" class="btn" data-magt="now">${tr("I dag", "Today")}</button>
       </div>`;
     const f = st.field;

@@ -743,7 +743,7 @@ async function main() {
       <div class="sub mono">${dateText(E.date[k])} · ${escapeHtml(E.catalogue[k])}</div>
       ${liveBox([tr("Avstand mellom", "Separation"), tr("Bølgene", "The waves"), tr("Fart rundt", "Orbital speed")])}
       <div class="sound"><div class="kicker">${tr("Hør signalet", "Hear the signal")}</div>
-        <div class="row"><button type="button" class="btn primary" data-act="play" data-shift="1">${tr("▶ Ekte tone", "▶ Real pitch")}</button><button type="button" class="btn" data-act="play" data-shift="4">${tr("▶ To oktaver opp", "▶ Two octaves up")}</button></div>
+        <div class="row"><button type="button" class="btn primary" data-act="play" data-shift="1" data-dock>${tr("▶ Ekte tone", "▶ Real pitch")}</button><button type="button" class="btn" data-act="play" data-shift="4" data-dock>${tr("▶ To oktaver opp", "▶ Two octaves up")}</button></div>
         <canvas id="wave" aria-label="${tr("Bølgeformen", "The waveform")}"></canvas><div class="note" id="wave-note"></div></div>
       ${facts([
         [
@@ -827,7 +827,7 @@ async function main() {
       .slice(0, 10);
     panel.innerHTML = `<div class="kicker">${tr("Sentrum av Melkeveien", "The centre of the Milky Way")}</div><h2>Sagittarius A*</h2>
       <p class="muted">${tr("Et svart hull på fire millioner solmasser. Vi ser det ikke, men stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde. Det ga Nobelprisen i fysikk i 2020.", "A black hole of four million solar masses. We cannot see it, but the stars round it move in orbits that only such a heavy, small object can hold. It earned the Nobel Prize in Physics in 2020.")}</p>
-      <div class="row"><button type="button" class="btn primary" data-act="hole">${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button>${diskButton()}</div>
+      <div class="row"><button type="button" class="btn primary" data-act="hole" data-dock>${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button>${diskButton()}</div>
       ${holeFacts()}${diskNote()}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
