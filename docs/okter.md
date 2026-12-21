@@ -44,8 +44,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   frame). Klikk blar dit, scroll markerer `.on`, «Skjul» = `body.side-folded` (visibility
   hidden, åpnes igjen ved ny visning/valg). `html.with-parts` gir `--bar` 98/144px, og
   `orbit:bar`-hendelsen får `watchHudBottom` til å måle på nytt.
-  **Neste steg:** 6b hver visnings handlingsknapper («Spill av året», «Vis dagens jord» …) fra
-  panelet til dokken over tid og fart. Krever arbeid per visning (knappene er i panel-HTML).
+  **Steg 6b publisert** (PR #68, merge `e834232`): knapper merket `data-dock` i panelene (Lys,
+  Klima, Magnetfeltet, Platene, Hva om?, Tidsmaskin, Potetjorda, kollisjonen, Svarte hull) vises
+  som kopier i `.dock-actions` øverst i dokken (`shared/dock-actions.ts`); kopien trykker på
+  originalen, `html.dock-acts` skjuler originalene. **Knappeopprydningen (steg 1–6) er ferdig.**
+  **Neste:** brukeren tester den nye plasseringen og sier fra. Mulige finpusser: Stjernene
+  (exoplanet-avspillingen) og Solsystemet («Fly hit», «Hva om den traff?») har ingen
+  `data-dock` ennå; delenavn som «Neste» (Lys) er korte fordi de kuttes ved kolon.
 - **2026-12-21 sen kveld: brukeren synes knappene er uoversiktlige** og ba om en
   løsning (design, farge, plassering) **før vi lager mer**. Claude la fram et forslag med skisse
   (claude.ai-skisse «ORBIT – ny plassering av knappene», privat for brukeren). **Venter på svar,
@@ -1023,6 +1028,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-19 – 2026-12-20 | Mac mini (Apple M4) | `~/kode/orbit` | Ombyggingen etter `improvements.md` (PR #50), og jordsiden delt i moduler (PR #51, gren `earth-modules`). |
 | 2026-12-21 | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: Platene, havstrømmer/bølger og Magnetfeltet (PR #52–#54, grenene `earth-plates`, `earth-currents`, `earth-magnetic`). |
 | 2026-12-21 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: årstidene, Potetjorda, GPS, ildkuler, Klima, Sola nå og Over meg nå (PR #55–#61). Arbeidsgrenene er pushet. |
+| 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Knappeopprydningen steg 1–6: topplinje, dokk, verktøyhjørnet, filterkortet, Ta turen-pillen, delene som knapper og handlingene i dokken (PR #62–#68). Grenene `ui-*` er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
