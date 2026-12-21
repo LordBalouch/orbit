@@ -99,6 +99,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Galileo, BeiDou) som står mer enn 10° over horisonten, hvor mange av hvert system, og hvor god
   spredningen over himmelen er (PDOP, regnet i nettleseren i `src/scripts/earth/gnss.ts`), med
   hvor nøyaktig posisjonen da blir. Velg et annet sted i stedskortet for å se himmelen der.
+- **Over meg nå.** Klikk et sted på kloden, og trykk «Over meg nå» i stedskortet. Da tegnes
+  himmelen over stedet som en kuppel, slik du ser den liggende på ryggen med hodet mot nord: alle
+  aktive satellitter over horisonten i gruppefargene, sterke når de er i sollys mens det er mørkt
+  der (da kan de største sees med øynene), ISS merket og sola når den er oppe. Ved siden av står
+  hvor mange det er over horisonten og over 10°, per gruppe. Pek på en prikk for navnet, klikk
+  for å velge den. Kuppelen følger klokka, også når tida spoles. Regnet i nettleseren fra
+  posisjonene siden alt har (`src/scripts/earth/overhead.ts`).
 - **Lys.** Visningen «Lys» (`#mode=light`) viser hvor det er dag, natt og skumring akkurat nå:
   ringer rundt punktet der sola står rett over for soloppgang og solnedgang og for borgerlig,
   nautisk og astronomisk skumring (6, 12 og 18° under horisonten), merker der sola og Månen står

@@ -20,10 +20,17 @@ import { tr, LOCALE } from "../../shared/language.ts";
 import { $, closest, esc, nf, nf1 } from "../format.ts";
 import { type Mode } from "../links.ts";
 import { crewPhotos, photosNote } from "../pictures.ts";
+import { OverheadSky } from "../overhead.ts";
+import { GROUPS, GROUP_COLORS } from "../words.ts";
 import type { App } from "../app.ts";
 
 const deg = (v: number, pos: string, neg: string) =>
   `${nf1.format(Math.abs(v))}° ${v >= 0 ? pos : neg}`;
+
+function skyHtml() {
+  return `<canvas width="180" height="180" aria-label="${tr("Himmelen over stedet", "The sky above the place")}"></canvas>
+    <div><div id="sky-facts"></div><p class="note" id="sky-name">${tr("Ligg på ryggen med hodet mot nord: rett opp er midt i sirkelen, horisonten er kanten, øst er til venstre. Pek på en prikk.", "Lie on your back with your head to the north: straight up is the middle, the horizon is the rim, east is to the left. Point at a dot.")}</p></div>`;
+}
 
 export function createPlace(app: App) {
   const { scene, state } = app;
@@ -41,6 +48,10 @@ export function createPlace(app: App) {
   const placeEl = $("#place"),
     pinEl = $("#place-pin");
   const place: { at: E.LonLat | null; c: Country | null } = { at: null, c: null };
+  // «Over meg nå»: the dome of the sky above the place, redrawn twice a second while open.
+  const overhead = new OverheadSky(scene);
+  const sky = { on: false, drawn: 0, hover: -1 };
+  const ISS = 25544;
   /* Hovering over the Earth (nothing else under the pointer): the country lights up. Gives the
      tip with its name, or null. */
   function placeHover(x: number, y: number): string | null {
@@ -123,10 +134,63 @@ export function createPlace(app: App) {
         ${wx ? `<dt>${tr("Været nå", "Weather now")}</dt><dd>${wx} <span class="muted">GFS</span></dd>` : ""}
         ${seaLine ? `<dt>${tr("Havet", "The sea")}</dt><dd>${seaLine} <span class="muted">NOAA</span></dd>` : ""}
       </dl>
-      <div class="row"><button type="button" class="btn" data-place="observer">${tr("Bruk som min posisjon", "Use as my location")}</button><button type="button" class="btn ghost" data-place="fly">${tr("Fly hit", "Fly here")}</button></div>
+      <div class="row"><button type="button" class="btn" data-place="observer">${tr("Bruk som min posisjon", "Use as my location")}</button><button type="button" class="btn ghost" data-place="fly">${tr("Fly hit", "Fly here")}</button><button type="button" class="btn ghost radio" data-place="sky" aria-pressed="${sky.on}">${tr("Over meg nå", "Overhead now")}</button></div>
+      <div id="place-sky" class="place-sky"${sky.on ? "" : " hidden"}>${skyHtml()}</div>
       ${c?.name ? `<div id="place-photos" class="photos"></div>` : ""}`;
     if (c?.name) placePhotos(c.name, lon, lat);
   }
+  function drawSky() {
+    const box = document.getElementById("place-sky"),
+      canvas = box?.querySelector("canvas");
+    if (!place.at || !box || !canvas || box.hidden) return;
+    const D = app.D;
+    overhead.update(place.at[0], place.at[1], D.n, (i) => !D.event[i], D.group);
+    const mark = new Map<number, string>();
+    const iss = D.norad.indexOf(ISS);
+    if (iss >= 0) mark.set(iss, "ISS");
+    if (state.selected >= 0) mark.set(state.selected, mark.get(state.selected) ?? "");
+    if (sky.hover >= 0) mark.set(sky.hover, mark.get(sky.hover) ?? "");
+    overhead.draw(canvas, (i) => GROUP_COLORS[D.group[i]], mark, [
+      tr("N", "N"),
+      tr("Ø", "E"),
+      tr("S", "S"),
+      tr("V", "W"),
+    ]);
+    const n = overhead.count,
+      dark = overhead.sunAlt < -6;
+    $("#sky-facts").innerHTML =
+      `<div class="live"><div><span>${tr("Over horisonten", "Above the horizon")}</span><b>${nf.format(n.up)}</b></div><div><span>${tr("Over 10°", "Above 10°")}</span><b>${nf.format(n.high)}</b></div></div>
+      <ul class="sky-groups">${GROUPS.map((g, k) => `<li><i style="background:${GROUP_COLORS[k]}"></i>${esc(g)} <b>${nf.format(overhead.per[k] ?? 0)}</b></li>`).join("")}</ul>
+      <p class="note">${
+        dark
+          ? tr(
+              `${nf.format(n.lit)} av dem er i sollys mens det er mørkt her (sterke prikker). De store og lave, som ISS og Starlink, kan du se med øynene som stjerner som glir, best den første timen etter skumringen.`,
+              `${nf.format(n.lit)} of them are in sunlight while it is dark here (bright dots). The big and low ones, such as the ISS and Starlink, you can see with the eye as gliding stars, best in the first hour after dusk.`,
+            )
+          : tr(
+              "Det er for lyst til å se satellitter med øynene nå; de synes i skumringen når sola er over 6° under horisonten.",
+              "It is too light to see satellites with the eye now; they show in the dusk, once the Sun is more than 6° below the horizon.",
+            )
+      }</p>`;
+  }
+  function skyPoint(e: MouseEvent) {
+    const canvas = e.target as HTMLCanvasElement,
+      b = canvas.getBoundingClientRect();
+    return overhead.nearest(canvas, e.clientX - b.left, e.clientY - b.top);
+  }
+  placeEl.addEventListener("mousemove", (e) => {
+    if (!(e.target instanceof HTMLCanvasElement)) return;
+    const i = skyPoint(e);
+    if (i === sky.hover) return;
+    sky.hover = i;
+    e.target.style.cursor = i >= 0 ? "pointer" : "";
+    const name = document.getElementById("sky-name");
+    if (name && i >= 0) {
+      const at = overhead.dots.find((d) => d.i === i);
+      name.innerHTML = `<b>${esc(app.D.name[i])}</b> · ${esc(GROUPS[app.D.group[i]])} · ${nf.format(Math.round(app.D.height[i]))} km${at?.lit ? ` · ${tr("i sollys", "in sunlight")}` : ""} · ${tr("klikk for å velge", "click to select")}`;
+    }
+    drawSky();
+  });
   // Astronauts' photos of the country, under the place card (see bilder.js).
   async function placePhotos(name: string, lon: number, lat: number) {
     const box = $("#place-photos");
@@ -144,10 +208,23 @@ export function createPlace(app: App) {
     outline.show(null);
   }
   placeEl.addEventListener("click", (e) => {
+    if (e.target instanceof HTMLCanvasElement) {
+      const i = skyPoint(e);
+      if (i >= 0) app.select(i, true);
+      return;
+    }
     const b = closest(e, "[data-place]");
     if (!b || !place.at) return;
     const [lon, lat] = place.at;
     if (b.dataset.place === "close") return closePlace();
+    if (b.dataset.place === "sky") {
+      sky.on = !sky.on;
+      b.setAttribute("aria-pressed", String(sky.on));
+      const box = $("#place-sky");
+      box.hidden = !sky.on;
+      if (sky.on) drawSky();
+      return;
+    }
     if (b.dataset.place === "fly")
       return scene.flyTo(scene.earth.localToWorld(lonLat(lon, lat)), 1.9, 1800);
     if (b.dataset.place === "observer") {
@@ -195,6 +272,10 @@ export function createPlace(app: App) {
     /** Each frame: the pin on the place, and the city names. */
     frame() {
       drawPin();
+      if (sky.on && !placeEl.hidden && performance.now() - sky.drawn > 500) {
+        sky.drawn = performance.now();
+        drawSky();
+      }
       cities.frame();
     },
   };
