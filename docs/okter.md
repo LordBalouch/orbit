@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-20 kveld (jordsiden delt i moduler, PR #51; nye idéer for Jorda venter på valg)
+Sist oppdatert: 2026-12-21 (Jorda: Platene PR #52 og havstrømmer/bølger PR #53 publisert; magnetfeltet pågår)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,21 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
+  bare fortsett videre»).
+  - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
+    (`pipeline/plates.ts`, `make plates`, for hånd) i fire farger, jordskjelv M4,5+ siste måned
+    (USGS, live, `Quakes` tar nå en URL), glidebryter 0–250 mill. år med kystlinjer fra GPlates
+    (`public/data/earth/pangea/{ma}.json`, lastes ved behov) og hvor stedet ditt lå (GPlates
+    `reconstruct_points`, live, åpen CORS). `scene.setToday(false)` skjuler dagens kyster,
+    grenser og bynavn mens det gamle kartet vises.
+  - **2 Havstrømmer og bølger publisert** (PR #53): knapper i havdelen av Vær-panelet.
+    `pipeline/currents.ts` (nytt steg i «Ferske data») henter geostrofiske strømmer
+    (CoastWatch `nesdisSSH1day`, ligger ~3 uker etter) og WaveWatch III (PacIOOS `ww3_global`;
+    CoastWatch `NWW3_Global_Best` videresender dit). Strømmene utelatt innen 3° fra ekvator.
+    Felles fargelag: `gridSphere()` i `sea.ts`.
+  - **4 Magnetfeltet: pågår** på grenen `earth-magnetic` (IGRF-14 fra NOAA/IAGA, regnet i
+    nettleseren: feltstyrke, feltlinjer, polvandring 1900–2030, kompass der du er).
 - **Nyest (2026-12-20 kveld): jordsiden er delt i moduler** (PR #51, merge `862e9e8`).
   `src/scripts/earth/main.ts` er 537 linjer (var 3 427): data, scene, worker, klokke,
   `setMode`, `side()` og frame. Hver visning er en modul i `earth/modes/` (`history`, `crash`,
