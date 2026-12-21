@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda, GPS, ildkuler og Klima publisert, PR #55–#59; jobber videre med idé 9–10)
+Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda, GPS, ildkuler, Klima og Sola nå publisert, PR #55–#60; jobber videre med idé 9)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -53,8 +53,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     404). `earth/climate.ts` (`ClimateLayer`, `climateCell`), `gridSphere` har nå valgfritt
     `step`. Pekeren slår opp visningenes `tip` i et objekt (`own` i `ui/pointer.ts`).
     Menyen har nå 15 knapper på nivå 1; det er omtrent fullt på 1600 px.
-  - **Neste:** 10 sola (solflekker, utbrudd) sammen med romværet i Vær, 9 «Over meg nå» fra
-    stedskortet.
+  - **10 Sola nå publisert** (PR #60, merge `f8b9063`): i Vær, rett under romværet.
+    `earth/sun.ts`: `SunNow` henter fra NOAA SWPC (åpen CORS, hvert 10. min når Vær åpnes)
+    solflekktall per måned siden 1950 + NOAAs varsel, GOES-utbrudd siste 7 døgn
+    (`flareClass` fra fluks) og `products/alerts.json` (`latestAlerts`: overskriftslinja, ett
+    av hvert, siste 3 døgn). Bilde fra SDO som `<img>` (`latest_512_HMIIC.jpg` / `_0193`),
+    knappene `data-sunimg` går via `panelClick` i `main.ts` til `app.wx.sunPicture`. DONKI
+    (CME) svarte ikke, så den er ikke med.
+  - **Neste:** 9 «Over meg nå» fra stedskortet.
 - **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
   bare fortsett videre»).
   - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
