@@ -853,17 +853,23 @@ export class SolScene {
           uAtmo: { value: new THREE.Color(b.atmo?.[0] || "#000000") },
           uAtmoK: { value: b.atmo?.[1] || 0 },
           uSunV: this.uSunV,
+          // The rings' inner and outer radius (0, 0 without rings), for their shadow.
+          uRing: { value: new THREE.Vector2(b.ring?.[0] ?? 0, b.ring?.[1] ?? 0) },
+          uRingMap: { value: null },
+          uRingHas: { value: 0 },
         },
         // Positions relative to the camera (modelViewMatrix is made on the CPU in double
         // precision): a moon 5 AU out is only about 1e-5 AU across, too small for float32 in AU.
-        vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP;
+        vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP; varying vec3 vC; varying vec3 vRn;
         void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz; vUv = uv; vP = normalize(position);
+          vC = (modelViewMatrix * vec4(0., 0., 0., 1.)).xyz; vRn = normalize(normalMatrix * vec3(0., 1., 0.));
           gl_Position = projectionMatrix * mv; }`,
         // Lit from the Sun (the origin). Without a picture: a flat colour, with faint bands on the
         // gas giants. With one: the surface, a soft terminator, and on the Earth the city lights.
         fragmentShader: `uniform vec3 uColor; uniform float uBands; uniform sampler2D uMap; uniform sampler2D uNight; uniform float uHas; uniform float uHasNight;
         uniform vec3 uTint; uniform float uLon0; uniform float uGaps; uniform vec3 uFill; uniform float uHaze; uniform float uExp; uniform vec3 uAtmo; uniform float uAtmoK; uniform vec3 uSunV;
-        varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP; ${NOISE_GLSL}
+        uniform vec2 uRing; uniform sampler2D uRingMap; uniform float uRingHas;
+        varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP; varying vec3 vC; varying vec3 vRn; ${NOISE_GLSL}
         void main(){ vec3 n = normalize(vN), l = normalize(uSunV - vV), v = normalize(-vV);
           float ndl = dot(n, l), mu = max(dot(n, v), 0.), rim = pow(1. - mu, 3.);
           vec3 c;
@@ -883,6 +889,15 @@ export class SolScene {
             c = uColor * band * .38;
           }
           float day = clamp(max(ndl, 0.) * 1.1 + smoothstep(-.05, .1, ndl) * .04, 0., 1.);
+          // The rings' shadow: where the line to the Sun crosses the ring plane among the rings.
+          if (uRing.y > 0.) {
+            float dn = dot(l, vRn);
+            float s = abs(dn) > 1e-4 ? dot(vC - vV, vRn) / dn : -1.;
+            if (s > 0.) {
+              float x = (length(vV + s * l - vC) - uRing.x) / (uRing.y - uRing.x);
+              if (x > 0. && x < 1.) day *= 1. - .85 * (uRingHas > .5 ? texture2D(uRingMap, vec2(x, .5)).a : .6);
+            }
+          }
           vec3 col = c * (.012 + day);
           if (uHasNight > .5) {
             vec3 lights = texture2D(uNight, vec2(fract(vUv.x + uLon0), vUv.y)).rgb * vec3(1., .72, .42);
@@ -975,17 +990,29 @@ export class SolScene {
             uR1: { value: r1 },
             uMap: { value: null },
             uHas: { value: 0 },
+            uSunV: this.uSunV,
+            uRp: { value: b.r },
           },
-          vertexShader: `varying vec3 vL; void main(){ vL = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+          vertexShader: `varying vec3 vL; varying vec3 vV; varying vec3 vC; varying vec3 vRn;
+            void main(){ vL = position; vec4 mv = modelViewMatrix * vec4(position, 1.); vV = mv.xyz;
+              vC = (modelViewMatrix * vec4(0., 0., 0., 1.)).xyz; vRn = normalize(normalMatrix * vec3(0., 0., 1.));
+              gl_Position = projectionMatrix * mv; }`,
           // Brightness across the rings: from a picture once it is here, until then the main
           // rings drawn by hand (inner C ring faint, B ring bright, the Cassini division dark, A ring medium).
-          fragmentShader: `uniform vec3 uColor; uniform float uR0; uniform float uR1; uniform sampler2D uMap; uniform float uHas; varying vec3 vL;
+          fragmentShader: `uniform vec3 uColor; uniform float uR0; uniform float uR1; uniform sampler2D uMap; uniform float uHas; uniform vec3 uSunV; uniform float uRp;
+            varying vec3 vL; varying vec3 vV; varying vec3 vC; varying vec3 vRn;
             void main(){ float x = (length(vL.xy) - uR0) / (uR1 - uR0);
               if (x < 0. || x > 1.) discard;
               vec3 col; float a;
               if (uHas > .5) { vec4 t = texture2D(uMap, vec2(x, .5)); col = t.rgb * .55; a = t.a; }
               else { a = x < .23 ? .18 : x < .62 ? .85 : x < .69 ? .06 : x < .96 ? .55 : .25; a *= .85 + .15 * sin(x * 260.); col = uColor * .22; }
-              gl_FragColor = vec4(col, a * .9); }`,
+              // The planet's shadow across the rings, and from the side away from the Sun only
+              // the light that gets through.
+              vec3 l = normalize(uSunV - vV), d = vC - vV;
+              float t = dot(d, l);
+              float shade = t > 0. && length(d - t * l) < uRp ? .06 : 1.;
+              float lit = dot(vRn, l) * dot(vRn, -vV) > 0. ? 1. : .2 + .6 * (1. - a);
+              gl_FragColor = vec4(col * shade * lit, a * .9); }`,
         });
         const ring = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 256, 1), ringMat);
         ring.rotation.x = -Math.PI / 2; // the ring's plane is the equator: its normal on the group's y axis
@@ -1117,6 +1144,8 @@ export class SolScene {
         get(b.ringMap, (t) => {
           ringMat.uniforms.uMap.value = t;
           ringMat.uniforms.uHas.value = 1;
+          u.uRingMap.value = t;
+          u.uRingHas.value = 1;
         });
     });
   }

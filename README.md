@@ -291,6 +291,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   - Kartene hentes først når kloden er noen få piksler stor, så siden laster ikke mer enn før.
     De ligger i `public/img/globes/` som 2048 × 1024 JPG (14 MB til sammen); jorda bruker
     kartene fra nivå 1, med bylysene på nattsiden.
+  - Når Merkur, Venus, Mars, Jupiter, Saturn eller Månen fyller mye av bildet, byttes kartet
+    ut med et skarpere på 4096 × 2048 (1–4 MB hver, `*-4k.jpg`), som bare lastes da.
+  - Saturns ringer kaster skygge på planeten, og planeten kaster skygge på ringene. Fra siden
+    bort fra sola er ringene mørke, bortsett fra lyset som slipper gjennom de tynne delene.
+    Ringenes lysstyrke er fra Solar System Scope (4096 punkter fra innerst til ytterst).
   - Planetene snurrer etter IAUs rotasjonsmodeller, så jorda viser riktig dag og natt.
   - Tiden kan gå 30 minutter i sekundet, så planetene snurrer rolig. Flyr du til en klode
     mens tiden går fortere, settes den ned til 30 min/s.
