@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda, GPS, ildkuler, Klima og Sola nå publisert, PR #55–#60; jobber videre med idé 9)
+Sist oppdatert: 2026-12-21 (alle ti Jord-idéene er publisert, PR #52–#61; venter på at brukeren tester)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,8 +9,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-21 kveld): brukeren sa «fortsett med de neste stegene»**, altså de resterende
-  idéene for Jorda (3, 5–10) i rekkefølge, uten å stoppe.
+- **Nyest (2026-12-21 kveld): alle ti idéene for Jorda er ferdige og publisert** (PR #52–#61).
+  **Neste:** be brukeren teste dem (lista under), rette det de finner, og så spørre hva som skal
+  bygges videre. Fortsatt venter: mobil, fly og skip («vent med fly og skip»), og spill og quiz
+  helt til slutt.
+  Brukeren sa «fortsett med de neste stegene», altså de resterende idéene for Jorda (3, 5–10) i
+  rekkefølge, uten å stoppe.
   - **3 Årstidene publisert** (PR #55, merge `ea8f4e1`): i «Lys», `#mode=light&season=1`. Tolv
     Blue Marble-bilder (2004, én per måned, `public/img/earth/seasons/`, `make seasons` med
     `sips`) tones etter datoen (`monthBlend` i `earth/seasons.ts`, midten av hver kalendermåned).
@@ -60,7 +64,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     av hvert, siste 3 døgn). Bilde fra SDO som `<img>` (`latest_512_HMIIC.jpg` / `_0193`),
     knappene `data-sunimg` går via `panelClick` i `main.ts` til `app.wx.sunPicture`. DONKI
     (CME) svarte ikke, så den er ikke med.
-  - **Neste:** 9 «Over meg nå» fra stedskortet.
+  - **9 Over meg nå publisert** (PR #61, merge `75fb6ec`): knappen «Over meg nå» i stedskortet
+    (`ui/place.ts`) åpner en himmelkuppel (`earth/overhead.ts`: `altAz`, `domeXY`, `sunlit`,
+    `OverheadSky`). Nord opp, øst til venstre (som liggende på ryggen). Aktive satellitter (ikke
+    skrot) i gruppefargene, sterke når de er i sollys mens sola er under −6° på stedet; ISS
+    merket, sola tegnet. Tegnes på nytt hvert 0,5 s i `place.frame()`; pek gir navn, klikk
+    velger. Stedskortet har fått `max-height` og rulling. Oslo kl. 18 UTC: ~1 040 over
+    horisonten, ~336 Starlink.
+  - **Fallgruve, testing:** Chrome 90 uten vindu (swiftshader) tegner ~1 bilde/s, så ved ×1000
+    ekstrapoleres posisjonene tusenvis av sekunder og alt havner langt ute. Opp til ×100 er det
+    riktig. Ikke en feil på siden; test kuppel og kloden med ×1–×100.
 - **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
   bare fortsett videre»).
   - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
@@ -941,6 +954,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-18 | Mac mini (Apple M4) | `~/kode/orbit` | Planene C–D og E–K: PR #41–#49 (bynavn, utsikt, Lys, Svermer, bilder fra rommet, havet, nære møter). Arbeidsgrenene er pushet. |
 | 2026-12-19 – 2026-12-20 | Mac mini (Apple M4) | `~/kode/orbit` | Ombyggingen etter `improvements.md` (PR #50), og jordsiden delt i moduler (PR #51, gren `earth-modules`). |
 | 2026-12-21 | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: Platene, havstrømmer/bølger og Magnetfeltet (PR #52–#54, grenene `earth-plates`, `earth-currents`, `earth-magnetic`). |
+| 2026-12-21 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Jorda: årstidene, Potetjorda, GPS, ildkuler, Klima, Sola nå og Over meg nå (PR #55–#61). Arbeidsgrenene er pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -948,6 +962,11 @@ Neste økt skal startes fra `~/kode/orbit`.
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
+- **2026-12-21 kveld (Mac mini, `~/kode/orbit`):** «fortsett med de neste stegene». Bygget og
+  publisert resten av Jord-idéene, hver sjekket i Chrome 90 uten konsollfeil: årstidene i Lys
+  (#55), Potetjorda (#56), GPS i Svermer (#57), ildkuler i Jorda nå (#58), Klima (#59), Sola nå i
+  Vær (#60) og Over meg nå i stedskortet (#61). Plasseringen bestemte Claude (se «Hvor vi
+  slapp»). Neste: brukeren tester.
 - **2026-12-21 (Mac mini, `~/kode/orbit`):** brukeren valgte idé 1, 2 og 4 («kjør 1,2,4 hvis
   alt går greit, bare fortsett videre»). Bygget og publisert Platene (PR #52), havstrømmer og
   bølger (PR #53) og Magnetfeltet (PR #54), hver sjekket i Chrome 90 uten konsollfeil.
