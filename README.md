@@ -29,6 +29,7 @@ tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten
 Øverst på hvert nivå står nivåene som store faner og temaene mindre ved siden av. Rett under
 ligger visningene for nivået du står på. På Jorda er de delt i fire fargegrupper: satellitter
 (blå), jorda nå (amber), formen (fiolett) og tid (rosa). Linja er `src/components/TopBar.astro`.
+Klokka, farten og dato-glidebryteren står i en dokk nederst i midten.
 
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 

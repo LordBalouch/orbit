@@ -155,7 +155,7 @@ kbd {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 64px;
+  bottom: calc(64px + var(--dock-lift, 0px));
   transform: translate(-50%, 12px);
   z-index: 60;
   padding: 10px 16px;
@@ -573,7 +573,7 @@ div.lg {
 /* The panel starts under the top-left column, which grows when the menu wraps or the launch
    countdown shows (--hud-bottom is set by warp.ts). */
 .side {
-  --side-top: max(196px, calc(var(--hud-bottom, 0px) + 10px));
+  --side-top: max(calc(var(--bar) + var(--gap)), calc(var(--hud-bottom, 0px) + 10px));
   top: var(--side-top);
   left: var(--gap);
   width: var(--side);
@@ -1253,6 +1253,38 @@ html.with-views {
   background: rgba(120, 190, 255, 0.2);
 }
 
+/* The dock at the bottom in the middle: the clock and the speeds, and the date slider above
+   them where the level has one. What also sits at the bottom in the middle (the place card, the
+   tour, the toasts) is lifted over it by --dock-lift, measured in warp.ts. */
+.dock {
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 12px;
+  max-width: min(780px, calc(100vw - 2 * var(--side) - 4 * var(--gap)));
+  padding: 6px 8px 6px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+.dock .seg,
+.dock .timeline {
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+.dock .timeline {
+  order: -1;
+  flex-basis: 100%;
+  width: auto;
+  padding: 2px 0 0;
+}
 .timeline {
   display: flex;
   align-items: center;
@@ -1273,10 +1305,6 @@ html.with-views {
   color: var(--text);
   min-width: 92px;
   text-align: right;
-}
-.level-space .side {
-  top: 270px;
-  max-height: calc(100vh - 270px - 70px);
 }
 .labels {
   position: fixed;
@@ -1637,7 +1665,7 @@ body.sky .edge {
 .moonbar {
   position: fixed;
   left: 50%;
-  bottom: 86px;
+  bottom: calc(86px + var(--dock-lift, 0px));
   transform: translateX(-50%);
   z-index: 9;
   display: flex;
@@ -2200,7 +2228,7 @@ html:not(.warp-in) .warp-title.on {
 .edge {
   position: fixed;
   left: 50%;
-  bottom: 58px;
+  bottom: calc(58px + var(--dock-lift, 0px));
   transform: translateX(-50%);
   z-index: 12;
 }
@@ -2588,7 +2616,7 @@ html:not(.warp-in) .warp-title.on {
 .tour {
   position: fixed;
   left: 50%;
-  bottom: 44px;
+  bottom: calc(44px + var(--dock-lift, 0px));
   transform: translate(-50%, 12px);
   width: min(560px, calc(100vw - 32px));
   z-index: 20;
@@ -2923,7 +2951,7 @@ body.intro-on .tour {
 .hint {
   position: fixed;
   left: 50%;
-  bottom: 52px;
+  bottom: calc(52px + var(--dock-lift, 0px));
   transform: translate(-50%, 10px);
   z-index: 19;
   width: min(520px, calc(100vw - 32px));
@@ -3441,7 +3469,7 @@ body[data-mode="climate"] .shown {
 /* The place card (level 1): click anywhere on the Earth. */
 .place-card {
   left: 50%;
-  bottom: 74px;
+  bottom: calc(74px + var(--dock-lift, 0px));
   transform: translateX(-50%);
   width: min(400px, calc(100vw - 32px));
   max-height: calc(100vh - 96px);
@@ -3522,7 +3550,7 @@ body[data-mode="climate"] .shown {
 /* «Sitt på»: the bar while riding along on a satellite. */
 .ride {
   left: 50%;
-  bottom: 74px;
+  bottom: calc(74px + var(--dock-lift, 0px));
   transform: translateX(-50%);
   width: min(520px, calc(100vw - 32px));
   padding: 12px 16px;
