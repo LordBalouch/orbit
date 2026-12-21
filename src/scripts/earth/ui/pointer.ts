@@ -56,13 +56,15 @@ export function createPointer(app: App) {
       show(vehicle);
       return;
     }
-    if (state.mode === "now" || state.mode === "plates" || state.mode === "magnetic") {
+    if (["now", "plates", "magnetic", "geoid"].includes(state.mode)) {
       const html =
         state.mode === "now"
           ? app.now.tip(x, y)
           : state.mode === "plates"
             ? app.plates.tip(x, y)
-            : app.magnetic.tip(x, y);
+            : state.mode === "geoid"
+              ? app.geoid.tip(x, y)
+              : app.magnetic.tip(x, y);
       canvas.style.cursor = html ? "pointer" : "grab";
       show(html);
       if (html) return;

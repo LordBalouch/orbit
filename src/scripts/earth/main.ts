@@ -44,6 +44,7 @@ import { createNorway } from "./modes/norway.ts";
 import { createWeather } from "./modes/weather.ts";
 import { createPlates } from "./modes/plates.ts";
 import { createMagnetic } from "./modes/magnetic.ts";
+import { createGeoid } from "./modes/geoid.ts";
 import type { SeaLayer } from "./sea.ts";
 
 /** Where the Earth's lines are: the coasts, Norway's and the borders. */
@@ -240,6 +241,7 @@ async function main() {
   app.wx = createWeather(app);
   app.plates = createPlates(app);
   app.magnetic = createMagnetic(app);
+  app.geoid = createGeoid(app);
   app.ride = createRide(app);
   app.place = createPlace(app);
   app.dossier = createDossier(app);
@@ -265,6 +267,7 @@ async function main() {
       encounters: app.meet.panel,
       plates: app.plates.panel,
       magnetic: app.magnetic.panel,
+      geoid: app.geoid.panel,
     }[state.mode as Exclude<Mode, "active">];
     if (draw) draw();
     else panel.hidden = true;
@@ -323,16 +326,25 @@ async function main() {
     );
     document.body.dataset.mode = mode;
     app.wx.setVisible(mode === "weather");
-    scene.setWeatherLines(mode === "weather" || mode === "now" || mode === "magnetic");
+    scene.setWeatherLines(["weather", "now", "magnetic", "geoid"].includes(mode));
     app.norway.setVisible(mode === "norway");
     app.crash.setVisible(mode === "whatif");
     app.ecl.setVisible(mode === "eclipses");
-    app.plates.setVisible(mode === "plates");
+    // Both hide today's coasts and put them back when hidden, so the one being hidden goes
+    // first and the one being shown has the last word.
+    if (mode === "geoid") {
+      app.plates.setVisible(false);
+      app.geoid.setVisible(true);
+    } else {
+      app.geoid.setVisible(false);
+      app.plates.setVisible(mode === "plates");
+    }
     app.magnetic.setVisible(mode === "magnetic");
     app.light.setVisible(mode === "light");
     app.fam.ring.visible = mode === "constellations";
     app.now.filter();
-    if (["now", "light", "plates", "magnetic"].includes(mode)) scene.points.visible = false;
+    if (["now", "light", "plates", "magnetic", "geoid"].includes(mode))
+      scene.points.visible = false;
     app.filters.paint();
     app.filters.apply();
     if (state.selected < 0) side();
@@ -368,6 +380,7 @@ async function main() {
       else if (mode === "encounters") app.meet.enter();
       else if (mode === "plates") app.plates.enter();
       else if (mode === "magnetic") app.magnetic.enter();
+      else if (mode === "geoid") app.geoid.enter();
       // Far enough out to see the navigation satellites and the geostationary ring, a little
       // above the equator.
       else if (mode === "constellations")
@@ -476,6 +489,7 @@ async function main() {
     app.light.frame(t);
     app.plates.frame(now);
     app.magnetic.frame(now);
+    app.geoid.frame(now);
     app.meet.frame();
     scene.frame(now);
     // The cities are fetched the first time you come close enough to see names.
