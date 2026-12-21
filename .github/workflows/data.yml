@@ -123,6 +123,15 @@ jobs:
         continue-on-error: true
         run: node pipeline/mars.ts
 
+      # Level 2: the Sun's ejections of the last month (NASA DONKI) and today's picture of the
+      # Sun (SDO). NASA_API_KEY is optional; without it the open DEMO_KEY is used. If this
+      # fails, the copy in the repository is published.
+      - name: Romvær
+        continue-on-error: true
+        env:
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+        run: node pipeline/space-weather.ts
+
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
         run: node pipeline/black-holes.ts mergers

@@ -48,6 +48,7 @@ import { openImpact } from "./impact-window.ts";
 import * as K from "./kepler.ts";
 import { LANDINGS, MARS_LANDINGS, SITES, type Landing, local, onMars } from "./landings.ts";
 import { MarsNow } from "./mars.ts";
+import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weather.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -889,6 +890,43 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = $("#side");
+
+  // ---------- the Sun now: sunspots, the solar wind and the ejections ----------
+  const earthAt = (iso: string) => planetAt(earthK, K.jdOf(Date.parse(iso)), [0, 0, 0]);
+  const sw = new SpaceWeather(() => {
+    spaceReady();
+    fillSun();
+  });
+  let spaceSet = false;
+  function spaceReady() {
+    const d = sw.data;
+    if (!d || spaceSet) return;
+    spaceSet = true;
+    scene.setCmes(
+      d.cmes.map((c) => {
+        const e = earthAt(c.start);
+        return { dir: cmeDirection(c, Math.atan2(e[1], e[0])), half: c.half * DEG };
+      }),
+    );
+    // The Sun's north pole, IAU: RA 286.13°, Dec 63.87°.
+    if (d.hmi)
+      scene.setSunSpots(
+        `img/sun/hmi.jpg?${encodeURIComponent(d.hmi)}`,
+        earthAt(d.hmi),
+        eclipticDirection(286.13, 63.87),
+      );
+  }
+  function fillSun() {
+    const box = document.querySelector("#sun-space");
+    if (box) box.innerHTML = sw.html();
+  }
+  panel.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("[data-sunimg]");
+    if (!b) return;
+    sw.sun.picture = b.dataset.sunimg as "spots" | "corona";
+    fillSun();
+  });
+  sw.load();
   const keyOf = (sel: Sel): string => {
     switch (sel.kind) {
       case "small":
@@ -1057,8 +1095,11 @@ async function main() {
           ["Radius", `${nf.format(Math.round((s.radius ?? 0) / 1000))} km`],
           [tr("Kilde", "Source"), "Wikidata"],
         ])}
+        <div id="sun-space"></div>
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(s.wikiNo, s.wikiEn), NOT_FOUND);
+      fillSun();
+      void sw.sun.load().then(fillSun);
     } else if (sel.kind === "planet") {
       const p = planets[sel.k];
       const e = K.planetElements(p.elements, K.jdOf(simNow()));
@@ -1773,6 +1814,26 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    wind: () => {
+      sw.wind = !sw.wind;
+      fillSun();
+      if (sw.wind && scene.cameraDistance([0, 0, 0]) < 1.5) {
+        toggleFollow(false);
+        scene.flyTo([0, 0, 0], 4.5, 1800, [0, -0.45, 1]);
+      }
+    },
+    // Wind the clock to just before an ejection left, run six hours a second and pull back so
+    // the inner planets are in view.
+    cme: (b) => {
+      const c = sw.data?.cmes[Number(b.dataset.j)];
+      if (!c) return;
+      sw.focus = Number(b.dataset.j);
+      fillSun();
+      setTime(Date.parse(c.start) - 3 * 3600e3);
+      setWarp(21600);
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 3.2, 1800, [0, -0.45, 1]);
+    },
     site: (b) => openSite(Number(b.dataset.j)),
     sitefly: () => {
       if (state.site >= 0) flySite(state.site);
@@ -2266,6 +2327,12 @@ async function main() {
       scene.setMarkerSize(MOON0 + j, moonShown[j] ? 6 * fade(px) : 0);
     }
     if (plutoK >= 0) scene.setBody(PLUTO_B, smallAt(plutoK, jd, tmp));
+    if (sw.data)
+      scene.placeCmes(
+        sw.data.cmes.map((c) => cmeDistance(c, ms)),
+        sw.focus,
+      );
+    scene.setWind(sw.wind, windPitch(sw.speed ?? 400), sw.turn(ms));
     if (state.mode === "near")
       for (let k = 0; k < NO; k++) scene.setMarker(NEAR0 + k, nearAt(k, jd, tmp));
     scene.markerSize!.needsUpdate = true;

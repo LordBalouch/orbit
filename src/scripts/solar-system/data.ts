@@ -223,3 +223,30 @@ export interface MarsFile {
   weather: MarsWeather;
   routes: Partial<Record<"curiosity" | "perseverance", MarsRoute>>;
 }
+
+/** A coronal mass ejection from DONKI (public/data/space-weather.json). */
+export interface Cme {
+  /** When it left the Sun, UTC. */
+  start: string;
+  /** km/s. */
+  speed: number;
+  /** Half its width, degrees. */
+  half: number;
+  /** Direction: Stonyhurst latitude and longitude (from the Sun–Earth line, positive west). */
+  lat: number;
+  lon: number;
+  /** Where on the Sun it came from, like N25W45. */
+  source: string | null;
+  /** When the WSA-ENLIL model says it reaches Earth, if it does. */
+  earth: string | null;
+  glancing: boolean;
+  /** [place, arrival] for the planets and spacecraft it reaches, in order. */
+  impacts: [string, string][];
+}
+
+export interface SpaceWeatherFile {
+  fetched: string;
+  /** When the picture public/img/sun/hmi.jpg was fetched. */
+  hmi: string | null;
+  cmes: Cme[];
+}
