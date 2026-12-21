@@ -349,6 +349,15 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kloden (Cassini for Saturn, Galileo for Europa …). Tegninger, illustrasjoner og opptak fra
   oppskytinger filtreres bort. Trykk åpner bildet stort eller filmen hos NASA.
   `src/scripts/solar-system/gallery.ts`.
+- **Besøkende fra andre stjerner.** Oversikten over planetene har ʻOumuamua (2017), Borisov
+  (2019) og 3I/ATLAS (2025), de tre som har kommet hit fra rommet mellom stjernene. «Vis
+  banene» tegner de åpne banene deres gjennom solsystemet. Trykk på en for å spole til fire
+  måneder før den var nærmest sola og se den suse gjennom. Banene er fra JPLs Small-Body
+  Database, i `src/scripts/solar-system/visitors.ts`.
+- **Stjerneskudd og kometene de kommer fra.** De ti største meteorsvermene med neste
+  toppdato, hver koblet til kometen eller asteroiden som la igjen støvet. Trykk på en sverm
+  for å se banen til kometen og jorda den dagen den går gjennom støvet. Panelet for kometen
+  nevner svermen. Svermtabellen deles med nivå 1 (`src/scripts/shared/showers.ts`).
 - **Hvem er hvor nå.** Panelet for Merkur, Månen, Mars og Jupiter lister sondene som er der nå,
   og de som nylig er avsluttet (Mars Odyssey og MAVEN). Oversikten over planetene samler alt,
   med Hera ved asteroiden Didymos. Lista føres for hånd i `src/scripts/solar-system/missions.ts`
@@ -942,6 +951,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
 | Tyngdekraften på klodene (nivå 2) | [JPL, Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) og [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), GM og radius | Offentlig (NASA/JPL) |
 | Bilder og film av klodene (nivå 2, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | NASA, fritt med kreditering ([retningslinjer](https://www.nasa.gov/nasa-brand-center/images-and-media/)) |
+| Interstellare besøkende (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), baneelementene til 1I, 2I og 3I | Offentlig (NASA/JPL) |
 | Koronamasseutbrudd (nivå 2) | [NASA CCMC, DONKI](https://kauai.ccmc.gsfc.nasa.gov/DONKI/), via [api.nasa.gov](https://api.nasa.gov/) | Offentlig (NASA) |
 | Solflekkene på kloden (nivå 2) | [NASA Solar Dynamics Observatory](https://sdo.gsfc.nasa.gov/data/), HMI i synlig lys | Fri bruk, NASA/SDO |
 | Solvindens fart (nivå 2, hentes live) | [NOAA SWPC](https://www.swpc.noaa.gov/products/real-time-solar-wind), målt ved L1 | Offentlig eiendom |

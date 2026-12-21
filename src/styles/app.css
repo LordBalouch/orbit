@@ -4438,3 +4438,7 @@ body[data-mode="encounters"] #legend {
   border-radius: 4px;
   background: #0b1220;
 }
+/* The visitors from other stars (level 2). */
+.label.site.visitor {
+  color: #f9a8d4;
+}

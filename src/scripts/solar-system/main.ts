@@ -52,6 +52,14 @@ import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weat
 import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { Gallery } from "./gallery.ts";
+import {
+  VISITORS,
+  showerNote,
+  showersHtml,
+  visitorAt,
+  visitorPath,
+  visitorsHtml,
+} from "./visitors.ts";
 import { type ScreenBox, SolScene, lin } from "./scene.ts";
 import { STORIES, setupStories, startStory, storyList } from "./stories.ts";
 import {
@@ -708,6 +716,26 @@ async function main() {
     return el;
   });
   const lagV: Vector = [0, 0, 0];
+
+  // ---------- the visitors from other stars ----------
+  let visOn = false;
+  const visEls = VISITORS.map((v) => {
+    const el = document.createElement("span");
+    el.className = "label site visitor";
+    el.innerHTML = `<i></i><b>${esc(v.name)}</b>`;
+    el.hidden = true;
+    labelBox.appendChild(el);
+    return el;
+  });
+  function drawVisitors(jd: number) {
+    VISITORS.forEach((v, j) => {
+      const el = visEls[j];
+      const p = visOn ? visitorAt(v, jd) : null;
+      const s = p && hypot(p) < 40 ? scene.screen(p) : null;
+      el.hidden = !s || s.x < -20 || s.y < -20 || s.x > scene.width + 20 || s.y > scene.height + 20;
+      if (s && !el.hidden) el.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    });
+  }
   function drawLagrange(jd: number) {
     const sel = state.selection;
     const on = lagOn && sel?.kind === "planet";
@@ -1413,6 +1441,7 @@ async function main() {
             true,
           ],
         ])}
+        ${showerNote(D.name[i], planets[earthK], Date.now())}
         ${D.dwarf[i] ? weighHtml(D.name[i].replace(/^\d+ /, ""), bodyName) : ""}
         ${i === plutoK ? moonList("Pluto") : ""}
         ${D.dwarf[i] ? galleryBox(D.name[i].replace(/^\d+ /, "")) : ""}
@@ -1815,7 +1844,9 @@ async function main() {
         <ul class="list">${planets.map((p, k) => `<li><button type="button" data-pick="planet:${k}"><span>${esc(bodyName(p.name))}</span><small>${nf2.format(hypot(planetAt(k, jd)))} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
         <div class="kicker" style="margin-top:16px">${tr("Dvergplaneter", "Dwarf planets")}</div>
         <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.name[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
-        ${whereHtml(bodyName)}`;
+        ${whereHtml(bodyName)}
+        ${visitorsHtml(visOn)}
+        ${showersHtml(planets[earthK], Date.now(), D.name)}`;
     } else if (state.mode === "spacecraft") {
       panel.hidden = false;
       const order = craft.map((_, k) => k).sort((a, b) => craft[a].t0 - craft[b].t0);
@@ -1915,6 +1946,40 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    visitors: () => {
+      visOn = !visOn;
+      scene.setVisitors(visOn ? VISITORS.map((v) => visitorPath(v)) : null);
+      $$('[data-act="visitors"]').forEach((b) => {
+        b.setAttribute("aria-pressed", String(visOn));
+        b.textContent = visOn
+          ? tr("Skjul banene", "Hide the paths")
+          : tr("Vis banene", "Show the paths");
+      });
+      if (visOn) {
+        toggleFollow(false);
+        scene.flyTo([0, 0, 0], 9, 1800, [0.3, -0.5, 1]);
+      }
+    },
+    // A visitor: four months before it was closest to the Sun, three days a second.
+    visitor: (b) => {
+      const v = VISITORS[Number(b.dataset.j)];
+      if (!v) return;
+      if (!visOn) actions.visitors(b);
+      setTime(K.msOf(v.tp) - 120 * 864e5);
+      setWarp(3 * 86400);
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 7, 1800, [0.3, -0.5, 1]);
+    },
+    // A shower: the comet's orbit, and the Earth on the day it goes through the dust.
+    shower: (b) => {
+      const ms = Number(b.dataset.ms);
+      const i = Number(b.dataset.i);
+      setTime(ms);
+      setWarp(1);
+      if (i >= 0) select({ kind: "small", k: i });
+      toggleFollow(false);
+      scene.flyTo(planetAt(earthK, K.jdOf(ms)), 2.4, 1800, [0.25, -0.4, 1]);
+    },
     // A day in the calendar: wind the clock there and lock on the spacecraft, if it is drawn.
     calgo: (b) => {
       const k = Number(b.dataset.k);
@@ -2504,6 +2569,7 @@ async function main() {
     drawLabels(jd);
     drawSites();
     drawLagrange(jd);
+    drawVisitors(jd);
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
