@@ -19,6 +19,8 @@ export interface Landing {
   wiki: string;
   place: Bilingual;
   text: Bilingual;
+  /** A rover whose route the page has (public/data/mars.json). */
+  rover?: "curiosity" | "perseverance";
 }
 
 export const LANDINGS: readonly Landing[] = [
@@ -338,6 +340,184 @@ export const LANDINGS: readonly Landing[] = [
     ],
   },
 ];
+
+/* The landings on Mars that worked, from the same list on Wikipedia and the mission pages
+   (planetocentric latitude, east longitude). Mars 3 sent for only about 20 seconds, but it was
+   the first soft landing, so it is here. */
+export const MARS_LANDINGS: readonly Landing[] = [
+  {
+    id: "mars-3",
+    name: "Mars 3",
+    date: "1971-12-02",
+    who: ["Sovjetunionen", "Soviet Union"],
+    kind: "robot",
+    lat: -45,
+    lon: -158,
+    wiki: "Mars_3",
+    place: ["Terra Sirenum", "Terra Sirenum"],
+    text: [
+      "Den første myke landingen på Mars. Den sendte i omtrent 20 sekunder, midt i en stor støvstorm, og ble så stille.",
+      "The first soft landing on Mars. It sent for about 20 seconds, in the middle of a great dust storm, and then fell silent.",
+    ],
+  },
+  {
+    id: "viking-1",
+    name: "Viking 1",
+    date: "1976-07-20",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: 22.27,
+    lon: -47.95,
+    wiki: "Viking_1",
+    place: ["Chryse Planitia", "Chryse Planitia"],
+    text: [
+      "Den første landingen på Mars som virket lenge: over seks år. Den tok de første fargebildene fra overflaten og lette etter liv i jorda, med svar som fortsatt diskuteres.",
+      "The first landing on Mars that lasted: more than six years. It took the first colour pictures from the surface and looked for life in the soil, with answers that are still argued over.",
+    ],
+  },
+  {
+    id: "viking-2",
+    name: "Viking 2",
+    date: "1976-09-03",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: 47.64,
+    lon: 134.29,
+    wiki: "Viking_2",
+    place: ["Utopia Planitia", "Utopia Planitia"],
+    text: [
+      "Landet langt mot nord og fotograferte rim på steinene om vinteren. Den virket i nesten fire år.",
+      "Landed far to the north and photographed frost on the rocks in winter. It worked for almost four years.",
+    ],
+  },
+  {
+    id: "pathfinder",
+    name: "Mars Pathfinder",
+    date: "1997-07-04",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: 19.13,
+    lon: -33.22,
+    wiki: "Mars_Pathfinder",
+    place: ["Ares Vallis", "Ares Vallis"],
+    text: [
+      "Landet med kollisjonsputer og satte ut Sojourner, den første roveren på en annen planet. Den kjørte rundt landeren i nesten tre måneder.",
+      "Bounced down on airbags and set out Sojourner, the first rover on another planet. It drove round the lander for almost three months.",
+    ],
+  },
+  {
+    id: "spirit",
+    name: "Spirit",
+    date: "2004-01-04",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: -14.5684,
+    lon: 175.4726,
+    wiki: "Spirit_(rover)",
+    place: ["Gusev-krateret", "Gusev crater"],
+    text: [
+      "Kjørte 7,7 km og fant spor etter varme kilder. Den satt fast i sand i 2009 og ga lyd fra seg siste gang i 2010.",
+      "Drove 7.7 km and found traces of hot springs. It got stuck in sand in 2009 and was last heard from in 2010.",
+    ],
+  },
+  {
+    id: "opportunity",
+    name: "Opportunity",
+    date: "2004-01-25",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: -1.9462,
+    lon: -5.5266,
+    wiki: "Opportunity_(rover)",
+    place: ["Meridiani Planum", "Meridiani Planum"],
+    text: [
+      "Skulle virke i 90 dager, men kjørte i nesten 15 år og 45 km, lenger enn noe annet kjøretøy utenfor jorda da den stoppet. Den fant spor etter saltvann. En støvstorm i 2018 tok strømmen.",
+      "Was meant to last 90 days, but drove for almost 15 years and 45 km, further than any other vehicle beyond Earth when it stopped. It found traces of salty water. A dust storm in 2018 took its power.",
+    ],
+  },
+  {
+    id: "phoenix",
+    name: "Phoenix",
+    date: "2008-05-25",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: 68.22,
+    lon: -125.75,
+    wiki: "Phoenix_(spacecraft)",
+    place: ["Vastitas Borealis, nær nordpolen", "Vastitas Borealis, near the north pole"],
+    text: [
+      "Gravde fram is like under overflaten og så snø falle fra skyene. Den virket i fem måneder, til vinteren kom.",
+      "Dug up ice just under the surface and saw snow fall from the clouds. It worked for five months, until winter came.",
+    ],
+  },
+  {
+    id: "curiosity",
+    name: "Curiosity",
+    date: "2012-08-06",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: -4.5895,
+    lon: 137.4417,
+    wiki: "Curiosity_(rover)",
+    place: ["Gale-krateret", "Gale crater"],
+    text: [
+      "En rover på størrelse med en bil, senket ned i tau fra en «himmelkran». Den fant ut at Gale-krateret en gang var en innsjø der liv kunne ha levd, og klatrer fortsatt opp fjellet Mount Sharp midt i krateret.",
+      "A rover the size of a car, lowered on cables from a «sky crane». It found that Gale crater was once a lake where life could have lived, and it is still climbing Mount Sharp in the middle of the crater.",
+    ],
+    rover: "curiosity",
+  },
+  {
+    id: "insight",
+    name: "InSight",
+    date: "2018-11-26",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: 4.502,
+    lon: 135.623,
+    wiki: "InSight",
+    place: ["Elysium Planitia", "Elysium Planitia"],
+    text: [
+      "Lyttet etter marsskjelv, målte over 1 300 av dem og fant ut hvor stor kjernen i Mars er. Støv på solcellepanelene tok strømmen i 2022.",
+      "Listened for marsquakes, recorded more than 1,300 of them and worked out how big the core of Mars is. Dust on its solar panels took its power in 2022.",
+    ],
+  },
+  {
+    id: "perseverance",
+    name: "Perseverance",
+    date: "2021-02-18",
+    who: ["NASA", "NASA"],
+    kind: "robot",
+    lat: 18.4447,
+    lon: 77.4508,
+    wiki: "Perseverance_(rover)",
+    place: ["Jezero-krateret", "Jezero crater"],
+    text: [
+      "Landet i et gammelt elvedelta og samler stein i rør som en dag kan hentes til jorda. Den hadde med helikopteret Ingenuity, som tok den første flyturen på en annen planet og fløy 72 ganger.",
+      "Landed in an old river delta and collects rock in tubes that may one day be brought to Earth. It carried the helicopter Ingenuity, which made the first flight on another planet and flew 72 times.",
+    ],
+    rover: "perseverance",
+  },
+  {
+    id: "zhurong",
+    name: "Zhurong",
+    date: "2021-05-14",
+    who: ["Kina (CNSA)", "China (CNSA)"],
+    kind: "robot",
+    lat: 25.066,
+    lon: 109.925,
+    wiki: "Zhurong_(rover)",
+    place: ["Utopia Planitia", "Utopia Planitia"],
+    text: [
+      "Kinas første rover på Mars; Kina ble det andre landet med en rover som virket der. Den kjørte nesten 2 km før den gikk i dvale for vinteren i 2022 og ikke våknet igjen.",
+      "China's first rover on Mars, making China the second country with a working rover there. It drove almost 2 km before it went to sleep for the winter in 2022 and did not wake again.",
+    ],
+  },
+];
+
+/** Both worlds in one list: the Moon's landings first, then those on Mars. */
+export const SITES: readonly Landing[] = [...LANDINGS, ...MARS_LANDINGS];
+export const onMars = (j: number) => j >= LANDINGS.length;
+export const MARS_RADIUS_KM = 3389.5;
 
 // A point on a globe as a unit vector in its own frame: y is north, x is longitude 0 (which on
 // the Moon faces Earth), z is 90° west, as the globes on level 2 are built.

@@ -37,3 +37,22 @@ test("points and distances on the globe", () => {
   expect(d).toBeGreaterThan(1400);
   expect(d).toBeLessThan(1500);
 });
+
+test("the landings on Mars", async () => {
+  const { MARS_LANDINGS, SITES, onMars, MARS_RADIUS_KM } = await import("./landings.ts");
+  expect(MARS_LANDINGS.length).toBe(11);
+  const dates = MARS_LANDINGS.map((s) => s.date);
+  expect(dates).toEqual([...dates].sort());
+  expect(new Set(SITES.map((s) => s.id)).size).toBe(SITES.length);
+  expect(onMars(LANDINGS.length - 1)).toBe(false);
+  expect(onMars(LANDINGS.length)).toBe(true);
+  // Curiosity in Gale crater and InSight in Elysium Planitia are about 600 km apart.
+  const at = (id: string) => MARS_LANDINGS.find((l) => l.id === id)!;
+  const d = distanceKm(at("curiosity"), at("insight"), MARS_RADIUS_KM);
+  expect(d).toBeGreaterThan(500);
+  expect(d).toBeLessThan(700);
+  expect(MARS_LANDINGS.filter((l) => l.rover).map((l) => l.id)).toEqual([
+    "curiosity",
+    "perseverance",
+  ]);
+});
