@@ -1,6 +1,12 @@
 /* The daily copies of EONET and EPIC (pipeline/earth-now.ts). */
 
-import { fetchEvents, fetchPictures, trimEvents, type EonetEvent } from "./earth-now.ts";
+import {
+  fetchEvents,
+  fetchPictures,
+  packFireballs,
+  trimEvents,
+  type EonetEvent,
+} from "./earth-now.ts";
 
 const NOW = new Date("2026-12-20T12:00:00Z");
 
@@ -59,5 +65,20 @@ test("the pictures keep the point they look down on", async () => {
       centroid_coordinates: { lat: -28.5, lon: 175.2 },
       dscovr_j2000_position: { x: -39865, y: -1211512, z: -660146 },
     },
+  ]);
+});
+
+test("fireballs get signed degrees, numbers and the time, newest first", () => {
+  const list = packFireballs({
+    fields: ["date", "energy", "impact-e", "lat", "lat-dir", "lon", "lon-dir", "alt", "vel"],
+    data: [
+      ["2013-02-15 03:20:26", "37500", "441", "54.8", "N", "61.1", "E", "23.3", "18.6"],
+      ["2026-09-15 11:26:13", "2.2", "0.079", "37.6", "S", "161.6", "W", "37.0", null],
+      ["2020-01-01 00:00:00", "1", "0.05", null, null, null, null, null, null],
+    ],
+  });
+  expect(list).toEqual([
+    [Date.UTC(2026, 8, 15, 11, 26, 13), -37.6, -161.6, 0.079, 37, null],
+    [Date.UTC(2013, 1, 15, 3, 20, 26), 54.8, 61.1, 441, 23.3, 18.6],
   ]);
 });
