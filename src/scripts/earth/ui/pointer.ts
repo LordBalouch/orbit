@@ -56,8 +56,8 @@ export function createPointer(app: App) {
       show(vehicle);
       return;
     }
-    if (state.mode === "now") {
-      const html = app.now.tip(x, y);
+    if (state.mode === "now" || state.mode === "plates") {
+      const html = state.mode === "now" ? app.now.tip(x, y) : app.plates.tip(x, y);
       canvas.style.cursor = html ? "pointer" : "grab";
       show(html);
       if (html) return;

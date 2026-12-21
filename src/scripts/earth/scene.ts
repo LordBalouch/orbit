@@ -123,6 +123,9 @@ export class OrbitScene {
   mapMode = false;
   weatherLines = false;
   layerState: Partial<Record<EarthLayer, boolean>> = {};
+  /** False while the Earth of long ago covers the globe: today's coasts, borders and city
+      names are hidden. */
+  today = true;
 
   stars!: THREE.Points;
   earthMat!: THREE.ShaderMaterial;
@@ -365,12 +368,17 @@ export class OrbitScene {
     if (name === "clouds") u.uClouds.value = on ? 1 : 0;
     else if (name === "lights") u.uLights.value = on ? 1 : 0;
     else if (name === "borders") {
-      if (this.borders) this.borders.visible = on;
-      if (this.borderEdge) this.borderEdge.visible = on;
+      if (this.borders) this.borders.visible = on && this.today;
+      if (this.borderEdge) this.borderEdge.visible = on && this.today;
     } else if (name === "coast") {
-      if (this.coast) this.coast.visible = on;
+      if (this.coast) this.coast.visible = on && this.today;
     } else if (name === "atmosphere") this.atmo.visible = on;
     else if (name === "stars") this.stars.visible = on;
+  }
+
+  setToday(on: boolean) {
+    this.today = on;
+    for (const k of ["borders", "coast"] as const) this.setLayer(k, this.layerState[k] !== false);
   }
 
   /* «Kart»: the Blue Marble without yesterday's clouds, evenly lit, with stronger lines. */

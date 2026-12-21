@@ -60,7 +60,8 @@ export function createLayers(app: App) {
   function setLayer(k: string, on: boolean) {
     layers[k] = on;
     if (k === "sat")
-      scene.points.visible = on && !["eclipses", "now", "history", "light"].includes(state.mode);
+      scene.points.visible =
+        on && !["eclipses", "now", "history", "light", "plates"].includes(state.mode);
     else if (k === "countries") app.place.outline.show(on ? app.place.spot.c : null);
     else if (k === "cities") {
       app.place.showCities(on);

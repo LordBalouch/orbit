@@ -181,6 +181,8 @@ export function createFilters(app: App) {
       box.innerHTML = app.crash.legend();
     } else if (state.mode === "norway") {
       box.innerHTML = app.norway.legend();
+    } else if (state.mode === "plates") {
+      box.innerHTML = app.plates.legend();
     } else {
       const count = [0, 0, 0, 0];
       for (const i of active) count[D.group[i]]++;
@@ -194,7 +196,7 @@ export function createFilters(app: App) {
     const b = closest(e, "button");
     if (!b) return;
     // The weather's and the traffic's buttons belong to those modes.
-    if (app.wx.legendClick(b) || app.norway.legendClick(b)) {
+    if (app.wx.legendClick(b) || app.norway.legendClick(b) || app.plates.legendClick(b)) {
       // handled there
     } else if (b.dataset.group) {
       const k = Number(b.dataset.group);
