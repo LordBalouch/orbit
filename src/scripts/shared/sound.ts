@@ -280,11 +280,11 @@ function toggleSound(): void {
   else end();
 }
 
-/* Called once by each page (from warp's setupNav). Adds the button to the tools in the top
+/* Called once by each page (from warp's setupNav). Adds the button to the corner at the bottom
    right and starts the drone for this level if the sound was on. */
 export function setupSound(at: number): void {
   level = at;
-  const tools = document.querySelector(".hud-tr .tools");
+  const tools = document.querySelector(".corner");
   if (tools && !button) {
     button = document.createElement("button");
     button.type = "button";

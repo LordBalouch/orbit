@@ -90,9 +90,9 @@ function switchTo(next: Language): void {
   location.href = url.href;
 }
 
-/** The NO / EN switch, in the tools in the top right (or the header of the about page). */
+/** The NO / EN switch, in the corner at the bottom right (or the header of the about page). */
 export function addLanguageButton(): void {
-  const tools = document.querySelector(".hud-tr .tools") ?? document.querySelector(".doc-head");
+  const tools = document.querySelector(".corner") ?? document.querySelector(".doc-head");
   if (!tools || tools.querySelector(".lang-btn")) return;
   const button = document.createElement("button");
   button.type = "button";

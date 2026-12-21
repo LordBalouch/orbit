@@ -94,7 +94,8 @@ kbd {
   position: relative;
   display: inline-flex;
 }
-.share-menu {
+.share-menu,
+.help-menu {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -110,10 +111,13 @@ kbd {
   padding: 6px;
   min-width: 230px;
 }
-.share-menu[hidden] {
+.share-menu[hidden],
+.help-menu[hidden] {
   display: none;
 }
-.share-menu button {
+.share-menu button,
+.help-menu button,
+.help-menu a {
   border: 0;
   background: transparent;
   color: var(--text);
@@ -124,7 +128,9 @@ kbd {
   font: inherit;
   font-size: 13px;
 }
-.share-menu button:hover {
+.share-menu button:hover,
+.help-menu button:hover,
+.help-menu a:hover {
   background: rgba(255, 255, 255, 0.06);
 }
 .share-menu small {
@@ -260,6 +266,62 @@ body.still .loading {
   align-items: flex-end;
   gap: 10px;
   width: var(--side);
+}
+/* The corner at the bottom right: search, share, sound, language and help, in that order
+   whichever script puts its button there first. Menus open upwards from here. */
+.corner {
+  bottom: var(--gap);
+  right: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.corner .btn {
+  white-space: nowrap;
+}
+#open-search {
+  order: 1;
+}
+.corner .share {
+  order: 2;
+}
+.corner .sound-btn {
+  order: 3;
+}
+.corner .lang-btn {
+  order: 4;
+}
+.corner .help {
+  order: 5;
+  position: relative;
+  display: inline-flex;
+}
+.corner .share-menu,
+.corner .help-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.corner .help-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  margin-left: 0;
+}
+.help-menu {
+  min-width: 280px;
+}
+.help-menu a {
+  display: block;
+  text-decoration: none;
+}
+.help-keys {
+  display: block;
+  padding: 6px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 2;
+  color: var(--text-2);
 }
 .hud-bl {
   bottom: var(--gap);
@@ -1126,11 +1188,6 @@ html.with-views {
   font-size: 17px;
   letter-spacing: 0.24em;
 }
-.topbar .help-btn {
-  align-self: center;
-  flex: none;
-  margin-left: -10px;
-}
 .topbar .logo {
   width: 26px;
   height: 26px;
@@ -1358,9 +1415,6 @@ html.with-views {
     --side: 320px;
   }
   .analysis {
-    display: none;
-  }
-  .hud-bl > span:first-child {
     display: none;
   }
 }
