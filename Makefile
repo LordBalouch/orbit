@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates magnetic eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: setup fetch build data places plates magnetic seasons eclipses solar-system solar-system-fetch solar-system-build near jwst stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -25,6 +25,17 @@ plates:
 # The coefficients of the magnetic field (IGRF), new every five years. Static.
 magnetic:
 	node pipeline/magnetic.ts fetch && node pipeline/magnetic.ts build
+
+# The twelve monthly Blue Marble pictures (NASA, 2004) for the seasons in «Lys», 2048×1024.
+# Static. Scales with sips, so it runs on macOS.
+BMNG = https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry
+MONTHS = january february march april may june july august september october november december
+seasons:
+	mkdir -p public/img/earth/seasons
+	i=1; for name in $(MONTHS); do mm=$$(printf %02d $$i); out=public/img/earth/seasons/$$mm.jpg; \
+	  curl -sf -A orbit-data -o $$out "$(BMNG)/$$name/world.topo.bathy.2004$$mm.3x5400x2700.jpg" && \
+	  sips -s format jpeg -s formatOptions 70 -z 1024 2048 $$out --out $$out >/dev/null; \
+	  i=$$((i+1)); done
 
 eclipses:
 	node pipeline/eclipses.ts fetch && node pipeline/eclipses.ts build
