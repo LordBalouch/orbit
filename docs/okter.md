@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda, GPS og ildkuler publisert, PR #55–#58; jobber videre med idé 8–10)
+Sist oppdatert: 2026-12-21 (Jorda: årstidene, Potetjorda, GPS, ildkuler og Klima publisert, PR #55–#59; jobber videre med idé 9–10)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -44,7 +44,17 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     `fireballs.json` daglig (`packFireballs`). `now.ts`: `Dots` (felles tegning) med `Quakes` og
     `Fireballs`. Meteorsvermene fantes alt i Formørkelser; panelet lenker dit. `show=` fjernes nå
     fra lenka når du forlater Jorda nå.
-  - **Neste:** 8 klima i Vær, 10 sola i Vær, 9 «Over meg nå» fra stedskortet.
+  - **8 Klima publisert** (PR #59, merge `3d467ce`): egen visning (ikke i Vær, den trenger egen
+    bryter og eget lag), `#mode=climate&climyear=1950`. `pipeline/climate.ts` (`make climate`,
+    for hånd, endres månedlig): GISTEMP v4 fra NOAA PSL som **binær DAP2** (`.dods`, 20× raskere
+    enn `.ascii`; tekst ville tatt over en time), hvert 2. punkt (4°), årssnitt per rute (minst
+    6 måneder), int8 tiendedeler, `climate.bin` 590 kB; global middel vektet med cos(bredde)
+    stemmer med NASAs CSV innen 0,03 °C. CO₂ fra NOAA GML, havis fra NSIDC **v4.0** (v3.0 gir
+    404). `earth/climate.ts` (`ClimateLayer`, `climateCell`), `gridSphere` har nå valgfritt
+    `step`. Pekeren slår opp visningenes `tip` i et objekt (`own` i `ui/pointer.ts`).
+    Menyen har nå 15 knapper på nivå 1; det er omtrent fullt på 1600 px.
+  - **Neste:** 10 sola (solflekker, utbrudd) sammen med romværet i Vær, 9 «Over meg nå» fra
+    stedskortet.
 - **Nyest (2026-12-21): brukeren valgte idé 1, 2 og 4 for Jorda** («kjør 1,2,4 hvis alt går greit,
   bare fortsett videre»).
   - **1 Platene publisert** (PR #52): ny visning `#mode=plates&ma=200`. Grensene fra PB2002
