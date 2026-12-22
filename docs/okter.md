@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-22 (hele nivå 2-planen publisert, PR #69–#76; venter på at brukeren ser gjennom og korrigerer)
+Sist oppdatert: 2026-12-22 (runde 3 på nivå 2 påbegynt)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-22): runde 3 på nivå 2 kjøres.** Brukeren spurte «flere ideer?», fikk tolv
+  (A himmelen fra jorda: 1 planetmøter/parader, 2 opposisjon, 3 Merkur/Venus foran sola;
+  B fysikk: 4 sola vugger rundt tyngdepunktet, 5 Roche-grensen, 6 Keplers lover synlig,
+  7 endre jordas fart; C historie: 8 Ptolemaios/Kopernikus/Kepler i scenen, 9 oppdagelsene i
+  rekkefølge; D 10 hvordan solsystemet ble til, 11 solas framtid; E 12 følg en lysstråle) og
+  svarte **«kjør 1,4,8,9. deretter resten»**. Rekkefølge: 1, 4, 8, 9, så 2, 3, 6, 12, 5, 7, 11,
+  10. Én PR per idé, publiseres selv. Fortsett der lista slutter hvis økten faller ut.
 
 - **Nyest (2026-12-22): runde 2 med nivå 2-idéer er publisert** (PR #78–#87). Brukeren sa «kjør
   alt sammen i din egen rekkefølge, one go». Fire av de 15 idéene fantes fra før (DSN live,
