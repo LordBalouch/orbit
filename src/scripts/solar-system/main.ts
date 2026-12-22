@@ -69,6 +69,15 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import {
+  type Flight,
+  MU_SUN,
+  endingWords,
+  fly as flyStone,
+  kms as toKms,
+  stoneAt,
+  throwHtml,
+} from "./throw.ts";
 import { setupFolds } from "./folds.ts";
 import { STEPS as FORM_STEPS, formationHtml } from "./formation.ts";
 import {
@@ -94,7 +103,7 @@ import {
   modelsHtml,
   orbitLine,
 } from "./models.ts";
-import { baryPath, sunOffset, wobbleHtml, wobbleNow, wobbleSvg } from "./wobble.ts";
+import { MASS_RATIO, baryPath, sunOffset, wobbleHtml, wobbleNow, wobbleSvg } from "./wobble.ts";
 import {
   apophisNote,
   calendarHtml,
@@ -837,6 +846,24 @@ async function main() {
     cometEl.hidden =
       !s || s.x < -20 || s.y < -20 || s.x > scene.width + 20 || s.y > scene.height + 20;
     if (s && !cometEl.hidden) cometEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
+  }
+  /* «Kast en stein»: while on, a drag in space throws a stone; the camera does not turn. */
+  let throwOn = false;
+  let throwResult = "";
+  let aimFrom: Vector | null = null;
+  let flight: Flight | null = null;
+  let aimAt = 0;
+  const THROW_YEARS = 30;
+  const stoneEl = document.createElement("span");
+  stoneEl.className = "label site visitor";
+  stoneEl.innerHTML = `<i></i><b>${esc(tr("Steinen", "The stone"))}</b>`;
+  stoneEl.hidden = true;
+  labelBox.appendChild(stoneEl);
+  function drawStone(jd: number) {
+    const p = flight && stoneAt(flight, jd);
+    const s = p ? scene.screen(p) : null;
+    stoneEl.hidden = !s;
+    if (s) stoneEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
   }
   // «Ytterst ute»: rings for the Kuiper belt, the termination shock and the heliopause.
   let outerOn = false;
@@ -1726,6 +1753,85 @@ async function main() {
     if (step.view > 0) scene.flyTo([0, 0, 0], step.view, 1800, [0.05, -0.35, 1]);
     else scene.flyTo(earthNow(K.jdOf(simNow())), 0.012, 2200, [0.2, -0.3, 1]);
   }
+  const glEl = scene.renderer.domElement;
+  const throwPullers = planets.map((p, k) => ({
+    mu: MU_SUN / (MASS_RATIO[p.name] ?? Infinity),
+    r: radiusAU[k],
+    at: (t: number) => K.planetPosition(p.elements, t),
+  }));
+  function setThrowOut(html: string) {
+    throwResult = html;
+    const out = panel.querySelector("[data-throw-out]");
+    if (out) out.innerHTML = html;
+  }
+  function stopThrow() {
+    throwOn = false;
+    aimFrom = null;
+    flight = null;
+    scene.controls.enabled = true;
+    document.body.classList.remove("throwing");
+    for (const key of ["throwAim", "throwPath"]) scene.setSketch(key, null);
+    stoneEl.hidden = true;
+    setThrowOut("");
+  }
+  // The throw: aim from where the pointer went down to where it is; 4 AU of drag is the
+  // Earth's speed, so a short drag gives a slow stone that the sun can hold. The path is previewed for three years and flown for thirty.
+  const throwVelocity = (from: Vector, to: Vector): Vector => {
+    const k = Math.sqrt(MU_SUN) / 4;
+    return [(to[0] - from[0]) * k, (to[1] - from[1]) * k, 0];
+  };
+  const throwXY = (e: PointerEvent): Vector | null => {
+    const r = glEl.getBoundingClientRect();
+    const p = scene.eclipticAt(e.clientX - r.left, e.clientY - r.top);
+    return p ? [p[0], p[1], p[2]] : null;
+  };
+  const throwNames = planets.map((p) => bodyName(p.name));
+  glEl.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!throwOn) return;
+      e.stopImmediatePropagation();
+      aimFrom = throwXY(e);
+      if (aimFrom) glEl.setPointerCapture(e.pointerId);
+    },
+    { capture: true },
+  );
+  glEl.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!throwOn || !aimFrom) return;
+      e.stopImmediatePropagation();
+      const to = throwXY(e);
+      if (!to || performance.now() - aimAt < 50) return;
+      aimAt = performance.now();
+      const v = throwVelocity(aimFrom, to);
+      scene.setSketch("throwAim", [...aimFrom, ...to], 0xfbbf24, { opacity: 1 });
+      const f = flyStone(aimFrom, v, K.jdOf(simNow()), 3 * 365.25, throwPullers, 600);
+      scene.setSketch("throwPath", f.path, 0x67e8f9, { opacity: 0.7 });
+      setThrowOut(`<b>${nf1.format(toKms(hypot(v)))} km/s</b>`);
+    },
+    { capture: true },
+  );
+  glEl.addEventListener(
+    "pointerup",
+    (e) => {
+      if (!throwOn) return;
+      e.stopImmediatePropagation();
+      const from = aimFrom;
+      const to = throwXY(e);
+      aimFrom = null;
+      scene.setSketch("throwAim", null);
+      if (!from || !to || hypot([to[0] - from[0], to[1] - from[1], 0]) < 1e-3) return;
+      const v = throwVelocity(from, to);
+      flight = flyStone(from, v, K.jdOf(simNow()), THROW_YEARS * 365.25, throwPullers);
+      scene.setSketch("throwPath", flight.path, 0x67e8f9, { opacity: 0.9 });
+      setWarp(864000);
+      setThrowOut(
+        `<b>${nf1.format(toKms(hypot(v)))} km/s.</b> ${endingWords(flight, throwNames, THROW_YEARS)}`,
+      );
+    },
+    { capture: true },
+  );
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2574,6 +2680,7 @@ async function main() {
         ${formationHtml(formOn)}
         ${lawsBox()}
         <div id="light-box">${lightBox()}</div>
+        ${throwHtml(throwOn, throwResult)}
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -2678,6 +2785,21 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // Throwing on and off: on, the camera looks straight down and holds still.
+    throw: () => {
+      if (throwOn) {
+        stopThrow();
+        side();
+        return;
+      }
+      throwOn = true;
+      scene.controls.enabled = false;
+      document.body.classList.add("throwing");
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 16, 1500, [0, -0.02, 1]);
+      setThrowOut(tr("Klikk og dra i rommet for å kaste.", "Click and drag in space to throw."));
+      side();
+    },
     // A step of how the solar system formed, or taken away when pressed again.
     form: (b) => {
       const k = Number(b.dataset.k);
@@ -3619,6 +3741,7 @@ async function main() {
     drawVisitors(jd);
     drawComet(jd);
     drawOuter();
+    drawStone(jd);
     if (tick % 3 === 0) {
       drawWobble(jd);
       drawRoche(jd);

@@ -796,6 +796,18 @@ export class SolScene {
     return { x: (v.x * 0.5 + 0.5) * this.width, y: (-v.y * 0.5 + 0.5) * this.height };
   }
 
+  private ray = new THREE.Raycaster();
+  /** The point in the ecliptic plane under the screen point (x, y), or null if the plane is
+      not there (looking away from it). */
+  eclipticAt(x: number, y: number): Point | null {
+    const ndc = new THREE.Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1);
+    this.ray.setFromCamera(ndc, this.camera);
+    const hit = new THREE.Vector3();
+    if (!this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit))
+      return null;
+    return [hit.x, -hit.z, hit.y];
+  }
+
   /* The nearest of `count` points to the screen point (x, y) within `radius` px; get(k, out)
      fills out with the ecliptic position of point k and returns false to skip it. */
   nearest(

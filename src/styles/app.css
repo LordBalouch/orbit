@@ -4747,3 +4747,8 @@ table.laws th {
   opacity: 0.75;
   cursor: pointer;
 }
+
+/* «Kast en stein»: aiming in space. */
+body.throwing #gl {
+  cursor: crosshair;
+}
