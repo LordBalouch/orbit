@@ -376,6 +376,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   henter hver dag alle kometer som passerer sola innen 4 AU fra et år tilbake til to år fram
   (`pipeline/comets.ts` → `public/data/comets.json`, JPL SBDB med M1 og K1), og siden regner ut
   posisjon og lysstyrke for alle baneformer (`src/scripts/solar-system/comets.ts`).
+- **Formørkelser andre steder.** Klodene kaster skygger på hverandre: overflateshaderen får inntil
+  fire «skyggekastere» (`scene.setCasters`), med kjerneskygge og halvskygge etter solas størrelse
+  der, så månenes skygger glir over Jupiter og Saturn, Phobos gir en uskarp flekk på Mars, og
+  Månen blir mørk i jordskyggen. Planetpanelet lister de neste skyggepassasjene (Mars, Jupiter,
+  Saturn, Uranus, Neptun når de skjer) med «Se den»; `src/scripts/solar-system/shadows.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og

@@ -57,6 +57,7 @@ import { hohmann, leadAngle, nextWindow, transferPath, tripHtml } from "./transf
 import { angularSize, standPose, viewNote } from "./stand.ts";
 import { interiorHtml } from "./interior.ts";
 import { cometAt, cometPath, cometsHtml } from "./comets.ts";
+import { type Transit, shadowTransits, shadowsHtml } from "./shadows.ts";
 import {
   apophisNote,
   calendarHtml,
@@ -310,6 +311,22 @@ async function main() {
   const moonK = moons.findIndex((m) => m.code === 301);
   const MOON_G = moonK >= 0 ? MOON_B + moonK : -1;
   const parentK = moons.map((m) => planets.findIndex((p) => p.name === m.parent));
+  // Eclipses on the globes: each planet (and Pluto) can be shaded by its four biggest moons, and
+  // each moon by its planet.
+  {
+    const bodyOfParent = (j: number) => (parentK[j] >= 0 ? parentK[j] : PLUTO_B);
+    const byParent = new Map<number, number[]>();
+    moons.forEach((m, j) => {
+      const pb = bodyOfParent(j);
+      byParent.set(pb, [...(byParent.get(pb) ?? []), j]);
+      scene.setCasters(MOON_B + j, [pb]);
+    });
+    for (const [pb, js] of byParent)
+      scene.setCasters(
+        pb,
+        js.sort((a, b) => (moons[b].radius ?? 0) - (moons[a].radius ?? 0)).map((j) => MOON_B + j),
+      );
+  }
   const isPluto = (sel: Sel | null) => sel?.kind === "small" && sel.k === plutoK;
   const bodyR = (sel: Sel | null): number => {
     if (sel?.kind === "planet") return radiusAU[sel.k];
@@ -1256,6 +1273,7 @@ async function main() {
         ${weighHtml(p.name, bodyName)}
         ${clockBox(sel)}
         ${interiorHtml(p.name)}
+        ${isEarth ? "" : shadowBox(sel.k)}
         ${isEarth ? "" : retroBox(sel.k)}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
@@ -1507,6 +1525,31 @@ async function main() {
       note.hidden = false;
       note.textContent = viewNote(view, angularSize(r, dist), name);
     });
+  }
+  /* «Skygger på X»: the next times a moon's shadow crosses the planet, looked for over the
+     next days (longer for the slow moons of the outer planets). */
+  const SHADOW_DAYS: Record<string, number> = {
+    Mars: 1,
+    Jupiter: 3,
+    Saturn: 16,
+    Uranus: 30,
+    Neptune: 30,
+  };
+  let shadowList: Transit[] = [];
+  function shadowBox(k: number) {
+    const name = planets[k].name;
+    const days = SHADOW_DAYS[name];
+    const js = moonsOf(name);
+    if (!days || !js.length) return "";
+    const jd = K.jdOf(simNow());
+    shadowList = shadowTransits(
+      (t) => planetAt(k, t),
+      js.map((j) => (t: number) => moonAt(j, t)),
+      radiusAU[k],
+      jd,
+      jd + days,
+    ).slice(0, 5);
+    return shadowsHtml(bodyName(name), shadowList, (i) => bodyName(moons[js[i]].name));
   }
   const clockBox = (sel: Sel) => {
     const c = clockOf(sel);
@@ -2313,6 +2356,19 @@ async function main() {
       setTime(K.msOf(t.launch));
       setWarp(WARPS.find((w) => (t.h.days * 86400) / w < 40) ?? WARPS[WARPS.length - 1]);
       scene.flyTo([0, 0, 0], Math.max(1, end) * 3, 1800, [0, -0.15, 1]);
+    },
+    // Watch a shadow cross: the clock a little into it, running five minutes a second, the
+    // camera on the planet from the Sun's side.
+    shadow: (b) => {
+      const sel = state.selection;
+      const s = shadowList[Number(b.dataset.i)];
+      if (sel?.kind !== "planet" || !s) return;
+      setTime(K.msOf(s.start + (s.end - s.start) * 0.15));
+      setWarp(300);
+      const p = planetAt(sel.k, K.jdOf(simNow()));
+      const r = hypot(p);
+      toggleFollow(true);
+      scene.flyTo(p, radiusAU[sel.k] * 6, 1800, [-p[0] / r, -p[1] / r + 0.15, 0.25]);
     },
     stand: (b) => {
       const sel = state.selection;
