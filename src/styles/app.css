@@ -4708,6 +4708,15 @@ table.laws th {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.sling-svg {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+}
+.sling-svg text {
+  fill: #9fb1c4;
+  font-size: 9px;
+}
 .scope-svg {
   display: block;
   width: 100%;

@@ -97,6 +97,7 @@ import { scopeInner, skyView, telescopeHtml } from "./telescope.ts";
 import { orbitSpan, rulerHtml, rulerOut } from "./ruler.ts";
 import { daysFor, dragHtml, shiftWords, turn } from "./drag.ts";
 import { crowdedBy, myPlanetHtml, myPlanetOut, sliderAU, sliderMass } from "./myplanet.ts";
+import { flyby, sliderRj, slingHtml, slingOut, slingSvg } from "./sling.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1393,6 +1394,7 @@ async function main() {
         ${clockBox(sel)}
         ${interiorHtml(p.name)}
         ${rocheHtml(p.name, bodyName(p.name), radiusAU[sel.k] * (AU_M / 1000))}
+        ${p.name === "Jupiter" ? slingHtml(slingV, slingBehind) : ""}
         ${isEarth ? "" : shadowBox(sel.k)}
         ${isEarth ? "" : retroBox(sel.k)}
         ${sel.k > earthK ? oppBox(sel.k) : ""}
@@ -2046,6 +2048,21 @@ async function main() {
   }
   // Through the eyepiece: the planet's true size, phase, rings and moons, at the clock's time.
   let scopeN = 2;
+  // The gravity assist past Jupiter: how close (slider) and which side.
+  let slingV = 30;
+  let slingBehind = true;
+  function slingDraw() {
+    const out = panel.querySelector("[data-sling-out]");
+    const rj = sliderRj(slingV);
+    const f = flyby(rj, slingBehind);
+    if (out) out.innerHTML = slingSvg(f, rj) + slingOut(f, rj);
+  }
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (!input.matches("[data-sling]")) return;
+    slingV = Number(input.value);
+    slingDraw();
+  });
   function scopeSky(k: number, jd: number) {
     const name = planets[k].name;
     return skyView(
@@ -3185,6 +3202,12 @@ async function main() {
         toggleFollow(false);
         scene.flyTo(mid, Math.max(2, d * 2), 1500, [0.05, -0.3, 1]);
       }
+    },
+    sling: (b) => {
+      slingBehind = b.dataset.b === "1";
+      for (const x of b.parentElement?.querySelectorAll("button") ?? [])
+        x.setAttribute("aria-pressed", String(x === b));
+      slingDraw();
     },
     scope: (b) => {
       scopeN = Number(b.dataset.n);

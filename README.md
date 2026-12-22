@@ -466,6 +466,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   varm den er og om det kan være hav, og om en ekte planet er så nær at banen ikke holder. Banen
   tegnes i rommet, og planeten går rundt med sin egen fart. Oversikten skrives ikke lenger om
   mens en finger eller musa holder i den. `src/scripts/solar-system/myplanet.ts`.
+- **Gravitasjonsslynge.** I Jupiters panel: velg om sonden går bak eller foran Jupiter og hvor
+  nær. Til venstre banen sett fra Jupiter (en hyperbel, like fort ut som inn), til høyre
+  fartene sett fra sola, der Jupiters egen fart legges til. Panelet sier hvor mye fart sonden
+  vinner eller taper, og om den slipper fri fra sola, slik Voyager-sondene gjorde.
+  `src/scripts/solar-system/sling.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
