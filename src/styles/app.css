@@ -1679,6 +1679,31 @@ svg.life-hr {
   flex-wrap: wrap;
   gap: 4px;
 }
+/* «Slik ble den funnet»: transit and wobble. */
+svg.found {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 6px auto;
+}
+.found .found-star {
+  fill: #fde68a;
+}
+.found .found-planet {
+  fill: #0b1220;
+}
+.found .found-curve {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 1.4;
+}
+.found .found-dot {
+  fill: #e2ecf7;
+}
+.found .found-label {
+  fill: var(--text-3);
+  font-size: 9px;
+}
 table.planets {
   width: 100%;
   border-collapse: collapse;

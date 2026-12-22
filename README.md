@@ -614,6 +614,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   ender (hvit dverg, nøytronstjerne eller svart hull) og veien i et lite HR-diagram. Knapper for
   Proxima, sola, Sirius, Spica og Rigel. Tommelfingerregler for hovedserien, levetidene fra
   Schaller mfl. 1992. `src/scripts/stars/life.ts`.
+- **Slik ble den funnet:** panelet for et planetsystem viser hvordan den første planeten ble
+  funnet. Transitten: hvor mye svakere stjernen blir og hvor lenge, regnet fra planetens og
+  stjernens radius og banen, med en planet som krysser stjernen og lyskurven i takt. Vinglingen:
+  hvor fort planeten drar stjernen fram og tilbake (m/s), fra massen og omløpstiden. Jorda og
+  Jupiter som målestokk. Mikrolinsing og direkte avbildning forklares med ord.
+  `src/scripts/stars/found.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
