@@ -58,6 +58,7 @@ import { angularSize, standPose, viewNote } from "./stand.ts";
 import { interiorHtml } from "./interior.ts";
 import { cometAt, cometPath, cometsHtml } from "./comets.ts";
 import { type Transit, shadowTransits, shadowsHtml } from "./shadows.ts";
+import { EDGES, outerHtml, ring } from "./outer.ts";
 import {
   apophisNote,
   calendarHtml,
@@ -785,6 +786,30 @@ async function main() {
     cometEl.hidden =
       !s || s.x < -20 || s.y < -20 || s.x > scene.width + 20 || s.y > scene.height + 20;
     if (s && !cometEl.hidden) cometEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
+  }
+  // «Ytterst ute»: rings for the Kuiper belt, the termination shock and the heliopause.
+  let outerOn = false;
+  const outerEls = EDGES.map((e) => {
+    const el = document.createElement("span");
+    el.className = "label site visitor";
+    el.innerHTML = `<i></i><b>${esc(tr(e.no, e.en))} · ${e.r} AU</b>`;
+    el.hidden = true;
+    labelBox.appendChild(el);
+    return el;
+  });
+  function drawOuter() {
+    EDGES.forEach((e, j) => {
+      const a = (215 + 12 * j) * (Math.PI / 180);
+      const s = outerOn ? scene.screen([e.r * Math.cos(a), e.r * Math.sin(a), 0]) : null;
+      const el = outerEls[j];
+      el.hidden = !s || s.x < -20 || s.y < -20 || s.x > scene.width + 20 || s.y > scene.height + 20;
+      if (s && !el.hidden) el.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    });
+  }
+  function voyagerAU(id: number, jd: number): number | null {
+    const k = craft.findIndex((c) => c.id === id);
+    const p = k >= 0 ? craftAt(k, jd) : null;
+    return p ? hypot(p) : null;
   }
   function drawVisitors(jd: number) {
     VISITORS.forEach((v, j) => {
@@ -2145,6 +2170,7 @@ async function main() {
         ${whereHtml(bodyName)}
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
+        ${outerHtml(outerOn, voyagerAU(-31, jd), voyagerAU(-32, jd))}
         ${showersHtml(planets[earthK], Date.now(), D.name)}`;
     } else if (state.mode === "spacecraft") {
       panel.hidden = false;
@@ -2257,6 +2283,22 @@ async function main() {
       if (visOn) {
         toggleFollow(false);
         scene.flyTo([0, 0, 0], 9, 1800, [0.3, -0.5, 1]);
+      }
+    },
+    outer: () => {
+      outerOn = !outerOn;
+      EDGES.forEach((e, j) =>
+        scene.setSketch(`edge${j}`, outerOn ? ring(e.r) : null, e.colour, { opacity: 0.55 }),
+      );
+      $$('[data-act="outer"]').forEach((b) => {
+        b.setAttribute("aria-pressed", String(outerOn));
+        b.textContent = outerOn
+          ? tr("Skjul grensene", "Hide the edges")
+          : tr("Vis grensene", "Show the edges");
+      });
+      if (outerOn) {
+        toggleFollow(false);
+        scene.flyTo([0, 0, 0], 420, 2200, [0.3, -0.6, 1]);
       }
     },
     comet: (b) => {
@@ -2966,6 +3008,7 @@ async function main() {
     drawLagrange(jd);
     drawVisitors(jd);
     drawComet(jd);
+    drawOuter();
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
