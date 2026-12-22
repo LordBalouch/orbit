@@ -59,6 +59,7 @@ import { interiorHtml } from "./interior.ts";
 import { cometAt, cometPath, cometsHtml } from "./comets.ts";
 import { type Transit, shadowTransits, shadowsHtml } from "./shadows.ts";
 import { EDGES, outerHtml, ring } from "./outer.ts";
+import { soundsHtml } from "./sounds.ts";
 import {
   apophisNote,
   calendarHtml,
@@ -1305,6 +1306,7 @@ async function main() {
         ${lagrangeHtml(sel.k)}
         ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
+        ${soundsHtml(p.name)}
         ${galleryBox(p.name)}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(p.wikiNo, p.wikiEn), NOT_FOUND);
@@ -1333,6 +1335,7 @@ async function main() {
             : [tr("JPL-banen slutter", "JPL orbit ends"), dateNo(end)],
         ])}
         ${diveBox(sel.k)}
+        ${soundsHtml(String(c.id))}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(c.wikiNo, c.wikiEn), NOT_FOUND);
     } else if (sel.kind === "moon") {
@@ -1363,6 +1366,7 @@ async function main() {
         ${sel.k === moonK ? orbitersHtml("Moon", bodyName) : ""}
         ${sel.k === moonK ? sitesList() : ""}
         ${moonList(m.parent, sel.k)}
+        ${soundsHtml(m.name)}
         ${galleryBox(m.name)}
         <div id="wiki" class="wiki"></div>`;
       gallery.fill();
