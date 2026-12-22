@@ -52,6 +52,7 @@ import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weat
 import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
 import { type Clock, clockHtml, dayOf, solarDay, wireClock } from "./seasons.ts";
 import { type Loop, loops, retroHtml, sightLines, skyPath } from "./retrograde.ts";
+import { hohmann, leadAngle, nextWindow, transferPath, tripHtml } from "./transfer.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { Gallery } from "./gallery.ts";
 import {
@@ -1043,6 +1044,7 @@ async function main() {
     if (state.following && !sel) toggleFollow(false);
     state.selection = sel;
     showRetro(null);
+    scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
     spotHover = -1;
@@ -1220,6 +1222,7 @@ async function main() {
         ${weighHtml(p.name, bodyName)}
         ${clockBox(sel)}
         ${isEarth ? "" : retroBox(sel.k)}
+        ${isEarth ? "" : tripBox(sel.k)}
         ${lagrangeHtml(sel.k)}
         ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
@@ -1347,6 +1350,28 @@ async function main() {
     scene.setSketch("retro-sky", s.ends, 0xf87171, { opacity: 0.95 });
     scene.setSketch("retro-planet", s.planet, 0xfbbf24, { opacity: 0.9 });
     scene.setSketch("retro-earth", s.earth, 0x60a5fa, { opacity: 0.9 });
+  }
+  /* «Reis dit»: the Hohmann transfer from the Earth and its next window. The Earth here is
+     the barycentre, as the transfer starts from the Earth's orbit. */
+  const tripCache = new Map<number, { day: number; launch: number }>();
+  const baryNow = (t: number) => K.planetPosition(planets[earthK].elements, t);
+  function tripOf(k: number) {
+    const jd = K.jdOf(simNow());
+    const el = K.planetElements(planets[k].elements, jd);
+    const h = hohmann(K.planetElements(planets[earthK].elements, jd).a, el.a);
+    const day = Math.floor(jd);
+    let hit = tripCache.get(k);
+    if (!hit || hit.day !== day) {
+      const lead = leadAngle(h.days, K.periodYears(el.a) * 365.25);
+      hit = { day, launch: nextWindow(planetNow(k), baryNow, lead, day, 4000) };
+      tripCache.set(k, hit);
+    }
+    return Number.isNaN(hit.launch) ? null : { h, launch: hit.launch };
+  }
+  function tripBox(k: number) {
+    const t = tripOf(k);
+    const name = bodyName(planets[k].name);
+    return t ? tripHtml(planets[k].name, name, t.h, t.launch) : "";
   }
   const clockBox = (sel: Sel) => {
     const c = clockOf(sel);
@@ -2096,6 +2121,26 @@ async function main() {
       for (let i = 0; i < all.length; i += 3)
         reach = Math.max(reach, Math.hypot(all[i] - centre[0], all[i + 1] - centre[1]));
       scene.flyTo(centre, Math.max(2, reach * 2.3), 1800, [0, -0.2, 1]);
+    },
+    // The trip: the half ellipse, the clock at the launch and running so the trip takes about
+    // half a minute, seen from above.
+    trip: (b) => {
+      const sel = state.selection;
+      if (sel?.kind !== "planet") return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? tr("Skjul reisen", "Hide the trip") : tr("Vis reisen", "Show the trip");
+      const t = on ? tripOf(sel.k) : null;
+      if (!t) {
+        scene.setSketch("trip", null);
+        return;
+      }
+      const end = hypot(planetNow(sel.k)(t.launch + t.h.days));
+      scene.setSketch("trip", transferPath(baryNow(t.launch), end), 0x34d399, { opacity: 0.95 });
+      toggleFollow(false);
+      setTime(K.msOf(t.launch));
+      setWarp(WARPS.find((w) => (t.h.days * 86400) / w < 40) ?? WARPS[WARPS.length - 1]);
+      scene.flyTo([0, 0, 0], Math.max(1, end) * 3, 1800, [0, -0.15, 1]);
     },
     lagrange: () => {
       lagOn = !lagOn;

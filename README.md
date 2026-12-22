@@ -352,6 +352,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   tegner siktelinjene fra jorda gjennom planeten: der linjene krysser hverandre, går den
   baklengs. Regnet dag for dag fra de samme banene, i `src/scripts/solar-system/retrograde.ts`,
   og testet mot almanakkdatoene for Mars, Jupiter og Venus.
+- **Reis dit.** Den enkleste veien fra jordbanen til hver planet: en halv ellipse rundt sola
+  (Hohmann), med neste startvindu regnet fra de virkelige posisjonene, når du er framme,
+  reisetiden og fartsendringene ut og inn, og hva de ekte sondene gjorde i stedet. «Vis reisen»
+  tegner banen, stiller klokka til avreisen og lar den gå så turen varer et halvt minutt.
+  `src/scripts/solar-system/transfer.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
