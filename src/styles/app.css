@@ -1770,6 +1770,22 @@ svg.stand {
 .stand-list li {
   margin: 3px 0;
 }
+/* «Reis hit». */
+table.travel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 6px 0 8px;
+}
+table.travel td {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(148, 180, 220, 0.12);
+  vertical-align: top;
+}
+table.travel td:last-child {
+  text-align: right;
+  padding-left: 10px;
+}
 table.planets {
   width: 100%;
   border-collapse: collapse;
