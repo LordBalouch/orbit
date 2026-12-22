@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { type SunTransit, transitHtml, transits } from "./transits.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1157,6 +1158,7 @@ async function main() {
     showRetro(null);
     if (wobbleOn) showWobble(false);
     scene.setSketch("opp", null);
+    scene.setSketch("transit", null);
     scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
@@ -1340,6 +1342,7 @@ async function main() {
         ${isEarth ? "" : shadowBox(sel.k)}
         ${isEarth ? "" : retroBox(sel.k)}
         ${sel.k > earthK ? oppBox(sel.k) : ""}
+        ${sel.k < earthK ? transitBox(sel.k) : ""}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
         ${lagrangeHtml(sel.k)}
@@ -1604,6 +1607,37 @@ async function main() {
     );
     oppCache.set(k, { day, list });
     return list;
+  }
+  /* «Foran sola»: the transits of Mercury and Venus from 2000 to 2130, worked out once. */
+  const transitCache = new Map<number, SunTransit[]>();
+  const transitDate = new Intl.DateTimeFormat(LOCALE, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  function transitsAround(k: number): { last: SunTransit | null; next: SunTransit | null } {
+    let list = transitCache.get(k);
+    if (!list) {
+      list = transits(
+        planetNow(k),
+        earthNow,
+        K.jdOf(Date.UTC(2000, 0, 1)),
+        K.jdOf(Date.UTC(2130, 0, 1)),
+      );
+      transitCache.set(k, list);
+    }
+    const jd = K.jdOf(simNow());
+    const next = list.find((t) => t.end >= jd) ?? null;
+    const before = list.filter((t) => t.end < jd);
+    return { next, last: before[before.length - 1] ?? null };
+  }
+  function transitBox(k: number) {
+    const { last, next } = transitsAround(k);
+    return transitHtml(
+      bodyName(planets[k].name),
+      next,
+      last ? transitDate.format(K.msOf(last.middle)) : tr("før 2000", "before 2000"),
+    );
   }
   function oppBox(k: number) {
     return oppositionHtml(
@@ -2475,6 +2509,22 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // A transit: the clock just before it, running 30 minutes a second, the camera beyond the
+    // Earth looking past the planet at the Sun.
+    transit: () => {
+      const sel = state.selection;
+      if (sel?.kind !== "planet") return;
+      const t = transitsAround(sel.k).next;
+      if (!t) return;
+      setTime(K.msOf(t.start - 0.03));
+      setWarp(1800);
+      const e = earthNow(t.middle);
+      const p = planetNow(sel.k)(t.middle);
+      scene.setSketch("transit", [...e, 0, 0, 0], 0xfde68a, { opacity: 0.5 });
+      toggleFollow(false);
+      const r = hypot(e);
+      scene.flyTo(p, r * 0.9, 1800, [e[0] / r, e[1] / r, 0.12]);
+    },
     // The opposition: the clock on the day, a line from the Sun through the Earth to the
     // planet, seen from above.
     opposition: (b) => {

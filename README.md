@@ -411,6 +411,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   når jorda står mellom sola og planeten: dato, avstand og hvor stor den ser ut i kikkerten. For
   Mars vises de fem neste, med den beste (15.9.2035, 0,38 AU) merket. «Vis linja sol–jord–planet»
   stiller klokka og tegner linja. `src/scripts/solar-system/opposition.ts`.
+- **Foran sola.** Panelet for Merkur og Venus viser neste gang planeten går over solskiva
+  (Merkur 13.11.2032, Venus 11.12.2117), klokkeslett, varighet og veien over skiva, og forrige
+  gang. Regnet ut fra de samme banene, med noen minutters nøyaktighet, sjekket mot NASAs
+  katalog. `src/scripts/solar-system/transits.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
