@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { ICE, rocheHtml, rocheLimit, wireRoche } from "./roche.ts";
 import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
 import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
 import { type SunTransit, transitHtml, transits } from "./transits.ts";
@@ -1116,6 +1117,7 @@ async function main() {
   });
   sw.load();
   wireWeigh(panel, bodyName);
+  wireRoche(panel);
   wireClock(panel, () => (state.selection ? clockOf(state.selection) : null), bodyName);
   const gallery = new Gallery(() => gallery.fill());
   const keyOf = (sel: Sel): string => {
@@ -1161,6 +1163,8 @@ async function main() {
     if (wobbleOn) showWobble(false);
     scene.setSketch("opp", null);
     scene.setSketch("transit", null);
+    rocheOn = -1;
+    scene.setSketch("roche", null);
     scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
@@ -1341,6 +1345,7 @@ async function main() {
         ${weighHtml(p.name, bodyName)}
         ${clockBox(sel)}
         ${interiorHtml(p.name)}
+        ${rocheHtml(p.name, bodyName(p.name), radiusAU[sel.k] * (AU_M / 1000))}
         ${isEarth ? "" : shadowBox(sel.k)}
         ${isEarth ? "" : retroBox(sel.k)}
         ${sel.k > earthK ? oppBox(sel.k) : ""}
@@ -1613,6 +1618,30 @@ async function main() {
       const box = document.getElementById("light-box");
       if (box) box.innerHTML = lightBox();
     }
+  }
+  /* «Roche-grensen»: the limit for an icy moon drawn round the locked planet. */
+  let rocheOn = -1;
+  function drawRoche(jd: number) {
+    if (rocheOn < 0) return;
+    // In the planet's equator, where its rings and moons lie.
+    const p = planetAt(rocheOn, jd);
+    const r = rocheLimit(planets[rocheOn].name, ICE) * radiusAU[rocheOn];
+    const [x, pole] = planetAxes(planets[rocheOn].name, jd);
+    const y: Vector = [
+      pole[1] * x[2] - pole[2] * x[1],
+      pole[2] * x[0] - pole[0] * x[2],
+      pole[0] * x[1] - pole[1] * x[0],
+    ];
+    const pts = new Float32Array(193 * 3);
+    for (let i = 0; i <= 192; i++) {
+      const a = (2 * Math.PI * i) / 192;
+      const [c, sn] = [Math.cos(a) * r, Math.sin(a) * r];
+      pts.set(
+        [p[0] + c * x[0] + sn * y[0], p[1] + c * x[1] + sn * y[1], p[2] + c * x[2] + sn * y[2]],
+        i * 3,
+      );
+    }
+    scene.setSketch("roche", pts, 0xf472b6, { opacity: 0.9 });
   }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
@@ -2565,6 +2594,22 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // The Roche limit as a ring round the planet, seen from a little above.
+    roche: (b) => {
+      const sel = state.selection;
+      if (sel?.kind !== "planet") return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      rocheOn = on ? sel.k : -1;
+      if (!on) {
+        scene.setSketch("roche", null);
+        return;
+      }
+      drawRoche(K.jdOf(simNow()));
+      const r = rocheLimit(planets[sel.k].name, ICE) * radiusAU[sel.k];
+      toggleFollow(true);
+      scene.flyTo(planetAt(sel.k, K.jdOf(simNow())), r * 3.2, 1800, [0.1, -0.5, 1]);
+    },
     // A beam of light: the ring starts at the Sun; pressing the same speed again stops it.
     beam: (b) => {
       const speed = Number(b.dataset.speed) || 1;
@@ -3484,7 +3529,10 @@ async function main() {
     drawVisitors(jd);
     drawComet(jd);
     drawOuter();
-    if (tick % 3 === 0) drawWobble(jd);
+    if (tick % 3 === 0) {
+      drawWobble(jd);
+      drawRoche(jd);
+    }
     drawBeam(now);
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
