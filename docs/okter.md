@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-22 (runde 4 på nivå 2 ferdig, PR #101–#109; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-22 kveld (gruppert rad og Småplaneter, PR #110–#112; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-22, kveld): gruppert rad og Småplaneter.** Brukeren: «gjør det» om å gruppere
+  raden i Se/Prøv selv/Historie/Fakta, og «under Småplaneter er det ingenting morsomt som skjer».
+  **Ferdig:** grupperte deler (#110; `groups.ts` sorterer etter overskrift på norsk og engelsk,
+  `setPartGroups` i `shared/parts.ts`, fanen filtrerer rad og panel, `.group-hidden`), eget panel
+  for Småplaneter (#111, `belt.ts`: «Snurr med Jupiter» der kameraet følger Jupiter via
+  `scene.turnView` og Hildaene farges grønne, og «Rekordene» med fly dit; «A/»-objekter og
+  baner med e ≥ 0,9 holdes utenfor «lengst ute»), «Jordas følgesvenn» (#112, Cruithnes årsløkke
+  i jordas roterende ramme). Prøvde å regne ut Cruithnes hestesko med `fly()` fra `throw.ts`
+  over 800 år: den driver jevnt i stedet for å snu, så den er droppet (bare tekst). **Neste
+  mulige for Småplaneter:** framheve Kirkwood-hullene i scenen, fly gjennom beltet (hvor tomt
+  det er), asteroidefamilier, en «Prøv selv»-del (Småplaneter har ingen ennå), lenke til «Hva om
+  en traff?».
 
 - **Nyest (2026-12-22): runde 4 på nivå 2, «prøv selv».** Brukeren: «nå er det mye info, andre
   interactive ting vi kan legge på nivå 2». Forslag: 0 sammenleggbare seksjoner og gruppert
