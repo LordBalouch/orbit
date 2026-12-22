@@ -381,6 +381,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   der, så månenes skygger glir over Jupiter og Saturn, Phobos gir en uskarp flekk på Mars, og
   Månen blir mørk i jordskyggen. Planetpanelet lister de neste skyggepassasjene (Mars, Jupiter,
   Saturn, Uranus, Neptun når de skjer) med «Se den»; `src/scripts/solar-system/shadows.ts`.
+- **Ytterst ute.** Planetoversikten forteller om Kuiperbeltet, sjokkfronten, heliopausen og
+  Oortskyen, med hvor langt ute Voyager 1 og 2 er nå og hvor lenge lyset bruker. «Vis grensene»
+  tegner ringene ved 30, 50, 90 og 120 AU. `src/scripts/solar-system/outer.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
