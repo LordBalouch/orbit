@@ -256,3 +256,76 @@ export function calendarHtml(nowMs: number, craftIndex: (name: string) => number
     )}</p>
     <ul class="list calendar">${rows.join("")}</ul>${checked()}`;
 }
+
+const AU_KM = 149597870.7;
+type At = (jd: number) => readonly number[];
+
+/** The closest passes to the Sun along a path between two Julian days: when, how close (AU)
+    and how fast (km/s). Found every `step` days and then refined. */
+export function perihelia(
+  at: At,
+  from: number,
+  to: number,
+  step = 0.5,
+): { jd: number; r: number; speed: number }[] {
+  const r = (t: number) => Math.hypot(...at(t));
+  const out: { jd: number; r: number; speed: number }[] = [];
+  let a = r(from);
+  let b = r(from + step);
+  for (let t = from + 2 * step; t <= to; t += step) {
+    const c = r(t);
+    if (b < a && b <= c) {
+      let lo = t - 2 * step;
+      let hi = t;
+      for (let i = 0; i < 40; i++) {
+        const m1 = lo + (hi - lo) / 3;
+        const m2 = hi - (hi - lo) / 3;
+        if (r(m1) < r(m2)) hi = m2;
+        else lo = m1;
+      }
+      const jd = (lo + hi) / 2;
+      const p = at(jd - 0.005);
+      const q = at(jd + 0.005);
+      const v = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 0.01;
+      out.push({ jd, r: r(jd), speed: (v * AU_KM) / 86400 });
+    }
+    [a, b] = [b, c];
+  }
+  return out;
+}
+
+const dayFmt = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric" });
+const nfm = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+
+const msOf = (jd: number) => (jd - 2440587.5) * 86400000;
+
+/** «Neste stup mot sola» for a craft that dives at the Sun, from its next passes. */
+export function diveHtml(passes: readonly { jd: number; r: number; speed: number }[]): string {
+  if (!passes.length) return "";
+  const [next, ...rest] = passes;
+  return `<div class="kicker" style="margin-top:14px">${tr("Neste stup mot sola", "Next dive at the Sun")}</div>
+    <p>${tr(
+      `<b>${dayFmt.format(msOf(next.jd))}</b>: omtrent ${nfm.format((next.r * AU_KM) / 1e6)} millioner km fra sola, i ${nf0.format(next.speed)} km/s (${nf0.format(next.speed * 3600)} km/t). Sola ser ${nf0.format(1 / next.r)} ganger så bred ut som hjemme.`,
+      `<b>${dayFmt.format(msOf(next.jd))}</b>: about ${nfm.format((next.r * AU_KM) / 1e6)} million km from the Sun, at ${nf0.format(next.speed)} km/s (${nf0.format(next.speed * 3600)} km/h). The Sun looks ${nf0.format(1 / next.r)} times as wide as at home.`,
+    )}</p>
+    ${
+      rest.length
+        ? `<p class="muted">${tr("Deretter", "Then")}: ${rest
+            .slice(0, 3)
+            .map((p) => dayFmt.format(msOf(p.jd)))
+            .join(" · ")}</p>`
+        : ""
+    }`;
+}
+
+/** Apophis on Friday 13 April 2029: a note on how close that is, counting down. */
+export function apophisNote(nowMs: number): string {
+  const when = Date.UTC(2029, 3, 13, 21, 46);
+  const days = Math.ceil((when - nowMs) / 86400000);
+  if (days < -2) return "";
+  return `<p class="note">${tr(
+    `${days > 0 ? `Om ${nf0.format(days)} dager, fredag` : "Fredag"} 13. april 2029, suser Apophis forbi 31 600 km over bakken: nærmere enn de geostasjonære satellittene (35 786 km). Den blir synlig uten kikkert fra Europa og Afrika, en lysprikk som flytter seg over himmelen på noen timer. Et så stort steinlegeme så nær skjer omtrent hvert tusende år.`,
+    `${days > 0 ? `In ${nf0.format(days)} days, on Friday` : "On Friday"} 13 April 2029, Apophis sweeps past 31,600 km above the ground: closer than the geostationary satellites (35,786 km). It will be visible without binoculars from Europe and Africa, a point of light crossing the sky in a few hours. A rock this big passes this close about once in a thousand years.`,
+  )}</p>`;
+}

@@ -55,7 +55,14 @@ import { type Loop, loops, retroHtml, sightLines, skyPath } from "./retrograde.t
 import { hohmann, leadAngle, nextWindow, transferPath, tripHtml } from "./transfer.ts";
 import { angularSize, standPose, viewNote } from "./stand.ts";
 import { interiorHtml } from "./interior.ts";
-import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
+import {
+  apophisNote,
+  calendarHtml,
+  diveHtml,
+  orbitersHtml,
+  perihelia,
+  whereHtml,
+} from "./missions.ts";
 import { Gallery } from "./gallery.ts";
 import {
   VISITORS,
@@ -1259,6 +1266,7 @@ async function main() {
             ? [tr("Etter i dag", "After today"), tr("JPLs prognose", "JPL's forecast")]
             : [tr("JPL-banen slutter", "JPL orbit ends"), dateNo(end)],
         ])}
+        ${diveBox(sel.k)}
         <div id="wiki" class="wiki"></div>`;
       void tell(sel, titles(c.wikiNo, c.wikiEn), NOT_FOUND);
     } else if (sel.kind === "moon") {
@@ -1527,6 +1535,16 @@ async function main() {
       <p class="note">${tr("Zoom inn mot planeten for å se L1 og L2 skilt fra den.", "Zoom in on the planet to see L1 and L2 apart from it.")}</p>`;
   }
 
+  // Parker Solar Probe and Solar Orbiter: their next closest passes, from JPL's path.
+  function diveBox(k: number) {
+    const c = craft[k];
+    if (c.id !== -96 && c.id !== -144) return "";
+    const jd = K.jdOf(simNow());
+    const to = Math.min(K.J2000 + c.t1, jd + 400);
+    if (jd < K.J2000 + c.t0 || jd >= to) return "";
+    return diveHtml(perihelia((t) => craftAt(k, t) ?? [0, 0, 0], jd, to));
+  }
+
   function nearDossier(sel: Sel) {
     const o = near.objects[sel.k];
     const r = o.risk;
@@ -1570,6 +1588,7 @@ async function main() {
       : "";
     const approaches = o.approaches.length
       ? `<div class="kicker" style="margin-top:12px">${tr("Nærpasseringer", "Close approaches")}</div><table class="planets"><tbody>${passes}</tbody></table>
+          ${o.name.includes("Apophis") ? apophisNote(Date.now()) : ""}
           <p class="note">${tr("Avstander og datoer er NASAs (CAD). Siden tegner banen enklere, uten jordas dragning, så selve passeringen i bildet er omtrentlig.", "Distances and dates are NASA&#39;s (CAD). The page draws the orbit more simply, without Earth&#39;s pull, so the approach in the picture is approximate.")}</p>`
       : "";
     const [a, e] = o.elements;
