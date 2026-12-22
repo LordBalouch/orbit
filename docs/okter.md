@@ -9,6 +9,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-23, natt): nivå 3 runde 1 helt ferdig, alle tolv idéer.** Etter første
+  pulje kom resten, hver sjekket i Chrome 90 uten konsollfeil: 3 stjernebildet er en illusjon
+  (#119, `illusion.ts`: strekene og siktlinjene tegnes, de andre stjernene dempes, kameraet ser
+  fra sola og flyr til siden), 4 sola på reise (#120, `apex.ts`: solas fart fra snittet av
+  naboene, 25 km/s mot Lyren; «Vis veien og spol»), 7 stå på en planet (#121, `stand.ts`, i
+  systempanelet), 8 reis hit (#122, `travel.ts`, med eget skip nær lysfarten), 10 naboene i
+  den rekkefølgen vi fant dem (#123, `discovered.ts`; 61 Cygni finnes etter posisjon og står i
+  `KNOWN`), 11 rekordene blant naboene (#124, `neighbour-records.ts`; farten gjennom rommet og
+  «varmest» ble utelatt fordi tallene ikke holdt), 12 fanene på nivå 3 (#125, `stars/groups.ts`;
+  `partBody` i `shared/parts.ts` stopper nå ved en boks med egen overskrift, som artikkelen).
+  **Neste:** brukeren tester nivå 3. Oversikten på nivå 3 er blitt lang; fanene hjelper, men
+  rekkefølgen kan vurderes. Ingen nye idéer er valgt.
+
 - **Nyest (2026-12-23, natt): nivå 3, første pulje ferdig.** Publisert, hver sjekket i Chrome 90
   uten konsollfeil: 1 hvem kommer nær sola (#114, `stars/encounters.ts`), 2 hva ser de av jorda
   nå (#115, `lighttime.ts`, i stjerne- og systempanelet), 5 livet til en stjerne (#116,
@@ -1182,13 +1195,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-22 | Mac mini (Apple M4) | `~/kode/orbit` | Fanene zoomer ut (#77). Runde 2 med nivå 2-idéer i ett strekk: tiden der, baklengsløkka, reis dit, stå der, gjennom kloden, stup mot sola + Apophis, kometer nå (ny pipeline), skygger/formørkelser, ytterst ute, lyden der (PR #78–#87). Alle grener merget og pushet. |
 | 2026-12-22 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Runde 3 på nivå 2 («kjør 1,4,8,9. deretter resten»): planetmøter, sola vugger, Ptolemaios/Kopernikus/Kepler, oppdagelsene, opposisjon, passasjer foran sola, Keplers lover, lysstråle, Roche-grensen, hva om jorda gikk fortere, solas framtid, hvordan solsystemet ble til (PR #88–#100). Alle grener merget og pushet. |
 
-| 2026-12-22 – 2026-12-23 natt | Mac mini (Apple M4) | `~/kode/orbit` | Runde 4 på nivå 2 og grupperte deler, Småplaneter, lås først (PR #101–#113). Nivå 3 runde 1: idé 1, 2, 5, 6, 9 (PR #114–#118). Alle grener merget og pushet. |
+| 2026-12-22 – 2026-12-23 natt | Mac mini (Apple M4) | `~/kode/orbit` | Runde 4 på nivå 2 og grupperte deler, Småplaneter, lås først (PR #101–#113). Nivå 3 runde 1, alle tolv idéer (PR #114–#125). Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-22 – 2026-12-23 natt (Mac mini, `~/kode/orbit`):** nivå 2 runde 4, grupperte deler,
+  Småplaneter og «lås først» (#101–#113). Så nivå 3: brukeren sa «start 1,2,5,6 og 9, deretter
+  resten», og alle tolv ble publisert (#114–#125). Neste: brukeren tester nivå 3.
 
 - **2026-12-21 kveld (Mac mini, `~/kode/orbit`):** «fortsett med de neste stegene». Bygget og
   publisert resten av Jord-idéene, hver sjekket i Chrome 90 uten konsollfeil: årstidene i Lys
