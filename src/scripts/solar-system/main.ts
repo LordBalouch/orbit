@@ -1259,7 +1259,14 @@ async function main() {
     }
     dossier(sel);
     const p = posOf(sel, K.jdOf(simNow()));
-    if (fly && p) flyHere(sel, p);
+    if (fly && p) lockOn(sel, p);
+  }
+  /* Picking something locks the camera on it: the camera turns to it and follows it, but stays
+     as far away as it was (or backs off to the usual view if it is closer). «Fly hit» then goes
+     in close. */
+  function lockOn(sel: Sel, p: Vector) {
+    scene.flyTo(p, Math.max(scene.cameraDistance(p), viewDistance(sel, p)), 900);
+    toggleFollow(true);
   }
   function flyHere(sel: Sel, p: Vector) {
     scene.flyTo(p, viewDistance(sel, p), undefined, viewDirection(sel, p));
@@ -3134,7 +3141,7 @@ async function main() {
         <div class="seg tabs" role="tablist">${NEAR_LISTS.map(([key, name]) => `<button type="button" data-tab="${key}" aria-pressed="${key === tab}">${name}</button>`).join("")}</div>
         <p class="muted">${intro[tab]}</p>
         <ul class="list">${near.lists[tab].map(row).join("")}</ul>
-        <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.fetched))}. ${tr("Klikk for å fly dit og følge den.", "Click to fly there and follow it.")}</p>
+        <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.fetched))}. ${tr("Klikk for å låse kameraet på den, og «Fly hit» for å komme nær.", "Click to lock the camera on it, and «Fly here» to come close.")}</p>
         <button type="button" class="event" data-act="impact"><span class="ev-head"><i style="background:#fb7185"></i>${tr("Hva om en traff?", "What if one hit?")}</span><span class="ev-text">${tr("Regn ut et nedslag: energien, om den sprekker i lufta eller lager krater, og hvor langt skadene når, tegnet rundt Oslo.", "Work out an impact: the energy, whether it bursts in the air or makes a crater, and how far the damage reaches, drawn round Oslo.")}</span></button>`;
     } else if (state.mode === "small") {
       panel.hidden = false;
@@ -4313,7 +4320,12 @@ async function main() {
   const want = fromKey(selectParam);
   if (storyParam && STORIES.some((s) => s.id === storyParam))
     startStory(storyParam, Math.max(0, (Number(chapterParam) || 1) - 1));
-  else if (want) goTo(want);
+  else if (want) {
+    // A shared link to something shows it up close, as the sender saw it.
+    goTo(want);
+    const p = posOf(want, K.jdOf(simNow()));
+    if (p) flyHere(want, p);
+  }
   // #select=Moon&landing=apollo-11 or #select=Mars&landing=curiosity: a landing site.
   const landing = SITES.findIndex((l) => l.id === params.get("landing"));
   if (landing >= 0 && (onMars(landing) ? marsK : moonK) >= 0 && !storyParam) openSite(landing);

@@ -75,8 +75,8 @@ export function records(d: Columns): Record_[] {
 export function recordsHtml(rows: readonly Record_[], name: (i: number) => string): string {
   return `<div class="kicker" style="margin-top:16px">${tr("Rekordene", "The records")}</div>
     <p>${tr(
-      "De mest ytterliggående av småplanetene i kartet. Klikk for å fly dit og se banen.",
-      "The most extreme of the small planets on the map. Click to fly there and see the orbit.",
+      "De mest ytterliggående av småplanetene i kartet. Klikk for å låse kameraet på den og se banen, og «Fly hit» for å komme nær.",
+      "The most extreme of the small planets on the map. Click to lock the camera on it and see the orbit, and «Fly here» to come close.",
     )}</p>
     <ul class="list">${rows
       .map(
