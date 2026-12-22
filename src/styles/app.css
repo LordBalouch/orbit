@@ -4495,3 +4495,37 @@ body.standing .scale {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* A quarter cut through a world (level 2). */
+.interior {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 6px 0;
+}
+.interior svg {
+  width: 112px;
+  height: 112px;
+}
+.interior ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.interior li {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  column-gap: 8px;
+  margin: 0 0 6px;
+  line-height: 1.25;
+}
+.interior li i {
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  border-radius: 3px;
+}
+.interior li small {
+  grid-column: 2;
+  color: var(--muted, #9ca3af);
+}
