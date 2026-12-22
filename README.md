@@ -624,6 +624,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   flytter seg fram og tilbake mot stjernene langt bak (sterkt forstørret). Utslaget er én delt på
   avstanden i parsec, vist i buesekunder og som en mynt på 2 cm sett fra så og så mange km. Med
   Bessels første måling (61 Cygni, 1838) og Gaia. `src/scripts/stars/parallax.ts`.
+- **Stjernebildet er en illusjon:** velg Orion, Store bjørn, Kassiopeia, Svanen, Skorpionen
+  eller Sydkorset i oversikten. Strekene tegnes mellom de ekte stjernene, med siktlinjer fra
+  sola, de andre stjernene dempes, og kameraet ser figuren fra sola før det flyr ut til siden.
+  Panelet lister stjernene fra nær til fjern (i Orion fra 26 til nesten 2 000 lysår).
+  `src/scripts/stars/illusion.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
