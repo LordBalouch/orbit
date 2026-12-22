@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { baryPath, sunOffset, wobbleHtml, wobbleNow, wobbleSvg } from "./wobble.ts";
 import {
   apophisNote,
   calendarHtml,
@@ -1129,6 +1130,7 @@ async function main() {
     if (state.following && !sel) toggleFollow(false);
     state.selection = sel;
     showRetro(null);
+    if (wobbleOn) showWobble(false);
     scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
@@ -1262,6 +1264,7 @@ async function main() {
         ])}
         ${weighHtml("Sun", bodyName)}
         ${interiorHtml("Sun")}
+        ${wobbleBox()}
         <div id="sun-space"></div>
         ${galleryBox("Sun")}
         <div id="wiki" class="wiki"></div>`;
@@ -1411,6 +1414,59 @@ async function main() {
       return { name, yearDays, dayHours: dayOf(name, yearDays), at, jd };
     }
     return null;
+  }
+  /* «Sola vugger»: the Sun round the barycentre. The path for 25 years either side of the
+     clock's year, worked out once a year of the clock; in space the barycentre's path round
+     the Sun, and a cross where it is now. */
+  const pullers = planets.map((p) => ({
+    name: p.name,
+    at: (t: number) => K.planetPosition(p.elements, t),
+  }));
+  const wobbleCache: { year: number; path: Float32Array; years: [number, number] } = {
+    year: Number.NaN,
+    path: new Float32Array(),
+    years: [0, 0] as [number, number],
+  };
+  let wobbleOn = false;
+  function wobblePath(jd: number) {
+    const year = new Date(K.msOf(jd)).getUTCFullYear();
+    if (wobbleCache.year !== year) {
+      const from = K.jdOf(Date.UTC(year - 25, 0, 1));
+      wobbleCache.year = year;
+      wobbleCache.path = baryPath(pullers, from, from + 50 * 365.25, 10);
+      wobbleCache.years = [year - 25, year + 25];
+    }
+    return wobbleCache;
+  }
+  function wobbleBox(): string {
+    const jd = K.jdOf(simNow());
+    const w = wobblePath(jd);
+    const o = sunOffset(pullers, jd);
+    return wobbleHtml(
+      wobbleNow(pullers, jd),
+      wobbleSvg(w.path, [-o[0], -o[1], -o[2]], w.years),
+      wobbleOn,
+    );
+  }
+  function showWobble(on: boolean) {
+    wobbleOn = on;
+    scene.setSketch("wobble", on ? wobblePath(K.jdOf(simNow())).path : null, 0x67e8f9, {
+      opacity: 0.9,
+      onTop: true,
+    });
+    if (!on) scene.setSketch("wobbleBary", null);
+  }
+  // The cross at the barycentre, moved as the clock runs.
+  function drawWobble(jd: number) {
+    if (!wobbleOn) return;
+    const o = sunOffset(pullers, jd);
+    const c = 0.0016;
+    const [x, y, z] = [-o[0], -o[1], -o[2]];
+    scene.setSketch("wobbleBary", [x - c, y, z, x + c, y, z, x, y - c, z, x, y + c, z], 0xfbbf24, {
+      pairs: true,
+      opacity: 1,
+      onTop: true,
+    });
   }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
@@ -2305,6 +2361,20 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // The wobble: the barycentre's path round the Sun, seen from a little above, the clock at
+    // 100 days a second so a turn of Jupiter takes 43 seconds.
+    wobble: (b) => {
+      if (state.selection?.kind !== "sun") return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on
+        ? tr("Skjul vuggingen", "Hide the wobble")
+        : tr("Vis vuggingen", "Show the wobble");
+      showWobble(on);
+      if (!on) return;
+      setWarp(8640000);
+      scene.flyTo([0, 0, 0], 0.075, 1800, [0.1, -0.35, 1]);
+    },
     // A meeting: the clock on the night, the lines of sight from the Earth through both
     // planets, seen from just behind the Earth so they nearly lie on top of each other. The
     // parade: the lines to all the planets up and to the Sun, seen from above.
@@ -3078,6 +3148,7 @@ async function main() {
     drawVisitors(jd);
     drawComet(jd);
     drawOuter();
+    if (tick % 3 === 0) drawWobble(jd);
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
