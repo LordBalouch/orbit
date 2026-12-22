@@ -384,6 +384,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Ytterst ute.** Planetoversikten forteller om Kuiperbeltet, sjokkfronten, heliopausen og
   Oortskyen, med hvor langt ute Voyager 1 og 2 er nå og hvor lenge lyset bruker. «Vis grensene»
   tegner ringene ved 30, 50, 90 og 120 AU. `src/scripts/solar-system/outer.ts`.
+- **Lyden der.** Mars, Jupiter, Ganymedes, Saturn, Enceladus og Voyager-sondene har lenker til
+  NASAs ekte opptak: vinden på Mars fra Perseverances mikrofoner, og radio- og plasmabølger fra
+  Juno, Cassini og Voyager gjort om til lyd. Lenkene er sjekket 22.12.2026 og ligger i
+  `src/scripts/solar-system/sounds.ts`; lydene ligger hos NASA.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
