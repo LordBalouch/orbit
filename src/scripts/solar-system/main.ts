@@ -53,6 +53,7 @@ import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
 import { type Clock, clockHtml, dayOf, solarDay, wireClock } from "./seasons.ts";
 import { type Loop, loops, retroHtml, sightLines, skyPath } from "./retrograde.ts";
 import { hohmann, leadAngle, nextWindow, transferPath, tripHtml } from "./transfer.ts";
+import { angularSize, standPose, viewNote } from "./stand.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { Gallery } from "./gallery.ts";
 import {
@@ -1041,6 +1042,7 @@ async function main() {
   }
 
   function select(sel: Sel | null, fly = false) {
+    stopStand();
     if (state.following && !sel) toggleFollow(false);
     state.selection = sel;
     showRetro(null);
@@ -1223,6 +1225,7 @@ async function main() {
         ${clockBox(sel)}
         ${isEarth ? "" : retroBox(sel.k)}
         ${isEarth ? "" : tripBox(sel.k)}
+        ${standBox(sel)}
         ${lagrangeHtml(sel.k)}
         ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
@@ -1278,6 +1281,7 @@ async function main() {
         ])}${note ? `<p class="note">${note}</p>` : ""}
         ${weighHtml(m.name, bodyName)}
         ${clockBox(sel)}
+        ${standBox(sel)}
         ${sel.k === moonK ? orbitersHtml("Moon", bodyName) : ""}
         ${sel.k === moonK ? sitesList() : ""}
         ${moonList(m.parent, sel.k)}
@@ -1372,6 +1376,102 @@ async function main() {
     const t = tripOf(k);
     const name = bodyName(planets[k].name);
     return t ? tripHtml(planets[k].name, name, t.h, t.launch) : "";
+  }
+  /* «Stå der»: the camera set down on the ground of the locked world, looking at the Sun, the
+     planet it circles or the Earth, low over the horizon. Esc or a new target steps off. */
+  type View = "sun" | "parent" | "earth";
+  let standOn: { sel: Sel; view: View; radius: number } | null = null;
+  function standRadius(sel: Sel): number {
+    if (sel.kind === "planet") return (planets[sel.k].radius ?? 0) / 1000 / AU_KM;
+    if (sel.kind === "moon") return (moons[sel.k].radius ?? 0) / AU_KM;
+    if (sel.kind === "small") return (D.diameter[sel.k] ?? 0) / 2 / AU_KM;
+    return 0;
+  }
+  function viewsOf(sel: Sel): View[] {
+    const out: View[] = ["sun"];
+    if (sel.kind === "moon") out.push("parent");
+    const home = sel.kind === "planet" ? sel.k === earthK : sel.kind === "moon" && sel.k === moonK;
+    if (!home) out.push("earth");
+    return out;
+  }
+  function viewTarget(view: View, sel: Sel, jd: number): Vector {
+    if (view === "sun") return [0, 0, 0];
+    if (view === "parent" && sel.kind === "moon") return posOf(parentSel(sel.k), jd) ?? [0, 0, 0];
+    return planetAt(earthK, jd);
+  }
+  function viewName(view: View, sel: Sel) {
+    if (view === "sun") return tr("Se mot sola", "Face the Sun");
+    if (view === "earth") return tr("Se mot jorda", "Face the Earth");
+    return sel.kind === "moon"
+      ? tr(`Se mot ${bodyName(moons[sel.k].parent)}`, `Face ${bodyName(moons[sel.k].parent)}`)
+      : "";
+  }
+  function standBox(sel: Sel) {
+    if (!(standRadius(sel) > 0)) return "";
+    const giant =
+      sel.kind === "planet" &&
+      ["Jupiter", "Saturn", "Uranus", "Neptune"].includes(planets[sel.k].name);
+    return `<div class="kicker" style="margin-top:14px">${tr("Stå der", "Stand there")}</div>
+      <p class="muted">${
+        giant
+          ? tr(
+              "Det finnes ingen bakke her: kameraet svever over skytoppene og ser",
+              "There is no ground here: the camera hovers over the cloud tops and looks",
+            )
+          : tr(
+              "Kameraet settes ned på bakken og ser",
+              "The camera is set down on the ground and looks",
+            )
+      } ${tr("mot det du velger, lavt over horisonten. Esc går av.", "towards what you pick, low over the horizon. Esc steps off.")}</p>
+      <div class="row stand-row">${viewsOf(sel)
+        .map(
+          (v) =>
+            `<button type="button" class="btn" data-act="stand" data-view="${v}" aria-pressed="false">${viewName(v, sel)}</button>`,
+        )
+        .join("")}</div>
+      <p class="note" data-stand-note hidden></p>`;
+  }
+  function placeStand(jd: number) {
+    if (!standOn) return;
+    const c = posOf(standOn.sel, jd);
+    if (!c) return;
+    scene.stand(standPose(c, standOn.radius, viewTarget(standOn.view, standOn.sel, jd)));
+  }
+  function stopStand() {
+    if (!standOn) return;
+    const c = posOf(standOn.sel, K.jdOf(simNow()));
+    scene.stand(null, c ?? undefined, 4);
+    standOn = null;
+    document.body.classList.remove("standing");
+    $$('[data-act="stand"]').forEach((b) => b.setAttribute("aria-pressed", "false"));
+    $$("[data-stand-note]").forEach((note) => (note.hidden = true));
+  }
+  function startStand(sel: Sel, view: View) {
+    const radius = standRadius(sel);
+    const jd = K.jdOf(simNow());
+    const c = posOf(sel, jd);
+    if (!c || !(radius > 0)) return;
+    toggleFollow(false);
+    standOn = { sel, view, radius };
+    document.body.classList.add("standing");
+    placeStand(jd);
+    const t = viewTarget(view, sel, jd);
+    const dist = hypot([t[0] - c[0], t[1] - c[1], t[2] - c[2]]);
+    const r =
+      view === "sun"
+        ? 695700 / AU_KM
+        : view === "earth"
+          ? 6371 / AU_KM
+          : (planets[parentK[sel.k]]?.radius ?? 1188300) / 1000 / AU_KM;
+    const name =
+      view === "parent" && sel.kind === "moon" ? bodyName(moons[sel.k].parent) : bodyName("Earth");
+    $$('[data-act="stand"]').forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.view === view)),
+    );
+    $$("[data-stand-note]").forEach((note) => {
+      note.hidden = false;
+      note.textContent = viewNote(view, angularSize(r, dist), name);
+    });
   }
   const clockBox = (sel: Sel) => {
     const c = clockOf(sel);
@@ -1550,6 +1650,7 @@ async function main() {
         ${showerNote(D.name[i], planets[earthK], Date.now())}
         ${D.dwarf[i] ? weighHtml(D.name[i].replace(/^\d+ /, ""), bodyName) : ""}
         ${D.dwarf[i] ? clockBox(sel) : ""}
+        ${D.dwarf[i] ? standBox(sel) : ""}
         ${i === plutoK ? moonList("Pluto") : ""}
         ${D.dwarf[i] ? galleryBox(D.name[i].replace(/^\d+ /, "")) : ""}
         <div id="wiki" class="wiki"></div>`;
@@ -2142,6 +2243,16 @@ async function main() {
       setWarp(WARPS.find((w) => (t.h.days * 86400) / w < 40) ?? WARPS[WARPS.length - 1]);
       scene.flyTo([0, 0, 0], Math.max(1, end) * 3, 1800, [0, -0.15, 1]);
     },
+    stand: (b) => {
+      const sel = state.selection;
+      const view = b.dataset.view as View;
+      if (!sel) return;
+      if (standOn && standOn.view === view) stopStand();
+      else {
+        stopStand();
+        startStand(sel, view);
+      }
+    },
     lagrange: () => {
       lagOn = !lagOn;
       $$('[data-act="lagrange"]').forEach((b) => {
@@ -2531,6 +2642,7 @@ async function main() {
     else if (key === "n") backToNow();
     else if (e.key === "Escape") {
       if (!about.hidden) about.hidden = true;
+      else if (standOn) stopStand();
       else if (state.selection) select(null);
       else scene.flyTo([0, 0, 0], MODE_VIEW[state.mode]);
     }
@@ -2706,6 +2818,7 @@ async function main() {
     scene.setMarker(SEL_SLOT, sel?.kind === "small" ? posOf(sel, jd, tmp) : null);
     const selP = sel ? posOf(sel, jd) : null;
     if (selP && state.following) scene.track(selP);
+    placeStand(jd);
     scene.frame(now);
     // The reticle is placed after the camera has moved this frame, so it sits on the target
     // instead of trailing it by a frame.

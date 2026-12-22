@@ -357,6 +357,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   reisetiden og fartsendringene ut og inn, og hva de ekte sondene gjorde i stedet. «Vis reisen»
   tegner banen, stiller klokka til avreisen og lar den gå så turen varer et halvt minutt.
   `src/scripts/solar-system/transfer.ts`.
+- **Stå der.** Planeter, måner og dvergplaneter har knapper som setter kameraet ned på bakken
+  (på kjempeplanetene over skytoppene), med sola, planeten månen går rundt, eller jorda lavt
+  over horisonten: Jupiter fyller 20° over Io, jorda er fire ganger så bred som fullmånen sett
+  fra Månen, og panelet sier hvor stor sola er der. Esc går av. `scene.stand()` holder
+  kameraet med et nærplan tilpasset høyden over bakken; `src/scripts/solar-system/stand.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
