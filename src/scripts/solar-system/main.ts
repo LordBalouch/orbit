@@ -59,6 +59,15 @@ import { interiorHtml } from "./interior.ts";
 import { cometAt, cometPath, cometsHtml } from "./comets.ts";
 import { type Transit, shadowTransits, shadowsHtml } from "./shadows.ts";
 import { EDGES, outerHtml, ring } from "./outer.ts";
+import {
+  type Meeting,
+  type Parade,
+  meetingId,
+  meetings,
+  meetingsHtml,
+  parades,
+  sightPairs,
+} from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
 import {
   apophisNote,
@@ -1403,6 +1412,26 @@ async function main() {
     }
     return null;
   }
+  /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
+     parade, worked out once a day of the clock. The one drawn: its lines of sight. */
+  const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
+    .map((name) => planets.findIndex((p) => p.name === name))
+    .filter((k) => k >= 0);
+  const meetCache = { day: Number.NaN, list: [] as Meeting[], parade: null as Parade | null };
+  const meetById = new Map<string, Meeting>();
+  let meetOn = "";
+  function meetBox(jd: number): string {
+    const day = Math.floor(jd);
+    if (meetCache.day !== day) {
+      const at = BRIGHT_K.map(planetNow);
+      meetCache.day = day;
+      meetCache.list = meetings(at, earthNow, day, day + 730).slice(0, 5);
+      meetCache.parade = parades(at, earthNow, day, day + 1460)[0] ?? null;
+      for (const m of meetCache.list) meetById.set(meetingId(m), m);
+    }
+    const names = BRIGHT_K.map((k) => bodyName(planets[k].name));
+    return meetingsHtml(meetCache.list, meetCache.parade, names, jd, meetOn);
+  }
   /* «Sett fra jorda»: the next time a planet walks backwards in our sky, and the lines of
      sight that show why. */
   const retroCache = new Map<number, { day: number; loop: Loop }>();
@@ -2172,6 +2201,7 @@ async function main() {
         <div class="kicker" style="margin-top:16px">${tr("Dvergplaneter", "Dwarf planets")}</div>
         <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.name[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
         ${whereHtml(bodyName)}
+        ${meetBox(jd)}
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
         ${outerHtml(outerOn, voyagerAU(-31, jd), voyagerAU(-32, jd))}
@@ -2275,6 +2305,41 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // A meeting: the clock on the night, the lines of sight from the Earth through both
+    // planets, seen from just behind the Earth so they nearly lie on top of each other. The
+    // parade: the lines to all the planets up and to the Sun, seen from above.
+    meet: (b) => {
+      const id = b.dataset.id ?? "";
+      meetOn = meetOn === id ? "" : id;
+      $$('[data-act="meet"]').forEach((x) =>
+        x.setAttribute("aria-pressed", String(x.dataset.id === meetOn)),
+      );
+      const m = meetById.get(meetOn);
+      const p = meetOn === "p" ? meetCache.parade : null;
+      if (!m && !p) {
+        scene.setSketch("meet", null);
+        scene.setSketch("meetSun", null);
+        return;
+      }
+      toggleFollow(false);
+      const jd = m ? m.jd : p!.best;
+      const ks = m ? [BRIGHT_K[m.a], BRIGHT_K[m.b]] : p!.members.map((i) => BRIGHT_K[i]);
+      setTime(K.msOf(jd));
+      setWarp(1);
+      const e = earthNow(jd);
+      const ps = ks.map((k) => planetNow(k)(jd));
+      scene.setSketch("meet", sightPairs(e, ps, 1.15), 0xfbbf24, { pairs: true, opacity: 0.85 });
+      scene.setSketch("meetSun", sightPairs(e, [[0, 0, 0]], 1), 0xfde68a, {
+        pairs: true,
+        opacity: 0.35,
+      });
+      if (m) {
+        const d: Vector = [ps[0][0] - e[0], ps[0][1] - e[1], ps[0][2] - e[2]];
+        const l = hypot(d);
+        const ahead: Vector = [e[0] + d[0] / l, e[1] + d[1] / l, e[2] + d[2] / l];
+        scene.flyTo(ahead, 1.6, 1800, [-d[0] / l, -d[1] / l, -d[2] / l + 0.12]);
+      } else scene.flyTo(e, 6, 1800, [0.05, -0.1, 1]);
+    },
     visitors: () => {
       visOn = !visOn;
       scene.setVisitors(visOn ? VISITORS.map((v) => visitorPath(v)) : null);
