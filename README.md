@@ -453,6 +453,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   mye Saturns ringer heller mot oss, og månene der de står, de svake bare i de store
   instrumentene. Er kloden for liten til å se, vises den forstørret i et hjørne. Nord er opp og
   øst til venstre. `src/scripts/solar-system/telescope.ts`.
+- **Linjal.** Panelet for hver planet måler avstanden til sola eller en annen planet akkurat
+  nå, og regner om til tiden lyset, Voyager 1, et passasjerfly, en bil og en fotgjenger bruker.
+  Det sier også hvor nær og hvor langt fra hverandre de to kan komme. Et trykk på en klode
+  trekker linjen i rommet med avstanden på midten. `src/scripts/solar-system/ruler.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
