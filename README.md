@@ -645,6 +645,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   beveger seg) via Bessel (61 Cygni, 1838), Proxima (1915) og Barnards stjerne (1916) til
   brune dverger, Luhman 16, Proxima b, TRAPPIST-1 og Gaia DR3. Navnet låser kameraet på stjernen
   eller systemet; 61 Cygni finnes etter posisjonen. `src/scripts/stars/discovered.ts`.
+- **Rekordene blant naboene:** regnet ut fra dataene innenfor 326 lysår: den lyseste (Canopus), den
+  svakeste, den som går raskest over himmelen (Barnards stjerne, 10,4″ i året), den rødeste, den
+  nærmeste hvite dvergen, den nærmeste kjempen (Pollux) og systemet med flest planeter. Hver er en
+  knapp som låser kameraet. Kjemper må ha absolutt størrelse under 2, ellers slipper feilmålte
+  dverger med. `src/scripts/stars/neighbour-records.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
