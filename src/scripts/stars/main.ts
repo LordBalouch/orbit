@@ -55,6 +55,7 @@ import { parallaxHtml, parallaxSvg } from "./parallax.ts";
 import { betaOf, shipOut, travelHtml } from "./travel.ts";
 import { foundHtml } from "./found.ts";
 import { discoveredHtml } from "./discovered.ts";
+import { neighbourRecords, neighbourRecordsHtml, properMotion } from "./neighbour-records.ts";
 import { standHtml, standOut } from "./stand.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
@@ -1430,6 +1431,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste", "The nearest")}</div>
         <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
         ${encounterBox()}
+        ${recordsBox()}
         ${apexBox()}
         ${discoveredHtml(discoveredPick)}
         ${shapeBox()}
@@ -1563,6 +1565,45 @@ async function main() {
       setSpeed(0);
     }
     showSide();
+  }
+  // «Rekordene blant naboene»: worked out once.
+  let recs: ReturnType<typeof neighbourRecords> | null = null;
+  function recordsBox() {
+    recs ??= neighbourRecords(S);
+    const r = recs;
+    const bright = (i: number) => luminosityText(luminosity(S.magnitude[i], SUN.magnitude));
+    const kelvin = (i: number) =>
+      `${tr("grovt", "roughly")} ${fmt.format(Math.round(temperature(S.colour[i]).kelvin / 100) * 100)} K`;
+    const far = (i: number) => lightYears(S.distance[i]);
+    const list: [number, string, (i: number) => string][] = [
+      [r.brightest, tr("Lysest", "Brightest"), bright],
+      [r.faintest, tr("Svakest", "Faintest"), bright],
+      [
+        r.acrossSky,
+        tr("Raskest over himmelen", "Fastest across the sky"),
+        (i) => `${fmt2.format(properMotion(S, i))}″ ${tr("i året", "a year")}`,
+      ],
+      [r.coolest, tr("Rødest og kaldest", "Reddest and coolest"), kelvin],
+      [r.whiteDwarf, tr("Nærmeste hvite dverg", "Nearest white dwarf"), far],
+      [r.giant, tr("Nærmeste kjempe", "Nearest giant"), far],
+    ];
+    const rows = list
+      .filter(([i]) => i >= 0)
+      .map(([i, title, value]) => ({
+        pick: `star:${i}`,
+        title,
+        name: listName(i),
+        value: value(i),
+      }));
+    let most = 0;
+    for (let k = 1; k < nSystems; k++) if (planetsOf[k].length > planetsOf[most].length) most = k;
+    rows.push({
+      pick: `system:${most}`,
+      title: tr("Flest kjente planeter", "Most known planets"),
+      name: escapeHtml(Y.iau[most] ?? Y.name[most]),
+      value: `${planetsOf[most].length} ${planetsWord(planetsOf[most].length)}`,
+    });
+    return neighbourRecordsHtml(rows);
   }
   // «Naboene i den rekkefølgen vi fant dem»: an event's star or system, if it is in the data.
   function discoveredPick(t: Parameters<Parameters<typeof discoveredHtml>[0]>[0]): string | null {
