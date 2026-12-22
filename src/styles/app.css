@@ -4573,3 +4573,31 @@ body.standing .scale {
   fill: var(--muted, #94a3b8);
   font-size: 10px;
 }
+
+/* «Oppdaget i rekkefølge»: the timeline of finds. */
+.finds-svg {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.finds-svg .axis {
+  stroke: rgba(148, 163, 184, 0.4);
+}
+.finds-svg line {
+  stroke: rgba(148, 163, 184, 0.35);
+  stroke-width: 1.5;
+}
+.finds-svg line.on {
+  stroke: #67e8f9;
+}
+.finds-svg .now {
+  fill: #fde68a;
+}
+.finds-svg text {
+  fill: var(--muted, #94a3b8);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.finds-year {
+  font-variant-numeric: tabular-nums;
+}
