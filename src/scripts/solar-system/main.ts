@@ -94,6 +94,7 @@ import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
 import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
 import { type SunTransit, transitHtml, transits } from "./transits.ts";
 import { scopeInner, skyView, telescopeHtml } from "./telescope.ts";
+import { rulerHtml, orbitSpan, rulerOut } from "./ruler.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1395,6 +1396,7 @@ async function main() {
         ${sel.k > earthK ? oppBox(sel.k) : ""}
         ${sel.k < earthK ? transitBox(sel.k) : ""}
         ${isEarth ? "" : scopeBox(sel.k)}
+        ${rulerBox(sel.k)}
         ${isEarth ? whatifBox() : ""}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
@@ -1942,6 +1944,68 @@ async function main() {
     if (!box || !sel || sel.kind !== "planet") return;
     const name = planets[sel.k].name;
     box.innerHTML = scopeInner(bodyName(name), scopeSky(sel.k, jd), scopeN, PLANET_COLORS[name]);
+  }
+  // The ruler: from the chosen planet to the Sun or another planet (−1 is the Sun).
+  let rulerTo = -1;
+  let rulerFrom = -1;
+  const rulerEnd = (t: number, jd: number): Vector => (t < 0 ? [0, 0, 0] : planetAt(t, jd));
+  const rulerName = (t: number) => (t < 0 ? tr("sola", "the Sun") : bodyName(planets[t].name));
+  const rulerOrbit = (t: number) =>
+    t < 0 ? { a: 0, e: 0 } : { a: planets[t].elements[0], e: planets[t].elements[1] };
+  function rulerInner(k: number, to: number, jd: number) {
+    const a = planetAt(k, jd);
+    const b = rulerEnd(to, jd);
+    const au = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    return rulerOut(
+      bodyName(planets[k].name),
+      rulerName(to),
+      au,
+      orbitSpan(rulerOrbit(k), rulerOrbit(to)),
+    );
+  }
+  function rulerBox(k: number) {
+    if (rulerFrom !== k) rulerFrom = -1;
+    const to = rulerFrom === k ? rulerTo : k === earthK ? -1 : earthK;
+    const ends = [
+      { k: -1, name: tr("Sola", "The Sun"), color: "#fde68a" },
+      ...planets
+        .map((p, j) => ({ k: j, name: bodyName(p.name), color: PLANET_COLORS[p.name] }))
+        .filter((e) => e.k !== k),
+    ];
+    return rulerHtml(
+      bodyName(planets[k].name),
+      ends,
+      to,
+      rulerFrom === k,
+      rulerInner(k, to, K.jdOf(simNow())),
+    );
+  }
+  const rulerEl = document.createElement("span");
+  rulerEl.className = "label site visitor";
+  rulerEl.hidden = true;
+  labelBox.appendChild(rulerEl);
+  function drawRuler(jd: number) {
+    const sel = state.selection;
+    const on = rulerFrom >= 0 && sel?.kind === "planet" && sel.k === rulerFrom;
+    if (!on) {
+      if (!rulerEl.hidden) {
+        rulerEl.hidden = true;
+        scene.setSketch("ruler", null);
+      }
+      return;
+    }
+    const a = planetAt(rulerFrom, jd);
+    const b = rulerEnd(rulerTo, jd);
+    scene.setSketch("ruler", [...a, ...b], 0x67e8f9, { opacity: 1, onTop: true });
+    const s = scene.screen([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+    rulerEl.hidden = !s;
+    if (s) {
+      const au = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      rulerEl.innerHTML = `<i></i><b>${nf2.format(au)} AU</b>`;
+      rulerEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
+    }
+    const box = panel.querySelector<HTMLElement>("[data-ruler]");
+    if (box && tick % 15 === 0) box.innerHTML = rulerInner(rulerFrom, rulerTo, jd);
   }
   function oppBox(k: number) {
     return oppositionHtml(
@@ -2940,6 +3004,28 @@ async function main() {
       scene.flyTo([0, 0, 0], 80, 2200, [0.2, -0.55, 1]);
     },
     // An old model of the solar system drawn in space, or taken away when pressed again.
+    ruler: (b) => {
+      const sel = state.selection;
+      if (sel?.kind !== "planet") return;
+      const t = Number(b.dataset.k);
+      const off = rulerFrom === sel.k && rulerTo === t;
+      rulerFrom = off ? -1 : sel.k;
+      rulerTo = t;
+      for (const x of b.parentElement?.querySelectorAll("button") ?? [])
+        x.setAttribute("aria-pressed", String(!off && x === b));
+      const box = panel.querySelector<HTMLElement>("[data-ruler]");
+      if (box) box.innerHTML = rulerInner(sel.k, t, K.jdOf(simNow()));
+      if (!off) {
+        // Look down from far enough to see both ends.
+        const jd = K.jdOf(simNow());
+        const a = planetAt(sel.k, jd);
+        const e = rulerEnd(t, jd);
+        const mid: Vector = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2, (a[2] + e[2]) / 2];
+        const d = Math.hypot(a[0] - e[0], a[1] - e[1], a[2] - e[2]);
+        toggleFollow(false);
+        scene.flyTo(mid, Math.max(2, d * 2), 1500, [0.05, -0.3, 1]);
+      }
+    },
     scope: (b) => {
       scopeN = Number(b.dataset.n);
       for (const x of b.parentElement?.querySelectorAll("button") ?? [])
@@ -3781,6 +3867,7 @@ async function main() {
     drawComet(jd);
     drawOuter();
     drawStone(jd);
+    if (tick % 2 === 0) drawRuler(jd);
     if (tick % 3 === 0) {
       drawWobble(jd);
       drawRoche(jd);

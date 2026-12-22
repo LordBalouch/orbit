@@ -4659,6 +4659,55 @@ table.laws th {
 }
 
 /* «Roche-grensen»: the planet, the limit and the moon. */
+.ruler-ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.ruler-ends button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line, #24303f);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2, #c3cfdb);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ruler-ends button[aria-pressed="true"] {
+  border-color: #67e8f9;
+  color: #e6fbff;
+  background: rgba(103, 232, 249, 0.12);
+}
+.ruler-ends .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ruler-big {
+  font-size: 13px;
+}
+.ruler-big b {
+  font-size: 18px;
+  color: #67e8f9;
+}
+.ruler-times {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+.ruler-times td {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ruler-times td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .scope-svg {
   display: block;
   width: 100%;
