@@ -4630,3 +4630,25 @@ body.standing .scale {
 .transit-svg .dir.w {
   text-anchor: end;
 }
+
+/* «Keplers tre lover»: the table of T²/a³. */
+table.laws {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+table.laws th,
+table.laws td {
+  padding: 3px 6px;
+  text-align: right;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+table.laws th:first-child,
+table.laws td:first-child {
+  text-align: left;
+}
+table.laws th {
+  color: var(--muted, #94a3b8);
+  font-weight: 500;
+}
