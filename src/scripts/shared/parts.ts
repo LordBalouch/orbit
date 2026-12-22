@@ -98,6 +98,8 @@ export function setupParts(): void {
     const head = heads[Number(button.dataset.part)];
     if (!head) return;
     if (folded) fold(false);
+    // A level whose sections fold opens this one (see solar-system/folds.ts).
+    head.dispatchEvent(new CustomEvent("orbit:part", { bubbles: true }));
     const y = head.getBoundingClientRect().top - panel.getBoundingClientRect().top;
     panel.scrollTo({ top: panel.scrollTop + y - 14, behavior: "smooth" });
   });

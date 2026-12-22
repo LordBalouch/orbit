@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { setupFolds } from "./folds.ts";
 import { STEPS as FORM_STEPS, formationHtml } from "./formation.ts";
 import {
   futureHtml,
@@ -1128,6 +1129,7 @@ async function main() {
   sw.load();
   wireWeigh(panel, bodyName);
   wireRoche(panel);
+  setupFolds(panel);
   wireClock(panel, () => (state.selection ? clockOf(state.selection) : null), bodyName);
   const gallery = new Gallery(() => gallery.fill());
   const keyOf = (sel: Sel): string => {
