@@ -9,6 +9,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-22): nivå 3, runde 1 med idéer.** Forslag: 1 hvem kommer nær sola (nærmeste
+  passeringer fra Gaia-fartene), 2 hva ser de av jorda nå (lysets alder, historiske hendelser),
+  3 stjernebildet er en illusjon (fly til siden), 4 sola på reise (apex), 5 livet til en stjerne
+  (masse → levetid, farge, slutt, i HR-diagrammet), 6 slik fant vi planetene (transitt og
+  vugging), 7 stå på en eksoplanet, 8 reis til stjernene, 9 parallaksen (dra jorda), 10
+  oppdaget i rekkefølge, 11 rekordene blant naboene, 12 fanene Se/Prøv selv/Historie/Fakta også
+  på nivå 3. Brukeren: **«start 1,2,5,6 og 9, deretter resten»**. Én PR per idé.
+
 - **Nyest (2026-12-22, sent): lås først, fly etterpå (#113).** Brukeren: et klikk på en planet
   både fløy inn og låste kameraet, så «Kamera låst» og «Fly hit» var meningsløse. Nå låser et
   klikk (`lockOn` i `main.ts`: snur kameraet dit og følger, beholder avstanden, eller rygger ut
