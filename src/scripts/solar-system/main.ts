@@ -93,6 +93,7 @@ import { ICE, rocheHtml, rocheLimit, wireRoche } from "./roche.ts";
 import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
 import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
 import { type SunTransit, transitHtml, transits } from "./transits.ts";
+import { scopeInner, skyView, telescopeHtml } from "./telescope.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1393,6 +1394,7 @@ async function main() {
         ${isEarth ? "" : retroBox(sel.k)}
         ${sel.k > earthK ? oppBox(sel.k) : ""}
         ${sel.k < earthK ? transitBox(sel.k) : ""}
+        ${isEarth ? "" : scopeBox(sel.k)}
         ${isEarth ? whatifBox() : ""}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
@@ -1910,6 +1912,36 @@ async function main() {
       next,
       last ? transitDate.format(K.msOf(last.middle)) : tr("før 2000", "before 2000"),
     );
+  }
+  // Through the eyepiece: the planet's true size, phase, rings and moons, at the clock's time.
+  let scopeN = 2;
+  function scopeSky(k: number, jd: number) {
+    const name = planets[k].name;
+    return skyView(
+      planetAt(k, jd),
+      planetAt(earthK, jd),
+      radiusAU[k] * (AU_M / 1000),
+      name === "Saturn" ? planetAxes(name, jd)[1] : null,
+      moons
+        .filter((_, j) => parentK[j] === k)
+        .map((m) => ({
+          name: bodyName(m.name),
+          rel: K.moonPosition(m, jd),
+          rKm: m.radius ?? 10,
+        })),
+    );
+  }
+  function scopeBox(k: number) {
+    const name = planets[k].name;
+    const jd = K.jdOf(simNow());
+    return telescopeHtml(bodyName(name), scopeSky(k, jd), scopeN, PLANET_COLORS[name]);
+  }
+  function scopeLive(jd: number) {
+    const sel = state.selection;
+    const box = panel.querySelector<HTMLElement>("[data-scope]");
+    if (!box || !sel || sel.kind !== "planet") return;
+    const name = planets[sel.k].name;
+    box.innerHTML = scopeInner(bodyName(name), scopeSky(sel.k, jd), scopeN, PLANET_COLORS[name]);
   }
   function oppBox(k: number) {
     return oppositionHtml(
@@ -2908,6 +2940,12 @@ async function main() {
       scene.flyTo([0, 0, 0], 80, 2200, [0.2, -0.55, 1]);
     },
     // An old model of the solar system drawn in space, or taken away when pressed again.
+    scope: (b) => {
+      scopeN = Number(b.dataset.n);
+      for (const x of b.parentElement?.querySelectorAll("button") ?? [])
+        x.setAttribute("aria-pressed", String(x === b));
+      scopeLive(K.jdOf(simNow()));
+    },
     model: (b) => {
       const m = b.dataset.m as Model;
       toggleFollow(false);
@@ -3731,6 +3769,7 @@ async function main() {
       if (s) reticle.style.transform = `translate(${s.x}px, ${s.y}px)`;
       if (now - lastLive > 250) {
         dossierLive(jd);
+        scopeLive(jd);
         lastLive = now;
       }
     }

@@ -448,6 +448,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   lengde og retning blir steinens fart, og banen vises mens du sikter. Når du slipper, flyr steinen
   i 30 år, trukket av sola og de åtte planetene, og panelet sier om den gikk i bane, slapp fri,
   falt i sola eller traff en planet. `src/scripts/solar-system/throw.ts`.
+- **Gjennom kikkerten.** Panelet for hver planet viser hvordan den ser ut akkurat nå med øyet,
+  en kikkert og to teleskoper: ekte vinkelstørrelse, fasen (Merkur, Venus og litt Mars), hvor
+  mye Saturns ringer heller mot oss, og månene der de står, de svake bare i de store
+  instrumentene. Er kloden for liten til å se, vises den forstørret i et hjørne. Nord er opp og
+  øst til venstre. `src/scripts/solar-system/telescope.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
