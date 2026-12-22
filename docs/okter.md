@@ -27,6 +27,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
      publisert** (PR #76, merge `53a3c04`). **Steg 6 publisert** (PR #75): `*-4k.jpg` i
      `public/img/globes/` (fra Solar System Scope 8k, skalert med `sips`), ringskygge i
      overflateshaderen (`uRing`, `uRingMap`) og planetskygge/motlys i ringshaderen.
+  **Rettet etter tilbakemelding** (PR #77): et trykk på en fane på nivå 2 slipper målet og
+  zoomer ut med én gang (før: Esc to ganger).
   Mulige finpusser: Lyridene mangler kometen (Thatcher er ikke i dataene); valgt komets bane er
   grov (få punkter); solflekkene er små i dag (1024-bildet); Lagrange-visningen skjuler L3 bak
   månelinja av og til.
