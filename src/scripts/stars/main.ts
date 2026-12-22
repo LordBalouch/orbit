@@ -49,6 +49,7 @@ import { Radio, bubbleRadius } from "./radio.ts";
 import { KMS_PC_YR, StarScene } from "./scene.ts";
 import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
 import { seenHtml } from "./lighttime.ts";
+import { illusionHtml, shapeSegments, sideOf } from "./illusion.ts";
 import { parallaxHtml, parallaxSvg } from "./parallax.ts";
 import { foundHtml } from "./found.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
@@ -1389,6 +1390,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste", "The nearest")}</div>
         <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
         ${encounterBox()}
+        ${shapeBox()}
         ${lifeHtml(lifeM)}`;
       if (!ids) {
         void loadIds().then(() => {
@@ -1405,6 +1407,80 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste systemene", "The nearest systems")}</div>
         <ul class="list">${order.map((k) => `<li><button type="button" data-pick="system:${k}"><span>${escapeHtml(Y.iau[k] ?? Y.name[k])}</span><small>${lightYears(Y.distance[k] ?? 0)} · ${planetsOf[k].length} ${planetsWord(planetsOf[k].length)}</small></button></li>`).join("")}</ul>`;
     }
+  }
+  // «Stjernebildet er en illusjon»: the chosen constellation's stars, drawn with their lines and
+  // the lines of sight from the Sun. Those too far out for the usual view are switched on.
+  let shape: { id: string; stars: number[] } | null = null;
+  let shapeTimer = 0;
+  function drawShape() {
+    if (!shape || !constellations) {
+      scene.setSketch("shape", null);
+      scene.setSketch("shape-sight", null);
+      return;
+    }
+    const pts: number[] = [];
+    for (const i of shapeSegments(constellations.segments, shape.stars)) pts.push(...starAt(i));
+    scene.setSketch("shape", pts, 0x60a5fa, { pairs: true, opacity: 0.9, onTop: true });
+    const sight: number[] = [];
+    for (const i of shape.stars) sight.push(0, 0, 0, ...starAt(i));
+    scene.setSketch("shape-sight", sight, 0xfcd34d, { pairs: true, opacity: 0.2, onTop: true });
+  }
+  function viewShape() {
+    if (!shape) return;
+    const stars = shape.stars;
+    window.clearTimeout(shapeTimer);
+    const c = [0, 0, 0];
+    for (const i of stars) starAt(i).forEach((x, j) => (c[j] += x / stars.length));
+    const d = Math.hypot(c[0], c[1], c[2]);
+    // From just in front of the Sun, looking out at it, then round to the side.
+    scene.flyTo(c, d * 0.98, 1600, [-c[0], -c[1], -c[2]]);
+    shapeTimer = window.setTimeout(() => {
+      const far = Math.max(...stars.map((i) => Math.hypot(...starAt(i))));
+      // Centred halfway out to the farthest star, so the Sun and all of them fit.
+      const half = (far / d) * 0.5;
+      scene.flyTo([c[0] * half, c[1] * half, c[2] * half], far * 1.5, 4500, sideOf(c));
+    }, 3200);
+  }
+  async function setShape(id: string | null) {
+    window.clearTimeout(shapeTimer);
+    if (shape && !sky)
+      scene.setStarsOn(
+        shape.stars.filter((i) => skyOnlyMask[i]),
+        false,
+      );
+    shape = null;
+    if (id) {
+      constellations ??= await Constellations.load(S, labeller);
+      await loadIds();
+      const c = constellations.list.find((x) => x.id === id);
+      if (c) shape = { id, stars: c.stars };
+    }
+    drawShape();
+    if (!shape) apply();
+    else {
+      // Only the constellation's own stars stay bright; the rest fade.
+      const mask = new Float32Array(n);
+      for (const i of shape.stars) mask[i] = 1;
+      scene.setStarVisible(mask);
+      scene.setStarFloor(0.04);
+      scene.setStarsOn(shape.stars, true);
+      if (state.following) toggleFollow(false);
+      viewShape();
+    }
+    showSide();
+  }
+  function shapeBox() {
+    const rows = shape
+      ? [...shape.stars]
+          .sort((a, b) => S.distance[a] - S.distance[b])
+          .map((i) => ({
+            pick: `star:${i}`,
+            name: escapeHtml(starName(i) ?? idText(i)),
+            ly: S.distance[i] * LY_PER_PC,
+            distance: lightYears(S.distance[i]),
+          }))
+      : [];
+    return illusionHtml(shape?.id ?? null, rows);
   }
   // «Parallaksen»: where the Earth is on its slider.
   let parDeg = 0;
@@ -1438,6 +1514,9 @@ async function main() {
       goTo({ kind: "star", k: Number(b.dataset.k) });
     },
     life: (b) => showLife(Number(b.dataset.m), true),
+    shape: (b) => void setShape(b.dataset.id ?? null),
+    "shape-view": () => viewShape(),
+    "shape-off": () => void setShape(null),
     follow: () => toggleFollow(),
     release: () => select(null),
     system: (b) => goTo({ kind: "system", k: Number(b.dataset.k) }),
@@ -1747,6 +1826,7 @@ async function main() {
       sky.drawLines();
     }
     if (state.radio && radio) scene.updateRadio(bubbleRadius(starYear()), radio.beams(starYear()));
+    if (shape && c.speed !== 0 && tick % 6 === 3) drawShape();
     scene.frame(now);
     if (state.radio && radio && !state.selection && !sky && now - lastRadio > 1000) {
       radio.showLive(starYear(), radioCounts());
