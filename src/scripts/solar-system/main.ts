@@ -622,7 +622,11 @@ async function main() {
   }
   $("#mode").addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("button[data-mode]");
-    if (b) setMode(b.dataset.mode as Mode);
+    if (!b) return;
+    // A tab is a way back out: let go of the target, so the camera pulls back to the whole
+    // view at once (Esc would take two presses).
+    if (state.selection) select(null);
+    setMode(b.dataset.mode as Mode);
   });
 
   // ---------- names and labels ----------
