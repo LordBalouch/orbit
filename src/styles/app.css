@@ -4657,3 +4657,38 @@ table.laws th {
 .list.light li.lit span {
   color: #fde68a;
 }
+
+/* «Roche-grensen»: the planet, the limit and the moon. */
+.roche-svg {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 8px auto;
+}
+.roche-svg .planet {
+  fill: rgba(251, 191, 36, 0.25);
+  stroke: rgba(251, 191, 36, 0.7);
+}
+.roche-svg .saturn-rings {
+  fill: none;
+  stroke: rgba(226, 232, 240, 0.3);
+}
+.roche-svg .limit {
+  fill: none;
+  stroke: #f472b6;
+  stroke-dasharray: 4 4;
+}
+.roche-svg .moon,
+.roche-svg .bit {
+  fill: #cbd5e1;
+}
+.roche-slider {
+  display: block;
+  font-size: 13px;
+  color: var(--muted, #94a3b8);
+}
+.roche-slider input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}

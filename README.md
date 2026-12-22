@@ -423,6 +423,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   fortere, og planetoversikten krysser av hver planet når ringen når den, med hvor lang tid lyset
   bruker til dit nå. Ringen har sin egen klokke og flytter ikke sidens tid.
   `src/scripts/solar-system/light.ts`.
+- **Roche-grensen.** Planetpanelet viser hvor nær en ismåne kan komme før tidevannet river den i
+  stykker (Saturn 2,15 radier, med ringene nesten helt innenfor), med en skyvebryter som drar
+  månen innover til den blir en ring, og historier fra Mars (Phobos), Jupiter (Shoemaker-Levy 9)
+  og Neptun (Triton). «Vis grensen i rommet» tegner den i planetens ekvatorplan. Tettheter fra
+  NASAs faktaark. `src/scripts/solar-system/roche.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
