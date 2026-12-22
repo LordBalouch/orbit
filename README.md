@@ -598,6 +598,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Eksoplanetene:** alle 6 477 kjente planeter rundt 4 868 andre stjerner. Spill av funnene
   fra 1989 til i dag, og se Kepler-feltet fylles opp. Grafene viser varme Jupitere,
   radiusdalen rundt 1,8 jordradier og hvordan funnene fordeler seg på metodene.
+- **Hvem kommer nær sola?** Panelet regner ut fra Gaias farter, med stjernene i rette linjer,
+  hvilke stjerner som kommer nærmest: Gliese 710 går 0,13 lysår fra sola om 1,3 millioner år, inne
+  i Oorts sky. Under står hvem som er vår nærmeste nabo gjennom ±100 000 år (Proxima Centauri nå,
+  så Ross 248 og Gliese 445). Bare stjerner med målt fart mot eller fra oss teller, og farter over
+  150 km/s holdes utenfor fordi de nesten alltid er feilmålinger. Et klikk spoler dit og låser
+  kameraet på stjernen. `src/scripts/stars/encounters.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
