@@ -641,6 +641,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Starshot-planen (20 % av lysfarten), Parker Solar Probe, Voyager 1, fly, bil og til fots, med
   antall generasjoner. Glidebryteren «Ditt eget skip» går opp til 99,9 % av lysfarten og viser
   hvor mye kortere tida blir om bord (spesiell relativitet). `src/scripts/stars/travel.ts`.
+- **Naboene i den rekkefølgen vi fant dem:** en tidslinje i oversikten fra Halley (1718, stjernene
+  beveger seg) via Bessel (61 Cygni, 1838), Proxima (1915) og Barnards stjerne (1916) til
+  brune dverger, Luhman 16, Proxima b, TRAPPIST-1 og Gaia DR3. Navnet låser kameraet på stjernen
+  eller systemet; 61 Cygni finnes etter posisjonen. `src/scripts/stars/discovered.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
