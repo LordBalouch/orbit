@@ -457,6 +457,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   nå, og regner om til tiden lyset, Voyager 1, et passasjerfly, en bil og en fotgjenger bruker.
   Det sier også hvor nær og hvor langt fra hverandre de to kan komme. Et trykk på en klode
   trekker linjen i rommet med avstanden på midten. `src/scripts/solar-system/ruler.ts`.
+- **Dra planetene.** Slå det på, ta tak i en planet og dra den rundt sola. Klokka følger med
+  etter Keplers andre lov, så alle de andre planetene flytter seg dit de var eller vil være, og
+  panelet viser datoen og hvor langt fram eller tilbake du har dratt tiden.
+  `src/scripts/solar-system/drag.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
