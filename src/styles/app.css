@@ -1786,6 +1786,32 @@ table.travel td:last-child {
   text-align: right;
   padding-left: 10px;
 }
+/* «Naboene i den rekkefølgen vi fant dem». */
+.found-line {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.found-line li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 8px;
+  margin: 7px 0;
+  font-size: 12.5px;
+}
+.found-line .mono {
+  color: var(--text-3);
+}
+.found-line .found-pick {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #7dd3fc;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
 table.planets {
   width: 100%;
   border-collapse: collapse;

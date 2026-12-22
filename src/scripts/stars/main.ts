@@ -54,6 +54,7 @@ import { apexHtml, solarMotion } from "./apex.ts";
 import { parallaxHtml, parallaxSvg } from "./parallax.ts";
 import { betaOf, shipOut, travelHtml } from "./travel.ts";
 import { foundHtml } from "./found.ts";
+import { discoveredHtml } from "./discovered.ts";
 import { standHtml, standOut } from "./stand.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
@@ -627,6 +628,7 @@ async function main() {
     [4270814637616488064n, "Gliese 710"],
     [1926461164913660160n, "Ross 248"],
     [1129149723913123456n, "Gliese 445"],
+    [1872046574983497216n, "61 Cygni"],
   ]);
   const starName = (i: number) => {
     const system = systemOfStar.get(i);
@@ -1429,6 +1431,7 @@ async function main() {
         <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
         ${encounterBox()}
         ${apexBox()}
+        ${discoveredHtml(discoveredPick)}
         ${shapeBox()}
         ${lifeHtml(lifeM)}`;
       if (!ids) {
@@ -1560,6 +1563,31 @@ async function main() {
       setSpeed(0);
     }
     showSide();
+  }
+  // «Naboene i den rekkefølgen vi fant dem»: an event's star or system, if it is in the data.
+  function discoveredPick(t: Parameters<Parameters<typeof discoveredHtml>[0]>[0]): string | null {
+    if (!t) return null;
+    if ("system" in t) {
+      const k = Y.name.indexOf(t.system);
+      return k >= 0 ? `system:${k}` : null;
+    }
+    if ("star" in t) {
+      for (const [i, v] of nameOfStar) if (v.name === t.star) return `star:${i}`;
+      return null;
+    }
+    // By place: the star nearest to where it should be, within a fifth of a parsec.
+    const g = galacticDirection(t.ra, t.dec).map((x) => x * t.pc);
+    let best = -1;
+    let nearest = 0.2;
+    for (let i = 0; i < n && S.distance[i] < t.pc + 1; i++) {
+      const d = Math.hypot(
+        S.position[i * 3] - g[0],
+        S.position[i * 3 + 1] - g[1],
+        S.position[i * 3 + 2] - g[2],
+      );
+      if (d < nearest) [nearest, best] = [d, i];
+    }
+    return best >= 0 ? `star:${best}` : null;
   }
   // «Reis hit»: the ship's slider, and how far the locked star is.
   let shipV = 700;
