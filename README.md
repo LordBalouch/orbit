@@ -629,6 +629,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   sola, de andre stjernene dempes, og kameraet ser figuren fra sola før det flyr ut til siden.
   Panelet lister stjernene fra nær til fjern (i Orion fra 26 til nesten 2 000 lysår).
   `src/scripts/stars/illusion.ts`.
+- **Sola på reise:** solas fart i forhold til naboene, regnet ut som gjennomsnittet av alle
+  stjernene innenfor 100 parsec med målt radialfart, snudd (rundt 25 km/s mot Lyren, like ved
+  Herschels Herkules). «Vis veien og spol» tegner veien fem millioner år framover og bakover,
+  snur kameraet og spoler 10 000 år/s, så naboene strømmer forbi. `src/scripts/stars/apex.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
