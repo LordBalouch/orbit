@@ -432,6 +432,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   dagens). Banen den ville fått, tegnes i rommet, og teksten sier hvor langt året blir, hvor nær
   og langt fra sola jorda kommer og omtrent hvor varmt det blir, eller at den faller inn i sola
   eller slipper fri (over 1,41 ganger). Bare sola trekker. `src/scripts/solar-system/whatif.ts`.
+- **Solas framtid.** Solpanelet har en skyvebryter fra i dag til 7,7 milliarder år fram. Sola
+  tegnes i rommet i riktig størrelse, med sonen der vann kan være flytende, og teksten følger
+  fasene: sterkere sol, tørr jord, rød kjempe på 1,2 AU, heliumtenning, planetarisk tåke og hvit
+  dverg. Tallene er avrundet fra stjernemodeller (Schröder og Smith 2008).
+  `src/scripts/solar-system/future.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
