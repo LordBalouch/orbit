@@ -35,8 +35,10 @@ test("the next oppositions of Mars, the best in 2035", () => {
 });
 
 test("Jupiter and Saturn", () => {
-  near(oppositions(at("Jupiter"), earth, day("2025-06-01"), day("2026-06-01"))[0].jd, "2026-01-10");
-  near(oppositions(at("Saturn"), earth, day("2025-06-01"), day("2026-06-01"))[0].jd, "2025-09-21");
+  const [j] = oppositions(at("Jupiter"), earth, day("2025-06-01"), day("2026-06-01"));
+  const [s] = oppositions(at("Saturn"), earth, day("2025-06-01"), day("2026-06-01"));
+  expect(Math.abs(j.jd - day("2026-01-10"))).toBeLessThan(1.5);
+  expect(Math.abs(s.jd - day("2025-09-21"))).toBeLessThan(1.5);
 });
 
 test("Jupiter looks about 46 seconds of arc across at opposition", () => {
