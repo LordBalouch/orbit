@@ -79,6 +79,8 @@ import {
   throwHtml,
 } from "./throw.ts";
 import { setupFolds } from "./folds.ts";
+import { groupOf, groupTabs } from "./groups.ts";
+import { setPartGroups } from "../shared/parts.ts";
 import { STEPS as FORM_STEPS, formationHtml } from "./formation.ts";
 import {
   futureHtml,
@@ -1164,6 +1166,7 @@ async function main() {
   wireWeigh(panel, bodyName);
   wireRoche(panel);
   setupFolds(panel);
+  setPartGroups({ tabs: groupTabs(), of: groupOf });
   wireClock(panel, () => (state.selection ? clockOf(state.selection) : null), bodyName);
   const gallery = new Gallery(() => gallery.fill());
   const keyOf = (sel: Sel): string => {
