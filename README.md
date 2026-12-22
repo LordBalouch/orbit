@@ -367,6 +367,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Enceladus), hvor dypt hvert lag ligger, og hvordan vi vet det. Rundede tall fra skjelvmålinger
   (jorda, Apollo, InSight) og tyngdemålinger (Juno, Cassini, Galileo); tynne lag tegnes
   tykkere. `src/scripts/solar-system/interior.ts`.
+- **Neste stup mot sola.** Panelene for Parker Solar Probe og Solar Orbiter viser de neste
+  passeringene nærmest sola, med avstand og fart, funnet i JPLs bane (`perihelia` i
+  `missions.ts`). Apophis har en nedtelling til 13. april 2029, da den passerer nærmere enn de
+  geostasjonære satellittene.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
