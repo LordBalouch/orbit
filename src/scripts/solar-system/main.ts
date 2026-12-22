@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
 import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
 import { type SunTransit, transitHtml, transits } from "./transits.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
@@ -1583,6 +1584,36 @@ async function main() {
         : null;
     return lawsHtml(rows, comet, lawsOn);
   }
+  /* «Følg en lysstråle»: a ring of light from the Sun, at light speed or a thousand times
+     faster, on its own clock (not the page's). */
+  let beam: (Beam & { start: number }) | null = null;
+  const BEAM_END_AU = 32;
+  function lightBox(): string {
+    const jd = K.jdOf(simNow());
+    const rows = planets.map((p, k) => ({ name: bodyName(p.name), r: hypot(planetAt(k, jd)) }));
+    return lightHtml(rows, beam);
+  }
+  function stopBeam() {
+    beam = null;
+    scene.setSketch("beam", null);
+    const box = document.getElementById("light-box");
+    if (box) box.innerHTML = lightBox();
+  }
+  function drawBeam(now: number) {
+    if (!beam) return;
+    beam.t = ((now - beam.start) / 1000) * beam.speed;
+    const r = beam.t / AU_LIGHT_S;
+    if (r > BEAM_END_AU) {
+      stopBeam();
+      return;
+    }
+    if (tick % 2 === 0)
+      scene.setSketch("beam", ring(Math.max(r, 1e-4), 192), 0xfde68a, { opacity: 0.9 });
+    if (tick % 12 === 0) {
+      const box = document.getElementById("light-box");
+      if (box) box.innerHTML = lightBox();
+    }
+  }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2429,6 +2460,7 @@ async function main() {
         ${meetBox(jd)}
         ${modelsHtml(modelOn, marsMiss())}
         ${lawsBox()}
+        <div id="light-box">${lightBox()}</div>
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -2533,6 +2565,19 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // A beam of light: the ring starts at the Sun; pressing the same speed again stops it.
+    beam: (b) => {
+      const speed = Number(b.dataset.speed) || 1;
+      if (beam && beam.speed === speed) {
+        stopBeam();
+        return;
+      }
+      beam = { start: performance.now(), speed, t: 0 };
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], speed === 1 ? 4 : 75, 1800, [0.1, -0.45, 1]);
+      const box = document.getElementById("light-box");
+      if (box) box.innerHTML = lightBox();
+    },
     // Equal times on Halley's comet: a spoke from the Sun every 24th of its period, and the
     // orbit, seen from above.
     laws: (b) => {
@@ -3440,6 +3485,7 @@ async function main() {
     drawComet(jd);
     drawOuter();
     if (tick % 3 === 0) drawWobble(jd);
+    drawBeam(now);
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {

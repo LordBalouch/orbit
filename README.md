@@ -419,6 +419,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Halleys komet med en eike fra sola for hver 24-del av omløpet, så du ser at den suser forbi
   sola og sniker seg langt ute, og en tabell viser at T²/a³ er 1 for alle planetene, regnet fra
   sidens egne baner. `src/scripts/solar-system/laws.ts`.
+- **Følg en lysstråle.** En lysring sendes ut fra sola, i lysets fart eller 1000 ganger
+  fortere, og planetoversikten krysser av hver planet når ringen når den, med hvor lang tid lyset
+  bruker til dit nå. Ringen har sin egen klokke og flytter ikke sidens tid.
+  `src/scripts/solar-system/light.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
