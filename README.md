@@ -339,6 +339,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og farten som trengs for å komme seg løs for godt, med søyler for de andre klodene. På
   kjempeplanetene gjelder tallene i skyene, der trykket er som på jorda. Tyngdekraften er
   GM/R² fra JPLs verdier, i `src/scripts/solar-system/gravity.ts`. Vekta huskes i nettleseren.
+- **Tiden der.** Under vekta: skriv når du er født, så viser panelet hvor gammel du er i
+  klodens år og datoen for neste bursdag der, hvor lenge det er fra soloppgang til soloppgang
+  (Merkur 176 jorddøgn, Venus baklengs, månene følger runden rundt planeten), og årstiden nå
+  med Ls, aksehelningen og neste jevndøgn eller solverv. Månene får planetens årstider. Polene
+  er IAUs (Archinal mfl. 2018; Mars med de langsomme leddene), regnet om til ekliptikken mot
+  klodens egen bane, i `src/scripts/solar-system/seasons.ts`. Fødselsdatoen huskes bare i
+  nettleseren.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
@@ -949,6 +956,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Været på Mars (nivå 2) | [NASA, Mars Weather (REMS, Centro de Astrobiología)](https://science.nasa.gov/mission/msl-curiosity/) | Offentlig, kreditert her |
 | Rutene til roverne (nivå 2) | [NASA JPL, MMGIS-kartene for MSL og Mars 2020](https://mars.nasa.gov/maps/location/) | Offentlig |
 | Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
+| Aksene og rotasjonen (nivå 2) | [IAU WGCCRE](https://doi.org/10.1007/s10569-017-9805-5), Archinal mfl. 2018: nordpol og rotasjon | Fakta |
 | Tyngdekraften på klodene (nivå 2) | [JPL, Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) og [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), GM og radius | Offentlig (NASA/JPL) |
 | Bilder og film av klodene (nivå 2, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | NASA, fritt med kreditering ([retningslinjer](https://www.nasa.gov/nasa-brand-center/images-and-media/)) |
 | Interstellare besøkende (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), baneelementene til 1I, 2I og 3I | Offentlig (NASA/JPL) |

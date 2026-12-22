@@ -50,6 +50,7 @@ import { LANDINGS, MARS_LANDINGS, SITES, type Landing, local, onMars } from "./l
 import { MarsNow } from "./mars.ts";
 import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weather.ts";
 import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
+import { type Clock, clockHtml, dayOf, solarDay, wireClock } from "./seasons.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { Gallery } from "./gallery.ts";
 import {
@@ -997,6 +998,7 @@ async function main() {
   });
   sw.load();
   wireWeigh(panel, bodyName);
+  wireClock(panel, () => (state.selection ? clockOf(state.selection) : null), bodyName);
   const gallery = new Gallery(() => gallery.fill());
   const keyOf = (sel: Sel): string => {
     switch (sel.kind) {
@@ -1211,6 +1213,7 @@ async function main() {
           mapSource(p.name) ? [tr("Overflaten", "Surface"), mapSource(p.name)] : null,
         ])}
         ${weighHtml(p.name, bodyName)}
+        ${clockBox(sel)}
         ${lagrangeHtml(sel.k)}
         ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
@@ -1265,6 +1268,7 @@ async function main() {
           mapSource(m.name) ? [tr("Overflaten", "Surface"), mapSource(m.name)] : null,
         ])}${note ? `<p class="note">${note}</p>` : ""}
         ${weighHtml(m.name, bodyName)}
+        ${clockBox(sel)}
         ${sel.k === moonK ? orbitersHtml("Moon", bodyName) : ""}
         ${sel.k === moonK ? sitesList() : ""}
         ${moonList(m.parent, sel.k)}
@@ -1275,6 +1279,39 @@ async function main() {
     } else if (sel.kind === "near") nearDossier(sel);
     else smallDossier(sel);
   }
+
+  /* «Tiden der»: age, day and season on the locked world. The orbit is the barycentre's for
+     the Earth (the Moon's tug would shake the season), and the planet's for a moon. */
+  function clockOf(sel: Sel): Clock | null {
+    const jd = K.jdOf(simNow());
+    if (sel.kind === "planet") {
+      const p = planets[sel.k];
+      const yearDays = K.periodYears(K.planetElements(p.elements, jd).a) * 365.25;
+      const at = (t: number) => K.planetPosition(p.elements, t);
+      return { name: p.name, yearDays, dayHours: dayOf(p.name, yearDays), at, jd };
+    }
+    if (sel.kind === "moon") {
+      const m = moons[sel.k];
+      const pk = parentK[sel.k];
+      const a = pk >= 0 ? K.planetElements(planets[pk].elements, jd).a : D.a[plutoK];
+      const yearDays = K.periodYears(a) * 365.25;
+      const at = (t: number) =>
+        pk >= 0 ? K.planetPosition(planets[pk].elements, t) : smallAt(plutoK, t);
+      const dayHours = solarDay(moonPeriod[sel.k] * 24, yearDays);
+      return { name: m.name, parent: m.parent, yearDays, dayHours, at, jd };
+    }
+    if (sel.kind === "small" && D.dwarf[sel.k]) {
+      const name = D.name[sel.k].replace(/^\d+ /, "");
+      const yearDays = K.periodYears(D.a[sel.k]) * 365.25;
+      const at = (t: number) => smallAt(sel.k, t);
+      return { name, yearDays, dayHours: dayOf(name, yearDays), at, jd };
+    }
+    return null;
+  }
+  const clockBox = (sel: Sel) => {
+    const c = clockOf(sel);
+    return c ? clockHtml(c, bodyName) : "";
+  };
 
   // The Lagrange points of a planet, and who is parked at them or swarms round them.
   const lagLabel = () =>
@@ -1447,6 +1484,7 @@ async function main() {
         ])}
         ${showerNote(D.name[i], planets[earthK], Date.now())}
         ${D.dwarf[i] ? weighHtml(D.name[i].replace(/^\d+ /, ""), bodyName) : ""}
+        ${D.dwarf[i] ? clockBox(sel) : ""}
         ${i === plutoK ? moonList("Pluto") : ""}
         ${D.dwarf[i] ? galleryBox(D.name[i].replace(/^\d+ /, "")) : ""}
         <div id="wiki" class="wiki"></div>`;
