@@ -250,3 +250,21 @@ export interface SpaceWeatherFile {
   hmi: string | null;
   cmes: Cme[];
 }
+
+/** comets.json: the comets passing the Sun within a year back and two ahead. Elements for the
+    Sun-centred ecliptic J2000; tp is a Julian day. */
+export interface CometsFile {
+  fetched: string;
+  comets: {
+    name: string;
+    pdes: string;
+    q: number;
+    e: number;
+    i: number;
+    node: number;
+    peri: number;
+    tp: number;
+    M1: number;
+    K1: number;
+  }[];
+}

@@ -371,6 +371,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   passeringene nærmest sola, med avstand og fart, funnet i JPLs bane (`perihelia` i
   `missions.ts`). Apophis har en nedtelling til 13. april 2029, da den passerer nærmere enn de
   geostasjonære satellittene.
+- **Kometer nå.** Planetoversikten lister de klareste kometene akkurat nå, med lysstyrke, hva
+  som skal til for å se dem og når de er nærmest sola; et trykk tegner banen. «Ferske data»
+  henter hver dag alle kometer som passerer sola innen 4 AU fra et år tilbake til to år fram
+  (`pipeline/comets.ts` → `public/data/comets.json`, JPL SBDB med M1 og K1), og siden regner ut
+  posisjon og lysstyrke for alle baneformer (`src/scripts/solar-system/comets.ts`).
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
@@ -982,6 +987,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Rutene til roverne (nivå 2) | [NASA JPL, MMGIS-kartene for MSL og Mars 2020](https://mars.nasa.gov/maps/location/) | Offentlig |
 | Rå bilder fra Mars (nivå 2) | [NASA JPL, Raw Images](https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/) | Offentlig (NASA/JPL-Caltech) |
 | Aksene og rotasjonen (nivå 2) | [IAU WGCCRE](https://doi.org/10.1007/s10569-017-9805-5), Archinal mfl. 2018: nordpol og rotasjon | Fakta |
+| Kometer nå (nivå 2) | [JPL Small-Body Database Query API](https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html): baneelementer og lysstyrke (M1, K1) | Offentlig (NASA/JPL) |
 | Tyngdekraften på klodene (nivå 2) | [JPL, Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) og [Planetary Satellite Physical Parameters](https://ssd.jpl.nasa.gov/sats/phys_par/), GM og radius | Offentlig (NASA/JPL) |
 | Bilder og film av klodene (nivå 2, hentes live) | [NASA Image and Video Library](https://images.nasa.gov/) | NASA, fritt med kreditering ([retningslinjer](https://www.nasa.gov/nasa-brand-center/images-and-media/)) |
 | Interstellare besøkende (nivå 2) | [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), baneelementene til 1I, 2I og 3I | Offentlig (NASA/JPL) |

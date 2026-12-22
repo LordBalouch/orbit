@@ -132,6 +132,10 @@ jobs:
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
         run: node pipeline/space-weather.ts
 
+      - name: Kometer nå
+        continue-on-error: true
+        run: node pipeline/comets.ts
+
       - name: Kollisjoner mellom svarte hull
         continue-on-error: true
         run: node pipeline/black-holes.ts mergers
