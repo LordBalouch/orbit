@@ -47,6 +47,7 @@ import { type Filter, type FilterValue, type Rectangle, StarCharts } from "./cha
 import type { Exoplanets, StarMeta, StarName } from "./data.ts";
 import { Radio, bubbleRadius } from "./radio.ts";
 import { KMS_PC_YR, StarScene } from "./scene.ts";
+import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
 import {
   BEHIND,
   Constellations,
@@ -612,11 +613,21 @@ async function main() {
 
   // ---------- names and labels ----------
   const systemName = (k: number) => (Y.iau[k] ? `${Y.iau[k]} (${Y.name[k]})` : Y.name[k]);
+  let ids: BigInt64Array | null = null;
+  // Well-known stars without an official name, by their Gaia DR3 number.
+  const KNOWN = new Map([
+    [4270814637616488064n, "Gliese 710"],
+    [1926461164913660160n, "Ross 248"],
+    [1129149723913123456n, "Gliese 445"],
+  ]);
   const starName = (i: number) => {
     const system = systemOfStar.get(i);
-    return nameOfStar.get(i)?.name ?? (system === undefined ? null : Y.name[system]);
+    const id = ids?.[i];
+    return (
+      nameOfStar.get(i)?.name ??
+      (system === undefined ? (id === undefined ? null : (KNOWN.get(id) ?? null)) : Y.name[system])
+    );
   };
-  let ids: BigInt64Array | null = null;
   const idText = (i: number) => {
     const id = ids?.[i];
     if (id === undefined) return tr("Stjerne", "Star");
@@ -1099,10 +1110,10 @@ async function main() {
     const temp = temperature(S.colour[i]);
     const closest = closestApproach(S, i);
     const radial = flags & F.radialVelocity;
-    const title = proper?.name ?? (system === undefined ? idText(i) : Y.name[system]);
+    const title = starName(i) ?? idText(i);
     const sub = proper
       ? `${escapeHtml(proper.short)} · ${escapeHtml(idText(i))}`
-      : system !== undefined && title !== idText(i)
+      : title !== idText(i)
         ? escapeHtml(idText(i))
         : "";
     const messages = radio?.messages.filter((m) => m.star === i) ?? [];
@@ -1183,7 +1194,7 @@ async function main() {
           : null,
       ])}
       <div id="wiki" class="wiki"></div>`;
-    const article = proper?.name ?? (system === undefined ? null : Y.name[system]);
+    const article = starName(i);
     tell(
       sel,
       article ? [norwegian(article), english(`${article} (star)`), english(article)] : [],
@@ -1350,7 +1361,8 @@ async function main() {
       panel.innerHTML = `<div class="kicker">${tr("Nabolaget", "The neighbourhood")}</div><h2>${fmt.format(meta.inSample)} ${tr("stjerner innenfor 326 lysår", "stars within 326 light years")}</h2>
         <p class="muted">${tr("Hver prikk er en ekte stjerne, målt av romteleskopet Gaia. Fargen er stjernens egen. Spol tiden for å se dem bevege seg.", "Every dot is a real star, measured by the Gaia space telescope. The colour is the star&#39;s own. Run time to watch them move.")}</p>
         <div class="kicker spaced">${tr("De nærmeste", "The nearest")}</div>
-        <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>`;
+        <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
+        ${encounterBox()}`;
       if (!ids) {
         void loadIds().then(() => {
           if (!state.selection && state.mode === "stars") showSide();
@@ -1367,7 +1379,26 @@ async function main() {
         <ul class="list">${order.map((k) => `<li><button type="button" data-pick="system:${k}"><span>${escapeHtml(Y.iau[k] ?? Y.name[k])}</span><small>${lightYears(Y.distance[k] ?? 0)} · ${planetsOf[k].length} ${planetsWord(planetsOf[k].length)}</small></button></li>`).join("")}</ul>`;
     }
   }
+  // «Hvem kommer nær sola?»: worked out once, on first showing.
+  let passes: ReturnType<typeof closePasses> | null = null;
+  let line: ReturnType<typeof neighbours> | null = null;
+  const listName = (i: number) => escapeHtml(starName(i) ?? (ids ? idText(i) : "…"));
+  function encounterBox() {
+    passes ??= closePasses(S, F.radialVelocity, NOW);
+    line ??= neighbours(S, F.radialVelocity, NOW - SPAN, NOW + SPAN);
+    return encountersHtml(passes, line, listName, NOW, SPAN);
+  }
   const actions: Record<string, (button: HTMLElement) => void> = {
+    // Wind the stars' clock to the year (if it is within reach) and lock on the star.
+    encounter: (b) => {
+      const y = Number(b.dataset.y);
+      if (state.mode !== "stars") setMode("stars", false);
+      if (Math.abs(y - NOW) <= SPAN) {
+        setSpeed(0);
+        clocks.stars.set(y);
+      }
+      goTo({ kind: "star", k: Number(b.dataset.k) });
+    },
     follow: () => toggleFollow(),
     release: () => select(null),
     system: (b) => goTo({ kind: "system", k: Number(b.dataset.k) }),
