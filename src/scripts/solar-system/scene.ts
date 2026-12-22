@@ -580,12 +580,13 @@ export class SolScene {
 
   private sketches = new Map<string, THREE.Line>();
   /** A drawing in the ecliptic (AU) under a name: a line through the points, or with
-      `pairs` a set of separate strokes, two points each. null takes it away. */
+      `pairs` a set of separate strokes, two points each, and with `onTop` drawn through
+      the bodies. null takes it away. */
   setSketch(
     key: string,
     pts: ArrayLike<number> | null,
     color: THREE.ColorRepresentation = 0xffffff,
-    { pairs = false, opacity = 0.8 } = {},
+    { pairs = false, opacity = 0.8, onTop = false } = {},
   ): void {
     const old = this.sketches.get(key);
     if (old) {
@@ -596,10 +597,13 @@ export class SolScene {
     }
     if (!pts || pts.length < 6) return;
     const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    // On top: drawn through the bodies, for lines that run inside the Sun.
+    material.depthTest = !onTop;
     const geometry = this.lineGeometry(pts);
     const line = pairs
       ? new THREE.LineSegments(geometry, material)
       : new THREE.Line(geometry, material);
+    if (onTop) line.renderOrder = 10;
     this.scene.add(line);
     this.sketches.set(key, line);
   }

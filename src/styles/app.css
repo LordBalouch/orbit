@@ -4544,3 +4544,32 @@ body.standing .scale {
   grid-column: 2;
   color: var(--muted, #9ca3af);
 }
+
+/* «Sola vugger»: the Sun's path round the centre of mass. */
+.wobble-svg {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 8px auto;
+}
+.wobble-svg .sun {
+  fill: rgba(253, 186, 116, 0.18);
+  stroke: rgba(253, 186, 116, 0.7);
+}
+.wobble-svg .path {
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 1;
+  opacity: 0.8;
+}
+.wobble-svg .now {
+  fill: #fde68a;
+}
+.wobble-svg .bary {
+  stroke: #fbbf24;
+  stroke-width: 1.5;
+}
+.wobble-svg text {
+  fill: var(--muted, #94a3b8);
+  font-size: 10px;
+}
