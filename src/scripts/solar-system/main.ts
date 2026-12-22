@@ -69,6 +69,14 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import {
+  futureHtml,
+  futureOut,
+  radiusAU as sunRadiusAU,
+  sliderYears,
+  sunAt,
+  waterZone,
+} from "./future.ts";
 import { orbitFrom, orbitPoints, whatifHtml, whatifOut } from "./whatif.ts";
 import { ICE, rocheHtml, rocheLimit, wireRoche } from "./roche.ts";
 import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
@@ -1167,6 +1175,8 @@ async function main() {
     rocheOn = -1;
     scene.setSketch("roche", null);
     scene.setSketch("whatif", null);
+    for (const key of FUTURE_KEYS) scene.setSketch(key, null);
+    futureFlown = false;
     scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
@@ -1301,6 +1311,7 @@ async function main() {
         ${weighHtml("Sun", bodyName)}
         ${interiorHtml("Sun")}
         ${wobbleBox()}
+        ${futureHtml()}
         <div id="sun-space"></div>
         ${galleryBox("Sun")}
         <div id="wiki" class="wiki"></div>`;
@@ -1675,6 +1686,26 @@ async function main() {
       whatifFlown = true;
       toggleFollow(false);
       scene.flyTo([0, 0, 0], 9, 1500, [0.05, -0.3, 1]);
+    }
+  });
+  /* «Solas framtid»: the Sun's size and the zone for liquid water as rings, from the slider. */
+  let futureFlown = false;
+  const FUTURE_KEYS = ["futSun", "futZone0", "futZone1"];
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (!input.matches("[data-future]")) return;
+    const t = sliderYears(Number(input.value));
+    const out = panel.querySelector("[data-future-out]");
+    if (out) out.innerHTML = futureOut(t);
+    const sun = sunAt(t);
+    const [z0, z1] = waterZone(sun.l);
+    scene.setSketch("futSun", ring(sunRadiusAU(sun.r), 192), 0xfb923c, { opacity: 1, onTop: true });
+    scene.setSketch("futZone0", ring(z0, 192), 0x4ade80, { opacity: 0.8 });
+    scene.setSketch("futZone1", ring(z1, 192), 0x4ade80, { opacity: 0.8 });
+    if (!futureFlown) {
+      futureFlown = true;
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 6, 1500, [0.05, -0.4, 1]);
     }
   });
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next

@@ -4692,3 +4692,24 @@ table.laws th {
   width: 100%;
   margin-top: 4px;
 }
+
+/* How sure the science is, as on the theories page. */
+.sure {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid currentColor;
+}
+.sure[data-s="solid"] {
+  color: #4ade80;
+}
+.sure[data-s="open"] {
+  color: #fbbf24;
+}
+.sure[data-s="interpretation"] {
+  color: #60a5fa;
+}
+.sure[data-s="speculative"] {
+  color: #f472b6;
+}
