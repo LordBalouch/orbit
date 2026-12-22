@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars space-weather stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars space-weather comets stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -72,6 +72,9 @@ mars:
 # Level 2: the Sun's ejections (NASA DONKI) and today's sunspots (SDO), daily in "Ferske data".
 space-weather:
 	node pipeline/space-weather.ts
+
+comets:
+	node pipeline/comets.ts
 
 # Level 3. The Gaia download takes a few minutes; `stars-build` alone rebuilds from it.
 stars-fetch:

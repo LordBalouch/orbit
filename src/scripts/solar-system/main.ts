@@ -25,6 +25,7 @@ import { setupTour } from "../shared/tour.ts";
 import { arrival, edges, setupNav, warpReady } from "../shared/warp.ts";
 import { type Box, type Filter, type FilterValue, SolarCharts } from "./charts.ts";
 import type {
+  CometsFile,
   JwstFile,
   JwstVisit,
   Moon,
@@ -55,6 +56,7 @@ import { type Loop, loops, retroHtml, sightLines, skyPath } from "./retrograde.t
 import { hohmann, leadAngle, nextWindow, transferPath, tripHtml } from "./transfer.ts";
 import { angularSize, standPose, viewNote } from "./stand.ts";
 import { interiorHtml } from "./interior.ts";
+import { cometAt, cometPath, cometsHtml } from "./comets.ts";
 import {
   apophisNote,
   calendarHtml,
@@ -746,6 +748,27 @@ async function main() {
     labelBox.appendChild(el);
     return el;
   });
+  // The comets near the Sun now (comets.json, from the daily data job): one shown at a time,
+  // with its path and a label that follows it.
+  let cometsFile: CometsFile | null = null;
+  let cometOn = -1;
+  const cometEl = document.createElement("span");
+  cometEl.className = "label site visitor";
+  cometEl.hidden = true;
+  labelBox.appendChild(cometEl);
+  getJson<CometsFile>("comets")
+    .then((f) => {
+      cometsFile = f;
+      if (!state.selection && state.mode === "planets") side();
+    })
+    .catch(() => {});
+  function drawComet(jd: number) {
+    const c = cometOn >= 0 ? cometsFile?.comets[cometOn] : undefined;
+    const s = c ? scene.screen(cometAt(c, jd)) : null;
+    cometEl.hidden =
+      !s || s.x < -20 || s.y < -20 || s.x > scene.width + 20 || s.y > scene.height + 20;
+    if (s && !cometEl.hidden) cometEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
+  }
   function drawVisitors(jd: number) {
     VISITORS.forEach((v, j) => {
       const el = visEls[j];
@@ -2078,6 +2101,7 @@ async function main() {
         <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.name[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
         ${whereHtml(bodyName)}
         ${visitorsHtml(visOn)}
+        ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
         ${showersHtml(planets[earthK], Date.now(), D.name)}`;
     } else if (state.mode === "spacecraft") {
       panel.hidden = false;
@@ -2191,6 +2215,29 @@ async function main() {
         toggleFollow(false);
         scene.flyTo([0, 0, 0], 9, 1800, [0.3, -0.5, 1]);
       }
+    },
+    comet: (b) => {
+      const k = Number(b.dataset.k);
+      const c = cometsFile?.comets[k];
+      if (!c) return;
+      cometOn = cometOn === k ? -1 : k;
+      $$('[data-act="comet"]').forEach((x) =>
+        x.setAttribute("aria-pressed", String(Number(x.dataset.k) === cometOn)),
+      );
+      if (cometOn < 0) {
+        scene.setSketch("comet", null);
+        return;
+      }
+      cometEl.innerHTML = `<i></i><b>${esc(c.name)}</b>`;
+      scene.setSketch("comet", cometPath(c), 0x67e8f9, { opacity: 0.85 });
+      toggleFollow(false);
+      const p = cometAt(c, K.jdOf(simNow()));
+      scene.flyTo(
+        [p[0] / 2, p[1] / 2, p[2] / 2],
+        Math.max(2.5, hypot(p) * 2.2),
+        1800,
+        [0.2, -0.5, 1],
+      );
     },
     // A visitor: four months before it was closest to the Sun, three days a second.
     visitor: (b) => {
@@ -2862,6 +2909,7 @@ async function main() {
     drawSites();
     drawLagrange(jd);
     drawVisitors(jd);
+    drawComet(jd);
     dsnFrame(jd);
     if (++tick % 4 === 0) hover();
     if (tick % 6 === 0) {
