@@ -51,6 +51,7 @@ import { MarsNow } from "./mars.ts";
 import { SpaceWeather, cmeDirection, cmeDistance, windPitch } from "./space-weather.ts";
 import { lagrangePoints, massRatio, weighHtml, wireWeigh } from "./gravity.ts";
 import { type Clock, clockHtml, dayOf, solarDay, wireClock } from "./seasons.ts";
+import { type Loop, loops, retroHtml, sightLines, skyPath } from "./retrograde.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { Gallery } from "./gallery.ts";
 import {
@@ -207,6 +208,9 @@ function sitesList(mars = false) {
 }
 const startOf = (x: JwstVisit) => Date.parse(x.start);
 const category = (x: JwstVisit) => esc(jwstCategory(x.category));
+
+/** Days shown on either side of a backward spell. */
+const loopPad = (loop: Loop) => Math.round((loop.end - loop.start) * 1.1);
 
 /** Where the pictures of a world go in its panel (gallery.ts fills it). */
 const galleryBox = (world: string) => `<div id="gallery" data-world="${esc(world)}"></div>`;
@@ -1038,6 +1042,7 @@ async function main() {
   function select(sel: Sel | null, fly = false) {
     if (state.following && !sel) toggleFollow(false);
     state.selection = sel;
+    showRetro(null);
     state.site = -1;
     state.spot = -1;
     spotHover = -1;
@@ -1214,6 +1219,7 @@ async function main() {
         ])}
         ${weighHtml(p.name, bodyName)}
         ${clockBox(sel)}
+        ${isEarth ? "" : retroBox(sel.k)}
         ${lagrangeHtml(sel.k)}
         ${orbitersHtml(p.name, bodyName)}
         ${sel.k === marsK ? `<div id="mars-weather"></div>${sitesList(true)}` : ""}
@@ -1307,6 +1313,40 @@ async function main() {
       return { name, yearDays, dayHours: dayOf(name, yearDays), at, jd };
     }
     return null;
+  }
+  /* «Sett fra jorda»: the next time a planet walks backwards in our sky, and the lines of
+     sight that show why. */
+  const retroCache = new Map<number, { day: number; loop: Loop }>();
+  const earthNow = (t: number) => planetAt(earthK, t);
+  const planetNow = (k: number) => (t: number) => K.planetPosition(planets[k].elements, t);
+  function nextLoop(k: number): Loop | undefined {
+    const day = Math.floor(K.jdOf(simNow()));
+    const hit = retroCache.get(k);
+    if (hit && hit.day === day) return hit.loop;
+    const loop = loops(planetNow(k), earthNow, day, day + 900)[0];
+    if (loop) retroCache.set(k, { day, loop });
+    return loop;
+  }
+  function retroBox(k: number) {
+    const loop = nextLoop(k);
+    if (!loop) return "";
+    const path = skyPath(planetNow(k), earthNow, loop, loopPad(loop));
+    return retroHtml(bodyName(planets[k].name), loop, path, k < earthK, K.jdOf(simNow()));
+  }
+  function showRetro(k: number | null) {
+    const loop = k === null ? undefined : nextLoop(k);
+    if (k === null || !loop) {
+      for (const key of ["retro-lines", "retro-sky", "retro-planet", "retro-earth"])
+        scene.setSketch(key, null);
+      return;
+    }
+    const pad = loopPad(loop);
+    const step = Math.max(2, Math.round((loop.end - loop.start + 2 * pad) / 26));
+    const s = sightLines(planetNow(k), earthNow, loop, pad, step);
+    scene.setSketch("retro-lines", s.pairs, 0x93c5fd, { pairs: true, opacity: 0.35 });
+    scene.setSketch("retro-sky", s.ends, 0xf87171, { opacity: 0.95 });
+    scene.setSketch("retro-planet", s.planet, 0xfbbf24, { opacity: 0.9 });
+    scene.setSketch("retro-earth", s.earth, 0x60a5fa, { opacity: 0.9 });
   }
   const clockBox = (sel: Sel) => {
     const c = clockOf(sel);
@@ -2028,6 +2068,34 @@ async function main() {
       setTime(Number(b.dataset.ms));
       setWarp(1);
       if (k >= 0) select({ kind: "craft", k }, true);
+    },
+    // The lines of sight through a backward spell: the clock goes to the closest pass, and the
+    // camera looks down on the Earth, the planet and the loop beyond.
+    retro: (b) => {
+      const sel = state.selection;
+      if (sel?.kind !== "planet") return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on
+        ? tr("Skjul linjene", "Hide the lines")
+        : tr("Vis hvorfor, i rommet", "Show why, in space");
+      const loop = nextLoop(sel.k);
+      showRetro(on ? sel.k : null);
+      if (!on || !loop) return;
+      toggleFollow(false);
+      setTime(K.msOf(loop.middle));
+      setWarp(1);
+      // Frame the whole drawing: the two paths and the loop at the far ends of the lines.
+      const pad = loopPad(loop);
+      const step = Math.max(2, Math.round((loop.end - loop.start + 2 * pad) / 26));
+      const all = sightLines(planetNow(sel.k), earthNow, loop, pad, step).pairs;
+      const n = all.length / 3;
+      const centre: Vector = [0, 0, 0];
+      for (let i = 0; i < all.length; i++) centre[i % 3] += all[i] / n;
+      let reach = 0;
+      for (let i = 0; i < all.length; i += 3)
+        reach = Math.max(reach, Math.hypot(all[i] - centre[0], all[i + 1] - centre[1]));
+      scene.flyTo(centre, Math.max(2, reach * 2.3), 1800, [0, -0.2, 1]);
     },
     lagrange: () => {
       lagOn = !lagOn;

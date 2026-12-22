@@ -346,6 +346,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   er IAUs (Archinal mfl. 2018; Mars med de langsomme leddene), regnet om til ekliptikken mot
   klodens egen bane, i `src/scripts/solar-system/seasons.ts`. Fødselsdatoen huskes bare i
   nettleseren.
+- **Sett fra jorda.** Panelet for hver planet viser neste gang den går baklengs på himmelen
+  (for Mars 11. januar til 2. april 2027), når vi passerer den, og løkka blant stjernene som en
+  liten tegning med øst til venstre. «Vis hvorfor, i rommet» stiller klokka til passeringen og
+  tegner siktelinjene fra jorda gjennom planeten: der linjene krysser hverandre, går den
+  baklengs. Regnet dag for dag fra de samme banene, i `src/scripts/solar-system/retrograde.ts`,
+  og testet mot almanakkdatoene for Mars, Jupiter og Venus.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
