@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-22 (runde 3 på nivå 2 påbegynt)
+Sist oppdatert: 2026-12-22 (runde 3 på nivå 2 ferdig, PR #88–#100)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -19,7 +19,15 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   **Ferdig:** 1 planetmøter/parader (`meetings.ts`, #88), 4 sola vugger (`wobble.ts`, #89; ny
   `onTop` i `scene.setSketch`), 8 Ptolemaios/Kopernikus/Kepler (`models.ts`, #90),
   9 oppdagelsene i rekkefølge (`discoveries.ts`, #91; `scene.setOrbitVisible`, `isKnown` i
-  frame-løkka og labels). **Igjen:** 2, 3, 6, 12, 5, 7, 11, 10.
+  frame-løkka og labels), 2 opposisjon (`opposition.ts`, #92; lint-retting #93), 3 Merkur/
+  Venus foran sola (`transits.ts`, #94, sjekket mot NASAs katalog), 6 Keplers lover (`laws.ts`,
+  #95), 12 lysstråle (`light.ts`, #96), 5 Roche-grensen (`roche.ts`, #97, ringen i planetens
+  ekvatorplan), 7 hva om jorda gikk fortere (`whatif.ts`, #98), 11 solas framtid (`future.ts`,
+  #99, ny `.sure`-stil), 10 hvordan solsystemet ble til (`formation.ts`, #100). **Alle tolv er
+  ferdige.** Lærdom: sjekk `npm run lint; echo $?` (feil, ikke bare antall advarsler), og
+  `gh pr merge` merger selv om CI feilet, så vent alltid på grønn CI først.
+  **Neste:** brukeren tester og sier hva som skal rettes, eller ber om mer. Mulige finpusser:
+  undermenyen i planetoversikten er blitt lang (rulles sidelengs); Grand Tack-skissen er grov.
 
 - **Nyest (2026-12-22): runde 2 med nivå 2-idéer er publisert** (PR #78–#87). Brukeren sa «kjør
   alt sammen i din egen rekkefølge, one go». Fire av de 15 idéene fantes fra før (DSN live,
@@ -1115,6 +1123,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Brukeren ba om idéer for nivå 2 Solsystemet (bedre bilder, landinger, Curiosity, bilder/video, sola, vær, gravitasjon). Claude la fram ca. 30 forslag i ni grupper med anbefalt rekkefølge; Brukeren svarte «kjør rekkefølgen … one go», så ser vi på det til slutt. **Steg 1 Mars publisert:** PR #69 (11 marslandinger, felles kode `SITES`/`onMars` i `landings.ts`) og PR #70 (`pipeline/mars.ts` → `public/data/mars.json`: REMS-vær siste marsår + rutene fra MMGIS; `solar-system/mars.ts` `MarsNow`: værkort, rutekart, seks rå bilder live fra NASA – NASA blokkerer HeadlessChrome, test med vanlig UA via CDP). **Neste:** 2 levende sol (SDO + solvind), 3 vekt på klodene + Lagrange/trojanere, 4 hvem går i bane hvor + kalender, 5 bilder/video per klode, 6 skarpere kart + Saturns ringer, 7 interstellare + meteorsvermer. Toppforslag: Mars-landinger + rover-ruter + været på Mars + råbilder; levende sol (SDO); vekta di på klodene + Lagrange/trojanere; hvem som går i bane rundt hvor nå; NASA-bilder/video per klode; interstellare besøkende (3I/ATLAS); meteorsvermer ↔ kometer; skarpere kart (Mars-relieff, Saturns ringer). |
 | 2026-12-22 natt | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 2-planen kjørt ferdig i ett strekk: sola (#71), vekt + Lagrange (#72), hvem er hvor + kalender (#73), NASA-galleri (#74), 4k-kart + Saturns ringskygger (#75), interstellare besøkende + meteorsvermer (#76). Banesondestatus sjekket med nettsøk (MAVEN tapt, Odyssey slått av, BepiColombo ved Merkur, Juno i drift). Alle grener merget og pushet. Venter på brukerens gjennomgang. |
 | 2026-12-22 | Mac mini (Apple M4) | `~/kode/orbit` | Fanene zoomer ut (#77). Runde 2 med nivå 2-idéer i ett strekk: tiden der, baklengsløkka, reis dit, stå der, gjennom kloden, stup mot sola + Apophis, kometer nå (ny pipeline), skygger/formørkelser, ytterst ute, lyden der (PR #78–#87). Alle grener merget og pushet. |
+| 2026-12-22 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Runde 3 på nivå 2 («kjør 1,4,8,9. deretter resten»): planetmøter, sola vugger, Ptolemaios/Kopernikus/Kepler, oppdagelsene, opposisjon, passasjer foran sola, Keplers lover, lysstråle, Roche-grensen, hva om jorda gikk fortere, solas framtid, hvordan solsystemet ble til (PR #88–#100). Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
