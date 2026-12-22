@@ -428,6 +428,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   månen innover til den blir en ring, og historier fra Mars (Phobos), Jupiter (Shoemaker-Levy 9)
   og Neptun (Triton). «Vis grensen i rommet» tegner den i planetens ekvatorplan. Tettheter fra
   NASAs faktaark. `src/scripts/solar-system/roche.ts`.
+- **Hva om jorda gikk fortere?** Jordpanelet har en skyvebryter for farten (0,1 til 1,6 ganger
+  dagens). Banen den ville fått, tegnes i rommet, og teksten sier hvor langt året blir, hvor nær
+  og langt fra sola jorda kommer og omtrent hvor varmt det blir, eller at den faller inn i sola
+  eller slipper fri (over 1,41 ganger). Bare sola trekker. `src/scripts/solar-system/whatif.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og

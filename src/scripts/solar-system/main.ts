@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { orbitFrom, orbitPoints, whatifHtml, whatifOut } from "./whatif.ts";
 import { ICE, rocheHtml, rocheLimit, wireRoche } from "./roche.ts";
 import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
 import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
@@ -1165,6 +1166,7 @@ async function main() {
     scene.setSketch("transit", null);
     rocheOn = -1;
     scene.setSketch("roche", null);
+    scene.setSketch("whatif", null);
     scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
@@ -1350,6 +1352,7 @@ async function main() {
         ${isEarth ? "" : retroBox(sel.k)}
         ${sel.k > earthK ? oppBox(sel.k) : ""}
         ${sel.k < earthK ? transitBox(sel.k) : ""}
+        ${isEarth ? whatifBox() : ""}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
         ${lagrangeHtml(sel.k)}
@@ -1643,6 +1646,37 @@ async function main() {
     }
     scene.setSketch("roche", pts, 0xf472b6, { opacity: 0.9 });
   }
+  /* «Hva om jorda gikk fortere?»: the Earth's place and velocity now, and the orbit a push or a
+     brake there would give. */
+  let whatifFlown = false;
+  function earthState(): { r: Vector; v: Vector; kms: number } {
+    const jd = K.jdOf(simNow());
+    const r = earthNow(jd);
+    const a = earthNow(jd - 0.5);
+    const b = earthNow(jd + 0.5);
+    const v: Vector = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    return { r, v, kms: (hypot(v) * (AU_M / 1000)) / 86400 };
+  }
+  function whatifBox(): string {
+    const { r, v, kms } = earthState();
+    whatifFlown = false;
+    return whatifHtml(orbitFrom(r, v), kms);
+  }
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (!input.matches("[data-whatif]")) return;
+    const f = Number(input.value);
+    const { r, v, kms } = earthState();
+    const o = orbitFrom(r, [v[0] * f, v[1] * f, v[2] * f]);
+    const out = panel.querySelector("[data-whatif-out]");
+    if (out) out.innerHTML = whatifOut(o, f, kms);
+    scene.setSketch("whatif", orbitPoints(o, 60), 0xf472b6, { opacity: 0.95 });
+    if (!whatifFlown) {
+      whatifFlown = true;
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 9, 1500, [0.05, -0.3, 1]);
+    }
+  });
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
