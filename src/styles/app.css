@@ -4659,6 +4659,20 @@ table.laws th {
 }
 
 /* «Roche-grensen»: the planet, the limit and the moon. */
+.scope-svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 10px auto 0;
+}
+.scope-svg text {
+  fill: #9fb1c4;
+  font-size: 8px;
+}
+.scope-svg .scope-dir {
+  fill: #5d6b7c;
+  font-size: 9px;
+}
 .roche-svg {
   display: block;
   width: 100%;
