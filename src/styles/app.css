@@ -1279,6 +1279,22 @@ html.with-views.with-parts {
   border-color: rgba(34, 211, 238, 0.35);
   background: rgba(34, 211, 238, 0.08);
 }
+.partrow .part-group {
+  color: var(--text);
+  font-weight: 600;
+  border-color: rgba(120, 190, 255, 0.16);
+}
+.partrow .part-group[aria-pressed="true"] {
+  color: #04121a;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.partrow .part-group + button:not(.part-group) {
+  margin-left: 10px;
+}
+.group-hidden {
+  display: none !important;
+}
 .partrow .part-fold {
   margin-left: auto;
   color: var(--text-3);

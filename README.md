@@ -444,6 +444,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Sammenleggbare seksjoner.** På nivå 2 er alle seksjonene i panelet lagt sammen til
   overskriften og to linjer, og åpnes med et klikk på overskriften eller på navnet i raden over.
   Det som er åpent, forblir åpent når panelet oppdateres. `src/scripts/solar-system/folds.ts`.
+- **Grupperte deler.** På nivå 2 starter raden med fanene Se, Prøv selv, Historie og Fakta. Fanen
+  viser bare sine deler, både i raden og i panelet, så det blir mindre å lese om gangen. Den
+  første delen, panelets egen overskrift, står alltid. `src/scripts/solar-system/groups.ts` og
+  `src/scripts/shared/parts.ts`.
 - **Kast en stein.** «Kast en stein» ser rett ned på solsystemet. Klikk og dra i rommet: dragets
   lengde og retning blir steinens fart, og banen vises mens du sikter. Når du slipper, flyr steinen
   i 30 år, trukket av sola og de åtte planetene, og panelet sier om den gikk i bane, slapp fri,
