@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { STEPS as FORM_STEPS, formationHtml } from "./formation.ts";
 import {
   futureHtml,
   futureOut,
@@ -1708,6 +1709,21 @@ async function main() {
       scene.flyTo([0, 0, 0], 6, 1500, [0.05, -0.4, 1]);
     }
   });
+  /* «Hvordan solsystemet ble til»: the sketches of the step shown, as "form0", "form1" … */
+  let formOn = -1;
+  let formKeys = 0;
+  function showForm(k: number) {
+    formOn = k;
+    for (let j = 0; j < formKeys; j++) scene.setSketch(`form${j}`, null);
+    formKeys = 0;
+    const step = FORM_STEPS[k];
+    if (!step) return;
+    for (const d of step.draw())
+      scene.setSketch(`form${formKeys++}`, d.pts, d.color, { opacity: d.opacity });
+    toggleFollow(false);
+    if (step.view > 0) scene.flyTo([0, 0, 0], step.view, 1800, [0.05, -0.35, 1]);
+    else scene.flyTo(earthNow(K.jdOf(simNow())), 0.012, 2200, [0.2, -0.3, 1]);
+  }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2553,6 +2569,7 @@ async function main() {
         ${whereHtml(bodyName)}
         ${meetBox(jd)}
         ${modelsHtml(modelOn, marsMiss())}
+        ${formationHtml(formOn)}
         ${lawsBox()}
         <div id="light-box">${lightBox()}</div>
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
@@ -2659,6 +2676,12 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // A step of how the solar system formed, or taken away when pressed again.
+    form: (b) => {
+      const k = Number(b.dataset.k);
+      showForm(formOn === k ? -1 : k);
+      side();
+    },
     // The Roche limit as a ring round the planet, seen from a little above.
     roche: (b) => {
       const sel = state.selection;
