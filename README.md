@@ -620,6 +620,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   hvor fort planeten drar stjernen fram og tilbake (m/s), fra massen og omløpstiden. Jorda og
   Jupiter som målestokk. Mikrolinsing og direkte avbildning forklares med ord.
   `src/scripts/stars/found.ts`.
+- **Parallaksen:** i panelet for en stjerne flytter en glidebryter jorda rundt sola, og stjernen
+  flytter seg fram og tilbake mot stjernene langt bak (sterkt forstørret). Utslaget er én delt på
+  avstanden i parsec, vist i buesekunder og som en mynt på 2 cm sett fra så og så mange km. Med
+  Bessels første måling (61 Cygni, 1838) og Gaia. `src/scripts/stars/parallax.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
