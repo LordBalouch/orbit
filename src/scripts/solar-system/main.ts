@@ -54,6 +54,7 @@ import { type Clock, clockHtml, dayOf, solarDay, wireClock } from "./seasons.ts"
 import { type Loop, loops, retroHtml, sightLines, skyPath } from "./retrograde.ts";
 import { hohmann, leadAngle, nextWindow, transferPath, tripHtml } from "./transfer.ts";
 import { angularSize, standPose, viewNote } from "./stand.ts";
+import { interiorHtml } from "./interior.ts";
 import { calendarHtml, orbitersHtml, whereHtml } from "./missions.ts";
 import { Gallery } from "./gallery.ts";
 import {
@@ -1178,6 +1179,7 @@ async function main() {
           [tr("Kilde", "Source"), "Wikidata"],
         ])}
         ${weighHtml("Sun", bodyName)}
+        ${interiorHtml("Sun")}
         <div id="sun-space"></div>
         ${galleryBox("Sun")}
         <div id="wiki" class="wiki"></div>`;
@@ -1223,6 +1225,7 @@ async function main() {
         ])}
         ${weighHtml(p.name, bodyName)}
         ${clockBox(sel)}
+        ${interiorHtml(p.name)}
         ${isEarth ? "" : retroBox(sel.k)}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
@@ -1281,6 +1284,7 @@ async function main() {
         ])}${note ? `<p class="note">${note}</p>` : ""}
         ${weighHtml(m.name, bodyName)}
         ${clockBox(sel)}
+        ${interiorHtml(m.name)}
         ${standBox(sel)}
         ${sel.k === moonK ? orbitersHtml("Moon", bodyName) : ""}
         ${sel.k === moonK ? sitesList() : ""}
@@ -1650,6 +1654,7 @@ async function main() {
         ${showerNote(D.name[i], planets[earthK], Date.now())}
         ${D.dwarf[i] ? weighHtml(D.name[i].replace(/^\d+ /, ""), bodyName) : ""}
         ${D.dwarf[i] ? clockBox(sel) : ""}
+        ${D.dwarf[i] ? interiorHtml(D.name[i].replace(/^\d+ /, "")) : ""}
         ${D.dwarf[i] ? standBox(sel) : ""}
         ${i === plutoK ? moonList("Pluto") : ""}
         ${D.dwarf[i] ? galleryBox(D.name[i].replace(/^\d+ /, "")) : ""}

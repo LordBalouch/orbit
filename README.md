@@ -362,6 +362,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   over horisonten: Jupiter fyller 20° over Io, jorda er fire ganger så bred som fullmånen sett
   fra Månen, og panelet sier hvor stor sola er der. Esc går av. `scene.stand()` holder
   kameraet med et nærplan tilpasset høyden over bakken; `src/scripts/solar-system/stand.ts`.
+- **Gjennom kloden.** Et kvart snitt gjennom sola, planetene, de store månene og Ceres/Pluto
+  med lagene fra skorpe til kjerne (havene under isen på Europa, Ganymedes, Titan og
+  Enceladus), hvor dypt hvert lag ligger, og hvordan vi vet det. Rundede tall fra skjelvmålinger
+  (jorda, Apollo, InSight) og tyngdemålinger (Juno, Cassini, Galileo); tynne lag tegnes
+  tykkere. `src/scripts/solar-system/interior.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
