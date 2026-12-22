@@ -388,6 +388,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   NASAs ekte opptak: vinden på Mars fra Perseverances mikrofoner, og radio- og plasmabølger fra
   Juno, Cassini og Voyager gjort om til lyd. Lenkene er sjekket 22.12.2026 og ligger i
   `src/scripts/solar-system/sounds.ts`; lydene ligger hos NASA.
+- **Planetmøter.** Planetoversikten viser de neste gangene to av de fem klare planetene står
+  tettere enn 3 grader på himmelen sett fra jorda, med dato, avstand og om det er på kvelds-
+  eller morgenhimmelen, og neste planetparade (minst fire planeter på samme side av sola, minst
+  15 grader fra den). «Se den» stiller klokka og tegner siktelinjene fra jorda.
+  `src/scripts/solar-system/meetings.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
