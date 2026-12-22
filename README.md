@@ -407,6 +407,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   dag på 40 sekunder, og siden viser bare kloder, måner og dvergplaneter som var kjent det året,
   med en tidslinje og de siste funnene (Galileos måner 1610, Uranus 1781, Ceres 1801, Neptun
   1846, Pluto 1930 og så videre). `src/scripts/solar-system/discoveries.ts`.
+- **Best å se.** Panelet for Mars, Jupiter, Saturn, Uranus og Neptun viser neste opposisjon,
+  når jorda står mellom sola og planeten: dato, avstand og hvor stor den ser ut i kikkerten. For
+  Mars vises de fem neste, med den beste (15.9.2035, 0,38 AU) merket. «Vis linja sol–jord–planet»
+  stiller klokka og tegner linja. `src/scripts/solar-system/opposition.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og

@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
   type Model,
@@ -1155,6 +1156,7 @@ async function main() {
     state.selection = sel;
     showRetro(null);
     if (wobbleOn) showWobble(false);
+    scene.setSketch("opp", null);
     scene.setSketch("trip", null);
     state.site = -1;
     state.spot = -1;
@@ -1337,6 +1339,7 @@ async function main() {
         ${interiorHtml(p.name)}
         ${isEarth ? "" : shadowBox(sel.k)}
         ${isEarth ? "" : retroBox(sel.k)}
+        ${sel.k > earthK ? oppBox(sel.k) : ""}
         ${isEarth ? "" : tripBox(sel.k)}
         ${standBox(sel)}
         ${lagrangeHtml(sel.k)}
@@ -1586,6 +1589,29 @@ async function main() {
     const loop = loops(planetNow(k), earthNow, day, day + 900)[0];
     if (loop) retroCache.set(k, { day, loop });
     return loop;
+  }
+  /* «Best å se»: the next opposition of an outer planet (for Mars the next five), worked out
+     once a day of the clock. */
+  const oppCache = new Map<number, { day: number; list: Opposition[] }>();
+  function nextOppositions(k: number): Opposition[] {
+    const day = Math.floor(K.jdOf(simNow()));
+    const hit = oppCache.get(k);
+    if (hit && hit.day === day) return hit.list;
+    const isMars = planets[k].name === "Mars";
+    const list = oppositions(planetNow(k), earthNow, day, day + (isMars ? 3700 : 800)).slice(
+      0,
+      isMars ? 5 : 1,
+    );
+    oppCache.set(k, { day, list });
+    return list;
+  }
+  function oppBox(k: number) {
+    return oppositionHtml(
+      bodyName(planets[k].name),
+      nextOppositions(k),
+      radiusAU[k] * (AU_M / 1000),
+      planets[k].name === "Mars",
+    );
   }
   function retroBox(k: number) {
     const loop = nextLoop(k);
@@ -2449,6 +2475,25 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // The opposition: the clock on the day, a line from the Sun through the Earth to the
+    // planet, seen from above.
+    opposition: (b) => {
+      const sel = state.selection;
+      if (sel?.kind !== "planet") return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      const o = on ? nextOppositions(sel.k)[0] : undefined;
+      if (!o) {
+        scene.setSketch("opp", null);
+        return;
+      }
+      setTime(K.msOf(o.jd));
+      setWarp(1);
+      const p = planetNow(sel.k)(o.jd);
+      scene.setSketch("opp", [0, 0, 0, p[0], p[1], p[2]], 0xfde68a, { opacity: 0.8 });
+      toggleFollow(false);
+      scene.flyTo([p[0] / 2, p[1] / 2, p[2] / 2], hypot(p) * 1.6, 1800, [0.05, -0.2, 1]);
+    },
     // Play the finds from 1600 to today, seen from far enough out to watch Neptune appear.
     finds: () => {
       if (findYear !== null) {
