@@ -94,7 +94,8 @@ import { AU_LIGHT_S, type Beam, lightHtml } from "./light.ts";
 import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
 import { type SunTransit, transitHtml, transits } from "./transits.ts";
 import { scopeInner, skyView, telescopeHtml } from "./telescope.ts";
-import { rulerHtml, orbitSpan, rulerOut } from "./ruler.ts";
+import { orbitSpan, rulerHtml, rulerOut } from "./ruler.ts";
+import { daysFor, dragHtml, shiftWords, turn } from "./drag.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1836,6 +1837,85 @@ async function main() {
     },
     { capture: true },
   );
+  /* «Dra planetene»: grab a planet near the pointer and drag it round the Sun; the clock
+     follows. Away from the planets the camera turns as usual. */
+  let dragOn = false;
+  let dragK = -1;
+  let dragStart = 0;
+  let dragOut = "";
+  function setDragOut(html: string) {
+    dragOut = html;
+    const out = panel.querySelector("[data-drag-out]");
+    if (out) out.innerHTML = html;
+  }
+  function dragPick(e: PointerEvent): number {
+    const r = glEl.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const jd = K.jdOf(simNow());
+    let best = -1;
+    let bd = 36;
+    planets.forEach((_, k) => {
+      const s = scene.screen(planetAt(k, jd));
+      const d = s ? Math.hypot(s.x - x, s.y - y) : Infinity;
+      if (d < bd) {
+        bd = d;
+        best = k;
+      }
+    });
+    return best;
+  }
+  // Listened for on the whole page, as a planet's label lies on top of the canvas.
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!dragOn) return;
+      const t = e.target as Node;
+      if (t !== glEl && !labelBox.contains(t)) return;
+      const k = dragPick(e);
+      if (k < 0) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      dragK = k;
+      setWarp(0);
+      glEl.setPointerCapture(e.pointerId);
+      document.body.classList.add("grabbing");
+    },
+    { capture: true },
+  );
+  glEl.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!dragOn || dragK < 0) return;
+      e.stopImmediatePropagation();
+      const to = throwXY(e);
+      if (!to) return;
+      const want = Math.atan2(to[1], to[0]);
+      const [a, ecc] = planets[dragK].elements;
+      let jd = K.jdOf(simNow());
+      // Kepler's second law, a few times over, as the rate changes along the way.
+      for (let i = 0; i < 4; i++) {
+        const p = planetAt(dragK, jd);
+        jd += daysFor(turn(Math.atan2(p[1], p[0]), want), hypot(p), a, ecc);
+      }
+      setTime(K.msOf(jd));
+      const now = K.jdOf(simNow());
+      setDragOut(
+        `<b>${esc(bodyName(planets[dragK].name))}: ${dateNo(simNow())}</b> · ${shiftWords(now - dragStart)}`,
+      );
+    },
+    { capture: true },
+  );
+  glEl.addEventListener(
+    "pointerup",
+    (e) => {
+      if (dragK < 0) return;
+      e.stopImmediatePropagation();
+      dragK = -1;
+      document.body.classList.remove("grabbing");
+    },
+    { capture: true },
+  );
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2777,6 +2857,7 @@ async function main() {
         ${lawsBox()}
         <div id="light-box">${lightBox()}</div>
         ${throwHtml(throwOn, throwResult)}
+        ${dragHtml(dragOn, dragOut)}
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -2881,6 +2962,19 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // Dragging on and off: on, the camera looks down on the inner planets.
+    drag: () => {
+      dragOn = !dragOn;
+      document.body.classList.toggle("dragging", dragOn);
+      if (dragOn) {
+        if (throwOn) stopThrow();
+        dragStart = K.jdOf(simNow());
+        toggleFollow(false);
+        scene.flyTo([0, 0, 0], 16, 1500, [0, -0.02, 1]);
+        setDragOut(tr("Ta tak i en planet.", "Grab a planet."));
+      } else setDragOut("");
+      side();
+    },
     // Throwing on and off: on, the camera looks straight down and holds still.
     throw: () => {
       if (throwOn) {
@@ -2889,6 +2983,9 @@ async function main() {
         return;
       }
       throwOn = true;
+      dragOn = false;
+      document.body.classList.remove("dragging");
+      setDragOut("");
       scene.controls.enabled = false;
       document.body.classList.add("throwing");
       toggleFollow(false);

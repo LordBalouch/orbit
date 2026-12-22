@@ -4812,6 +4812,12 @@ table.laws th {
 }
 
 /* «Kast en stein»: aiming in space. */
+body.dragging #gl {
+  cursor: grab;
+}
+body.grabbing #gl {
+  cursor: grabbing;
+}
 body.throwing #gl {
   cursor: crosshair;
 }
