@@ -69,6 +69,14 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import {
+  type Model,
+  aroundEarth,
+  circleMiss,
+  emptyFocus,
+  modelsHtml,
+  orbitLine,
+} from "./models.ts";
 import { baryPath, sunOffset, wobbleHtml, wobbleNow, wobbleSvg } from "./wobble.ts";
 import {
   apophisNote,
@@ -1468,6 +1476,68 @@ async function main() {
       onTop: true,
     });
   }
+  /* «Slik trodde de det så ut»: Ptolemy's paths round the Earth, Copernicus' circles and
+     Kepler's ellipse, drawn as sketches "model0", "model1" … */
+  let modelOn: Model | null = null;
+  let modelKeys = 0;
+  let marsMissDeg = Number.NaN;
+  function marsMiss(): number {
+    if (Number.isNaN(marsMissDeg) && marsK >= 0) {
+      const t = K.jdOf(Date.now());
+      marsMissDeg = circleMiss(
+        planets[marsK].elements,
+        planets[earthK].elements,
+        t,
+        t + 32 * 365.25,
+      );
+    }
+    return marsMissDeg;
+  }
+  const OLD_WORLD: readonly [string, number][] = [
+    ["Mercury", 0xcbd5e1],
+    ["Venus", 0xfcd34d],
+    ["Earth", 0x60a5fa],
+    ["Mars", 0xf87171],
+    ["Jupiter", 0xfdba74],
+    ["Saturn", 0xfef3c7],
+  ];
+  function showModel(m: Model | null) {
+    modelOn = m;
+    for (let k = 0; k < modelKeys; k++) scene.setSketch(`model${k}`, null);
+    modelKeys = 0;
+    const draw = (pts: ArrayLike<number>, color: number, opts = {}) =>
+      scene.setSketch(`model${modelKeys++}`, pts, color, { opacity: 0.85, ...opts });
+    const jd = K.jdOf(simNow());
+    const known = OLD_WORLD.map(([name, color]) => [
+      planets.findIndex((p) => p.name === name),
+      color,
+    ]).filter(([k]) => k >= 0);
+    if (m === "ptolemy") {
+      const span = 8 * 365.25;
+      draw(
+        aroundEarth(() => [0, 0, 0], earthNow, jd, jd + 366, jd, 2),
+        0xfde68a,
+      );
+      for (const [k, color] of known)
+        if (k !== earthK) draw(aroundEarth(planetNow(k), earthNow, jd, jd + span, jd, 2), color);
+      scene.flyTo(earthNow(jd), 30, 1800, [0.05, -0.3, 1]);
+    } else if (m === "copernicus") {
+      for (const [k, color] of known) draw(orbitLine(planets[k].elements, jd, true), color);
+      scene.flyTo([0, 0, 0], 26, 1800, [0.05, -0.3, 1]);
+    } else if (m === "kepler" && marsK >= 0) {
+      const el = planets[marsK].elements;
+      draw(orbitLine(el, jd, true), 0x67e8f9, { opacity: 0.55 });
+      draw(orbitLine(el, jd, false), 0xf87171, { opacity: 1 });
+      const f = emptyFocus(el, jd);
+      const c = 0.04;
+      draw(
+        [f[0] - c, f[1], f[2], f[0] + c, f[1], f[2], f[0], f[1] - c, f[2], f[0], f[1] + c, f[2]],
+        0xf87171,
+        { pairs: true, opacity: 1 },
+      );
+      scene.flyTo([0, 0, 0], 5.8, 1800, [0, -0.15, 1]);
+    }
+  }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2258,6 +2328,7 @@ async function main() {
         <ul class="list">${dw.map(([i, r]) => `<li><button type="button" data-pick="small:${i}"><span>${esc(D.name[i].replace(/^\d+ /, ""))}</span><small>${nf1.format(r)} ${FROM_SUN_NOW}</small></button></li>`).join("")}</ul>
         ${whereHtml(bodyName)}
         ${meetBox(jd)}
+        ${modelsHtml(modelOn, marsMiss())}
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
         ${outerHtml(outerOn, voyagerAU(-31, jd), voyagerAU(-32, jd))}
@@ -2361,6 +2432,13 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // An old model of the solar system drawn in space, or taken away when pressed again.
+    model: (b) => {
+      const m = b.dataset.m as Model;
+      toggleFollow(false);
+      showModel(modelOn === m ? null : m);
+      side();
+    },
     // The wobble: the barycentre's path round the Sun, seen from a little above, the clock at
     // 100 days a second so a turn of Jupiter takes 43 seconds.
     wobble: (b) => {
