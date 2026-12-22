@@ -604,6 +604,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   så Ross 248 og Gliese 445). Bare stjerner med målt fart mot eller fra oss teller, og farter over
   150 km/s holdes utenfor fordi de nesten alltid er feilmålinger. Et klikk spoler dit og låser
   kameraet på stjernen. `src/scripts/stars/encounters.ts`.
+- **Hva ser de av jorda nå?** Panelet for en stjerne eller et planetsystem sier hvilket år på
+  jorda lyset derfra har med seg i dag (avstanden i lysår trukket fra i år), og den siste
+  hendelsen i en kort historieliste som har rukket fram: fra Aldebaran Sputnik 1, fra Vega OL på
+  Lillehammer, fra Betelgeuse Columbus. Det står også om radio- og TV-lekkasjen (fra 1936) har
+  nådd dit. `src/scripts/stars/lighttime.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
