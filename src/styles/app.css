@@ -4486,3 +4486,12 @@ body[data-mode="encounters"] #legend {
   stroke: rgba(248, 113, 113, 0.5);
   stroke-width: 0.8;
 }
+/* Standing on a world (level 2): no aiming ring round the ground under your feet. */
+body.standing #reticle,
+body.standing .scale {
+  display: none;
+}
+.stand-row {
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -1323,8 +1323,55 @@ export class SolScene {
           Math.tan((this.camera.fov * Math.PI) / 360);
   }
 
+  private standing: {
+    eye: THREE.Vector3;
+    look: THREE.Vector3;
+    up: THREE.Vector3;
+    near: number;
+  } | null = null;
+  /** Stand on a world: the eye, the point looked at and the local up (ecliptic AU), with a
+      near plane to suit the height above the ground. Call every frame while standing; null
+      steps off, leaving the camera `back` times as far from `centre` as the eye was. */
+  stand(
+    v: { eye: Point; look: Point; up: Point; near: number } | null,
+    centre?: Point,
+    back = 4,
+  ): void {
+    if (!v) {
+      if (!this.standing) return;
+      const eye = this.standing.eye.clone();
+      this.standing = null;
+      this.camera.up.set(0, 1, 0);
+      this.controls.enabled = true;
+      if (centre) {
+        const c = toThree(centre);
+        this.controls.target.copy(c);
+        this.camera.position.copy(c).add(eye.sub(c).multiplyScalar(back));
+      }
+      return;
+    }
+    this.fly = null;
+    this.controls.enabled = false;
+    this.standing = {
+      eye: toThree(v.eye),
+      look: toThree(v.look),
+      up: toThree(v.up).normalize(),
+      near: v.near,
+    };
+  }
+
   frame(now: number): void {
-    if (this.fly) {
+    if (this.standing) {
+      const s = this.standing;
+      this.camera.position.copy(s.eye);
+      this.camera.up.copy(s.up);
+      this.camera.lookAt(s.look);
+      this.controls.target.copy(s.look);
+      if (Math.abs(s.near - this.camera.near) > s.near * 0.1) {
+        this.camera.near = s.near;
+        this.camera.updateProjectionMatrix();
+      }
+    } else if (this.fly) {
       const f = this.fly;
       const k = Math.min(1, (now - f.start) / f.ms);
       const eT = ease(Math.min(1, k * 1.5));
@@ -1341,12 +1388,12 @@ export class SolScene {
       5e-4,
       Math.max(1e-8, this.camera.position.distanceTo(this.controls.target) * 0.01),
     );
-    if (Math.abs(near - this.camera.near) > near * 0.1) {
+    if (!this.standing && Math.abs(near - this.camera.near) > near * 0.1) {
       this.camera.near = near;
       this.camera.updateProjectionMatrix();
     }
     if (this.markerPos) this.markerPos.needsUpdate = true;
-    this.controls.update();
+    if (!this.standing) this.controls.update();
     this.camera.updateMatrixWorld();
     this.uSunV.value.set(0, 0, 0).applyMatrix4(this.camera.matrixWorldInverse);
     if (this.sunMat) this.sunMat.uniforms.uTime.value = now / 1000;
