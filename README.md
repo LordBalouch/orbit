@@ -398,6 +398,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   beveger seg, og hvordan slik vugging avslørte de første planetene rundt andre stjerner.
   «Vis vuggingen» tegner tyngdepunktets vei rundt sola. Massene er IAUs.
   `src/scripts/solar-system/wobble.ts`.
+- **Slik trodde de det så ut.** Planetoversikten har tre knapper: Ptolemaios tegner veiene
+  planetene og sola faktisk tar rundt jorda de neste åtte årene (løkkene episyklene skulle
+  forklare), Kopernikus tegner sirkelbanene med sola i midten, og Kepler tegner Mars' ellipse
+  mot sirkelen, med begge brennpunktene. Teksten sier hvor mange grader rene sirkler bommer på
+  Mars. `src/scripts/solar-system/models.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
