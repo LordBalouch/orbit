@@ -48,6 +48,7 @@ import type { Exoplanets, StarMeta, StarName } from "./data.ts";
 import { Radio, bubbleRadius } from "./radio.ts";
 import { KMS_PC_YR, StarScene } from "./scene.ts";
 import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
+import { seenHtml } from "./lighttime.ts";
 import {
   BEHIND,
   Constellations,
@@ -1193,6 +1194,7 @@ async function main() {
             ]
           : null,
       ])}
+      ${seenHtml(S.distance[i] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const article = starName(i);
     tell(
@@ -1253,6 +1255,7 @@ async function main() {
         ],
         [tr("Kilde", "Source"), "NASA Exoplanet Archive"],
       ])}
+      ${Y.distance[k] === null ? "" : seenHtml(Y.distance[k] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const iau = Y.iau[k];
     tell(
