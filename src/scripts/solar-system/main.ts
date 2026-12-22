@@ -102,6 +102,7 @@ import { crowdedBy, myPlanetHtml, myPlanetOut, sliderAU, sliderMass } from "./my
 import { flyby, sliderRj, slingHtml, slingOut, slingSvg } from "./sling.ts";
 import { NOTES, crossed, musicHtml, strike } from "./music.ts";
 import { shrinkHtml } from "./shrink.ts";
+import { beltHead, records, recordsHtml, spinHtml } from "./belt.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -2034,6 +2035,52 @@ async function main() {
     for (const el of musicEls) el.hidden = true;
     void musicCtx?.suspend();
   }
+  /* The small planets: the records, worked out once, and the view that turns with Jupiter. */
+  let beltRecords: ReturnType<typeof records> | null = null;
+  const jupiterK = planets.findIndex((p) => p.name === "Jupiter");
+  let spinOn = false;
+  let spinLast = 0;
+  const jupiterLon = (jd: number) => {
+    const p = planetAt(jupiterK, jd);
+    return Math.atan2(p[1], p[0]);
+  };
+  // The Hildas, in the 3:2 resonance with Jupiter, painted green while the view turns.
+  const isHilda = (i: number) => D.a[i] > 3.7 && D.a[i] < 4.2 && D.e[i] < 0.3 && D.i[i] < 20;
+  function paintHildas() {
+    const green = lin("#4ade80");
+    for (let i = 0; i < n; i++)
+      if (isHilda(i)) {
+        colors.set(green, i * 3);
+        sizes[i] = Math.max(sizes[i], 5);
+      }
+    scene.setSmallColors(colors);
+    scene.setSmallSizes(sizes);
+  }
+  function startSpin() {
+    spinOn = true;
+    paintHildas();
+    const jd = K.jdOf(simNow());
+    spinLast = jupiterLon(jd);
+    toggleFollow(false);
+    // From above, Jupiter at the top of the screen.
+    const p = planetAt(jupiterK, jd);
+    scene.flyTo([0, 0, 0], 24, 1500, [-p[0] * 0.004, -p[1] * 0.004, 1]);
+    setWarp(8640000);
+  }
+  function stopSpin() {
+    spinOn = false;
+    paint();
+    scene.setSketch("spinLine", null);
+  }
+  function drawSpin(jd: number) {
+    if (!spinOn) return;
+    if (state.mode !== "small") return stopSpin();
+    const lon = jupiterLon(jd);
+    scene.turnView(turn(spinLast, lon));
+    spinLast = lon;
+    const p = planetAt(jupiterK, jd);
+    scene.setSketch("spinLine", [0, 0, 0, ...p], 0xe3b98a, { opacity: 0.5 });
+  }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -3058,6 +3105,12 @@ async function main() {
         <ul class="list">${near.lists[tab].map(row).join("")}</ul>
         <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.fetched))}. ${tr("Klikk for å fly dit og følge den.", "Click to fly there and follow it.")}</p>
         <button type="button" class="event" data-act="impact"><span class="ev-head"><i style="background:#fb7185"></i>${tr("Hva om en traff?", "What if one hit?")}</span><span class="ev-text">${tr("Regn ut et nedslag: energien, om den sprekker i lufta eller lager krater, og hvor langt skadene når, tegnet rundt Oslo.", "Work out an impact: the energy, whether it bursts in the air or makes a crater, and how far the damage reaches, drawn round Oslo.")}</span></button>`;
+    } else if (state.mode === "small") {
+      panel.hidden = false;
+      beltRecords ??= records(D);
+      panel.innerHTML = `${beltHead(D.a.length)}
+        ${spinHtml(spinOn)}
+        ${recordsHtml(beltRecords, (i) => esc(D.name[i]))}`;
     } else panel.hidden = true;
   }
   // The overview is written again every two seconds, but not while a finger or the mouse is
@@ -3113,6 +3166,11 @@ async function main() {
     follow: () => toggleFollow(),
     shrink: (b) => {
       shrinkN = Number(b.dataset.n);
+      side();
+    },
+    spin: () => {
+      if (spinOn) stopSpin();
+      else startSpin();
       side();
     },
     music: () => {
@@ -4137,6 +4195,7 @@ async function main() {
     drawStone(jd);
     drawMy(jd);
     drawMusic(jd);
+    drawSpin(jd);
     if (tick % 2 === 0) drawRuler(jd);
     if (tick % 3 === 0) {
       drawWobble(jd);
