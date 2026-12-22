@@ -13,7 +13,7 @@ import type { Vector } from "./kepler.ts";
 type At = (jd: number) => Vector;
 
 /** The Sun's mass over each planet's (the Earth with the Moon). */
-const MASS_RATIO: Readonly<Record<string, number>> = {
+export const MASS_RATIO: Readonly<Record<string, number>> = {
   Mercury: 6023600,
   Venus: 408523.71,
   Earth: 328900.56,

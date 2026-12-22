@@ -444,6 +444,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Sammenleggbare seksjoner.** På nivå 2 er alle seksjonene i panelet lagt sammen til
   overskriften og to linjer, og åpnes med et klikk på overskriften eller på navnet i raden over.
   Det som er åpent, forblir åpent når panelet oppdateres. `src/scripts/solar-system/folds.ts`.
+- **Kast en stein.** «Kast en stein» ser rett ned på solsystemet. Klikk og dra i rommet: dragets
+  lengde og retning blir steinens fart, og banen vises mens du sikter. Når du slipper, flyr steinen
+  i 30 år, trukket av sola og de åtte planetene, og panelet sier om den gikk i bane, slapp fri,
+  falt i sola eller traff en planet. `src/scripts/solar-system/throw.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
