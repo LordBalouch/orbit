@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { lawsHtml, onePeriod, periodOf, spokes } from "./laws.ts";
 import { type SunTransit, transitHtml, transits } from "./transits.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
@@ -1560,6 +1561,28 @@ async function main() {
       scene.flyTo([0, 0, 0], 5.8, 1800, [0, -0.15, 1]);
     }
   }
+  /* «Keplers tre lover»: the table from the planets' elements, and the spokes on Halley. */
+  const halleyI = D.name.indexOf("1P/Halley");
+  const HALLEY_SPOKES = 24;
+  let lawsOn = false;
+  const halleyYears = halleyI >= 0 ? D.a[halleyI] ** 1.5 : 0;
+  function lawsBox(): string {
+    const rows = planets.map((p) => ({
+      name: bodyName(p.name),
+      a: p.elements[0],
+      years: periodOf(p.elements[9]),
+    }));
+    const comet =
+      halleyI >= 0
+        ? {
+            name: tr("Halleys komet", "Halley's comet"),
+            e: D.e[halleyI],
+            years: halleyYears,
+            spokes: HALLEY_SPOKES,
+          }
+        : null;
+    return lawsHtml(rows, comet, lawsOn);
+  }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2405,6 +2428,7 @@ async function main() {
         ${whereHtml(bodyName)}
         ${meetBox(jd)}
         ${modelsHtml(modelOn, marsMiss())}
+        ${lawsBox()}
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -2509,6 +2533,31 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // Equal times on Halley's comet: a spoke from the Sun every 24th of its period, and the
+    // orbit, seen from above.
+    laws: (b) => {
+      if (halleyI < 0) return;
+      lawsOn = !lawsOn;
+      b.setAttribute("aria-pressed", String(lawsOn));
+      b.textContent = lawsOn
+        ? tr("Skjul eikene", "Hide the spokes")
+        : tr("Vis like tider", "Show equal times");
+      if (!lawsOn) {
+        scene.setSketch("lawSpokes", null);
+        scene.setSketch("lawPath", null);
+        return;
+      }
+      const at = (t: number) => smallAt(halleyI, t);
+      const jd = K.jdOf(simNow());
+      const days = halleyYears * 365.25;
+      scene.setSketch("lawPath", onePeriod(at, jd, days), 0x67e8f9, { opacity: 0.7 });
+      scene.setSketch("lawSpokes", spokes(at, jd, days, HALLEY_SPOKES), 0xfbbf24, {
+        pairs: true,
+        opacity: 0.6,
+      });
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 75, 1800, [0.1, -0.35, 1]);
+    },
     // A transit: the clock just before it, running 30 minutes a second, the camera beyond the
     // Earth looking past the planet at the Sun.
     transit: () => {
