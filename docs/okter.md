@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-22 (runde 4 på nivå 2: 0–5 ferdige, PR #101–#106)
+Sist oppdatert: 2026-12-22 (runde 4 på nivå 2 ferdig, PR #101–#109; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -23,8 +23,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   måner med grov lysstyrke, forstørret utsnitt når kloden er liten), 4 linjal (`ruler.ts`, #104,
   i planetpanelet), 2 dra planetene (`drag.ts`, #105; Keplers andre lov, lytter på `document`
   fordi merkene ligger over lerretet), 5 lag din egen planet (`myplanet.ts`, #106; oversikten
-  skrives ikke om mens pekeren holdes nede i panelet). **Neste:** 6 gravitasjonsslynge, 7
-  musikk, 8 krymp solsystemet. Lærdom: `earthcheck.py` i scratch definerer egne globale navn (f.eks. `n`), så
+  skrives ikke om mens pekeren holdes nede i panelet), 6 gravitasjonsslynge (`sling.ts`, #107, i
+  Jupiters panel), 7 solsystemets musikk (`music.ts`, #108; egen AudioContext, linje ut fra
+  sola, 100 d/s), 8 krymp solsystemet (`shrink.ts`, #109). **Alle ni er ferdige**
+  (PR #101–#109), bortsett fra den grupperte undermenyen fra idé 0: raden med deler er nå svært
+  lang og rulles sidelengs. **Neste:** brukeren tester; foreslå å gruppere raden (f.eks. «Se»,
+  «Prøv selv», «Historie», «Fakta») hvis brukeren vil. Lærdom: `gh run list` rett etter push
+  kan gi tom id; vent 20 s før `gh run watch`. Lærdom: `earthcheck.py` i scratch definerer egne globale navn (f.eks. `n`), så
   sjekkskript må bruke egne navn; i zsh splittes ikke `set -- $x`.
 
 - **Nyest (2026-12-22): runde 3 på nivå 2 kjøres.** Brukeren spurte «flere ideer?», fikk tolv
