@@ -1739,6 +1739,37 @@ svg.par {
   fill: var(--text-3);
   font-size: 8.5px;
 }
+/* «Stå på en planet». */
+svg.stand {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 6px auto;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.stand .stand-sky {
+  fill: #1e3a5f;
+}
+.stand .stand-ground {
+  fill: #2a2522;
+}
+.stand .stand-ours {
+  fill: none;
+  stroke: #fde68a;
+  stroke-dasharray: 2 1.5;
+}
+.stand .stand-label {
+  fill: rgba(226, 236, 247, 0.7);
+  font-size: 8.5px;
+}
+.stand-list {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.stand-list li {
+  margin: 3px 0;
+}
 table.planets {
   width: 100%;
   border-collapse: collapse;

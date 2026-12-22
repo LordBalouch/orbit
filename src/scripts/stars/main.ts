@@ -53,6 +53,7 @@ import { illusionHtml, shapeSegments, sideOf } from "./illusion.ts";
 import { apexHtml, solarMotion } from "./apex.ts";
 import { parallaxHtml, parallaxSvg } from "./parallax.ts";
 import { foundHtml } from "./found.ts";
+import { standHtml, standOut } from "./stand.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
   BEHIND,
@@ -1262,6 +1263,7 @@ async function main() {
         [tr("Kilde", "Source"), "NASA Exoplanet Archive"],
       ])}
       ${foundBox(k, list)}
+      ${standBox(k, list)}
       ${Y.distance[k] === null ? "" : seenHtml(Y.distance[k] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const iau = Y.iau[k];
@@ -1272,6 +1274,38 @@ async function main() {
     );
   }
 
+  // «Stå på en planet»: the planet last picked, if it is in this system, or the innermost.
+  let standPick = -1;
+  const standCard = (i: number) =>
+    standOut(
+      {
+        a: P.a[i],
+        radius: P.radius[i],
+        mass: P.mass[i],
+        period: P.period[i],
+        temperature: P.temperature[i],
+      },
+      { radius: Y.radius[P.system[i]], temperature: Y.temperature[P.system[i]] },
+    );
+  function standBox(k: number, list: readonly number[]): string {
+    if (!list.length) return "";
+    if (!list.includes(standPick)) standPick = list[0];
+    const planets = list.map((i) => ({
+      i,
+      label: escapeHtml(P.name[i].replace(Y.name[k], "").trim() || P.name[i]),
+    }));
+    return standHtml(planets, standPick, standCard(standPick));
+  }
+  function stand(i: number) {
+    standPick = i;
+    const out = panel.querySelector("[data-stand-out]");
+    if (out) out.innerHTML = standCard(i);
+    panel.querySelectorAll<HTMLElement>('[data-act="stand"]').forEach((b) => {
+      const on = Number(b.dataset.i) === i;
+      b.classList.toggle("primary", on);
+      b.classList.toggle("ghost", !on);
+    });
+  }
   // «Slik ble den funnet»: the first planet found in the system, as seen by its method.
   function foundBox(k: number, list: readonly number[]): string {
     const first = [...list].sort((a, b) => P.year[a] - P.year[b])[0];
@@ -1559,6 +1593,7 @@ async function main() {
     shape: (b) => void setShape(b.dataset.id ?? null),
     "shape-view": () => viewShape(),
     apex: () => toggleApex(),
+    stand: (b) => stand(Number(b.dataset.i)),
     "shape-off": () => void setShape(null),
     follow: () => toggleFollow(),
     release: () => select(null),
