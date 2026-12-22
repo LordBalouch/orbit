@@ -2089,9 +2089,9 @@ async function main() {
       const pad = loopPad(loop);
       const step = Math.max(2, Math.round((loop.end - loop.start + 2 * pad) / 26));
       const all = sightLines(planetNow(sel.k), earthNow, loop, pad, step).pairs;
-      const n = all.length / 3;
+      const count = all.length / 3;
       const centre: Vector = [0, 0, 0];
-      for (let i = 0; i < all.length; i++) centre[i % 3] += all[i] / n;
+      for (let i = 0; i < all.length; i++) centre[i % 3] += all[i] / count;
       let reach = 0;
       for (let i = 0; i < all.length; i += 3)
         reach = Math.max(reach, Math.hypot(all[i] - centre[0], all[i + 1] - centre[1]));
