@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-22 (runde 3 på nivå 2 ferdig, PR #88–#100)
+Sist oppdatert: 2026-12-22 (runde 4 på nivå 2 påbegynt: rydding og «prøv selv»)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-22): runde 4 på nivå 2, «prøv selv».** Brukeren: «nå er det mye info, andre
+  interactive ting vi kan legge på nivå 2». Forslag: 0 sammenleggbare seksjoner og gruppert
+  undermeny (mindre tekst), 1 kast en klode (sandkasse med planetenes tyngde), 2 dra planetene
+  langs banen (styrer klokka), 3 gjennom kikkerten (ekte vinkelstørrelse, faser, Jupiters måner,
+  Saturns ringer), 4 linjal mellom to kloder, 5 lag din egen planet, 6 gravitasjonsslynge forbi
+  Jupiter, 7 solsystemets musikk, 8 krymp solsystemet (sola = fotball). Brukeren: «gjør det».
+  Tolket som 0, 1, 3, 4 først, så 2, 5, 6, 7, 8. Én PR per idé.
 
 - **Nyest (2026-12-22): runde 3 på nivå 2 kjøres.** Brukeren spurte «flere ideer?», fikk tolv
   (A himmelen fra jorda: 1 planetmøter/parader, 2 opposisjon, 3 Merkur/Venus foran sola;
