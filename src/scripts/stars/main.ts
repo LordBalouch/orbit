@@ -52,6 +52,7 @@ import { seenHtml } from "./lighttime.ts";
 import { illusionHtml, shapeSegments, sideOf } from "./illusion.ts";
 import { apexHtml, solarMotion } from "./apex.ts";
 import { parallaxHtml, parallaxSvg } from "./parallax.ts";
+import { betaOf, shipOut, travelHtml } from "./travel.ts";
 import { foundHtml } from "./found.ts";
 import { standHtml, standOut } from "./stand.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
@@ -1201,6 +1202,7 @@ async function main() {
           : null,
       ])}
       ${parallaxHtml(S.distance[i], parDeg)}
+      ${travelBox(S.distance[i] * LY_PER_PC)}
       ${seenHtml(S.distance[i] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const article = starName(i);
@@ -1264,6 +1266,7 @@ async function main() {
       ])}
       ${foundBox(k, list)}
       ${standBox(k, list)}
+      ${Y.distance[k] === null ? "" : travelBox(Y.distance[k] * LY_PER_PC)}
       ${Y.distance[k] === null ? "" : seenHtml(Y.distance[k] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const iau = Y.iau[k];
@@ -1558,6 +1561,13 @@ async function main() {
     }
     showSide();
   }
+  // «Reis hit»: the ship's slider, and how far the locked star is.
+  let shipV = 700;
+  let shipLy = 0;
+  function travelBox(ly: number) {
+    shipLy = ly;
+    return travelHtml(ly, shipV);
+  }
   // «Parallaksen»: where the Earth is on its slider.
   let parDeg = 0;
   // «Livet til en stjerne»: the mass on the slider, kept when the panel is drawn again.
@@ -1625,6 +1635,11 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-life]")) showLife(massOf(Number(input.value)), false);
+    if (input.matches("input[data-ship]")) {
+      shipV = Number(input.value);
+      const out = panel.querySelector("[data-ship-out]");
+      if (out) out.innerHTML = shipOut(shipLy, betaOf(shipV));
+    }
     if (input.matches("input[data-par]")) {
       parDeg = Number(input.value);
       const out = panel.querySelector("[data-par-out]");

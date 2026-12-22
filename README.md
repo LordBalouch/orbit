@@ -637,6 +637,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   deres over horisonten i riktig størrelse og farge mot vår, og sier hvor bred og sterk den er,
   hvor lenge et år varer, hva 40 kg veier der, og temperaturen uten luft. Det som ikke er målt,
   utelates. `src/scripts/stars/stand.ts`.
+- **Reis hit:** i panelet for en stjerne eller et planetsystem, hvor lenge reisen tar med lyset,
+  Starshot-planen (20 % av lysfarten), Parker Solar Probe, Voyager 1, fly, bil og til fots, med
+  antall generasjoner. Glidebryteren «Ditt eget skip» går opp til 99,9 % av lysfarten og viser
+  hvor mye kortere tida blir om bord (spesiell relativitet). `src/scripts/stars/travel.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og
