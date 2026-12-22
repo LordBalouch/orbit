@@ -475,6 +475,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   krysser den: de indre lyst og ofte, de ytre dypt og sjelden, i en pentatonisk skala så alt
   passer sammen. Klokka går 100 dager i sekundet, og en ♪ blinker ved planeten som spiller. Lyden
   lages i nettleseren. `src/scripts/solar-system/music.ts`.
+- **Krymp solsystemet.** Gjør sola til en klinkekule, en fotball eller et hus, og alt annet
+  krymper like mye: en tabell gir størrelsen på hver planet (jorda blir et pepperkorn 24 m fra
+  fotballen) og avstanden fra sola, hvor lenge det tar å gå ut til Neptun, og hvor langt unna
+  den nærmeste stjernen havner. `src/scripts/solar-system/shrink.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og

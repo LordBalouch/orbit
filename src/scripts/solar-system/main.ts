@@ -99,6 +99,7 @@ import { daysFor, dragHtml, shiftWords, turn } from "./drag.ts";
 import { crowdedBy, myPlanetHtml, myPlanetOut, sliderAU, sliderMass } from "./myplanet.ts";
 import { flyby, sliderRj, slingHtml, slingOut, slingSvg } from "./sling.ts";
 import { NOTES, crossed, musicHtml, strike } from "./music.ts";
+import { shrinkHtml } from "./shrink.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1971,6 +1972,8 @@ async function main() {
   /* «Solsystemets musikk»: a line out from the Sun; a planet crossing it strikes its note,
      and a ♪ shows by it for a moment. */
   let musicOn = false;
+  // «Krymp solsystemet»: which ball the Sun becomes.
+  let shrinkN = 1;
   let musicCtx: AudioContext | null = null;
   let musicOut: GainNode | null = null;
   const musicPrev = planets.map(() => 0);
@@ -2987,6 +2990,14 @@ async function main() {
         ${dragHtml(dragOn, dragOut)}
         ${myPlanetHtml(myVa, myVm, myOn, myOutHtml())}
         ${musicHtml(musicOn)}
+        ${shrinkHtml(
+          shrinkN,
+          planets.map((p, k) => ({
+            name: bodyName(p.name),
+            rKm: radiusAU[k] * (AU_M / 1000),
+            a: p.elements[0],
+          })),
+        )}
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -3097,6 +3108,10 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    shrink: (b) => {
+      shrinkN = Number(b.dataset.n);
+      side();
+    },
     music: () => {
       if (musicOn) stopMusic();
       else startMusic();
