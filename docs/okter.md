@@ -9,6 +9,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-22): runde 2 med nivå 2-idéer, «kjør alt sammen i din egen rekkefølge, one
+  go».** Fire av de 15 idéene fantes fra før (DSN live, historiene om Voyager/Cassini/Rosetta/
+  Parker, størrelsessiden, Apophis delvis). Rekkefølgen: 1 Tiden der (alder, døgn, årstid) ✅
+  PR #78; 2 Sett fra jorda (baklengsløkka) ✅ PR #79; 3 Reis dit (Hohmann + startvindu,
+  `transfer.ts`); 4 Stå på en klode (kamera på overflaten); 5 Gjennom en klode (lagene);
+  6 Apophis 2029 + Parker neste stup; 7 Kometer nå; 8 Formørkelser andre steder (Phobos,
+  Jupiters måneskygger); 9 Ytterst ute (Kuiperbeltet, Oortskyen); 10 Lyden av klodene (lenker
+  til NASAs opptak). `scene.setSketch(key, pts, color, {pairs})` er en ny generell tegnefunksjon
+  for linjer i ekliptikken. Mars-polen i `seasons.ts` er IAU-verdien med de langsomme leddene
+  (317,68°/52,89°): den nye grunnverdien alene gir 1,3° feil helning.
 - **Nyest (2026-12-22 natt): hele nivå 2-planen er publisert** (PR #69–#76). Brukeren sa
   «kjør rekkefølgen … one go, så ser vi på det til slutt … og korrigerer eller flere ideer».
   **Neste: brukeren tester og sier hva som skal rettes**, eller ber om flere idéer. Det som er
