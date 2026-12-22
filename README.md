@@ -650,6 +650,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   nærmeste hvite dvergen, den nærmeste kjempen (Pollux) og systemet med flest planeter. Hver er en
   knapp som låser kameraet. Kjemper må ha absolutt størrelse under 2, ellers slipper feilmålte
   dverger med. `src/scripts/stars/neighbour-records.ts`.
+- **Fanene Se, Prøv selv, Historie og Fakta** sorterer delene av panelet på nivå 3 også, etter
+  overskriften (`src/scripts/stars/groups.ts`). En boks med egen overskrift inni, som artikkelen,
+  regnes nå som sin egen del (`partBody` i `src/scripts/shared/parts.ts`).
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og

@@ -39,12 +39,13 @@ export function setPartGroups(g: Groups): void {
 /** The group of a part, by its heading. */
 const groupOf = (head: HTMLElement) => (groups ? groups.of(partName(head.textContent ?? "")) : "");
 
-/** The elements of a part: its heading and the siblings after it, up to the next heading. */
+/** The elements of a part: its heading and the siblings after it, up to the next heading or a
+    box that holds a heading of its own (such as the article box), which is its own part. */
 function partBody(head: Element): Element[] {
   const out: Element[] = [head];
   for (
     let el = head.nextElementSibling;
-    el && !el.classList.contains("kicker");
+    el && !el.classList.contains("kicker") && !el.querySelector(".kicker");
     el = el.nextElementSibling
   )
     out.push(el);

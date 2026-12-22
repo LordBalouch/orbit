@@ -4,6 +4,9 @@
 
 import type { CentreFile, NearbyHole } from "../black-holes/data.ts";
 import { lin } from "../solar-system/scene.ts";
+import { groupTabs } from "../solar-system/groups.ts";
+import { setPartGroups } from "../shared/parts.ts";
+import { starGroupOf } from "./groups.ts";
 import {
   type Label,
   Labeller,
@@ -761,6 +764,7 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = element("#side");
+  setPartGroups({ tabs: groupTabs(), of: starGroupOf });
   const reticle = element("#reticle");
   const keyOf = (sel: Pick) =>
     sel.kind === "sun"
