@@ -49,6 +49,7 @@ import { Radio, bubbleRadius } from "./radio.ts";
 import { KMS_PC_YR, StarScene } from "./scene.ts";
 import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
 import { seenHtml } from "./lighttime.ts";
+import { parallaxHtml, parallaxSvg } from "./parallax.ts";
 import { foundHtml } from "./found.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
@@ -1196,6 +1197,7 @@ async function main() {
             ]
           : null,
       ])}
+      ${parallaxHtml(S.distance[i], parDeg)}
       ${seenHtml(S.distance[i] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const article = starName(i);
@@ -1404,6 +1406,8 @@ async function main() {
         <ul class="list">${order.map((k) => `<li><button type="button" data-pick="system:${k}"><span>${escapeHtml(Y.iau[k] ?? Y.name[k])}</span><small>${lightYears(Y.distance[k] ?? 0)} · ${planetsOf[k].length} ${planetsWord(planetsOf[k].length)}</small></button></li>`).join("")}</ul>`;
     }
   }
+  // «Parallaksen»: where the Earth is on its slider.
+  let parDeg = 0;
   // «Livet til en stjerne»: the mass on the slider, kept when the panel is drawn again.
   let lifeM = 1;
   function showLife(m: number, slider: boolean) {
@@ -1464,6 +1468,11 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-life]")) showLife(massOf(Number(input.value)), false);
+    if (input.matches("input[data-par]")) {
+      parDeg = Number(input.value);
+      const out = panel.querySelector("[data-par-out]");
+      if (out) out.innerHTML = parallaxSvg(parDeg);
+    }
   });
   const toggleHoles = element("#toggle-bh");
   function setHoles(on: boolean) {

@@ -1704,6 +1704,41 @@ svg.found {
   fill: var(--text-3);
   font-size: 9px;
 }
+/* «Parallaksen». */
+svg.par {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 6px auto;
+}
+.par .par-sky {
+  fill: rgba(148, 180, 220, 0.06);
+}
+.par .par-far {
+  fill: rgba(226, 236, 247, 0.55);
+}
+.par .par-star {
+  fill: #fcd34d;
+}
+.par .par-orbit {
+  fill: none;
+  stroke: rgba(148, 180, 220, 0.4);
+  stroke-dasharray: 2 2;
+}
+.par .par-sun {
+  fill: #fde68a;
+}
+.par .par-earth {
+  fill: #60a5fa;
+}
+.par .par-ray {
+  stroke: rgba(252, 211, 77, 0.5);
+  stroke-width: 0.8;
+}
+.par .par-label {
+  fill: var(--text-3);
+  font-size: 8.5px;
+}
 table.planets {
   width: 100%;
   border-collapse: collapse;
