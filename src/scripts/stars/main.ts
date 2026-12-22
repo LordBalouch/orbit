@@ -49,6 +49,7 @@ import { Radio, bubbleRadius } from "./radio.ts";
 import { KMS_PC_YR, StarScene } from "./scene.ts";
 import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
 import { seenHtml } from "./lighttime.ts";
+import { foundHtml } from "./found.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
   BEHIND,
@@ -1256,6 +1257,7 @@ async function main() {
         ],
         [tr("Kilde", "Source"), "NASA Exoplanet Archive"],
       ])}
+      ${foundBox(k, list)}
       ${Y.distance[k] === null ? "" : seenHtml(Y.distance[k] * LY_PER_PC, NOW)}
       <div id="wiki" class="wiki"></div>`;
     const iau = Y.iau[k];
@@ -1264,6 +1266,24 @@ async function main() {
       [norwegian(iau), english(iau ? `${iau} (star)` : null), english(Y.name[k])],
       tr("Ingen artikkel om dette systemet.", "No article about this system."),
     );
+  }
+
+  // «Slik ble den funnet»: the first planet found in the system, as seen by its method.
+  function foundBox(k: number, list: readonly number[]): string {
+    const first = [...list].sort((a, b) => P.year[a] - P.year[b])[0];
+    if (first === undefined) return "";
+    return foundHtml({
+      name: escapeHtml(P.name[first]),
+      how: P.method[first],
+      methodName: methods[P.method[first]].name,
+      year: P.year[first],
+      radius: P.radius[first],
+      mass: P.mass[first],
+      period: P.period[first],
+      a: P.a[first],
+      starRadius: Y.radius[k],
+      starMass: Y.mass[k],
+    });
   }
 
   /* The system seen from above: orbits as circles (their tilt and shape are left out), the
