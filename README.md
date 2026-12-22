@@ -441,6 +441,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Jupiter først, «Grand Tack», Nice-modellen og månen. Hvert steg er merket med hvor sikker
   forskningen er (de samme fire merkene som på teorisiden), og skissene tegnes i rommet.
   `src/scripts/solar-system/formation.ts`.
+- **Sammenleggbare seksjoner.** På nivå 2 er alle seksjonene i panelet lagt sammen til
+  overskriften og to linjer, og åpnes med et klikk på overskriften eller på navnet i raden over.
+  Det som er åpent, forblir åpent når panelet oppdateres. `src/scripts/solar-system/folds.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
