@@ -904,6 +904,10 @@ export class SolScene {
           uRing: { value: new THREE.Vector2(b.ring?.[0] ?? 0, b.ring?.[1] ?? 0) },
           uRingMap: { value: null },
           uRingHas: { value: 0 },
+          // Up to four balls that can stand between this globe and the Sun (setCasters):
+          // centre relative to the camera and radius, all AU.
+          uCast: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+          uCastN: { value: 0 },
         },
         // Positions relative to the camera (modelViewMatrix is made on the CPU in double
         // precision): a moon 5 AU out is only about 1e-5 AU across, too small for float32 in AU.
@@ -915,7 +919,7 @@ export class SolScene {
         // gas giants. With one: the surface, a soft terminator, and on the Earth the city lights.
         fragmentShader: `uniform vec3 uColor; uniform float uBands; uniform sampler2D uMap; uniform sampler2D uNight; uniform float uHas; uniform float uHasNight;
         uniform vec3 uTint; uniform float uLon0; uniform float uGaps; uniform vec3 uFill; uniform float uHaze; uniform float uExp; uniform vec3 uAtmo; uniform float uAtmoK; uniform vec3 uSunV;
-        uniform vec2 uRing; uniform sampler2D uRingMap; uniform float uRingHas;
+        uniform vec2 uRing; uniform sampler2D uRingMap; uniform float uRingHas; uniform vec4 uCast[4]; uniform float uCastN;
         varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vP; varying vec3 vC; varying vec3 vRn; ${NOISE_GLSL}
         void main(){ vec3 n = normalize(vN), l = normalize(uSunV - vV), v = normalize(-vV);
           float ndl = dot(n, l), mu = max(dot(n, v), 0.), rim = pow(1. - mu, 3.);
@@ -943,6 +947,22 @@ export class SolScene {
             if (s > 0.) {
               float x = (length(vV + s * l - vC) - uRing.x) / (uRing.y - uRing.x);
               if (x > 0. && x < 1.) day *= 1. - .85 * (uRingHas > .5 ? texture2D(uRingMap, vec2(x, .5)).a : .6);
+            }
+          }
+          // Eclipses: a moon's shadow on its planet, or the planet's on a moon. Umbra and
+          // penumbra from the Sun's size seen from here; a ball smaller than the Sun's disc
+          // only dims it by the share it covers.
+          float sunR = .00465047 / max(length(uSunV - vV), 1e-9);
+          for (int i = 0; i < 4; i++) {
+            if (float(i) >= uCastN) break;
+            vec3 C = uCast[i].xyz;
+            float r = uCast[i].w;
+            float t = dot(C - vV, l);
+            if (t > 0.) {
+              float d = length(vV + t * l - C);
+              float w = max(t * sunR, 1e-12);
+              float cover = min(1., (r / w) * (r / w));
+              day *= 1. - cover * (1. - smoothstep(abs(r - w), r + w, d));
             }
           }
           vec3 col = c * (.012 + day);
@@ -1360,6 +1380,34 @@ export class SolScene {
     };
   }
 
+  private casters = new Map<number, number[]>();
+  /** The globes (by index) that can throw a shadow on globe k: at most four. */
+  setCasters(k: number, list: readonly number[]): void {
+    this.casters.set(k, list.slice(0, 4));
+  }
+  private castPos = new THREE.Vector3();
+  private placeCasters(): void {
+    if (!this.bodies) return;
+    for (const [k, list] of this.casters) {
+      const g = this.bodies[k];
+      if (!g?.visible) continue;
+      const u = uniformsOf((g.children[0] as THREE.Mesh).material as THREE.Material);
+      let n = 0;
+      for (const c of list) {
+        const b = this.bodies[c];
+        if (!b?.visible) continue;
+        this.castPos.copy(b.position).applyMatrix4(this.camera.matrixWorldInverse);
+        (u.uCast.value as THREE.Vector4[])[n++].set(
+          this.castPos.x,
+          this.castPos.y,
+          this.castPos.z,
+          b.userData.r as number,
+        );
+      }
+      u.uCastN.value = n;
+    }
+  }
+
   frame(now: number): void {
     if (this.standing) {
       const s = this.standing;
@@ -1396,6 +1444,7 @@ export class SolScene {
     if (!this.standing) this.controls.update();
     this.camera.updateMatrixWorld();
     this.uSunV.value.set(0, 0, 0).applyMatrix4(this.camera.matrixWorldInverse);
+    this.placeCasters();
     if (this.sunMat) this.sunMat.uniforms.uTime.value = now / 1000;
     if (this.linkMat) this.linkMat.uniforms.uTime.value = now / 1000;
     if (this.smallMat)
