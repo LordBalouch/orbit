@@ -106,13 +106,13 @@ export function whatifOut(o: Orbit, f: number, speedKms: number): string {
 }
 
 /** The section «Hva om?» in the Earth's panel. */
-export function whatifHtml(o: Orbit, speedKms: number): string {
+export function whatifHtml(o: Orbit, speedKms: number, f = 1): string {
   return `<div class="kicker" style="margin-top:14px">${tr("Hva om jorda gikk fortere?", "What if the Earth went faster?")}</div>
     <p>${tr(
       `Jorda suser rundt sola med ${nf1.format(speedKms)} km/s. Dra i farten og se hvilken bane den ville fått, med et dytt eller en brems akkurat der den er i dag. Med 1,41 ganger farten slipper den fri.`,
       `The Earth rushes round the Sun at ${nf1.format(speedKms)} km/s. Drag the speed and see the orbit it would get, from a push or a brake just where it is today. At 1.41 times the speed it breaks free.`,
     )}</p>
     <label class="roche-slider">${tr("Farten, ganger dagens", "The speed, times today's")}
-      <input type="range" data-whatif min="0.1" max="1.6" step="0.01" value="1"/></label>
-    <p class="note" data-whatif-out>${whatifOut(o, 1, speedKms)}</p>`;
+      <input type="range" data-whatif min="0.1" max="1.6" step="0.01" value="${f}"/></label>
+    <p class="note" data-whatif-out>${whatifOut(o, f, speedKms)}</p>`;
 }
