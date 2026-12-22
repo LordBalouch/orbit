@@ -102,7 +102,7 @@ import { crowdedBy, myPlanetHtml, myPlanetOut, sliderAU, sliderMass } from "./my
 import { flyby, sliderRj, slingHtml, slingOut, slingSvg } from "./sling.ts";
 import { NOTES, crossed, musicHtml, strike } from "./music.ts";
 import { shrinkHtml } from "./shrink.ts";
-import { beltHead, records, recordsHtml, spinHtml } from "./belt.ts";
+import { beltHead, companionHtml, inEarthFrame, records, recordsHtml, spinHtml } from "./belt.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -2056,7 +2056,38 @@ async function main() {
     scene.setSmallColors(colors);
     scene.setSmallSizes(sizes);
   }
+  // «Jordas følgesvenn»: Cruithne's loop over the coming year, seen turning with the Earth.
+  let companionOn = false;
+  const cruithne = D.name.indexOf("3753 Cruithne");
+  function showCompanion(on: boolean) {
+    companionOn = on && cruithne >= 0;
+    if (!companionOn) {
+      scene.setSketch("companion", null);
+      scene.setSketch("companionEarth", null);
+      return;
+    }
+    if (spinOn) stopSpin();
+    drawCompanion(K.jdOf(simNow()));
+    // The Earth's own orbit, for scale.
+    scene.setSketch("companionEarth", ring(1, 192), 0x60a5fa, { opacity: 0.6 });
+    setWarp(0);
+    toggleFollow(false);
+    scene.flyTo([0, 0, 0], 4.2, 1500, [0, -0.02, 1]);
+  }
+  function drawCompanion(jd: number) {
+    if (!companionOn) return;
+    if (state.mode !== "small") return showCompanion(false);
+    const loop = inEarthFrame(
+      (t) => smallAt(cruithne, t),
+      (t) => planetAt(earthK, t),
+      jd,
+      365.25,
+      400,
+    );
+    scene.setSketch("companion", loop, 0xf472b6, { opacity: 1, onTop: true });
+  }
   function startSpin() {
+    if (companionOn) showCompanion(false);
     spinOn = true;
     paintHildas();
     const jd = K.jdOf(simNow());
@@ -3110,6 +3141,7 @@ async function main() {
       beltRecords ??= records(D);
       panel.innerHTML = `${beltHead(D.a.length)}
         ${spinHtml(spinOn)}
+        ${companionHtml(companionOn)}
         ${recordsHtml(beltRecords, (i) => esc(D.name[i]))}`;
     } else panel.hidden = true;
   }
@@ -3166,6 +3198,10 @@ async function main() {
     follow: () => toggleFollow(),
     shrink: (b) => {
       shrinkN = Number(b.dataset.n);
+      side();
+    },
+    companion: () => {
+      showCompanion(!companionOn);
       side();
     },
     spin: () => {
@@ -4196,6 +4232,7 @@ async function main() {
     drawMy(jd);
     drawMusic(jd);
     drawSpin(jd);
+    if (tick % 10 === 0) drawCompanion(jd);
     if (tick % 2 === 0) drawRuler(jd);
     if (tick % 3 === 0) {
       drawWobble(jd);
