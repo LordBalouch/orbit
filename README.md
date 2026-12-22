@@ -444,6 +444,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Sammenleggbare seksjoner.** På nivå 2 er alle seksjonene i panelet lagt sammen til
   overskriften og to linjer, og åpnes med et klikk på overskriften eller på navnet i raden over.
   Det som er åpent, forblir åpent når panelet oppdateres. `src/scripts/solar-system/folds.ts`.
+- **Lås først, fly etterpå.** Et klikk på en klode, en småplanet eller en romsonde låser kameraet
+  på den: kameraet snur seg dit og følger den, men blir der det er. «Fly hit» i panelet går helt
+  inn. En delt lenke til noe flyr fortsatt rett dit. `src/scripts/solar-system/main.ts`.
 - **Grupperte deler.** På nivå 2 starter raden med fanene Se, Prøv selv, Historie og Fakta. Fanen
   viser bare sine deler, både i raden og i panelet, så det blir mindre å lese om gangen. Den
   første delen, panelets egen overskrift, står alltid. `src/scripts/solar-system/groups.ts` og
@@ -487,7 +490,7 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kameraet følge Jupiter rundt sola, så Jupiter står stille: trojanerne samler seg i to svermer
   60° foran og bak, og Hilda-asteroidene (grønne, 3:2 med Jupiter) hoper seg opp i trekantens
   tre hjørner. «Rekordene» gir størst, minst målt, lengst ute, nærmest sola, mest skrå, baklengs
-  og mest avlang, med et klikk for å fly dit. `src/scripts/solar-system/belt.ts`.
+  og mest avlang, med et klikk for å låse kameraet på den. `src/scripts/solar-system/belt.ts`.
 - **Jordas følgesvenn.** I panelet for småplanetene tegner «Vis årets løkke» banen til 3753
   Cruithne det neste året sett fra jorda, som om jorda sto stille: en nyreformet løkke som
   følger med når klokka går. Teksten forklarer hesteskoen den går på omtrent 770 år. Hesteskoen
@@ -536,8 +539,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Nær jorda:** NASAs lister over asteroider og kometer som kommer nær. *Størst risiko* er
   NASAs risikoliste (Sentry) med sjansen for treff og Torino-skalaen. *Kommer nærmest* er de
   nærmeste passeringene de neste hundre årene. *De neste* er passeringene som kommer nå.
-  Klikk for å fly dit og følge objektet, og «Se den» spoler til passeringen. Listene hentes på
-  nytt to ganger i døgnet.
+  Klikk for å låse kameraet på objektet («Fly hit» går nær), og «Se den» spoler til
+  passeringen. Listene hentes på nytt to ganger i døgnet.
 - **Hva om den traff?** Hvert objekt i Nær jorda har en knapp som regner ut et nedslag, og
   lista har en for et fritt valgt. Du ser:
   - energien;
