@@ -578,6 +578,32 @@ export class SolScene {
     this.visitorLines.visible = true;
   }
 
+  private sketches = new Map<string, THREE.Line>();
+  /** A drawing in the ecliptic (AU) under a name: a line through the points, or with
+      `pairs` a set of separate strokes, two points each. null takes it away. */
+  setSketch(
+    key: string,
+    pts: ArrayLike<number> | null,
+    color: THREE.ColorRepresentation = 0xffffff,
+    { pairs = false, opacity = 0.8 } = {},
+  ): void {
+    const old = this.sketches.get(key);
+    if (old) {
+      this.scene.remove(old);
+      old.geometry.dispose();
+      (old.material as THREE.Material).dispose();
+      this.sketches.delete(key);
+    }
+    if (!pts || pts.length < 6) return;
+    const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    const geometry = this.lineGeometry(pts);
+    const line = pairs
+      ? new THREE.LineSegments(geometry, material)
+      : new THREE.Line(geometry, material);
+    this.scene.add(line);
+    this.sketches.set(key, line);
+  }
+
   private cmeMeshes: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>[] = [];
   /** The coronal mass ejections as caps of a sphere round the Sun, each in its direction (an
       ecliptic unit vector) and as wide as it is (half-width in radians). */
