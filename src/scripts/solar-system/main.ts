@@ -98,6 +98,7 @@ import { orbitSpan, rulerHtml, rulerOut } from "./ruler.ts";
 import { daysFor, dragHtml, shiftWords, turn } from "./drag.ts";
 import { crowdedBy, myPlanetHtml, myPlanetOut, sliderAU, sliderMass } from "./myplanet.ts";
 import { flyby, sliderRj, slingHtml, slingOut, slingSvg } from "./sling.ts";
+import { NOTES, crossed, musicHtml, strike } from "./music.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1967,6 +1968,66 @@ async function main() {
       scene.flyTo([0, 0, 0], Math.max(5, a * 3.2), 1500, [0.05, -0.3, 1]);
     }
   });
+  /* «Solsystemets musikk»: a line out from the Sun; a planet crossing it strikes its note,
+     and a ♪ shows by it for a moment. */
+  let musicOn = false;
+  let musicCtx: AudioContext | null = null;
+  let musicOut: GainNode | null = null;
+  const musicPrev = planets.map(() => 0);
+  const musicUntil = planets.map(() => 0);
+  const musicEls = planets.map(() => {
+    const el = document.createElement("span");
+    el.className = "label site visitor music-note";
+    el.innerHTML = "<i></i><b>♪</b>";
+    el.hidden = true;
+    labelBox.appendChild(el);
+    return el;
+  });
+  function drawMusic(jd: number) {
+    if (!musicOn || !musicCtx || !musicOut) return;
+    const now = performance.now();
+    planets.forEach((pl, k) => {
+      const p = planetAt(k, jd);
+      const angle = Math.atan2(p[1], p[0]);
+      if (crossed(musicPrev[k], angle)) {
+        strike(musicCtx!, musicOut!, NOTES[pl.name] ?? 440);
+        musicUntil[k] = now + 700;
+      }
+      musicPrev[k] = angle;
+      const s = now < musicUntil[k] ? scene.screen(p) : null;
+      musicEls[k].hidden = !s;
+      if (s) musicEls[k].style.transform = `translate(${s.x}px, ${s.y}px)`;
+    });
+  }
+  function startMusic() {
+    if (!musicCtx) {
+      const Context =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Context) return;
+      musicCtx = new Context();
+      musicOut = musicCtx.createGain();
+      musicOut.gain.value = 0.7;
+      musicOut.connect(musicCtx.destination);
+    }
+    void musicCtx.resume();
+    const jd = K.jdOf(simNow());
+    planets.forEach((_, k) => {
+      const p = planetAt(k, jd);
+      musicPrev[k] = Math.atan2(p[1], p[0]);
+    });
+    musicOn = true;
+    scene.setSketch("musicLine", [0, 0, 0, 40, 0, 0], 0xfde68a, { opacity: 0.8 });
+    setWarp(8640000);
+    toggleFollow(false);
+    scene.flyTo([0, 0, 0], 16, 1500, [0, -0.02, 1]);
+  }
+  function stopMusic() {
+    musicOn = false;
+    scene.setSketch("musicLine", null);
+    for (const el of musicEls) el.hidden = true;
+    void musicCtx?.suspend();
+  }
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2925,6 +2986,7 @@ async function main() {
         ${throwHtml(throwOn, throwResult)}
         ${dragHtml(dragOn, dragOut)}
         ${myPlanetHtml(myVa, myVm, myOn, myOutHtml())}
+        ${musicHtml(musicOn)}
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -3035,6 +3097,11 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    music: () => {
+      if (musicOn) stopMusic();
+      else startMusic();
+      side();
+    },
     myoff: () => {
       myOn = false;
       myFlown = false;
@@ -4051,6 +4118,7 @@ async function main() {
     drawOuter();
     drawStone(jd);
     drawMy(jd);
+    drawMusic(jd);
     if (tick % 2 === 0) drawRuler(jd);
     if (tick % 3 === 0) {
       drawWobble(jd);

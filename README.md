@@ -471,6 +471,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   fartene sett fra sola, der Jupiters egen fart legges til. Panelet sier hvor mye fart sonden
   vinner eller taper, og om den slipper fri fra sola, slik Voyager-sondene gjorde.
   `src/scripts/solar-system/sling.ts`.
+- **Solsystemets musikk.** En linje går ut fra sola, og hver planet slår an sin tone når den
+  krysser den: de indre lyst og ofte, de ytre dypt og sjelden, i en pentatonisk skala så alt
+  passer sammen. Klokka går 100 dager i sekundet, og en ♪ blinker ved planeten som spiller. Lyden
+  lages i nettleseren. `src/scripts/solar-system/music.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
