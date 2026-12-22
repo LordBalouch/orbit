@@ -9,17 +9,30 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-22): runde 2 med nivå 2-idéer, «kjør alt sammen i din egen rekkefølge, one
-  go».** Fire av de 15 idéene fantes fra før (DSN live, historiene om Voyager/Cassini/Rosetta/
-  Parker, størrelsessiden, Apophis delvis). Rekkefølgen: 1 Tiden der (alder, døgn, årstid) ✅
-  PR #78; 2 Sett fra jorda (baklengsløkka) ✅ PR #79; 3 Reis dit (Hohmann + startvindu,
-  `transfer.ts`) ✅ #80; 4 Stå der (kamera på overflaten, `scene.stand`) ✅ #81; 5 Gjennom kloden
-  (lagene, `interior.ts`) ✅ #82; 6 Apophis 2029 + Parker neste stup ✅ #83; 7 Kometer nå
-  (`pipeline/comets.ts`, nytt steg i «Ferske data») PR #84; 8 Formørkelser andre steder (Phobos,
-  Jupiters måneskygger); 9 Ytterst ute (Kuiperbeltet, Oortskyen); 10 Lyden av klodene (lenker
-  til NASAs opptak). `scene.setSketch(key, pts, color, {pairs})` er en ny generell tegnefunksjon
-  for linjer i ekliptikken. Mars-polen i `seasons.ts` er IAU-verdien med de langsomme leddene
-  (317,68°/52,89°): den nye grunnverdien alene gir 1,3° feil helning.
+- **Nyest (2026-12-22): runde 2 med nivå 2-idéer er publisert** (PR #78–#87). Brukeren sa «kjør
+  alt sammen i din egen rekkefølge, one go». Fire av de 15 idéene fantes fra før (DSN live,
+  historiene om Voyager/Cassini/Rosetta/Parker, størrelsessiden, Apophis delvis). Nytt:
+  1. Tiden der: alder, døgn og årstid på hver klode (`seasons.ts`, #78). Mars-polen er IAU-verdien
+     med de langsomme leddene (317,68°/52,89°); grunnverdien alene gir 1,3° feil helning.
+  2. Sett fra jorda: neste baklengsperiode, løkka som SVG, siktelinjer i rommet
+     (`retrograde.ts`, #79). Ny generell `scene.setSketch(key, pts, color, {pairs})`.
+  3. Reis dit: Hohmann-bane og neste startvindu (`transfer.ts`, #80).
+  4. Stå der: kameraet på bakken med sola/planeten/jorda lavt over horisonten (`stand.ts`,
+     `scene.stand()`, #81). Esc går av.
+  5. Gjennom kloden: kvart snitt med lagene (`interior.ts`, #82).
+  6. Neste stup mot sola for Parker/Solar Orbiter (`perihelia` i `missions.ts`) og Apophis-
+     nedtelling (#83).
+  7. Kometer nå: nytt steg «Kometer nå» i «Ferske data», `pipeline/comets.ts` →
+     `public/data/comets.json` (JPL SBDB, M1/K1); `comets.ts` regner posisjon og lysstyrke (#84).
+  8. Formørkelser andre steder: skyggekastere i overflateshaderen (`scene.setCasters`), månenes
+     skygger på planetene og planetens skygge på månene, og lista over neste skyggepassasjer
+     (`shadows.ts`, #85).
+  9. Ytterst ute: Kuiperbeltet, sjokkfronten, heliopausen, Oortskyen, Voyagers avstand
+     (`outer.ts`, #86).
+  10. Lyden der: lenker til NASAs opptak (`sounds.ts`, #87).
+  **Neste: brukeren tester og sier hva som skal rettes**, eller ber om mer. Mulige finpusser:
+  Jorda sett fra Månen er mørk rundt fullmåne (riktig, men kan overraske); kometlista har få
+  klare kometer akkurat nå; Parkers perihel fra JPL-banen er ~2 % for nær (interpolasjon).
 - **Nyest (2026-12-22 natt): hele nivå 2-planen er publisert** (PR #69–#76). Brukeren sa
   «kjør rekkefølgen … one go, så ser vi på det til slutt … og korrigerer eller flere ideer».
   **Neste: brukeren tester og sier hva som skal rettes**, eller ber om flere idéer. Det som er
@@ -1089,6 +1102,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Knappeopprydningen steg 1–6: topplinje, dokk, verktøyhjørnet, filterkortet, Ta turen-pillen, delene som knapper og handlingene i dokken (PR #62–#68). Grenene `ui-*` er pushet. |
 | 2026-12-21 natt | Mac mini (Apple M4) | `~/kode/orbit` | Brukeren ba om idéer for nivå 2 Solsystemet (bedre bilder, landinger, Curiosity, bilder/video, sola, vær, gravitasjon). Claude la fram ca. 30 forslag i ni grupper med anbefalt rekkefølge; Brukeren svarte «kjør rekkefølgen … one go», så ser vi på det til slutt. **Steg 1 Mars publisert:** PR #69 (11 marslandinger, felles kode `SITES`/`onMars` i `landings.ts`) og PR #70 (`pipeline/mars.ts` → `public/data/mars.json`: REMS-vær siste marsår + rutene fra MMGIS; `solar-system/mars.ts` `MarsNow`: værkort, rutekart, seks rå bilder live fra NASA – NASA blokkerer HeadlessChrome, test med vanlig UA via CDP). **Neste:** 2 levende sol (SDO + solvind), 3 vekt på klodene + Lagrange/trojanere, 4 hvem går i bane hvor + kalender, 5 bilder/video per klode, 6 skarpere kart + Saturns ringer, 7 interstellare + meteorsvermer. Toppforslag: Mars-landinger + rover-ruter + været på Mars + råbilder; levende sol (SDO); vekta di på klodene + Lagrange/trojanere; hvem som går i bane rundt hvor nå; NASA-bilder/video per klode; interstellare besøkende (3I/ATLAS); meteorsvermer ↔ kometer; skarpere kart (Mars-relieff, Saturns ringer). |
 | 2026-12-22 natt | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 2-planen kjørt ferdig i ett strekk: sola (#71), vekt + Lagrange (#72), hvem er hvor + kalender (#73), NASA-galleri (#74), 4k-kart + Saturns ringskygger (#75), interstellare besøkende + meteorsvermer (#76). Banesondestatus sjekket med nettsøk (MAVEN tapt, Odyssey slått av, BepiColombo ved Merkur, Juno i drift). Alle grener merget og pushet. Venter på brukerens gjennomgang. |
+| 2026-12-22 | Mac mini (Apple M4) | `~/kode/orbit` | Fanene zoomer ut (#77). Runde 2 med nivå 2-idéer i ett strekk: tiden der, baklengsløkka, reis dit, stå der, gjennom kloden, stup mot sola + Apophis, kometer nå (ny pipeline), skygger/formørkelser, ytterst ute, lyden der (PR #78–#87). Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
