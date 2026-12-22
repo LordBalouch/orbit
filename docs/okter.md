@@ -9,6 +9,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-22, sent): lås først, fly etterpå (#113).** Brukeren: et klikk på en planet
+  både fløy inn og låste kameraet, så «Kamera låst» og «Fly hit» var meningsløse. Nå låser et
+  klikk (`lockOn` i `main.ts`: snur kameraet dit og følger, beholder avstanden, eller rygger ut
+  til vanlig visning om man er nærmere), og «Fly hit» (`flyHere`) går nær. Gjelder klikk i
+  rommet, lister, søk og kalenderen. En delt lenke med `#select=` flyr fortsatt rett inn.
+
 - **Nyest (2026-12-22, kveld): gruppert rad og Småplaneter.** Brukeren: «gjør det» om å gruppere
   raden i Se/Prøv selv/Historie/Fakta, og «under Småplaneter er det ingenting morsomt som skjer».
   **Ferdig:** grupperte deler (#110; `groups.ts` sorterer etter overskrift på norsk og engelsk,
