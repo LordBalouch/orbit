@@ -50,6 +50,7 @@ import { KMS_PC_YR, StarScene } from "./scene.ts";
 import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
 import { seenHtml } from "./lighttime.ts";
 import { illusionHtml, shapeSegments, sideOf } from "./illusion.ts";
+import { apexHtml, solarMotion } from "./apex.ts";
 import { parallaxHtml, parallaxSvg } from "./parallax.ts";
 import { foundHtml } from "./found.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
@@ -1390,6 +1391,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste", "The nearest")}</div>
         <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
         ${encounterBox()}
+        ${apexBox()}
         ${shapeBox()}
         ${lifeHtml(lifeM)}`;
       if (!ids) {
@@ -1482,6 +1484,46 @@ async function main() {
       : [];
     return illusionHtml(shape?.id ?? null, rows);
   }
+  // «Sola på reise»: the Sun's motion from the average of its neighbours, and the constellation
+  // it points at once the lines are loaded.
+  let apexMotion: ReturnType<typeof solarMotion> | null = null;
+  let apexWhere: string | null = null;
+  let apexOn = false;
+  function apexBox() {
+    apexMotion ??= solarMotion(S, F.radialVelocity);
+    const motion = apexMotion;
+    if (apexWhere === null) {
+      void (
+        constellations ? Promise.resolve(constellations) : Constellations.load(S, labeller)
+      ).then((c) => {
+        constellations ??= c;
+        const kms = Math.hypot(motion.v[0], motion.v[1], motion.v[2]);
+        apexWhere = constellations.of(motion.v.map((x) => x / kms))?.name ?? "";
+        if (!state.selection && state.mode === "stars") showSide();
+      });
+      apexWhere = "";
+    }
+    return apexHtml(motion, apexWhere || null, apexOn);
+  }
+  function toggleApex() {
+    apexOn = !apexOn;
+    apexMotion ??= solarMotion(S, F.radialVelocity);
+    const v = apexMotion.v;
+    if (apexOn) {
+      // Five million years of the way ahead, and the way behind fainter.
+      const ahead = v.map((x) => x * KMS_PC_YR * 5e6);
+      scene.setSketch("apex", [0, 0, 0, ...ahead], 0xfcd34d, { opacity: 0.95, onTop: true });
+      scene.setSketch("antapex", [0, 0, 0, ...ahead.map((x) => -x)], 0x64748b, { opacity: 0.6 });
+      if (state.following) toggleFollow(false);
+      scene.flyTo([0, 0, 0], 90, 2200, sideOf(v));
+      setSpeed(10000);
+    } else {
+      scene.setSketch("apex", null);
+      scene.setSketch("antapex", null);
+      setSpeed(0);
+    }
+    showSide();
+  }
   // «Parallaksen»: where the Earth is on its slider.
   let parDeg = 0;
   // «Livet til en stjerne»: the mass on the slider, kept when the panel is drawn again.
@@ -1516,6 +1558,7 @@ async function main() {
     life: (b) => showLife(Number(b.dataset.m), true),
     shape: (b) => void setShape(b.dataset.id ?? null),
     "shape-view": () => viewShape(),
+    apex: () => toggleApex(),
     "shape-off": () => void setShape(null),
     follow: () => toggleFollow(),
     release: () => select(null),
