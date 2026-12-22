@@ -658,6 +658,12 @@ export class SolScene {
     });
   }
 
+  /** Show or hide planet k's orbit. */
+  setOrbitVisible(k: number, on: boolean): void {
+    const l = this.orbitLines?.[k];
+    if (l) l.visible = on;
+  }
+
   highlightOrbit(k: number): void {
     this.orbitLines?.forEach((l, j) => {
       l.material.opacity = j === k ? 0.95 : 0.32;

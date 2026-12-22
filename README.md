@@ -403,6 +403,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   forklare), Kopernikus tegner sirkelbanene med sola i midten, og Kepler tegner Mars' ellipse
   mot sirkelen, med begge brennpunktene. Teksten sier hvor mange grader rene sirkler bommer på
   Mars. `src/scripts/solar-system/models.ts`.
+- **Oppdaget i rekkefølge.** «Spill av oppdagelsene» i planetoversikten spoler fra 1600 til i
+  dag på 40 sekunder, og siden viser bare kloder, måner og dvergplaneter som var kjent det året,
+  med en tidslinje og de siste funnene (Galileos måner 1610, Uranus 1781, Ceres 1801, Neptun
+  1846, Pluto 1930 og så videre). `src/scripts/solar-system/discoveries.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og

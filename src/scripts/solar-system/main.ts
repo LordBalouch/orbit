@@ -69,6 +69,7 @@ import {
   sightPairs,
 } from "./meetings.ts";
 import { soundsHtml } from "./sounds.ts";
+import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
   type Model,
   aroundEarth,
@@ -708,6 +709,20 @@ async function main() {
   let spotShown = -1;
   const dwarfs: number[] = [];
   for (let i = 0; i < n; i++) if (D.dwarf[i]) dwarfs.push(i);
+  /* «Oppdaget i rekkefølge»: while it plays, findYear is the year shown, and only what was
+     known then is drawn. */
+  let findYear: number | null = null;
+  let findStart = 0;
+  let findShown = Number.NaN;
+  const isKnown = (name: string) => findYear === null || knownIn(name, findYear);
+  const selKnown = (sel: Sel): boolean =>
+    sel.kind === "planet"
+      ? isKnown(planets[sel.k].name)
+      : sel.kind === "moon"
+        ? isKnown(moons[sel.k].name)
+        : sel.kind === "small"
+          ? isKnown(D.name[sel.k].replace(/^\d+ /, ""))
+          : true;
   const labelBox = $("#labels");
   interface Label {
     sel: Sel;
@@ -747,7 +762,8 @@ async function main() {
     el.className = `label ${l.cls}`;
     el.textContent = nameOf(l.sel).replace(/^\d+ /, "");
     labelBox.appendChild(el);
-    return Object.assign(l, { el });
+    const show = l.show;
+    return Object.assign(l, { el, show: () => show() && selKnown(l.sel) });
   });
 
   // ---------- the landing sites on the Moon and Mars ----------
@@ -2329,6 +2345,7 @@ async function main() {
         ${whereHtml(bodyName)}
         ${meetBox(jd)}
         ${modelsHtml(modelOn, marsMiss())}
+        <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
         ${outerHtml(outerOn, voyagerAU(-31, jd), voyagerAU(-32, jd))}
@@ -2432,6 +2449,18 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    // Play the finds from 1600 to today, seen from far enough out to watch Neptune appear.
+    finds: () => {
+      if (findYear !== null) {
+        stopFinds();
+        return;
+      }
+      select(null);
+      findStart = performance.now();
+      findYear = PLAY[0];
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], 80, 2200, [0.2, -0.55, 1]);
+    },
     // An old model of the solar system drawn in space, or taken away when pressed again.
     model: (b) => {
       const m = b.dataset.m as Model;
@@ -3147,12 +3176,45 @@ async function main() {
   let tick = 0;
   let lastLive = 0;
   document.body.classList.add("loaded");
+  // The finds play over 40 seconds; each new year the orbits, the dwarf planets among the
+  // small bodies and the panel's section follow.
+  const FIND_RATE = (PLAY[1] - PLAY[0]) / 40;
+  const findVis = new Float32Array(n);
+  function playFinds(now: number) {
+    const y = Math.min(PLAY[1], PLAY[0] + ((now - findStart) / 1000) * FIND_RATE);
+    findYear = y;
+    const whole = Math.floor(y);
+    if (whole === findShown) return;
+    findShown = whole;
+    planets.forEach((p, k) => scene.setOrbitVisible(k, isKnown(p.name)));
+    for (let i = 0; i < n; i++)
+      findVis[i] = D.dwarf[i] && isKnown(D.name[i].replace(/^\d+ /, "")) ? 1 : 0;
+    scene.setSmallVisible(findVis);
+    const box = document.getElementById("finds-box");
+    if (box) box.innerHTML = findsHtml(y, bodyName);
+    if (y >= PLAY[1]) window.setTimeout(stopFinds, 2500);
+  }
+  function stopFinds() {
+    if (findYear === null) return;
+    findYear = null;
+    findShown = Number.NaN;
+    planets.forEach((_, k) => scene.setOrbitVisible(k, true));
+    apply();
+    const box = document.getElementById("finds-box");
+    if (box) box.innerHTML = findsHtml(null, bodyName);
+  }
   function frame(now: number) {
     const ms = simNow();
     if (ms >= T_MAX && warp() > 0) setWarp(0);
     const jd = K.jdOf(ms);
     scene.setTime(jd - K.J2000);
+    if (findYear !== null) playFinds(now);
     planets.forEach((p, k) => {
+      if (!isKnown(p.name)) {
+        scene.setMarker(k, null);
+        scene.setBody(k, null);
+        return;
+      }
       planetAt(k, jd, tmp);
       scene.setMarker(k, tmp);
       scene.setBody(k, tmp);
@@ -3172,6 +3234,13 @@ async function main() {
       spotShown = sj;
     }
     for (let j = 0; j < NM; j++) {
+      if (!isKnown(moons[j].name)) {
+        moonShown[j] = 0;
+        scene.placeLocalLine(j, null, false);
+        scene.setBody(MOON_B + j, null);
+        scene.setMarker(MOON0 + j, null);
+        continue;
+      }
       parentAt(j, jd, tmp);
       moonShown[j] = scene.pixels(tmp, moons[j].a[0] / AU_KM) > 14 ? 1 : 0;
       const lit = moonShown[j] === 1 || j === sj;
@@ -3187,7 +3256,7 @@ async function main() {
         moonAxes(j, jd, PLUTO_B, -1);
       scene.setMarkerSize(MOON0 + j, moonShown[j] ? 6 * fade(px) : 0);
     }
-    if (plutoK >= 0) scene.setBody(PLUTO_B, smallAt(plutoK, jd, tmp));
+    if (plutoK >= 0) scene.setBody(PLUTO_B, isKnown("Pluto") ? smallAt(plutoK, jd, tmp) : null);
     // The ejections and the wind belong to the Sun: shown while it is the target.
     const sunOn = state.selection?.kind === "sun";
     if (sw.data)
