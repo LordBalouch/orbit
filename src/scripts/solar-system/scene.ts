@@ -846,6 +846,14 @@ export class SolScene {
   /* Move the camera to look at `target` (ecliptic) from `distance` AU, from the direction `dir`
      (ecliptic) if given, else from about where it is now. It turns towards the target first and closes in on a logarithmic path, so a flight from 7 AU to a planet's
      surface does not rush past everything in the last frame. */
+  /** Turns the view round the Sun's pole by `angle` (radians, the way the planets go), as if
+      the camera stood on a turntable under the Sun. */
+  turnView(angle: number): void {
+    const up = new THREE.Vector3(0, 1, 0);
+    this.camera.position.applyAxisAngle(up, angle);
+    this.controls.target.applyAxisAngle(up, angle);
+  }
+
   flyTo(target: Point, distance: number, ms = 1800, dir: Point | null = null): void {
     const t = toThree(target);
     const off = this.camera.position.clone().sub(this.controls.target);

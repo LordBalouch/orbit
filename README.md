@@ -483,6 +483,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   krymper like mye: en tabell gir størrelsen på hver planet (jorda blir et pepperkorn 24 m fra
   fotballen) og avstanden fra sola, hvor lenge det tar å gå ut til Neptun, og hvor langt unna
   den nærmeste stjernen havner. `src/scripts/solar-system/shrink.ts`.
+- **Panel for småplanetene.** Småplaneter har fått sitt eget panel. «Snurr med Jupiter» lar
+  kameraet følge Jupiter rundt sola, så Jupiter står stille: trojanerne samler seg i to svermer
+  60° foran og bak, og Hilda-asteroidene (grønne, 3:2 med Jupiter) hoper seg opp i trekantens
+  tre hjørner. «Rekordene» gir størst, minst målt, lengst ute, nærmest sola, mest skrå, baklengs
+  og mest avlang, med et klikk for å fly dit. `src/scripts/solar-system/belt.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
