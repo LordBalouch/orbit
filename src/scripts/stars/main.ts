@@ -49,6 +49,7 @@ import { Radio, bubbleRadius } from "./radio.ts";
 import { KMS_PC_YR, StarScene } from "./scene.ts";
 import { closePasses, encountersHtml, neighbours } from "./encounters.ts";
 import { seenHtml } from "./lighttime.ts";
+import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
   BEHIND,
   Constellations,
@@ -1365,7 +1366,8 @@ async function main() {
         <p class="muted">${tr("Hver prikk er en ekte stjerne, målt av romteleskopet Gaia. Fargen er stjernens egen. Spol tiden for å se dem bevege seg.", "Every dot is a real star, measured by the Gaia space telescope. The colour is the star&#39;s own. Run time to watch them move.")}</p>
         <div class="kicker spaced">${tr("De nærmeste", "The nearest")}</div>
         <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
-        ${encounterBox()}`;
+        ${encounterBox()}
+        ${lifeHtml(lifeM)}`;
       if (!ids) {
         void loadIds().then(() => {
           if (!state.selection && state.mode === "stars") showSide();
@@ -1381,6 +1383,15 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste systemene", "The nearest systems")}</div>
         <ul class="list">${order.map((k) => `<li><button type="button" data-pick="system:${k}"><span>${escapeHtml(Y.iau[k] ?? Y.name[k])}</span><small>${lightYears(Y.distance[k] ?? 0)} · ${planetsOf[k].length} ${planetsWord(planetsOf[k].length)}</small></button></li>`).join("")}</ul>`;
     }
+  }
+  // «Livet til en stjerne»: the mass on the slider, kept when the panel is drawn again.
+  let lifeM = 1;
+  function showLife(m: number, slider: boolean) {
+    lifeM = m;
+    const out = panel.querySelector("[data-life-out]");
+    if (out) out.innerHTML = lifeOut(m);
+    const input = panel.querySelector<HTMLInputElement>("input[data-life]");
+    if (slider && input) input.value = String(sliderOf(m));
   }
   // «Hvem kommer nær sola?»: worked out once, on first showing.
   let passes: ReturnType<typeof closePasses> | null = null;
@@ -1402,6 +1413,7 @@ async function main() {
       }
       goTo({ kind: "star", k: Number(b.dataset.k) });
     },
+    life: (b) => showLife(Number(b.dataset.m), true),
     follow: () => toggleFollow(),
     release: () => select(null),
     system: (b) => goTo({ kind: "system", k: Number(b.dataset.k) }),
@@ -1428,6 +1440,10 @@ async function main() {
     }
     const act = from.closest<HTMLElement>("[data-act]");
     if (act) actions[act.dataset.act ?? ""]?.(act);
+  });
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-life]")) showLife(massOf(Number(input.value)), false);
   });
   const toggleHoles = element("#toggle-bh");
   function setHoles(on: boolean) {

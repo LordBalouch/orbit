@@ -609,6 +609,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   hendelsen i en kort historieliste som har rukket fram: fra Aldebaran Sputnik 1, fra Vega OL på
   Lillehammer, fra Betelgeuse Columbus. Det står også om radio- og TV-lekkasjen (fra 1936) har
   nådd dit. `src/scripts/stars/lighttime.ts`.
+- **Livet til en stjerne:** en glidebryter for massen (0,1 til 40 solmasser) i oversikten. Den
+  viser spektralklasse, temperatur, lysstyrke og hvor lenge stjernen brenner hydrogen, hvordan den
+  ender (hvit dverg, nøytronstjerne eller svart hull) og veien i et lite HR-diagram. Knapper for
+  Proxima, sola, Sirius, Spica og Rigel. Tommelfingerregler for hovedserien, levetidene fra
+  Schaller mfl. 1992. `src/scripts/stars/life.ts`.
 - **Lås et planetsystem** for en tegning av banene med den beboelige sonen, og en tabell over
   planetene.
 - **Himmelen herfra:** knappen i panelet setter deg på stjernen (eller på jorda, fra sola) og

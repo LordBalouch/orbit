@@ -1633,6 +1633,52 @@ body.side-folded .partrow button.on {
   fill: none;
   stroke: rgba(52, 211, 153, 0.22);
 }
+/* «Livet til en stjerne»: the little HR diagram. */
+svg.life-hr {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 6px auto;
+  background: rgba(148, 180, 220, 0.04);
+  border-radius: 6px;
+}
+.life-hr .life-ms {
+  fill: none;
+  stroke: rgba(148, 180, 220, 0.45);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.life-hr .life-path {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+.life-hr .life-star {
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 0.6;
+}
+.life-hr .life-sun {
+  fill: none;
+  stroke: #fcd34d;
+  stroke-width: 0.8;
+}
+.life-hr .life-wd {
+  fill: #e2ecf7;
+}
+.life-hr .life-boom {
+  fill: #fb7185;
+  font-size: 14px;
+}
+.life-hr .life-zone,
+.life-hr .life-axis {
+  fill: var(--text-3);
+  font-size: 8.5px;
+}
+.life-presets {
+  flex-wrap: wrap;
+  gap: 4px;
+}
 table.planets {
   width: 100%;
   border-collapse: collapse;
