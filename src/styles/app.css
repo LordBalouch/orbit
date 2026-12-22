@@ -4601,3 +4601,32 @@ body.standing .scale {
 .finds-year {
   font-variant-numeric: tabular-nums;
 }
+
+/* «Foran sola»: the path of Mercury or Venus across the Sun. */
+.transit-svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 8px auto;
+}
+.transit-svg .sun {
+  fill: rgba(253, 186, 116, 0.22);
+  stroke: rgba(253, 186, 116, 0.8);
+}
+.transit-svg .path {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.transit-svg .dot {
+  fill: #0b1220;
+  stroke: #e2e8f0;
+}
+.transit-svg .dir {
+  fill: var(--muted, #94a3b8);
+  font-size: 10px;
+}
+.transit-svg .dir.w {
+  text-anchor: end;
+}
