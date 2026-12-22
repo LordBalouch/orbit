@@ -16,6 +16,10 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   rekkefølge; D 10 hvordan solsystemet ble til, 11 solas framtid; E 12 følg en lysstråle) og
   svarte **«kjør 1,4,8,9. deretter resten»**. Rekkefølge: 1, 4, 8, 9, så 2, 3, 6, 12, 5, 7, 11,
   10. Én PR per idé, publiseres selv. Fortsett der lista slutter hvis økten faller ut.
+  **Ferdig:** 1 planetmøter/parader (`meetings.ts`, #88), 4 sola vugger (`wobble.ts`, #89; ny
+  `onTop` i `scene.setSketch`), 8 Ptolemaios/Kopernikus/Kepler (`models.ts`, #90),
+  9 oppdagelsene i rekkefølge (`discoveries.ts`, #91; `scene.setOrbitVisible`, `isKnown` i
+  frame-løkka og labels). **Igjen:** 2, 3, 6, 12, 5, 7, 11, 10.
 
 - **Nyest (2026-12-22): runde 2 med nivå 2-idéer er publisert** (PR #78–#87). Brukeren sa «kjør
   alt sammen i din egen rekkefølge, one go». Fire av de 15 idéene fantes fra før (DSN live,
