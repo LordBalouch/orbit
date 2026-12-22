@@ -96,6 +96,7 @@ import { type SunTransit, transitHtml, transits } from "./transits.ts";
 import { scopeInner, skyView, telescopeHtml } from "./telescope.ts";
 import { orbitSpan, rulerHtml, rulerOut } from "./ruler.ts";
 import { daysFor, dragHtml, shiftWords, turn } from "./drag.ts";
+import { crowdedBy, myPlanetHtml, myPlanetOut, sliderAU, sliderMass } from "./myplanet.ts";
 import { type Opposition, oppositionHtml, oppositions } from "./opposition.ts";
 import { PLAY, findsHtml, known as knownIn } from "./discoveries.ts";
 import {
@@ -1703,15 +1704,18 @@ async function main() {
     const v: Vector = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     return { r, v, kms: (hypot(v) * (AU_M / 1000)) / 86400 };
   }
+  // The slider's value, kept so the overview can be written again while it is in use.
+  let whatifF = 1;
   function whatifBox(): string {
     const { r, v, kms } = earthState();
-    whatifFlown = false;
-    return whatifHtml(orbitFrom(r, v), kms);
+    const f = whatifF;
+    return whatifHtml(orbitFrom(r, [v[0] * f, v[1] * f, v[2] * f]), kms, f);
   }
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (!input.matches("[data-whatif]")) return;
     const f = Number(input.value);
+    whatifF = f;
     const { r, v, kms } = earthState();
     const o = orbitFrom(r, [v[0] * f, v[1] * f, v[2] * f]);
     const out = panel.querySelector("[data-whatif-out]");
@@ -1916,6 +1920,51 @@ async function main() {
     },
     { capture: true },
   );
+  /* «Lag din egen planet»: two sliders; the orbit drawn as a ring and the planet going round
+     at the pace Kepler's third law gives it. It starts as a second Earth at 1.25 AU. */
+  let myVa = 34.5;
+  let myVm = 34.5;
+  let myOn = false;
+  let myFlown = false;
+  const myEl = document.createElement("span");
+  myEl.className = "label site visitor";
+  myEl.innerHTML = `<i></i><b>${esc(tr("Din planet", "Your planet"))}</b>`;
+  myEl.hidden = true;
+  labelBox.appendChild(myEl);
+  function myOutHtml(): string {
+    const a = sliderAU(myVa);
+    const crowd = crowdedBy(
+      a,
+      sliderMass(myVm),
+      planets.map((p) => ({ name: p.name, a: p.elements[0] })),
+    );
+    return myPlanetOut(a, sliderMass(myVm), crowd ? bodyName(crowd.name) : null);
+  }
+  function drawMy(jd: number) {
+    if (!myOn) return;
+    const a = sliderAU(myVa);
+    const angle = (2 * Math.PI * (jd - K.J2000)) / (a ** 1.5 * 365.25);
+    const s = scene.screen([a * Math.cos(angle), a * Math.sin(angle), 0]);
+    myEl.hidden = !s;
+    if (s) myEl.style.transform = `translate(${s.x}px, ${s.y}px)`;
+  }
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    const which = input.dataset.my;
+    if (!which) return;
+    if (which === "a") myVa = Number(input.value);
+    else myVm = Number(input.value);
+    myOn = true;
+    const out = panel.querySelector("[data-my-out]");
+    if (out) out.innerHTML = myOutHtml();
+    const a = sliderAU(myVa);
+    scene.setSketch("my", ring(a, 192), 0xa78bfa, { opacity: 0.9 });
+    if (!myFlown) {
+      myFlown = true;
+      toggleFollow(false);
+      scene.flyTo([0, 0, 0], Math.max(5, a * 3.2), 1500, [0.05, -0.3, 1]);
+    }
+  });
   /* «Planetmøter»: the next meetings of the five bright planets in our sky and the next
      parade, worked out once a day of the clock. The one drawn: its lines of sight. */
   const BRIGHT_K = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
@@ -2858,6 +2907,7 @@ async function main() {
         <div id="light-box">${lightBox()}</div>
         ${throwHtml(throwOn, throwResult)}
         ${dragHtml(dragOn, dragOut)}
+        ${myPlanetHtml(myVa, myVm, myOn, myOutHtml())}
         <div id="finds-box">${findsHtml(findYear, bodyName)}</div>
         ${visitorsHtml(visOn)}
         ${cometsHtml(cometsFile, jd, planetAt(earthK, jd), cometOn)}
@@ -2917,8 +2967,14 @@ async function main() {
         <button type="button" class="event" data-act="impact"><span class="ev-head"><i style="background:#fb7185"></i>${tr("Hva om en traff?", "What if one hit?")}</span><span class="ev-text">${tr("Regn ut et nedslag: energien, om den sprekker i lufta eller lager krater, og hvor langt skadene når, tegnet rundt Oslo.", "Work out an impact: the energy, whether it bursts in the air or makes a crater, and how far the damage reaches, drawn round Oslo.")}</span></button>`;
     } else panel.hidden = true;
   }
+  // The overview is written again every two seconds, but not while a finger or the mouse is
+  // down in it: that would pull a slider out of the hand.
+  let panelHeld = false;
+  panel.addEventListener("pointerdown", () => (panelHeld = true));
+  window.addEventListener("pointerup", () => (panelHeld = false));
+  window.addEventListener("pointercancel", () => (panelHeld = false));
   setInterval(() => {
-    if (state.mode !== "small" && !state.selection) side();
+    if (state.mode !== "small" && !state.selection && !panelHeld) side();
   }, 2000);
 
   const actions: Record<string, (b: HTMLElement) => void> = {
@@ -2962,6 +3018,13 @@ async function main() {
       toggleFollow(true);
     },
     follow: () => toggleFollow(),
+    myoff: () => {
+      myOn = false;
+      myFlown = false;
+      myEl.hidden = true;
+      scene.setSketch("my", null);
+      side();
+    },
     // Dragging on and off: on, the camera looks down on the inner planets.
     drag: () => {
       dragOn = !dragOn;
@@ -3964,6 +4027,7 @@ async function main() {
     drawComet(jd);
     drawOuter();
     drawStone(jd);
+    drawMy(jd);
     if (tick % 2 === 0) drawRuler(jd);
     if (tick % 3 === 0) {
       drawWobble(jd);

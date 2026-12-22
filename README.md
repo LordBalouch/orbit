@@ -461,6 +461,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   etter Keplers andre lov, så alle de andre planetene flytter seg dit de var eller vil være, og
   panelet viser datoen og hvor langt fram eller tilbake du har dratt tiden.
   `src/scripts/solar-system/drag.ts`.
+- **Lag din egen planet.** To glidebrytere for avstand fra sola og masse. Panelet sier hva
+  slags planet det blir, hvor langt året er, hvor stor den er og hvor sterk tyngden er, hvor
+  varm den er og om det kan være hav, og om en ekte planet er så nær at banen ikke holder. Banen
+  tegnes i rommet, og planeten går rundt med sin egen fart. Oversikten skrives ikke lenger om
+  mens en finger eller musa holder i den. `src/scripts/solar-system/myplanet.ts`.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
