@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { records } from "./belt.ts";
+import { inEarthFrame, records } from "./belt.ts";
 
 const D = {
   name: ["1 Ceres", "Tiny", "Far", "Sungrazer", "Tilted", "Backwards", "Long"],
@@ -20,5 +20,22 @@ describe("records", () => {
     expect(got["Most tilted"]).toBe("Tilted");
     expect(got["Goes backwards"]).toBe("Backwards");
     expect(got["Most stretched"]).toBe("Long");
+  });
+});
+
+const circle =
+  (period: number, r: number) =>
+  (t: number): [number, number, number] => [
+    r * Math.cos((2 * Math.PI * t) / period),
+    r * Math.sin((2 * Math.PI * t) / period),
+    0,
+  ];
+describe("inEarthFrame", () => {
+  it("holds a body that goes round with the Earth still", () => {
+    const path = inEarthFrame(circle(365.25, 1.2), circle(365.25, 1), 0, 365.25, 5);
+    for (let k = 0; k < 5; k++) {
+      expect(path[k * 3]).toBeCloseTo(1.2, 5);
+      expect(path[k * 3 + 1]).toBeCloseTo(0, 5);
+    }
   });
 });

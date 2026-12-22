@@ -4,6 +4,7 @@
    goes round twice, make a triangle with a corner at each swarm and one opposite Jupiter. */
 
 import { LOCALE, tr } from "../shared/language.ts";
+import type { Vector } from "./kepler.ts";
 
 interface Columns {
   name: readonly string[];
@@ -105,4 +106,39 @@ export function beltHead(count: number): string {
       "Hver prikk er en ekte bane fra NASA JPL. De fleste ligger i beltet mellom Mars og Jupiter eller i Kuiperbeltet utenfor Neptun. Velg grupper i lista til høyre, eller klikk en prikk.",
       "Each dot is a real orbit from NASA JPL. Most lie in the belt between Mars and Jupiter or in the Kuiper belt beyond Neptune. Pick groups in the list on the right, or click a dot.",
     )}</p>`;
+}
+
+/** A body's path as seen turning with the Earth: each point turned back by as far as the Earth
+    has gone round since t0, so the Earth stays where it is at t0 and the body draws its loop
+    round it. `days` long, `n` points, ecliptic AU. */
+export function inEarthFrame(
+  body: (jd: number) => Vector,
+  earth: (jd: number) => Vector,
+  t0: number,
+  days: number,
+  n: number,
+): Float32Array {
+  const out = new Float32Array(n * 3);
+  const e0 = earth(t0);
+  const l0 = Math.atan2(e0[1], e0[0]);
+  for (let k = 0; k < n; k++) {
+    const t = t0 + (days * k) / (n - 1);
+    const e = earth(t);
+    const turn = l0 - Math.atan2(e[1], e[0]);
+    const p = body(t);
+    const c = Math.cos(turn);
+    const s = Math.sin(turn);
+    out.set([p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]], k * 3);
+  }
+  return out;
+}
+
+/** The section «Jordas følgesvenn». */
+export function companionHtml(on: boolean): string {
+  return `<div class="kicker" style="margin-top:16px">${tr("Jordas følgesvenn", "The Earth's companion")}</div>
+    <p>${tr(
+      "Asteroiden 3753 Cruithne bruker 364 dager rundt sola, nesten akkurat som jorda, men banen er så avlang at den går innenfor Venus og nesten ut til Mars. Sett fra jorda, som om vi sto stille, tegner den en nyreformet løkke hvert år. Løkka kryper langsomt langs jordbanen, og jordas tyngde snur den før den når oss: på omtrent 770 år går den en hestesko rundt sola.",
+      "The asteroid 3753 Cruithne takes 364 days round the Sun, nearly the same as the Earth, but its orbit is so stretched that it goes inside Venus and nearly out to Mars. Seen from the Earth, as if we stood still, it draws a kidney-shaped loop each year. The loop creeps slowly along the Earth's orbit, and the Earth's pull turns it back before it reaches us: in about 770 years it traces a horseshoe round the Sun.",
+    )}</p>
+    <button type="button" class="btn" data-act="companion" aria-pressed="${on}">${on ? tr("Ta bort løkka", "Take the loop away") : tr("Vis årets løkke", "Show this year's loop")}</button>`;
 }

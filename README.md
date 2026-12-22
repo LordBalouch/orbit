@@ -488,6 +488,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   60° foran og bak, og Hilda-asteroidene (grønne, 3:2 med Jupiter) hoper seg opp i trekantens
   tre hjørner. «Rekordene» gir størst, minst målt, lengst ute, nærmest sola, mest skrå, baklengs
   og mest avlang, med et klikk for å fly dit. `src/scripts/solar-system/belt.ts`.
+- **Jordas følgesvenn.** I panelet for småplanetene tegner «Vis årets løkke» banen til 3753
+  Cruithne det neste året sett fra jorda, som om jorda sto stille: en nyreformet løkke som
+  følger med når klokka går. Teksten forklarer hesteskoen den går på omtrent 770 år. Hesteskoen
+  selv er ikke regnet ut, for den krever en finere integrasjon enn sidens. Samme fil.
 - **Lagrange-punktene.** Panelet for hver planet forklarer de fem punktene der en liten ting kan
   følge planeten, hvor langt unna L1 og L2 ligger, og hvem som er der: trojanerne, og ved
   jorda SOHO, DSCOVR, James Webb og de andre. «Vis Lagrange-punktene» tegner dem i scenen og
