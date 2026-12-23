@@ -689,6 +689,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   millioner år før den største masseutryddelsen.
 - **Grafene:** Hubbles lov (fart mot avstand), avstander, typer og størrelser. I det store
   bildet viser himmelkartet båndet der Melkeveiens støv skjuler galaksene bak.
+- **Mål Hubbles lov selv:** en glidebryter i panelet for nabolaget flytter den stiplede linja i
+  Hubble-grafen. Panelet sier hvor langt galaksene mellom 3 og 33 millioner lysår ligger fra linja
+  (median) og hvor gammelt universet blir (1/H). Den beste linja (minst avvik) er 66 km/s per
+  megaparsec. Knapper for Hubbles eget tall fra 1929 (500, som gjør universet yngre enn jorda),
+  Planck (67,4) og SH0ES (73), med Hubble-spenningen. Lenger ut er katalogen ikke komplett, så
+  de galaksene er ikke med. `src/scripts/galaxies/hubble-law.ts`.
 - **Kollisjonen med Andromeda (K):** en forenklet simulering av hva som kan skje når Andromeda
   kommer. To galakser med haloer av mørk materie som bremser hverandre (dynamisk friksjon), og
   14 000 stjerner som testpartikler, Sola med. Andromedas fart sidelengs er det store ukjente:

@@ -15,12 +15,12 @@ import {
   logBins,
 } from "../shared/linked-charts.ts";
 import type { NearbyGalaxy } from "./data.ts";
+import { FIT_FROM, FIT_TO } from "./hubble-law.ts";
 
 export type { Group };
 
 const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const MLY_PER_MPC = 3.261563777;
-const HUBBLE = 70; // km/s per Mpc
 const GALAXIES = tr("galakser", "galaxies");
 
 // Nearby: distance in million light years, diameter in thousand light years.
@@ -72,7 +72,34 @@ const rectangle = (r: unknown): Rectangle | null => {
   return x && y ? { x, y } : null;
 };
 
+/** The dashed line in the Hubble diagram, at h km/s per Mpc, with the band used for the fit. */
+const hubbleLine = (h: number) => ({
+  id: "hubble-line",
+  name: "Hubble",
+  type: "line",
+  data: [
+    [0, 0],
+    [90, (90 / MLY_PER_MPC) * h],
+  ],
+  symbol: "none",
+  lineStyle: { color: "rgba(226,236,247,0.55)", type: "dashed", width: 1 },
+  markArea: {
+    silent: true,
+    itemStyle: { color: "rgba(148,180,220,0.07)" },
+    data: [[{ xAxis: FIT_FROM * MLY_PER_MPC }, { xAxis: FIT_TO * MLY_PER_MPC }]],
+  },
+});
+
 export class GalaxyCharts extends LinkedCharts {
+  /** The slope of the dashed line, km/s per Mpc. */
+  private hubble = 70;
+
+  /** Move the dashed line («Mål Hubbles lov selv»). */
+  setHubble(h: number): void {
+    this.hubble = h;
+    this.charts.hubble.setOption({ series: [hubbleLine(h)] });
+  }
+
   constructor(root: HTMLElement, onFilter: OnFilter) {
     super(root, [
       "hubble",
@@ -139,10 +166,7 @@ export class GalaxyCharts extends LinkedCharts {
           trigger: "item",
           formatter: (p: any) =>
             p.seriesName === "Hubble"
-              ? tr(
-                  "Hubbles lov: 70 km/s per megaparsec",
-                  "Hubble&#39;s law: 70 km/s per megaparsec",
-                )
+              ? `${tr("Hubbles lov", "Hubble&#39;s law")}: ${fmt1.format(this.hubble)} ${tr("km/s per megaparsec", "km/s per megaparsec")}`
               : `${fmt1.format(p.value[0])} ${tr("mill. lysår", "million light years")}, ${nf.format(p.value[1])} km/s`,
         },
         series: [
@@ -161,16 +185,7 @@ export class GalaxyCharts extends LinkedCharts {
             symbolSize: 4,
             itemStyle: { color: g.color, opacity: 0.85 },
           })),
-          {
-            name: "Hubble",
-            type: "line",
-            data: [
-              [0, 0],
-              [90, (90 / MLY_PER_MPC) * HUBBLE],
-            ],
-            symbol: "none",
-            lineStyle: { color: "rgba(226,236,247,0.55)", type: "dashed", width: 1 },
-          },
+          hubbleLine(this.hubble),
         ],
       },
       { replaceMerge: ["series"] },

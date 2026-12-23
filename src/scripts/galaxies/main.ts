@@ -43,6 +43,14 @@ import type { CentreFile, GalaxyHole } from "../black-holes/data.ts";
 import type { ClusterLabel, GalaxyMeta, NearbyGalaxy, SurveyColumns } from "./data.ts";
 import { GalaxyScene } from "./scene.ts";
 import {
+  fitHubble,
+  hubbleHtml,
+  hubbleOf,
+  hubbleOut,
+  sliderOfHubble,
+  spread,
+} from "./hubble-law.ts";
+import {
   BILLION_LIGHT_YEARS,
   HUBBLE,
   MLY_PER_MPC,
@@ -920,6 +928,24 @@ async function main() {
   }
 
   // ---------- the side panel ----------
+  // «Mål Hubbles lov selv»: the slope on the slider, and the best fit, worked out on first showing.
+  let hubbleH = 70;
+  let bestHubble: { h: number; n: number; off: number } | null = null;
+  function hubbleBox() {
+    if (!bestHubble) {
+      const fit = fitHubble(nearby);
+      bestHubble = { ...fit, off: spread(nearby, fit.h) };
+    }
+    return hubbleHtml(hubbleH, spread(nearby, hubbleH), bestHubble);
+  }
+  function setHubble(h: number, slider: boolean) {
+    hubbleH = h;
+    charts?.setHubble(h);
+    const out = panel.querySelector("[data-hubble-out]");
+    if (out && bestHubble) out.innerHTML = hubbleOut(h, spread(nearby, h), bestHubble);
+    const input = panel.querySelector<HTMLInputElement>("input[data-hubble]");
+    if (slider && input) input.value = String(sliderOfHubble(h));
+  }
   function showOverview() {
     if (collision.on) {
       collision.showPanel();
@@ -936,7 +962,8 @@ async function main() {
         <p class="muted">${tr("Hver av dem med sin egen målte avstand. Dra i tidslinjen og se hvor langt lyset kommer, og hva som skjedde på jorda da lyset dro.", "Each with its own measured distance. Drag the timeline to see how far the light gets, and what was happening on Earth when the light set out.")}</p>
         <div class="kicker spaced">${tr("De nærmeste store", "The nearest big ones")}</div>
         <ul class="list">${[milkyWayK, ...big].map((i) => `<li><button type="button" data-pick="nearby:${i}"><span>${escapeHtml(nearbyName(i))}</span><small>${i === milkyWayK ? tr("her", "here") : distanceText(nearby[i].distance)}</small></button></li>`).join("")}</ul>
-        <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>`;
+        <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
+        ${hubbleBox()}`;
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
@@ -961,6 +988,7 @@ async function main() {
       collision.showPanel();
     },
     sideways: (button) => setCollision(true, Number(button.dataset.speed)),
+    hubble: (button) => setHubble(Number(button.dataset.h), true),
   };
   panel.addEventListener("click", (e) => {
     const from = e.target as Element;
@@ -971,6 +999,10 @@ async function main() {
     }
     const act = from.closest<HTMLElement>("[data-act]");
     if (act) actions[act.dataset.act ?? ""]?.(act);
+  });
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-hubble]")) setHubble(hubbleOf(Number(input.value)), false);
   });
   function setHoles(on: boolean) {
     state.holes = on;
