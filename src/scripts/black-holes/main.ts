@@ -55,6 +55,7 @@ import {
   tauOf,
 } from "./physics.ts";
 import { fallHtml, fallLook, fallOut, fallR, fallSlider } from "./fall.ts";
+import { squeezeHtml, squeezeMass, squeezeOut, squeezeSlider } from "./squeeze.ts";
 import { NEUTRON_MAX, ownHtml, ownMass, ownOut, ownSlider, remnant } from "./own-merger.ts";
 import { type Hole, HoleScene } from "./scene.ts";
 
@@ -875,6 +876,15 @@ async function main() {
     hand.setAttribute("transform", `rotate(${fallAngle.toFixed(2)} 60 60)`);
     fallRaf = requestAnimationFrame(spinClock);
   }
+  // «Gjør det om til et svart hull»: the mass, kept between visits.
+  let squeezeKg = 5.97e24;
+  function setSqueeze(kg: number, slider: boolean) {
+    squeezeKg = kg;
+    const out = panel.querySelector("[data-squeeze-out]");
+    if (out) out.innerHTML = squeezeOut(kg);
+    const input = panel.querySelector<HTMLInputElement>("input[data-squeeze]");
+    if (slider && input) input.value = String(squeezeSlider(kg));
+  }
   function showSide() {
     if (state.mode === "mergers") {
       showMerger();
@@ -894,6 +904,7 @@ async function main() {
       <div class="row"><button type="button" class="btn primary" data-act="hole" data-dock>${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button>${diskButton()}</div>
       ${holeFacts()}${diskNote()}
       ${fallHtml(fallM, fallAt)}
+      ${squeezeHtml(squeezeKg)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
@@ -916,10 +927,12 @@ async function main() {
     own: (button) => setOwn(Number(button.dataset.m1), Number(button.dataset.m2), true),
     "own-play": (button) => playSound(ownSound(Number(button.dataset.shift))),
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
+    squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
   };
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-fall]")) setFall(fallM, fallR(Number(input.value)), false);
+    if (input.matches("input[data-squeeze]")) setSqueeze(squeezeMass(Number(input.value)), false);
     if (!input.matches("input[data-own]")) return;
     const m = ownMass(Number(input.value));
     if (input.dataset.own === "1") setOwn(m, ownM2, false);

@@ -824,6 +824,11 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   hull på 10 solmasser (personen rives i stykker 3 750 km utenfor horisonten), Sgr A\* (du kommer
   inn i ett stykke, og fra horisonten til midten tar det høyst 67 sekunder) og M87\*.
   `src/scripts/black-holes/fall.ts`.
+- **Gjør det om til et svart hull:** velg deg selv, Mount Everest, Månen, Jorda eller Sola, eller
+  dra i massen fra 1 kg til 10⁴⁰ kg. Panelet viser hvor stort hullet blir (Jorda: 1,8 cm, som en
+  klinkekule), Hawking-temperaturen og hvor lenge det varer før det har strålt seg bort (deg: 3·10⁻¹¹
+  sekunder; Sola: 2·10⁶⁷ år). Store hull er kaldere enn bakgrunnsstrålingen og vokser i stedet.
+  `src/scripts/black-holes/squeeze.ts`.
 - **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
   hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.
