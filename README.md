@@ -733,6 +733,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Du er her:** et kart over Melkeveien sett ovenfra, med baren og spiralarmene forenklet
   etter Reid mfl. 2019, og sola i Orionarmen 26 000 lysår fra sentrum. Knapper markerer
   Oriontåken, Ørnetåken, Carinatåken, Dobbelthopen i Perseus og Sgr A*, og hvilken arm de ligger i.
+- **Mørk materie-briller:** ta på brillene og se en lilla kule av mørk materie rundt hver
+  nabogalakse. Stjernene veies fra K-lyset (0,6 solmasser per sol), haloen som hører til kommer
+  fra Moster mfl. 2013, og størrelsen er R200. Melkeveiens og Andromedas haloer fyller over
+  halvparten av avstanden mellom dem.
 - **Den store debatten 1920 (Historie):** Shapley mot Curtis 26. april 1920, i fem punkter:
   størrelsen, sola, spiraltåkene, novaen i 1885 og van Maanens snurr. Hva hver sa, hva vi vet i
   dag og hvem som fikk rett. Curtis vant 3–1 med én uavgjort, men Shapley vant det som varte
