@@ -821,6 +821,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Friedmann-likningene gir alderen, formen på rommet, slutten (Big Crunch eller evig vekst) og om
   det finnes tid til stjerner. Med nok mørk energi var det aldri noe Big Bang. Kurven for størrelsen
   vises ved siden av vår egen.
+- **Flekkene i bakgrunnsstrålingen:** et forenklet spekter med to glidebrytere, vanlig stoff og
+  alt til sammen. Mer vanlig stoff gjør annenhver topp høyere, et lukket rom flytter toppene og gjør
+  flekkene større. Prøv å treffe Plancks fem topper (prikkene). En lærermodell med én bølge og én
+  demping, ikke en ekte utregning.
 - **Hvorfor er natta mørk?** Olbers' paradoks: i et uendelig og evig univers ville hver siktlinje
   ende på en stjerne. En glidebryter for hvor langt vi ser (10⁹ til 10²⁷ lysår) fyller en bit av
   himmelen med stjerneoverflate: med en milliard stjerner per kubikk-megaparsec må en siktlinje gå

@@ -10,6 +10,15 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { UniverseCharts } from "./charts.ts";
 import {
+  PLANCK,
+  baryonsOf,
+  peaksHtml,
+  peaksOut,
+  totalOf,
+  recipeText,
+  type Recipe,
+} from "./cmb-peaks.ts";
+import {
   OURS,
   presetOf,
   universeHtml,
@@ -819,13 +828,15 @@ async function main() {
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
-      ${universeHtml(ownU)}`;
+      ${universeHtml(ownU)}
+      ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
   }
   // ---------- make your own universe ----------
   let ownU: Universe = { ...OURS };
+  let recipe: Recipe = { ...PLANCK };
   function setOwnUniverse(sliders: boolean) {
     panel.querySelectorAll<HTMLInputElement>("input[data-ou]").forEach((input) => {
       const key = input.dataset.ou as keyof Universe;
@@ -871,6 +882,15 @@ async function main() {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
+    if (input.matches("input[data-cp]")) {
+      const key = input.dataset.cp as keyof Recipe;
+      const v = Number(input.value);
+      recipe = { ...recipe, [key]: key === "baryons" ? baryonsOf(v) : totalOf(v) };
+      const label = panel.querySelector(`[data-cp-value="${key}"]`);
+      if (label) label.textContent = recipeText(recipe[key]);
+      const out = panel.querySelector("[data-cp-out]");
+      if (out) out.innerHTML = peaksOut(recipe);
+    }
     if (input.matches("input[data-ou]")) {
       const key = input.dataset.ou as keyof Universe;
       ownU = { ...ownU, [key]: universeValue(key, Number(input.value)) };
