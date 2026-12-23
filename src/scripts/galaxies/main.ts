@@ -64,6 +64,7 @@ import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
+import { spectroHtml, spectroOut } from "./spectroscope.ts";
 import { type SpiralMode, paintSpiral, spiralHtml, spiralOut } from "./spiral.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
@@ -1174,6 +1175,8 @@ async function main() {
   let leavittYear = 1923;
   let deepK = 0;
   let irGalaxy = 0;
+  let spectroK = 0;
+  let spectroZ = 0;
   let irK = 0;
   // «Lokalgruppen på én flytur»: the stop, and the timer when it plays by itself.
   let localK = -1;
@@ -1421,6 +1424,7 @@ async function main() {
         ${blueshiftBox()}
         <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
         ${hubbleBox()}
+        ${spectroHtml(spectroK, spectroZ)}
         ${rotationHtml(rotationR)}
         <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
@@ -1526,6 +1530,17 @@ async function main() {
     "local-step": (button) => {
       playLocal(false);
       goLocal(localK + Number(button.dataset.step));
+    },
+    spectro: (button) => {
+      spectroK = Number(button.dataset.k);
+      spectroZ = 0;
+      const out = panel.querySelector("[data-spectro-out]");
+      if (out) out.innerHTML = spectroOut(spectroK, spectroZ);
+      const input = panel.querySelector<HTMLInputElement>("input[data-spectro]");
+      if (input) input.value = "0";
+      elements('[data-act="spectro"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     ir: (button) => {
       irGalaxy = Number(button.dataset.k);
@@ -1651,6 +1666,11 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-spectro]")) {
+      spectroZ = Number(input.value) / 10_000;
+      const out = panel.querySelector("[data-spectro-out]");
+      if (out) out.innerHTML = spectroOut(spectroK, spectroZ);
     }
     if (input.matches("input[data-ir]")) {
       irK = Number(input.value);
