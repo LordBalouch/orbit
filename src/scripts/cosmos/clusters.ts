@@ -3,13 +3,14 @@
    level 4 are in the background. The clock is the light's journey, as on level 4. */
 
 import { lin } from "../solar-system/scene.ts";
-import { arrival, edges, setupNav, warpReady } from "../shared/warp.ts";
+import { arrival, edges, setupNav, warpReady, warpTo } from "../shared/warp.ts";
 import { setupTour } from "../shared/tour.ts";
 import { EN, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { ClusterCharts, type Group } from "./charts.ts";
 import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmology.ts";
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
+import { addressHtml } from "./address.ts";
 import {
   type Weighing,
   fliers,
@@ -709,7 +710,8 @@ async function main() {
         <p class="muted">${tr("Hopene samler seg i superhoper, de største strukturene i universet. De er ikke bundet sammen: universet utvider seg raskere enn tyngdekraften rekker å trekke dem sammen. Linjene går fra hver hop inn til midten av superhopen sin.", "Clusters gather in superclusters, the largest structures in the universe. They are not bound: the universe expands faster than gravity can pull them together. The lines run from each cluster in to the middle of its supercluster.")}</p>
         <p class="muted">${tr("Vi bor i <b>Laniakea</b>, en superhop på 520 millioner lysår med 100 000 galakser. Grensen er funnet fra hvordan galaksene beveger seg, og den er ikke i katalogen her.", "We live in <b>Laniakea</b>, a supercluster 520 million light years across with 100,000 galaxies. Its border is found from how the galaxies move, and it is not in the catalogue here.")}</p>
         <div class="kicker" style="margin-top:12px">${tr("Navngitte superhoper", "Named superclusters")}</div>
-        <ul class="list">${list.map((j) => pickButton(`super:${j}`, superName(j), `${fmt.format(supers[j].count)} ${CLUSTERS_WORD} · ${mpcText(supers[j].distance)}`)).join("")}</ul>`;
+        <ul class="list">${list.map((j) => pickButton(`super:${j}`, superName(j), `${fmt.format(supers[j].count)} ${CLUSTERS_WORD} · ${mpcText(supers[j].distance)}`)).join("")}</ul>
+        ${addressHtml()}`;
     }
   }
   panel.addEventListener("click", (e) => {
@@ -720,6 +722,14 @@ async function main() {
       goTo({ kind: kind as Kind, k: Number(k) });
     }
     const action = target.closest<HTMLElement>("[data-act]")?.dataset.act;
+    if (action === "address") {
+      const button = target.closest<HTMLElement>("[data-act]");
+      const zoom = Number(button?.dataset.zoom);
+      if (zoom) warpTo(zoom, LEVEL);
+      const key = button?.dataset.select;
+      const sel = key ? fromKey(key) : null;
+      if (sel) goTo(sel);
+    }
     if (action === "zwicky") {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);

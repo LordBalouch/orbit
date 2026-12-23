@@ -741,6 +741,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   stjernene. Dra i massen: med bare stjernene flyr galaksene av gårde (55 av 67 i Coma), med det
   farten krever (281 ganger stjernene) blir de. Slik oppdaget Zwicky mørk materie i 1933.
   `src/scripts/cosmos/zwicky.ts`.
+- **Din kosmiske adresse:** i panelet for superhopene står adressen vår som på et brev, fra Jorda
+  via Solsystemet, Orion-armen, Melkeveien, Den lokale gruppen, Virgo-superhopen og Laniakea til
+  det observerbare universet. Hvert ledd har størrelse, hva det rommer, hvor mange ganger større
+  det er enn det forrige, en logaritmisk stolpe og en knapp til nivået der det vises.
+  `src/scripts/cosmos/address.ts`.
 - **Galaksene fra nivå 4** ligger under som et svakt slør og blir tydeligere når du flyr inn.
 - **Grafene:** masse mot avstand, massefordelingen, lysets reisetid, kildene, og størrelse og
   antall hoper i superhopene.
