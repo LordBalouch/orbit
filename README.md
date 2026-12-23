@@ -745,6 +745,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   siden, rundt 12 000 i sekundet (Madau og Dickinson 2014, over hele det observerbare universet).
   Sammenlign Melkeveien (en ny stjerne hver 111. dag), Andromeda, Den store magellanske sky,
   Sigargalaksen M82 og Antennene.
+- **Leavitt og Hubble (Historie):** en glidebryter fra 1908 til 2025: Leavitts variable stjerner,
+  loven i 1912, Hubbles «VAR!» på platen i 1923, Baades dobling i 1952 og Hubble-spenningen. For
+  hvert år står det hvor langt unna Andromeda ble trodd å være, og Hubble-konstanten på den tiden.
 - **Den store debatten 1920 (Historie):** Shapley mot Curtis 26. april 1920, i fem punkter:
   størrelsen, sola, spiraltåkene, novaen i 1885 og van Maanens snurr. Hva hver sa, hva vi vet i
   dag og hvem som fikk rett. Curtis vant 3–1 med én uavgjort, men Shapley vant det som varte

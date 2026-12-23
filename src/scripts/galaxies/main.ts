@@ -56,6 +56,7 @@ import { hereHtml, hereOut } from "./you-are-here.ts";
 import { MILKY_WAY_STARS, haloFor, haloesHtml } from "./haloes.ts";
 import { recordOut, recordsHtml } from "./records.ts";
 import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
+import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1106,6 +1107,7 @@ async function main() {
   let hereK = 0;
   let recordK = 0;
   let starbirthK = 0;
+  let leavittYear = 1923;
   // «Stjernefødsel nå»: the counter runs from when the page was opened.
   setInterval(() => {
     const count = panel.querySelector("[data-starbirth-count]");
@@ -1221,6 +1223,7 @@ async function main() {
         ${tullyHtml(tullyV)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
+        ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
         ${recordsHtml(recordK)}
         ${starbirthHtml(starbirthK)}
@@ -1339,6 +1342,11 @@ async function main() {
       galacticMyr = myrOf(Number(input.value));
       const out = panel.querySelector("[data-galactic-out]");
       if (out) out.innerHTML = galacticOut(galacticMyr);
+    }
+    if (input.matches("input[data-leavitt]")) {
+      leavittYear = Number(input.value);
+      const out = panel.querySelector("[data-leavitt-out]");
+      if (out) out.innerHTML = leavittOut(leavittYear);
     }
     if (input.matches("input[data-cepheid]")) {
       cepheidLy = lyOf(Number(input.value));
