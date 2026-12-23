@@ -9,6 +9,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
+  Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
+  følgesvennene (Magellanske skyer, Sagittarius-strømmen), 4 bygg den kosmiske veven (2D-simulering),
+  5 Kulehopen, 6 Boötes-tomrommet, 7 lag ditt eget univers (Ωm, ΩΛ, H0), 8 flekkene i
+  bakgrunnsstrålingen (akustiske topper), 9 hvor gammelt er lyset der, 10 S-stjernene rundt Sgr A*,
+  11 baner nær hullet (rosetter, ISCO), 12 en stjerne blir revet i stykker (TDE). Andre liste: 13
+  zoom med kroppen din (tierpotenser), 14 hvor lang tid tar det, 15 din alder i universet
+  (fødselsdato), 16 kosmisk dag, 17 prøv Hubble-spenningen selv, 18 Fermis paradoks (Drake), 19
+  ormehull som snarvei, 20 «hva er dette?» på alt, 21 følg ett atom (guidet tur), 22 lyset fra ett
+  punkt, 23 ukas himmel i Norge, 24 lydlandskap. Claude anbefalte 13, 15, 18, 21. Brukeren:
+  **«kjør i den rekkefølge, deretteer resten»**. Tolket som 13, 15, 18, 21, så resten i
+  nummerrekkefølge 1–24. Én PR per idé. **Ferdig:** ingen ennå.
+
 - **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
   forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
   (blå/rød), 4 stemmegaffelen, 5 vei en hop som Zwicky, 6 din kosmiske adresse, 7
