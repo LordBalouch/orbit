@@ -66,6 +66,7 @@ import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
 import { enceladusHtml, enceladusOut } from "./enceladus.ts";
 import { MEASURED, fermiHtml, fermiOut } from "./fermi.ts";
+import { type HillsRun, hillsHtml, hillsOut, paintHills, runHills } from "./hills.ts";
 import { handHtml, handOut } from "./in-hand.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
@@ -1194,6 +1195,11 @@ async function main() {
   let enceladusLit = false;
   let handK = 0;
   let fermiKms = MEASURED;
+  let hillsShare = 0.6;
+  let hillsShots = 0;
+  let hillsRun: HillsRun | null = null;
+  let hillsFrom = 0;
+  let hillsRaf = 0;
   let radioL = 30;
   const radioHeard = new Set<number>([30]);
   let radioArms = false;
@@ -1396,6 +1402,25 @@ async function main() {
     streamBehind = 0;
     if (!was) requestAnimationFrame(streamTick);
   }
+  function hillsTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.hills-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      hillsRaf = 0;
+      return;
+    }
+    // The whole run in five seconds, whatever the frame rate.
+    const total = hillsRun ? hillsRun.frames.length - 1 : 0;
+    const hillsAt = hillsRun ? Math.round(((performance.now() - hillsFrom) / 5000) * total) : 0;
+    paintHills(ctx, hillsRun, hillsAt, canvas.width);
+    if (hillsRun && hillsAt < total) {
+      hillsRaf = requestAnimationFrame(hillsTick);
+      return;
+    }
+    hillsRaf = 0;
+    const out = panel.querySelector("[data-hills-out]");
+    if (out) out.innerHTML = hillsOut(hillsRun, hillsShare);
+  }
   function drawRadio() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.radio-sim");
     const ctx = canvas?.getContext("2d");
@@ -1528,6 +1553,7 @@ async function main() {
         ${hubbleBox()}
         ${spectroHtml(spectroK, spectroZ)}
         ${radioHtml(radioL, radioHeard.size, false, radioArms)}
+        ${hillsHtml(hillsShare, hillsRun)}
         ${rotationHtml(rotationR)}
         <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
@@ -1560,6 +1586,9 @@ async function main() {
       requestAnimationFrame(streamTick);
       sweepRadio(false);
       drawRadio();
+      cancelAnimationFrame(hillsRaf);
+      hillsFrom = 0;
+      hillsTick();
       drawBuild();
       drawCount();
     } else {
@@ -1707,6 +1736,16 @@ async function main() {
     "spiral-play": () => playSpiral(!spiralPlaying),
     "stream-play": () => playStream(!streamPlaying),
     "radio-sweep": () => sweepRadio(radioSweep === 0),
+    "hills-go": () => {
+      hillsShots++;
+      // Turn each new pair by the golden angle, so no two arrive alike.
+      hillsRun = runHills(hillsShare, hillsShots * 2.39996);
+      hillsFrom = performance.now();
+      const out = panel.querySelector("[data-hills-out]");
+      if (out) out.innerHTML = hillsOut(null, hillsShare);
+      cancelAnimationFrame(hillsRaf);
+      hillsRaf = requestAnimationFrame(hillsTick);
+    },
     "in-hand": (button) => {
       handK = Number(button.dataset.k);
       const out = panel.querySelector("[data-hand-out]");
@@ -1803,6 +1842,12 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-hills]")) {
+      hillsShare = Number(input.value) / 100;
+      hillsRun = null;
+      cancelAnimationFrame(hillsRaf);
+      hillsTick();
     }
     if (input.matches("input[data-fermi]")) {
       fermiKms = Number(input.value);
