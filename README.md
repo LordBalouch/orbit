@@ -757,6 +757,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   stjernene. Dra i massen: med bare stjernene flyr galaksene av gårde (55 av 67 i Coma), med det
   farten krever (281 ganger stjernene) blir de. Slik oppdaget Zwicky mørk materie i 1933.
   `src/scripts/cosmos/zwicky.ts`.
+- **Kulehopen:** i oversikten over hopene kjører en glidebryter sammenstøtet i 1E 0657-56: en liten
+  hop skyter gjennom en stor, gassen (rosa, røntgen) bremser i midten, mens massen fra linsingen
+  (blå) følger galaksene videre. Tegnet etter Clowe mfl. 2006. Det beste beviset for mørk materie.
 - **Gravitasjonslinse:** i panelet for en tung hop med rødforskyvning over 0,1 viser et lite
   bilde galakser langt bak, bøyd av massen. Dra den blå galaksen bak hopen, så blir den til buer,
   og til en Einstein-ring rett bak. Hver piksel spores tilbake gjennom linsen (en isoterm kule,

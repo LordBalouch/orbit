@@ -5112,6 +5112,36 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.bullet {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  border-radius: 8px;
+  background: #03060d;
+}
+.bullet .bc-dm {
+  fill: url(#bc-dm);
+}
+.bullet .bc-gas {
+  fill: url(#bc-gas);
+}
+.bullet .bc-bow {
+  fill: none;
+  stroke: #f9a8d4;
+  stroke-width: 1.5;
+}
+.bullet .bc-galaxy {
+  fill: #fef3c7;
+}
+.bullet .bc-key {
+  font-size: 9px;
+}
+.bullet .bc-key.dm {
+  fill: #60a5fa;
+}
+.bullet .bc-key.gas {
+  fill: #f472b6;
+}
 .web-sim {
   display: block;
   width: 100%;
