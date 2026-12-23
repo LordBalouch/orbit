@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { galaxyGroupOf } from "./groups.ts";
-import { MILKY_WAY_STARS, haloFor, haloOf, haloesHtml, radiusOf, starsOf } from "./haloes.ts";
+import { MILKY_WAY_STARS, haloFor, haloOf, haloesHtml, r200Of, starsOf } from "./haloes.ts";
 
 describe("Dark matter haloes", () => {
   it("weighs the stars from the K light", () => {
@@ -23,7 +23,7 @@ describe("Dark matter haloes", () => {
   });
 
   it("makes R200 grow as the cube root", () => {
-    expect(radiusOf(8e12) / radiusOf(1e12)).toBeCloseTo(2, 5);
+    expect(r200Of(8e12) / r200Of(1e12)).toBeCloseTo(2, 5);
   });
 
   it("has no halo without light", () => {
