@@ -54,6 +54,7 @@ import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
 import { debateHtml, debateOut } from "./debate.ts";
 import { hereHtml, hereOut } from "./you-are-here.ts";
 import { MILKY_WAY_STARS, haloFor, haloesHtml } from "./haloes.ts";
+import { recordOut, recordsHtml } from "./records.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1102,6 +1103,7 @@ async function main() {
   let tullyV = 229;
   let debateK = 0;
   let hereK = 0;
+  let recordK = 0;
   // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
   let toomre = makeToomre(TOOMRE_START, true);
   let toomrePlaying = false;
@@ -1213,6 +1215,7 @@ async function main() {
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
         ${debateHtml(debateK)}
+        ${recordsHtml(recordK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
     } else {
@@ -1258,6 +1261,14 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    record: (button) => {
+      recordK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-record-out]");
+      if (out) out.innerHTML = recordOut(recordK);
+      elements('[data-act="record"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     here: (button) => {
       hereK = Number(button.dataset.k);
