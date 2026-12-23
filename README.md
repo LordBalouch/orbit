@@ -762,6 +762,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og til en Einstein-ring rett bak. Hver piksel spores tilbake gjennom linsen (en isoterm kule,
   massen fra katalogen), og en glidebryter endrer massen. Abell 1689 gir 29″ (målt er rundt 45″,
   fordi ekte hoper er tettere i midten). `src/scripts/cosmos/lens.ts`.
+- **Bygg den kosmiske veven:** i oversikten over superhopene en leke-simulering i 2D: 500 klumper
+  starter nesten jevnt med små krusninger, tyngdekraften drar dem sammen og utvidelsen holder
+  igjen. Med mørk materie ligger 73 % i klumper i dag, med bare vanlig stoff (en sjettedel av
+  massen) 7 %. Illustrasjon, ikke en ekte kosmologisk simulering.
 - **Din kosmiske adresse:** i panelet for superhopene står adressen vår som på et brev, fra Jorda
   via Solsystemet, Orion-armen, Melkeveien, Den lokale gruppen, Virgo-superhopen og Laniakea til
   det observerbare universet. Hvert ledd har størrelse, hva det rommer, hvor mange ganger større

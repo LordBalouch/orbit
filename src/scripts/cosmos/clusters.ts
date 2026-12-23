@@ -11,6 +11,7 @@ import { ClusterCharts, type Group } from "./charts.ts";
 import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmology.ts";
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
+import { createWeb, done, paintWeb, stepWeb, webHtml, webOut } from "./web.ts";
 import {
   type Source,
   VIEW,
@@ -738,6 +739,48 @@ async function main() {
       stillWanted,
     );
   }
+  // ---------- build the cosmic web ----------
+  let web = createWeb(true);
+  let webPlaying = false;
+  let webFrame = 0;
+  let webLast = 0;
+  let webBehind = 0;
+  function webTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.web-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      webPlaying = false;
+      return;
+    }
+    // About eight seconds for the whole run, whatever the frame rate: a step per 20 ms.
+    const now = performance.now();
+    if (webPlaying) {
+      webBehind = Math.min(webBehind + now - webLast, 160);
+      for (; webBehind >= 20 && !done(web); webBehind -= 20) stepWeb(web, 1 / 400);
+      if (done(web)) webPlaying = false;
+    }
+    webLast = now;
+    paintWeb(ctx, web, canvas.width);
+    webFrame++;
+    const out = panel.querySelector("[data-web-out]");
+    if (out && (!webPlaying || webFrame % 12 === 0)) out.innerHTML = webOut(web);
+    const play = panel.querySelector('[data-act="web-play"]');
+    if (play) play.textContent = webPlaying ? "❚❚" : "▶";
+    if (webPlaying) requestAnimationFrame(webTick);
+  }
+  function setWeb(dark: boolean) {
+    web = createWeb(dark);
+    panel
+      .querySelectorAll<HTMLElement>('[data-act="web-dark"], [data-act="web-plain"]')
+      .forEach((b) => {
+        b.setAttribute("aria-pressed", String((b.dataset.act === "web-dark") === dark));
+      });
+    if (!webPlaying) {
+      webPlaying = true;
+      requestAnimationFrame(webTick);
+    }
+  }
+
   function showOverview() {
     if (state.selection) return;
     panel.hidden = false;
@@ -765,7 +808,10 @@ async function main() {
         <p class="muted">${tr("Vi bor i <b>Laniakea</b>, en superhop på 520 millioner lysår med 100 000 galakser. Grensen er funnet fra hvordan galaksene beveger seg, og den er ikke i katalogen her.", "We live in <b>Laniakea</b>, a supercluster 520 million light years across with 100,000 galaxies. Its border is found from how the galaxies move, and it is not in the catalogue here.")}</p>
         <div class="kicker" style="margin-top:12px">${tr("Navngitte superhoper", "Named superclusters")}</div>
         <ul class="list">${list.map((j) => pickButton(`super:${j}`, superName(j), `${fmt.format(supers[j].count)} ${CLUSTERS_WORD} · ${mpcText(supers[j].distance)}`)).join("")}</ul>
+        ${webHtml(web.dark, webPlaying)}
         ${addressHtml()}`;
+      webPlaying = false;
+      requestAnimationFrame(webTick);
     }
   }
   panel.addEventListener("click", (e) => {
@@ -784,6 +830,14 @@ async function main() {
       const sel = key ? fromKey(key) : null;
       if (sel) goTo(sel);
     }
+    if (action === "web-play") {
+      if (done(web)) setWeb(web.dark);
+      else {
+        webPlaying = !webPlaying;
+        if (webPlaying) requestAnimationFrame(webTick);
+      }
+    }
+    if (action === "web-dark" || action === "web-plain") setWeb(action === "web-dark");
     if (action === "zwicky") {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);
