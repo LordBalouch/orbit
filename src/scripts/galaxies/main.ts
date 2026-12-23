@@ -60,6 +60,7 @@ import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
+import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1118,6 +1119,38 @@ async function main() {
   let deepK = 0;
   // «Lokalgruppen på én flytur»: the stop, and the timer when it plays by itself.
   let localK = -1;
+  // «Himmelen fra Andromeda»: where you stand, and how the big three look from there.
+  let skyK = 0;
+  const byCatalogue = (c: string) => nearby.findIndex((g) => g.catalogue === c);
+  const where = (i: number): [number, number, number] => [nearby[i].x, nearby[i].y, nearby[i].z];
+  function skyRows(k: number) {
+    const from = VIEWS[k].from;
+    const eye = from ? where(byCatalogue(from)) : ([0, 0, 0] as [number, number, number]);
+    return BIG.map((b) => {
+      const i = byCatalogue(b.catalogue);
+      const here = b.catalogue === (from ?? "Milky Way");
+      const mpc = here ? 0 : Math.hypot(...where(i).map((v, j) => v - eye[j]));
+      const look = here
+        ? { deg: 0, mag: 0 }
+        : seen(b.diameter ?? nearby[i].diameter ?? 0, b.absV, mpc);
+      return { name: b.name, mpc, deg: look.deg, mag: look.mag };
+    });
+  }
+  function skyFrom(k: number) {
+    skyK = k;
+    const out = panel.querySelector("[data-sky-from-out]");
+    if (out) out.innerHTML = skyFromOut(skyRows(k));
+    const home = where(milkyWayK);
+    const from = VIEWS[k].from;
+    if (!from) {
+      scene.flyTo(home, 0.08, 2600);
+      return;
+    }
+    // Just in front of the galaxy, looking back at the Milky Way, so its own glow is behind you.
+    const eye = where(byCatalogue(from));
+    const dir: [number, number, number] = [eye[0] - home[0], eye[1] - home[1], eye[2] - home[2]];
+    scene.flyTo(home, Math.hypot(...dir) * 0.97, 3200, dir);
+  }
   let localTimer = 0;
   function goLocal(k: number) {
     localK = Math.max(0, Math.min(STOPS.length - 1, k));
@@ -1254,6 +1287,7 @@ async function main() {
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
         ${localHtml(localK, localTimer !== 0)}
         ${hereHtml(hereK)}
+        ${skyFromHtml(skyK, skyRows(skyK))}
         ${satellitesBox()}
         ${blueshiftBox()}
         <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
@@ -1314,6 +1348,12 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    "sky-from": (button) => {
+      skyFrom(Number(button.dataset.k));
+      elements('[data-act="sky-from"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     "local-play": () => playLocal(localTimer === 0),
     "local-step": (button) => {

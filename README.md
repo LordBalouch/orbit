@@ -733,6 +733,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Lokalgruppen på én flytur:** en guidet flytur med ti stopp: Melkeveien, Skytten-dvergen,
   Magellanskyene, Barnards galakse, Andromeda, Triangelgalaksen, IC 1613, WLM og til slutt hele
   gruppen. Spill av, eller gå ett stopp av gangen.
+- **Himmelen fra Andromeda:** fly til Andromeda eller Triangelgalaksen og se tilbake på
+  Melkeveien. En tabell viser hvor store og lyssterke de tre store spiralene ser ut derfra, målt i
+  fullmåner og i lysstyrke. Fra Andromeda er Melkeveien en tåke på 3,5, omtrent som Andromeda er
+  herfra.
 - **Du er her:** et kart over Melkeveien sett ovenfra, med baren og spiralarmene forenklet
   etter Reid mfl. 2019, og sola i Orionarmen 26 000 lysår fra sentrum. Knapper markerer
   Oriontåken, Ørnetåken, Carinatåken, Dobbelthopen i Perseus og Sgr A*, og hvilken arm de ligger i.
