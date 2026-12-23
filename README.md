@@ -870,6 +870,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   banelikningen for et hull som ikke spinner tegner banen ved siden av Newtons. Nær hullet dreier
   banen seg for hver runde (en rosett), innenfor den innerste stabile banen (3 Schwarzschild-radier)
   spiraler den inn, og med for lite fart faller den gjennom horisonten.
+- **En stjerne blir revet i stykker:** dra i massen til hullet og velg stjerne. Tidevannsradien
+  tegnes mot horisonten: Sgr A\* river sola i stykker langt utenfor, mens et hull over omtrent
+  110 millioner solmasser sluker den hel uten et glimt. En rød kjempe rives i stykker av alle.
+  Lyskurven faller som t^(−5/3).
 - **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
   hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.

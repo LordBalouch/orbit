@@ -57,6 +57,7 @@ import {
 import { fallHtml, fallLook, fallOut, fallR, fallSlider } from "./fall.ts";
 import { squeezeHtml, squeezeMass, squeezeOut, squeezeSlider } from "./squeeze.ts";
 import { compareHtml, compareView } from "./compare.ts";
+import { tdeHtml, tdeOut, holeOf } from "./tde.ts";
 import { orbitSvg, orbitText, orbitsHtml, speedOf, startOf } from "./orbits.ts";
 import { NEUTRON_MAX, ownHtml, ownMass, ownOut, ownSlider, remnant } from "./own-merger.ts";
 import { type Hole, HoleScene } from "./scene.ts";
@@ -881,6 +882,8 @@ async function main() {
   // «M87* ved siden av Sgr A*»: which view.
   let compareMode: "sky" | "true" = "sky";
   let orbitR = 40;
+  let tdeM = 4.3e6;
+  let tdeStar = 1;
   let orbitF = 0.8;
   // «Gjør det om til et svart hull»: the mass, kept between visits.
   let squeezeKg = 5.97e24;
@@ -913,6 +916,7 @@ async function main() {
       ${squeezeHtml(squeezeKg)}
       ${compareHtml(compareMode)}
       ${orbitsHtml(orbitR, orbitF)}
+      ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
@@ -936,6 +940,14 @@ async function main() {
     "own-play": (button) => playSound(ownSound(Number(button.dataset.shift))),
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
+    "tde-star": (button) => {
+      tdeStar = Number(button.dataset.k);
+      const out = panel.querySelector("[data-tde-out]");
+      if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+      elements('[data-act="tde-star"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(Number(b.dataset.k) === tdeStar)),
+      );
+    },
     compare: (button) => {
       compareMode = button.dataset.view === "true" ? "true" : "sky";
       const view = panel.querySelector("[data-compare-view]");
@@ -949,6 +961,11 @@ async function main() {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-fall]")) setFall(fallM, fallR(Number(input.value)), false);
     if (input.matches("input[data-squeeze]")) setSqueeze(squeezeMass(Number(input.value)), false);
+    if (input.matches("input[data-tde]")) {
+      tdeM = holeOf(Number(input.value));
+      const out = panel.querySelector("[data-tde-out]");
+      if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
     if (input.matches("input[data-orbit]")) {
       if (input.dataset.orbit === "start") orbitR = startOf(Number(input.value));
       else orbitF = speedOf(Number(input.value));
