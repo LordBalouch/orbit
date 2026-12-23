@@ -5112,6 +5112,49 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.rotation {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.rotation .rc-measured {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 2;
+}
+.rotation .rc-visible {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.rotation .rc-sun {
+  stroke: rgba(148, 180, 220, 0.3);
+}
+.rotation .rc-gap {
+  stroke: #c084fc;
+  stroke-width: 3;
+  opacity: 0.6;
+}
+.rotation .rc-star {
+  fill: #fbbf24;
+}
+.rotation .rc-ghost {
+  fill: #7dd3fc;
+}
+.rotation .rc-tick {
+  fill: #94a3b8;
+  font-size: 9px;
+}
+.rotation .rc-label {
+  font-size: 10px;
+}
+.rotation .rc-label.measured {
+  fill: #fbbf24;
+}
+.rotation .rc-label.visible {
+  fill: #7dd3fc;
+}
 .tuning-fork .tf-line {
   fill: none;
   stroke: rgba(148, 180, 220, 0.25);

@@ -45,6 +45,7 @@ import { GalaxyScene } from "./scene.ts";
 import { FURTHEST, expansionHtml, expansionOut, scaleAt, shrink } from "./expansion.ts";
 import { type Frame, blueshiftHtml, coming, speedColour, speedIn } from "./blueshift.ts";
 import { forkHtml } from "./tuning-fork.ts";
+import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import {
   fitHubble,
   hubbleHtml,
@@ -1047,6 +1048,7 @@ async function main() {
 
   // ---------- the side panel ----------
   // «Mål Hubbles lov selv»: the slope on the slider, and the best fit, worked out on first showing.
+  let rotationR = SUN;
   let hubbleH = 70;
   let bestHubble: { h: number; n: number; off: number } | null = null;
   function hubbleBox() {
@@ -1083,6 +1085,7 @@ async function main() {
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
         ${blueshiftBox()}
         ${hubbleBox()}
+        ${rotationHtml(rotationR)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
@@ -1141,6 +1144,11 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-hubble]")) setHubble(hubbleOf(Number(input.value)), false);
+    if (input.matches("input[data-rotation]")) {
+      rotationR = radiusOf(Number(input.value));
+      const out = panel.querySelector("[data-rotation-out]");
+      if (out) out.innerHTML = rotationOut(rotationR);
+    }
     if (input.matches("input[data-expand]")) {
       stopExpansion();
       expandGyr = (Number(input.value) / 1000) * FURTHEST;

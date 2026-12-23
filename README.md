@@ -710,6 +710,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   universet utvide seg fram til i dag. Sentrum kan være Melkeveien, Comahopen eller
   Perseushopen, og bildet er det samme fra alle: det finnes ikke noe midtpunkt.
   `src/scripts/galaxies/expansion.ts`.
+- **Rotasjonskurven:** i panelet for nabolaget drar du en stjerne fra 16 000 til 82 000 lysår ut
+  fra sentrum i Melkeveien. Den målte farten (Eilers mfl. 2019, Gaia og APOGEE) er nesten flat,
+  229 km/s ved sola, mens det vi ser (en bule og en skive, 5,9·10¹⁰ solmasser) bare ville gitt
+  105 km/s ytterst. Gapet er den mørke materien: ytterst trengs 3,8 ganger så mye masse.
 - **Stemmegaffelen:** Hubbles sortering etter form tegnet som en gaffel i begge panelene, med
   elliptiske på skaftet, linseformede der det deler seg, spiraler med og uten bjelke på grenene
   og de irregulære for seg. Hver del er en knapp som viser bare den typen (som forklaringen), med
