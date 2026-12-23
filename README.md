@@ -695,6 +695,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
   Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med
   Melkeveien som tallerken er solsystemet 2,5 nm og Andromeda 6,5 m unna.
+- **Galakser uten mørk materie:** kulehopene i NGC 1052-DF2 beveger seg bare rundt 8,5 km/s
+  (van Dokkum mfl. 2018). En glider for farten gir massen, M = 4σ²R/G (Wolf mfl. 2010) innenfor
+  2,2 kpc, sammenlignet med de 2·10⁸ solmassene i stjernene. Ved målt fart er det ikke plass til
+  mørk materie. Ved 30 km/s, som er vanlig, trengs det ni ganger mer.
 - **Fra Galileo til Gaia:** bildet av Melkeveien gjennom tidene, tegnet fra siden i samme
   målestokk med dagens Melkevei stiplet bak: Galileo (1610), Herschels slipestein (1785),
   Shapleys altfor store galakse (1918), Kapteyns lille linse (1922), støvet til Trumpler (1930) og

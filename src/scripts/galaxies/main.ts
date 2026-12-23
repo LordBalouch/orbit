@@ -70,6 +70,7 @@ import { type HillsRun, hillsHtml, hillsOut, paintHills, runHills } from "./hill
 import { handHtml, handOut } from "./in-hand.ts";
 import { messierHtml, messierOut } from "./messier.ts";
 import { modelOut, modelsHtml } from "./models.ts";
+import { DF2_SIGMA, noDarkHtml, noDarkOut } from "./no-dark.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1199,6 +1200,7 @@ async function main() {
   let messierYear = 1781;
   let messierNow = false;
   let modelK = 1;
+  let noDarkSigma = DF2_SIGMA;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1562,6 +1564,7 @@ async function main() {
         ${rotationHtml(rotationR)}
         <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
+        ${noDarkHtml(noDarkSigma)}
         ${buildHtml(built)}
         ${countHtml(counted.size, inTarget(countField).length, countReveal)}
         ${galacticHtml(galacticMyr)}
@@ -1869,6 +1872,11 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-no-dark]")) {
+      noDarkSigma = Number(input.value);
+      const out = panel.querySelector("[data-no-dark-out]");
+      if (out) out.innerHTML = noDarkOut(noDarkSigma);
     }
     if (input.matches("input[data-messier]")) {
       messierYear = Number(input.value);

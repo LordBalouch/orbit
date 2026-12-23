@@ -5419,6 +5419,7 @@ svg.tuning-fork {
 .radio-spec .rc-tick,
 .enc-plot .rc-tick,
 .mod-side .rc-tick,
+.nodm-speeds .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5748,6 +5749,18 @@ svg.compare {
 .enc-meals td:first-child {
   white-space: nowrap;
   vertical-align: top;
+}
+.nodm-speeds {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.nodm-axis {
+  stroke: rgba(226, 232, 240, 0.35);
+}
+.nodm-gc {
+  fill: #fbbf24;
+  fill-opacity: 0.8;
 }
 .mod-side {
   display: block;
