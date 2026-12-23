@@ -5582,3 +5582,32 @@ svg.compare {
   fill: var(--text-3);
   font-size: 9px;
 }
+.cepheid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.cepheid-star {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, #fbbf24 45%, rgba(251, 191, 36, 0) 72%);
+  animation: cepheid-pulse 1s infinite;
+}
+/* A Cepheid brightens fast and fades slowly. */
+@keyframes cepheid-pulse {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
