@@ -64,6 +64,7 @@ import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
+import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
 import { sunWaveHtml, sunWaveOut } from "./sun-wave.ts";
 import {
@@ -1185,6 +1186,12 @@ async function main() {
   let deepK = 0;
   let irGalaxy = 0;
   let spectroK = 0;
+  let radioL = 30;
+  const radioHeard = new Set<number>([30]);
+  let radioArms = false;
+  let radioSweep = 0;
+  let radioLast = 0;
+  let radioLeft = 0;
   let sunWaveT = 0;
   let spectroZ = 0;
   let irK = 0;
@@ -1381,6 +1388,47 @@ async function main() {
     streamBehind = 0;
     if (!was) requestAnimationFrame(streamTick);
   }
+  function drawRadio() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.radio-sim");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) paintRadio(ctx, radioHeard, radioL, radioArms, canvas.width);
+    const out = panel.querySelector("[data-radio-out]");
+    if (out) out.innerHTML = radioOut(radioL, radioHeard.size);
+    const input = panel.querySelector<HTMLInputElement>("input[data-radio]");
+    if (input) input.value = String(radioL);
+  }
+  function radioTick() {
+    if (radioSweep === 0 || !panel.querySelector("canvas.radio-sim")) {
+      radioSweep = 0;
+      return;
+    }
+    const now = performance.now();
+    // 45 degrees a second, one degree at a time.
+    const steps = Math.min(Math.floor((now - radioLast) / 22), radioLeft);
+    if (steps > 0) {
+      radioLast += steps * 22;
+      for (let i = 0; i < steps; i++) {
+        radioL = (radioL + 1) % 360;
+        radioHeard.add(radioL);
+      }
+      radioLeft -= steps;
+      drawRadio();
+    }
+    if (radioLeft <= 0) sweepRadio(false);
+    else radioSweep = requestAnimationFrame(radioTick);
+  }
+  function sweepRadio(on: boolean) {
+    cancelAnimationFrame(radioSweep);
+    radioSweep = 0;
+    if (on) {
+      radioLeft = 360;
+      radioLast = performance.now();
+      radioSweep = requestAnimationFrame(radioTick);
+    }
+    const b = panel.querySelector('[data-act="radio-sweep"]');
+    if (b)
+      b.textContent = on ? tr("Stopp", "Stop") : tr("Sveip hele himmelen", "Sweep the whole sky");
+  }
   function playSpiral(on: boolean) {
     const was = spiralPlaying;
     spiralPlaying = on;
@@ -1471,6 +1519,7 @@ async function main() {
         <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
         ${hubbleBox()}
         ${spectroHtml(spectroK, spectroZ)}
+        ${radioHtml(radioL, radioHeard.size, false, radioArms)}
         ${rotationHtml(rotationR)}
         <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
@@ -1497,6 +1546,8 @@ async function main() {
       requestAnimationFrame(toomreTick);
       requestAnimationFrame(spiralTick);
       requestAnimationFrame(streamTick);
+      sweepRadio(false);
+      drawRadio();
       drawBuild();
       drawCount();
     } else {
@@ -1643,6 +1694,12 @@ async function main() {
     "toomre-play": () => playToomre(),
     "spiral-play": () => playSpiral(!spiralPlaying),
     "stream-play": () => playStream(!streamPlaying),
+    "radio-sweep": () => sweepRadio(radioSweep === 0),
+    "radio-arms": (button) => {
+      radioArms = !radioArms;
+      button.setAttribute("aria-pressed", String(radioArms));
+      drawRadio();
+    },
     "stream-reset": () => {
       stream = makeStream();
       playStream(streamPlaying);
@@ -1720,6 +1777,16 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-radio]")) {
+      sweepRadio(false);
+      const to = Number(input.value);
+      // Fill in every degree passed on the way, so a quick drag leaves no gaps.
+      const step = Math.sign(to - radioL);
+      for (let l = radioL; l !== to; l += step) radioHeard.add(l);
+      radioL = to;
+      radioHeard.add(to);
+      drawRadio();
     }
     if (input.matches("input[data-sun-wave]")) {
       sunWaveT = Number(input.value);
