@@ -55,6 +55,7 @@ import { debateHtml, debateOut } from "./debate.ts";
 import { hereHtml, hereOut } from "./you-are-here.ts";
 import { MILKY_WAY_STARS, haloFor, haloesHtml } from "./haloes.ts";
 import { recordOut, recordsHtml } from "./records.ts";
+import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1104,6 +1105,12 @@ async function main() {
   let debateK = 0;
   let hereK = 0;
   let recordK = 0;
+  let starbirthK = 0;
+  // «Stjernefødsel nå»: the counter runs from when the page was opened.
+  setInterval(() => {
+    const count = panel.querySelector("[data-starbirth-count]");
+    if (count) count.textContent = starbirthCount(performance.now() / 1000);
+  }, 200);
   // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
   let toomre = makeToomre(TOOMRE_START, true);
   let toomrePlaying = false;
@@ -1216,6 +1223,7 @@ async function main() {
         ${toomreHtml(toomre, toomrePlaying)}
         ${debateHtml(debateK)}
         ${recordsHtml(recordK)}
+        ${starbirthHtml(starbirthK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
     } else {
@@ -1261,6 +1269,14 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    starbirth: (button) => {
+      starbirthK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-starbirth-out]");
+      if (out) out.innerHTML = starbirthOut(starbirthK);
+      elements('[data-act="starbirth"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     record: (button) => {
       recordK = Number(button.dataset.k);

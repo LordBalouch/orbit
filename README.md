@@ -741,6 +741,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   millioner år etter Big Bang), nærmest (Skytten-dvergen), mørkest (Segue 1), raskest
   (superspiralene, 570 km/s) og fjernest med blotte øyet (Bodes galakse), hver målt mot
   Melkeveien på en logaritmisk strek.
+- **Stjernefødsel nå (Fakta):** en teller over stjernene universet har laget siden du åpnet
+  siden, rundt 12 000 i sekundet (Madau og Dickinson 2014, over hele det observerbare universet).
+  Sammenlign Melkeveien (en ny stjerne hver 111. dag), Andromeda, Den store magellanske sky,
+  Sigargalaksen M82 og Antennene.
 - **Den store debatten 1920 (Historie):** Shapley mot Curtis 26. april 1920, i fem punkter:
   størrelsen, sola, spiraltåkene, novaen i 1885 og van Maanens snurr. Hva hver sa, hva vi vet i
   dag og hvem som fikk rett. Curtis vant 3–1 med én uavgjort, men Shapley vant det som varte
