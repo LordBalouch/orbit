@@ -28,7 +28,24 @@ import {
   sliderOfRedshift,
   sphereLines,
 } from "./redshift.ts";
-import { EVENT_HORIZON, HUBBLE_SPHERE, horizonHtml, reachAfter, signalOut } from "./horizon.ts";
+import {
+  EVENT_HORIZON,
+  HUBBLE_SPHERE,
+  contactAfter,
+  horizonHtml,
+  reachAfter,
+  redshiftAt,
+  scaleAfter,
+  signalOut,
+} from "./horizon.ts";
+import {
+  FUTURE_END,
+  futureHtml,
+  futureOf,
+  futureOut,
+  inContact,
+  sliderOfFuture,
+} from "./future.ts";
 import {
   galaxiesNow,
   hashSelection,
@@ -584,8 +601,56 @@ async function main() {
     };
     signalRaf = requestAnimationFrame(step);
   }
+  // «Framtida»: how far ahead (Gyr), and the galaxies' distances for counting who is in touch.
+  let futureGyr = 0;
+  let futureRaf = 0;
+  const galaxyDistances = new Float32Array(galaxies.n);
+  for (let i = 0; i < galaxies.n; i++)
+    galaxyDistances[i] = Math.hypot(
+      galaxies.positions[i * 3],
+      galaxies.positions[i * 3 + 1],
+      galaxies.positions[i * 3 + 2],
+    );
+  // What frame() shows for the future: the lookback of the contact border, and the sphere.
+  let futureAge = 0;
+  let futureSphere = 0;
+  function setFuture(gyr: number, slider: boolean) {
+    futureGyr = gyr;
+    const r = Math.max(0, contactAfter(gyr));
+    futureSphere = r;
+    futureAge = r > 0 ? lookback(redshiftAt(r)) : 0;
+    const out = panel.querySelector("[data-future-out]");
+    if (out) out.innerHTML = futureOut(gyr, inContact(galaxyDistances, gyr), galaxies.n);
+    const input = panel.querySelector<HTMLInputElement>("input[data-future]");
+    if (slider && input) input.value = String(sliderOfFuture(gyr));
+  }
+  function stopFuture() {
+    cancelAnimationFrame(futureRaf);
+    futureRaf = 0;
+    const button = panel.querySelector('[data-act="future-play"]');
+    if (button) button.textContent = tr("▶ Spill av", "▶ Play");
+  }
+  function playFuture() {
+    if (futureRaf) {
+      stopFuture();
+      return;
+    }
+    const from = futureGyr >= FUTURE_END ? 0 : futureGyr;
+    const start = performance.now() - 14000 * Math.sqrt(from / FUTURE_END);
+    const button = panel.querySelector('[data-act="future-play"]');
+    if (button) button.textContent = tr("❚❚ Pause", "❚❚ Pause");
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / 14000);
+      setFuture(FUTURE_END * p * p, true);
+      if (p < 1) futureRaf = requestAnimationFrame(step);
+      else stopFuture();
+    };
+    futureRaf = requestAnimationFrame(step);
+  }
   function showDossier(sel: Pick) {
     drawRings(false);
+    stopFuture();
+    if (futureGyr > 0) setFuture(0, false);
     stopSignal();
     showHorizon(false);
     panel.hidden = false;
@@ -717,7 +782,8 @@ async function main() {
         ${deep ? pickButton("deep:0", deep.name, tr("retning", "direction")) : ""}
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
       ${redshiftHtml(redshiftZ, redshiftPresets)}
-      ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}`;
+      ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
+      ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}`;
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
   }
@@ -733,7 +799,11 @@ async function main() {
     else if (action === "release") select(null);
     else if (action === "clusters" && state.selection)
       warpTo(6, LEVEL, `#select=${encodeURIComponent(keyOf(state.selection))}`);
-    else if (action === "horizon-send") sendSignal();
+    else if (action === "future-play") playFuture();
+    else if (action === "future-now") {
+      stopFuture();
+      setFuture(0, true);
+    } else if (action === "horizon-send") sendSignal();
     else if (action === "horizon-off") {
       stopSignal();
       showHorizon(false);
@@ -743,6 +813,10 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
+    if (input.matches("input[data-future]")) {
+      stopFuture();
+      setFuture(futureOf(Number(input.value)), false);
+    }
   });
 
   // ---------- pointer, search, keys ----------
@@ -899,12 +973,16 @@ async function main() {
     if (u >= U_MAX && clock.speed > 0) clock.setSpeed(0);
     const t = 10 ** u;
     const all = clock.all();
-    scene.setAge(all ? 1e9 : t);
-    scene.setLightSphere(all ? 0 : comovingAtLookback(t));
+    // In the future the sphere is how far new light can still come from, and the background
+    // radiation fades as it cools.
+    const future = futureGyr > 0;
+    scene.setAge(future ? futureAge : all ? 1e9 : t);
+    scene.setLightSphere(future ? futureSphere : all ? 0 : comovingAtLookback(t));
     // The microwave background shows when its light has arrived, and is fainter from inside,
     // where it fills the sky.
     const inside = scene.camera.position.length() < CMB_DISTANCE;
-    scene.setCmbAlpha(state.layers.cmb ? (all ? (inside ? 0.55 : 0.9) : 0.12) : 0);
+    const cooled = future ? 1 / Math.sqrt(scaleAfter(futureGyr)) : 1;
+    scene.setCmbAlpha(state.layers.cmb ? (all ? (inside ? 0.55 : 0.9) : 0.12) * cooled : 0);
     const selected =
       state.selection && state.selection.kind !== "cmb" ? positionOf(state.selection) : null;
     if (selected && state.following) scene.track(selected);

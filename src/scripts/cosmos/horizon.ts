@@ -68,6 +68,23 @@ export function reachAfter(gyr: number): number {
   return REACH[lo] + ((REACH[hi] - REACH[lo]) * (gyr - TIMES[lo])) / (TIMES[hi] - TIMES[lo]);
 }
 
+/** The scale factor (1 today) a number of Gyr from now. */
+export function scaleAfter(gyr: number): number {
+  if (gyr <= 0) return 1;
+  let lo = 0;
+  let hi = STEPS;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (TIMES[mid] < gyr) lo = mid;
+    else hi = mid;
+  }
+  return Math.exp((Math.log(1e4) * hi) / STEPS);
+}
+
+/** How far out (comoving Mpc) galaxies can still be, so many Gyr from now, for light they send
+    then to reach us: the event horizon left. */
+export const contactAfter = (gyr: number): number => EVENT_HORIZON - reachAfter(gyr);
+
 /** The redshift of a source now at a comoving distance (Mpc). */
 export function redshiftAt(mpc: number): number {
   let lo = 0;
