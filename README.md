@@ -952,6 +952,12 @@ de 43 507 galaksene, galaksehopene, Comahopen, Shapley-superhopen, hele det obse
 universet, en av de fjerneste kvasarene og bakgrunnsstrålingen. Mellom nivåene går den gjennom warp, alltid utover. Du kan pause, hoppe
 videre eller avslutte (`Esc`).
 
+**Følg ett atom** (lenken under pillen) er en tur andre veien, innover: et karbonatom i kroppen din
+fra protonene i det første sekundet etter Big Bang, gjennom de første galaksene, den kosmiske veven og
+Melkeveien, til en rød kjempe der tre heliumkjerner blir til karbon, sola og planetene som blir til,
+og karbonets ring på jorda. Sju stopp. Stegene for begge turene ligger i
+`src/scripts/shared/tour-steps.ts`.
+
 ## Introduksjon og «Slik virker ORBIT»
 
 Første gang noen åpner ORBIT, på hvilket nivå som helst, kommer fire korte kort: hva ORBIT er,
