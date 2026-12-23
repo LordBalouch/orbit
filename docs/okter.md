@@ -21,7 +21,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   **Ferdig:** 1 (#159), 7 (#160 Toomre, `galaxies/toomre.ts`; halene vises best ~100 mill. år etter
   passeringen, så kjøringen stopper der). 8 (#161 cefeide, `galaxies/cepheid.ts`), 9 (#162 Tully–Fisher,
   `galaxies/tully-fisher.ts`), 13 (#163 debatten, `galaxies/debate.ts`; la også felles stil for
-  valgte `.life-presets`-knapper), 3 (#164 du er her, `galaxies/you-are-here.ts`). Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  valgte `.life-presets`-knapper), 3 (#164 du er her, `galaxies/you-are-here.ts`), 11 (#165 mørk materie-briller,
+  `galaxies/haloes.ts`, egen punktsky «haloes» i scenen; #166 rettet dobbelt eksportnavn, som
+  CI ikke fanger: kjør alltid `npx fallow dead-code` lokalt). Neste: 17 Rekordene. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
 
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
