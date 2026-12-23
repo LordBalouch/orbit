@@ -57,6 +57,7 @@ import {
 import { fallHtml, fallLook, fallOut, fallR, fallSlider } from "./fall.ts";
 import { squeezeHtml, squeezeMass, squeezeOut, squeezeSlider } from "./squeeze.ts";
 import { compareHtml, compareView } from "./compare.ts";
+import { orbitSvg, orbitText, orbitsHtml, speedOf, startOf } from "./orbits.ts";
 import { NEUTRON_MAX, ownHtml, ownMass, ownOut, ownSlider, remnant } from "./own-merger.ts";
 import { type Hole, HoleScene } from "./scene.ts";
 
@@ -879,6 +880,8 @@ async function main() {
   }
   // «M87* ved siden av Sgr A*»: which view.
   let compareMode: "sky" | "true" = "sky";
+  let orbitR = 40;
+  let orbitF = 0.8;
   // «Gjør det om til et svart hull»: the mass, kept between visits.
   let squeezeKg = 5.97e24;
   function setSqueeze(kg: number, slider: boolean) {
@@ -909,6 +912,7 @@ async function main() {
       ${fallHtml(fallM, fallAt)}
       ${squeezeHtml(squeezeKg)}
       ${compareHtml(compareMode)}
+      ${orbitsHtml(orbitR, orbitF)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
@@ -945,6 +949,12 @@ async function main() {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-fall]")) setFall(fallM, fallR(Number(input.value)), false);
     if (input.matches("input[data-squeeze]")) setSqueeze(squeezeMass(Number(input.value)), false);
+    if (input.matches("input[data-orbit]")) {
+      if (input.dataset.orbit === "start") orbitR = startOf(Number(input.value));
+      else orbitF = speedOf(Number(input.value));
+      const out = panel.querySelector("[data-orbit-out]");
+      if (out) out.innerHTML = orbitSvg(orbitR, orbitF) + orbitText(orbitR, orbitF);
+    }
     if (!input.matches("input[data-own]")) return;
     const m = ownMass(Number(input.value));
     if (input.dataset.own === "1") setOwn(m, ownM2, false);
