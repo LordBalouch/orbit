@@ -5750,6 +5750,22 @@ svg.compare {
   white-space: nowrap;
   vertical-align: top;
 }
+.early-list {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.early-list li {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 3px solid rgba(148, 163, 184, 0.25);
+}
+.early-list .early-on {
+  border-left-color: #f472b6;
+}
+.early-list .early-off {
+  opacity: 0.4;
+}
 .nodm-speeds {
   display: block;
   width: 100%;

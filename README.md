@@ -695,6 +695,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
   Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med
   Melkeveien som tallerken er solsystemet 2,5 nm og Andromeda 6,5 m unna.
+- **For store for tidlig:** JWST fant flere lyssterke galakser tidlig enn modellene ga. En glider
+  for rødforskyvningen (6–15) gir universets alder (flat, H₀ = 70, 30 % materie) og hvor
+  ultrafiolett lys havner (1 + z ganger lenger, langt inne i infrarødt), og tenner GN-z11,
+  JADES-GS-z13-0, JADES-GS-z14-0 og MoM-z14 når de er minst så langt unna.
 - **Galakser uten mørk materie:** kulehopene i NGC 1052-DF2 beveger seg bare rundt 8,5 km/s
   (van Dokkum mfl. 2018). En glider for farten gir massen, M = 4σ²R/G (Wolf mfl. 2010) innenfor
   2,2 kpc, sammenlignet med de 2·10⁸ solmassene i stjernene. Ved målt fart er det ikke plass til
