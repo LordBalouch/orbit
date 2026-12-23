@@ -23,6 +23,7 @@ import {
   seededRandom,
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
+import { adjusted, tensionAct, tensionControls } from "./tension.ts";
 
 type PictureKind = "measured" | "computed" | "illustration";
 type Support = "solid" | "open" | "interpretation" | "speculative";
@@ -182,6 +183,8 @@ const hubbleCard: TheoryCard = {
     "Streken er én standardavvik. Cyan: fra det tidlige universet. Oransje: målt i dag, i nabolaget vårt.",
     "The bar is one standard deviation. Cyan: from the early universe. Orange: measured today, in our neighbourhood.",
   ),
+  controls: tensionControls,
+  act: tensionAct,
   draw(ctx, w, h, t) {
     const pad: Padding = { left: 14, right: 14, top: 44, bottom: 34 };
     const lowest = 65;
@@ -199,7 +202,8 @@ const hubbleCard: TheoryCard = {
       "",
     );
     const rowHeight = (h - pad.top - pad.bottom) / HUBBLE_MEASUREMENTS.length;
-    HUBBLE_MEASUREMENTS.forEach((m, k) => {
+    HUBBLE_MEASUREMENTS.forEach((measured, k) => {
+      const m = { ...measured, ...adjusted(measured) };
       const y = pad.top + rowHeight * (k + 0.7);
       const color = m.early ? "#22d3ee" : "#fb923c";
       const pulse = 1 + 0.25 * Math.sin(t * 2 + k);
