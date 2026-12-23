@@ -5717,3 +5717,25 @@ svg.compare {
 .count-sim {
   cursor: crosshair;
 }
+.agn-jet {
+  stroke: #a78bfa;
+  stroke-width: 3;
+}
+.agn-torus {
+  fill: rgba(180, 120, 80, 0.55);
+}
+.agn-disk {
+  stroke: #fde68a;
+  stroke-width: 4;
+}
+.agn-hole {
+  fill: #000;
+  stroke: #fde68a;
+}
+.agn-sight {
+  stroke: #7dd3fc;
+  stroke-dasharray: 3 3;
+}
+.agn-eye {
+  fill: #7dd3fc;
+}
