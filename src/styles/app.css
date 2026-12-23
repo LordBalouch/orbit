@@ -5112,6 +5112,14 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.web-sim {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
+  margin: 6px auto;
+  border-radius: 8px;
+}
 .satellites {
   display: block;
   width: 100%;
