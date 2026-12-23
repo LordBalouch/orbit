@@ -22,6 +22,13 @@ import {
 } from "./cosmology.ts";
 import { ageThen, gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import {
+  redshiftHtml,
+  redshiftOf,
+  redshiftOut,
+  sliderOfRedshift,
+  sphereLines,
+} from "./redshift.ts";
+import {
   galaxiesNow,
   hashSelection,
   type ClusterFile,
@@ -490,7 +497,39 @@ async function main() {
     });
     scene.setPivot(state.following ? { minDistance: 1e-3, follow: true } : { minDistance: 1e-3 });
   }
+  // «Reis bakover i rødforskyvning»: the redshift on the slider, and two rings once it is moved.
+  let redshiftZ = 1;
+  let redshiftRings = false;
+  const redshiftPresets: [string, number][] = [
+    [tr("Sola ble født", "The Sun was born"), 0.43],
+    ...marks.map((m): [string, number] => [m.name, m.redshift]),
+    [CMB_NAME, CMB_REDSHIFT],
+  ];
+  function drawRings(on: boolean) {
+    if (on && !redshiftRings) {
+      const unit = sphereLines();
+      scene.setLines("z-now", unit, "#fbbf24", 0.9);
+      scene.setLines("z-then", unit, "#7dd3fc", 0.8);
+      redshiftRings = true;
+    }
+    if (!redshiftRings) return;
+    const now = comoving(redshiftZ);
+    scene.setLinesScale("z-now", now);
+    scene.setLinesScale("z-then", now / (1 + redshiftZ));
+    const visible = on && redshiftZ > 1e-4 ? 1 : 0;
+    scene.setLinesAlpha("z-now", visible);
+    scene.setLinesAlpha("z-then", visible);
+  }
+  function setRedshift(z: number, slider: boolean) {
+    redshiftZ = z;
+    const out = panel.querySelector("[data-redshift-out]");
+    if (out) out.innerHTML = redshiftOut(z);
+    const input = panel.querySelector<HTMLInputElement>("input[data-redshift]");
+    if (slider && input) input.value = String(sliderOfRedshift(z));
+    drawRings(true);
+  }
   function showDossier(sel: Pick) {
+    drawRings(false);
     panel.hidden = false;
     const stillWanted = () => sameSelection(state.selection, sel);
     const notFound = tr("Fant ingen artikkel.", "No article found.");
@@ -618,7 +657,9 @@ async function main() {
       <div class="kicker" style="margin-top:12px">${tr("Landemerker", "Landmarks")}</div>
       <ul class="list">${marks.map((m, k) => pickButton(`landmark:${k}`, m.name, `${redshiftText(m.redshift)} · ${mpcText(m.distance)}`)).join("")}
         ${deep ? pickButton("deep:0", deep.name, tr("retning", "direction")) : ""}
-        ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>`;
+        ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
+      ${redshiftHtml(redshiftZ, redshiftPresets)}`;
+    drawRings(redshiftRings);
   }
   panel.addEventListener("click", (e) => {
     const target = e.target as Element;
@@ -632,6 +673,12 @@ async function main() {
     else if (action === "release") select(null);
     else if (action === "clusters" && state.selection)
       warpTo(6, LEVEL, `#select=${encodeURIComponent(keyOf(state.selection))}`);
+    else if (action === "redshift")
+      setRedshift(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
+  });
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
   });
 
   // ---------- pointer, search, keys ----------
