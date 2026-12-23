@@ -741,6 +741,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   stjernene. Dra i massen: med bare stjernene flyr galaksene av gårde (55 av 67 i Coma), med det
   farten krever (281 ganger stjernene) blir de. Slik oppdaget Zwicky mørk materie i 1933.
   `src/scripts/cosmos/zwicky.ts`.
+- **Gravitasjonslinse:** i panelet for en tung hop med rødforskyvning over 0,1 viser et lite
+  bilde galakser langt bak, bøyd av massen. Dra den blå galaksen bak hopen, så blir den til buer,
+  og til en Einstein-ring rett bak. Hver piksel spores tilbake gjennom linsen (en isoterm kule,
+  massen fra katalogen), og en glidebryter endrer massen. Abell 1689 gir 29″ (målt er rundt 45″,
+  fordi ekte hoper er tettere i midten). `src/scripts/cosmos/lens.ts`.
 - **Din kosmiske adresse:** i panelet for superhopene står adressen vår som på et brev, fra Jorda
   via Solsystemet, Orion-armen, Melkeveien, Den lokale gruppen, Virgo-superhopen og Laniakea til
   det observerbare universet. Hvert ledd har størrelse, hva det rommer, hvor mange ganger større

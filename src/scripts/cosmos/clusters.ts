@@ -12,6 +12,15 @@ import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmolo
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
 import {
+  type Source,
+  VIEW,
+  backdrop,
+  einsteinRadius,
+  lensHtml,
+  lensScale,
+  paintLens,
+} from "./lens.ts";
+import {
   type Weighing,
   fliers,
   weigh,
@@ -584,6 +593,42 @@ async function main() {
     const away = fliers(zwicky, mass);
     panel.querySelectorAll(".zw-dot").forEach((dot, k) => dot.classList.toggle("away", away[k]));
   }
+  // «Gravitasjonslinse»: the blue galaxy the visitor drags, the backdrop, and the mass slider.
+  const lensSources: Source[] = [
+    { x: 0.35, y: 0.2, size: 0.14, flat: 0.6, angle: 0.5, rgb: [120, 180, 255] },
+    ...backdrop(),
+  ];
+  let lensPct = 100;
+  function drawLens() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("#lens");
+    const g = canvas?.getContext("2d");
+    if (!canvas || !g) return;
+    const side = canvas.width;
+    const image = g.createImageData(side, side);
+    paintLens(image.data, side, lensScale(lensPct), lensSources);
+    g.putImageData(image, 0, 0);
+    // Where the blue galaxy really is.
+    const s = lensSources[0];
+    g.setLineDash([3, 3]);
+    g.strokeStyle = "rgba(186,230,253,0.7)";
+    g.beginPath();
+    g.arc((0.5 + s.x / (2 * VIEW)) * side, (0.5 - s.y / (2 * VIEW)) * side, 9, 0, 2 * Math.PI);
+    g.stroke();
+  }
+  function lensDrag(canvas: HTMLCanvasElement) {
+    const move = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      lensSources[0].x = ((e.clientX - r.left) / r.width - 0.5) * 2 * VIEW;
+      lensSources[0].y = (0.5 - (e.clientY - r.top) / r.height) * 2 * VIEW;
+      drawLens();
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      move(e);
+      canvas.addEventListener("pointermove", move);
+    });
+    canvas.addEventListener("pointerup", () => canvas.removeEventListener("pointermove", move));
+  }
   function showDossier(sel: Pick) {
     zwicky = null;
     clearTimeout(zwickyTimer);
@@ -635,6 +680,9 @@ async function main() {
     const i = sel.k;
     const m = C.mass[i];
     zwicky = weighing(i);
+    // Strong lenses: heavy clusters far enough away for the bending to show.
+    const lensTheta =
+      m !== null && C.redshift[i] >= 0.1 ? einsteinRadius(m * 1e14, C.redshift[i]) : 0;
     const sj = C.abell[i] ? superOf.get(C.abell[i]) : undefined;
     const superButton =
       sj !== undefined
@@ -665,7 +713,13 @@ async function main() {
         [tr("Kilde", "Source"), SOURCES[C.catalogue[i]]],
       ])}
       ${zwicky ? zwickyHtml(zwicky, zwicky.stars) : ""}
+      ${lensTheta ? lensHtml(lensTheta, lensPct) : ""}
       <div id="wiki" class="wiki"></div>`;
+    const lensCanvas = panel.querySelector<HTMLCanvasElement>("#lens");
+    if (lensCanvas) {
+      lensDrag(lensCanvas);
+      drawLens();
+    }
     // Let the galaxies sit a moment before the stars alone let them go.
     clearTimeout(zwickyTimer);
     if (zwicky) {
@@ -743,6 +797,12 @@ async function main() {
   });
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-lens]")) {
+      lensPct = Number(input.value);
+      const label = panel.querySelector("[data-lens-pct]");
+      if (label) label.textContent = `${lensPct} %`;
+      drawLens();
+    }
     if (zwicky && input.matches("input[data-zwicky]"))
       setZwicky(zwickyMass(zwicky, Number(input.value)), false);
   });
