@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Bygg en radioantenne:** pek en antenne langs galaktisk lengde og se 21 cm-spekteret fra
+  hydrogengassen, med en topp for hver arm langs siktlinja. Farten følger av en flat
+  rotasjonskurve (236 km/s, Reid mfl. 2019), v = V₀ sin l (R₀/R − 1). Sveip hele himmelen, så
+  tegner kartet over armene seg, slik Oort, Kerr og Westerhout gjorde i 1958. Armene er de samme
+  som i «Du er her».
 - **Stjernestrømmer:** Sagittarius-dvergen i polar bane rundt Melkeveien (sett fra siden), 60 kpc ut
   og 16 kpc inn. Hver nære passering river løs stjerner som legger seg i strømmer foran og bak den.
   Melkeveien har flat rotasjonskurve (220 km/s), dvergen er 4·10⁸ solmasser, og 1400 stjerner

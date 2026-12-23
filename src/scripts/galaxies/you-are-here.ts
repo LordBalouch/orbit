@@ -8,7 +8,7 @@
 import { LOCALE, tr } from "../shared/language.ts";
 
 const fmt = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
-const R_SUN = 8.15; // kpc
+export const R_SUN = 8.15; // kpc
 const LY_PER_KPC = 3261.56;
 const DEG = Math.PI / 180;
 const SIZE = 300;
@@ -26,7 +26,7 @@ interface Arm {
   to: number;
 }
 
-const ARMS: Arm[] = [
+export const ARMS: Arm[] = [
   { name: ["Norma", "Norma"], r0: 4.46, beta0: 18, pitch: 13, from: -40, to: 150 },
   {
     name: ["Scutum–Centaurus", "Scutum–Centaurus"],
@@ -51,7 +51,7 @@ const ARMS: Arm[] = [
 const ORION = 3;
 
 /** Distance from the centre of an arm at angle β, in kpc. */
-const armRadius = (arm: Arm, beta: number): number =>
+export const armRadius = (arm: Arm, beta: number): number =>
   arm.r0 * Math.exp(-(beta - arm.beta0) * DEG * Math.tan(arm.pitch * DEG));
 
 /** A place seen from the Sun: galactic longitude in degrees and distance in light years. */

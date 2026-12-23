@@ -5416,6 +5416,7 @@ svg.tuning-fork {
 .tf-line .rc-tick,
 .ir-ruler .rc-tick,
 .sun-wave .rc-tick,
+.radio-spec .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5716,6 +5717,23 @@ svg.compare {
 }
 .deep-field {
   fill: #fbbf24;
+}
+.radio-spec {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.radio-line {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.5;
+}
+.radio-axis {
+  stroke: rgba(226, 232, 240, 0.45);
+}
+.radio-peak {
+  stroke: rgba(251, 191, 36, 0.45);
+  stroke-dasharray: 2 3;
 }
 .sun-wave {
   display: block;
