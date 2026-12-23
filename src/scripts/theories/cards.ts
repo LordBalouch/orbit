@@ -24,6 +24,7 @@ import {
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
 import { adjusted, tensionAct, tensionControls } from "./tension.ts";
+import { shortcutAct, shortcutControls } from "./shortcut.ts";
 
 type PictureKind = "measured" | "computed" | "illustration";
 type Support = "solid" | "open" | "interpretation" | "speculative";
@@ -446,6 +447,8 @@ const wormholeCard: TheoryCard = {
     "Formen er regnet ut (z = 2√(rs(r − rs))). At den kobles til et annet sted, er tenkt.",
     "The shape is worked out (z = 2√(rs(r − rs))). That it connects to another place is imagined.",
   ),
+  controls: shortcutControls,
+  act: shortcutAct,
   draw(ctx, w, h, t) {
     const cx = w / 2;
     const cy = h / 2;

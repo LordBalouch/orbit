@@ -976,7 +976,9 @@ uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** ell
   signaler og hvor lenge de sender er gjetning. Ut kommer hvor mange som sender nå, avstanden til
   den nærmeste, hvor mange samtaler de rekker, og hvor mange vi burde ha i vår egen radioboble.
   Melkeveien tegnes ovenfra med én prikk per sivilisasjon. Utregnet.
-- **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt.
+- **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt. Knapper velger et mål
+  (Proxima, TRAPPIST-1, Melkeveiens sentrum, Andromeda, Comahopen) og setter reisen med lyset og
+  med Parker Solar Probe mot snarveien, med hva den ville kreve.
 
 Fysikken ligger i `src/scripts/theories/physics.ts` og testes i `physics.test.ts`, tegningene i
 `src/scripts/theories/plot.ts`. Lenke til et kort: `theories.html#multivers`.
