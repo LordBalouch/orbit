@@ -10,6 +10,16 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { UniverseCharts } from "./charts.ts";
 import {
+  OURS,
+  presetOf,
+  universeHtml,
+  universeOut,
+  valueOf as universeValue,
+  sliderOf as universeSlider,
+  valueText as universeText,
+  type Universe,
+} from "./own-universe.ts";
+import {
   AGE,
   CMB_DISTANCE,
   CMB_REDSHIFT,
@@ -808,10 +818,25 @@ async function main() {
       ${redshiftHtml(redshiftZ, redshiftPresets)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
-      ${olbersHtml(olbersLy)}`;
+      ${olbersHtml(olbersLy)}
+      ${universeHtml(ownU)}`;
     setOlbers(olbersLy, false);
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
+  }
+  // ---------- make your own universe ----------
+  let ownU: Universe = { ...OURS };
+  function setOwnUniverse(sliders: boolean) {
+    panel.querySelectorAll<HTMLInputElement>("input[data-ou]").forEach((input) => {
+      const key = input.dataset.ou as keyof Universe;
+      if (sliders) input.value = String(universeSlider(key, ownU[key]));
+    });
+    panel.querySelectorAll<HTMLElement>("[data-ou-value]").forEach((b) => {
+      const key = b.dataset.ouValue as keyof Universe;
+      b.textContent = universeText(key, ownU[key]);
+    });
+    const out = panel.querySelector("[data-ou-out]");
+    if (out) out.innerHTML = universeOut(ownU);
   }
   panel.addEventListener("click", (e) => {
     const target = e.target as Element;
@@ -837,11 +862,20 @@ async function main() {
       showHorizon(false);
     } else if (action === "redshift")
       setRedshift(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
+    else if (action === "ou-preset") {
+      ownU = { ...presetOf(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k)) };
+      setOwnUniverse(true);
+    }
   });
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
+    if (input.matches("input[data-ou]")) {
+      const key = input.dataset.ou as keyof Universe;
+      ownU = { ...ownU, [key]: universeValue(key, Number(input.value)) };
+      setOwnUniverse(false);
+    }
     if (input.matches("input[data-future]")) {
       stopFuture();
       setFuture(futureOf(Number(input.value)), false);

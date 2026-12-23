@@ -817,6 +817,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   gruppe igjen. Det som er utenfor, dempes, og bakgrunnsstrålingen blekner mens den kjølnes
   (0,11 K om 54 milliarder år). Med Andromeda, sola som rød kjempe og hvit dverg.
   `src/scripts/cosmos/future.ts`.
+- **Lag ditt eget univers:** glidebrytere for stoff, mørk energi og Hubble-konstanten, og
+  Friedmann-likningene gir alderen, formen på rommet, slutten (Big Crunch eller evig vekst) og om
+  det finnes tid til stjerner. Med nok mørk energi var det aldri noe Big Bang. Kurven for størrelsen
+  vises ved siden av vår egen.
 - **Hvorfor er natta mørk?** Olbers' paradoks: i et uendelig og evig univers ville hver siktlinje
   ende på en stjerne. En glidebryter for hvor langt vi ser (10⁹ til 10²⁷ lysår) fyller en bit av
   himmelen med stjerneoverflate: med en milliard stjerner per kubikk-megaparsec må en siktlinje gå
