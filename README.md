@@ -818,6 +818,12 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   scenen. Knappen **Glødende skive** viser en akkresjonsskive som illustrasjon: baksiden
   løftes over hullet, og siden som kommer mot deg, lyser sterkest (Doppler). Sagittarius A\*
   har ingen slik skive, og det står i panelet. Lenke: `black-holes.html#select=Sgr A*&disk=1`.
+- **Kast noe inn:** i panelet for Sagittarius A\* senkes en klokke og en person mot hullet. En
+  glidebryter (fra 1 000 ganger horisonten og helt inn) gjør at klokka tikker saktere og blir
+  rødere sett utenfra, til den stopper ved horisonten, og personen strekkes. Knapper for et lite
+  hull på 10 solmasser (personen rives i stykker 3 750 km utenfor horisonten), Sgr A\* (du kommer
+  inn i ett stykke, og fra horisonten til midten tar det høyst 67 sekunder) og M87\*.
+  `src/scripts/black-holes/fall.ts`.
 - **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
   hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.

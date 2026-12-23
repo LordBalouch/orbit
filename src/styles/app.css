@@ -5170,3 +5170,34 @@ canvas.olbers {
   border-radius: 6px;
   image-rendering: pixelated;
 }
+/* «Kast noe inn»: a clock that slows and reddens, and a person who stretches. */
+svg.fall {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 6px auto;
+}
+.fall .fall-hole {
+  fill: #000;
+  stroke: #fb923c;
+  stroke-width: 1.5;
+}
+.fall .fall-face {
+  fill: none;
+  stroke: var(--fall-colour, #50dc78);
+  stroke-width: 3;
+}
+.fall .fall-hand {
+  stroke: var(--fall-colour, #50dc78);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.fall .fall-person {
+  fill: none;
+  stroke: var(--fall-colour, #50dc78);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fall .fall-person circle {
+  fill: var(--fall-colour, #50dc78);
+}
