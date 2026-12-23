@@ -706,6 +706,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   universet utvide seg fram til i dag. Sentrum kan være Melkeveien, Comahopen eller
   Perseushopen, og bildet er det samme fra alle: det finnes ikke noe midtpunkt.
   `src/scripts/galaxies/expansion.ts`.
+- **Stemmegaffelen:** Hubbles sortering etter form tegnet som en gaffel i begge panelene, med
+  elliptiske på skaftet, linseformede der det deler seg, spiraler med og uten bjelke på grenene
+  og de irregulære for seg. Hver del er en knapp som viser bare den typen (som forklaringen), med
+  antall. Merknaden forteller at Hubble tok feil om utviklingen, og at katalogene ikke skiller
+  spiraler med og uten bjelke. `src/scripts/galaxies/tuning-fork.ts`.
 - **Kollisjonen med Andromeda (K):** en forenklet simulering av hva som kan skje når Andromeda
   kommer. To galakser med haloer av mørk materie som bremser hverandre (dynamisk friksjon), og
   14 000 stjerner som testpartikler, Sola med. Andromedas fart sidelengs er det store ukjente:
