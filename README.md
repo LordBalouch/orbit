@@ -682,6 +682,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Fanene Se, Prøv selv, Historie og Fakta:** sidepanelet deler delene i fire faner, som på
+  nivå 2 og 3. Faner uten innhold vises ikke.
 - **Nabolaget:** alle 869 kjente galakser innenfor omtrent 85 millioner lysår, hver med sin
   egen målte avstand og i sin egen størrelse. Melkeveien med Magellanske skyer, Andromeda,
   Triangelgalaksen og gruppene rundt oss.
