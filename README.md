@@ -730,6 +730,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Triangelgalaksen, Den store magellanske sky eller dvergen DDO 154 med målt fart. 21-cm-linjen
   tegnes med to horn, og loven til McGaugh (2012) gir vekten av stjernene og gassen: 47 soler per
   (km/s)⁴. Dobbelt så fort er 16 ganger så tungt.
+- **Lokalgruppen på én flytur:** en guidet flytur med ti stopp: Melkeveien, Skytten-dvergen,
+  Magellanskyene, Barnards galakse, Andromeda, Triangelgalaksen, IC 1613, WLM og til slutt hele
+  gruppen. Spill av, eller gå ett stopp av gangen.
 - **Du er her:** et kart over Melkeveien sett ovenfra, med baren og spiralarmene forenklet
   etter Reid mfl. 2019, og sola i Orionarmen 26 000 lysår fra sentrum. Knapper markerer
   Oriontåken, Ørnetåken, Carinatåken, Dobbelthopen i Perseus og Sgr A*, og hvilken arm de ligger i.
