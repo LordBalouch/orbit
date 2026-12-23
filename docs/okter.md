@@ -24,7 +24,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `ARMS`/`armRadius`/`R_SUN` fra `you-are-here.ts`), 15 (#187 `galaxies/missing.ts`, Fakta), 12 (#188
   `galaxies/enceladus.ts`, Historie), 2 (#189 `galaxies/in-hand.ts`), 4 (#190 `galaxies/fermi.ts`, NASA-bilde), 11 (#191
   `galaxies/hills.ts`, tre legemer med RK4, logaritmisk bilde), 13 (#192 `galaxies/messier.ts`), 14 (#193
-  `galaxies/models.ts`). Gjenstår: 16, 17, 18, 20, 9.
+  `galaxies/models.ts`), 16 (#194 `galaxies/no-dark.ts`), 17 (#195 `galaxies/too-early.ts`), 18
+  (#196 `galaxies/mw-mass.ts`), 20 (#197 `galaxies/night-sky.ts`). **Runden er ferdig.** Idé 9
+  Galaxy Zoo er utsatt til spill- og quizrunden til slutt, fordi den i praksis er en quiz.
+  Fallgruver: fallow klager på like eksportnavn på tvers av filer (`speedOf`, `FIRST`/`LAST`,
+  `MEASURED`, `STARS`), og oxlint på `no-shadow` mot navn i main (`frame`, `shown`), `prefer-set-has`
+  og hjelpefunksjoner inni tester. Kjør hele kjeden med `&&`.
+  **Neste:** venter på brukerens gjennomgang av nivå 4. Spill og quiz (med Galaxy Zoo) til slutt,
+  mobil venter.
 
 - **Nyest (2026-12-23): nivå 4 (galaksene), 21 idéer.** Brukeren: «nå til Galaxy, kom opp med masse
   ideer», så **«kjør alle sammen i den rekkefølgen som du mener er best»**. Idéene: 1 faner Se/Prøv
@@ -1310,12 +1317,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: alle 15 idéer (PR #126–#140). Runde 2 med 24 idéer: 18 laget (PR #141–#158), 6 hoppet over fordi de fantes. Alle grener merget og pushet. |
 
 | 2026-12-23 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 (galaksene): alle 21 idéer (PR #159–#180). Alle grener merget og pushet. |
+| 2026-12-23 sent | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 2: 16 idéer (PR #181–#197). Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-23 kveld (Mac mini, `~/kode/orbit`), nivå 4 runde 2:** 20 nye idéer, «kjør i egen
+  rekkefølge. one go». 16 laget (#181–#197, #183 er en rettelse). Hoppet over 1, 7 og 19 (fantes),
+  utsatte 9 Galaxy Zoo til quizrunden.
 
 - **2026-12-23 (Mac mini, `~/kode/orbit`), nivå 4:** 21 idéer for galaksene, «kjør alle sammen i
   den rekkefølgen som du mener er best». Alle 21 laget og merget (#159–#180).
