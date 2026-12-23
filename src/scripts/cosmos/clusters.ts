@@ -11,6 +11,7 @@ import { ClusterCharts, type Group } from "./charts.ts";
 import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmology.ts";
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
+import { bulletHtml, bulletOut, bulletSvg } from "./bullet.ts";
 import { createWeb, done, paintWeb, stepWeb, webHtml, webOut } from "./web.ts";
 import {
   type Source,
@@ -739,6 +740,7 @@ async function main() {
       stillWanted,
     );
   }
+  let bulletS = 1000;
   // ---------- build the cosmic web ----------
   let web = createWeb(true);
   let webPlaying = false;
@@ -797,7 +799,8 @@ async function main() {
         <p class="muted">${tr("Galaksene i en hop farer rundt så fort at stjernene alene ikke kan holde på dem. Slik ble mørk materie oppdaget, i Comahopen i 1933. Prøv selv: lås Comahopen og dra i massen.", "The galaxies in a cluster rush about so fast that the stars alone cannot hold on to them. That is how dark matter was discovered, in the Coma Cluster in 1933. Try it yourself: lock the Coma Cluster and drag the mass.")}</p>
         <ul class="list">${pickButton(`cluster:${comaK}`, clusterName(comaK), tr("vei den", "weigh it"))}</ul>`
             : ""
-        }`;
+        }
+        ${bulletHtml(bulletS)}`;
     } else {
       const list = supers
         .map((_, j) => j)
@@ -851,6 +854,11 @@ async function main() {
   });
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-bullet]")) {
+      bulletS = Number(input.value);
+      const out = panel.querySelector("[data-bullet-out]");
+      if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
+    }
     if (input.matches("input[data-lens]")) {
       lensPct = Number(input.value);
       const label = panel.querySelector("[data-lens-pct]");
