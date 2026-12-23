@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Spektroskopet:** spekteret til M87, NGC 4889 i Coma, IC 1101 og kvasaren 3C 273 med linjene
+  fra atomene. Dra linjene fra lampa til de passer, og få rødforskyvning, fart og avstand etter
+  Hubbles lov (70 km/s per Mpc), sammenlignet med avstanden målt på andre måter. 3C 273 er
+  kvasaren Maarten Schmidt forsto i 1963, med hydrogen flyttet 16 % mot rødt.
 - **Spiralarmer er trafikkø:** stjerner går rundt med 220 km/s på alle avstander, mens to armer
   snurrer stivt med 25 km/s per kpc (tetthetsbølgen til Lin og Shu, 1964). Stjernene kjører inn i
   armene, bremses i køen og kjører ut igjen, og nye blå stjerner tennes der. Med «Armene er

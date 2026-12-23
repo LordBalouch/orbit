@@ -5414,7 +5414,8 @@ svg.tuning-fork {
 }
 .rotation .rc-tick,
 .tf-line .rc-tick,
-.ir-ruler .rc-tick {
+.ir-ruler .rc-tick,
+.spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
 }
@@ -5714,6 +5715,27 @@ svg.compare {
 }
 .deep-field {
   fill: #fbbf24;
+}
+.spec {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.spec-dark {
+  stroke: #000;
+  stroke-width: 2;
+}
+.spec-bright {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.spec-lamp {
+  fill: #0b1220;
+  stroke: rgba(226, 232, 240, 0.25);
+}
+.spec-lab {
+  stroke: #fbbf24;
+  stroke-width: 2;
 }
 .spiral-dot {
   display: inline-block;
