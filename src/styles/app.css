@@ -5718,6 +5718,37 @@ svg.compare {
 .deep-field {
   fill: #fbbf24;
 }
+.mis-dots {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.mis-found {
+  fill: #fbbf24;
+  background: #fbbf24;
+}
+.mis-stars {
+  fill: rgba(125, 211, 252, 0.45);
+  background: rgba(125, 211, 252, 0.45);
+}
+.mis-dark {
+  fill: rgba(148, 163, 184, 0.16);
+  background: rgba(148, 163, 184, 0.3);
+}
+.mis-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.85em;
+  margin-bottom: 4px;
+}
+.mis-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
 .radio-spec {
   display: block;
   width: 100%;
