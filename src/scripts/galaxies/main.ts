@@ -65,6 +65,7 @@ import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
 import { enceladusHtml, enceladusOut } from "./enceladus.ts";
+import { handHtml, handOut } from "./in-hand.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1190,6 +1191,7 @@ async function main() {
   let spectroK = 0;
   let missingYear = 1999;
   let enceladusLit = false;
+  let handK = 0;
   let radioL = 30;
   const radioHeard = new Set<number>([30]);
   let radioArms = false;
@@ -1540,6 +1542,7 @@ async function main() {
         ${enceladusHtml(enceladusLit)}
         ${deepHtml(deepK)}
         ${irHtml(irGalaxy, irK)}
+        ${handHtml(handK)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${activeBox()}
@@ -1701,6 +1704,14 @@ async function main() {
     "spiral-play": () => playSpiral(!spiralPlaying),
     "stream-play": () => playStream(!streamPlaying),
     "radio-sweep": () => sweepRadio(radioSweep === 0),
+    "in-hand": (button) => {
+      handK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-hand-out]");
+      if (out) out.innerHTML = handOut(handK);
+      elements('[data-act="in-hand"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+    },
     enceladus: (button) => {
       enceladusLit = !enceladusLit;
       button.setAttribute("aria-pressed", String(enceladusLit));
