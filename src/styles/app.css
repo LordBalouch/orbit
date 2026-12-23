@@ -5112,6 +5112,36 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.cmb-peaks {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.cmb-peaks .cp-ours {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.cmb-peaks .cp-yours {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 2;
+}
+.cmb-peaks .cp-planck {
+  fill: #f472b6;
+}
+.cmb-peaks .cp-tick {
+  fill: #94a3b8;
+  font-size: 9px;
+}
+.cmb-peaks .cp-key {
+  fill: #fbbf24;
+  font-size: 10px;
+}
+.cmb-peaks .cp-key.planck {
+  fill: #f472b6;
+}
 .own-universe {
   display: block;
   width: 100%;
