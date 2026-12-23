@@ -5149,3 +5149,14 @@ ol.address li {
   color: var(--text-3);
   font-size: 11.5px;
 }
+/* «Gravitasjonslinse»: the lensed sky behind a cluster, dragged with the pointer. */
+canvas.lens {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  margin: 6px auto;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
