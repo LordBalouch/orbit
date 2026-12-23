@@ -154,6 +154,14 @@ export class GalaxyScene extends SolScene {
     cloud.visible.needsUpdate = true;
   }
 
+  /** New colours for a set of galaxies (3n linear RGB). */
+  setGalaxyColors(key: string, colors: Float32Array): void {
+    const attribute = this.clouds[key]?.points.geometry.getAttribute("aColor");
+    if (!attribute) return;
+    (attribute.array as Float32Array).set(colors);
+    attribute.needsUpdate = true;
+  }
+
   setGalaxyDim(key: string, dim: number): void {
     const cloud = this.clouds[key];
     cloud.material.uniforms.uDim.value = dim;

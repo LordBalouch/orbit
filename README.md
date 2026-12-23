@@ -689,6 +689,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   millioner år før den største masseutryddelsen.
 - **Grafene:** Hubbles lov (fart mot avstand), avstander, typer og størrelser. I det store
   bildet viser himmelkartet båndet der Melkeveiens støv skjuler galaksene bak.
+- **Hvem kommer mot oss?** I panelet for nabolaget fargelegger knappene galaksene etter farten
+  langs synslinja, blå mot oss og rød bort fra oss, sett fra sola eller fra Den lokale gruppen.
+  79 av 761 kommer mot sola, men bare 39 mot Den lokale gruppen. Forskjellen er solas egen fart
+  rundt Melkeveien: Bodes galakse ser ut til å komme mot oss, men det er vi som farer mot den.
+  `src/scripts/galaxies/blueshift.ts`.
 - **Mål Hubbles lov selv:** en glidebryter i panelet for nabolaget flytter den stiplede linja i
   Hubble-grafen. Panelet sier hvor langt galaksene mellom 3 og 33 millioner lysår ligger fra linja
   (median) og hvor gammelt universet blir (1/H). Den beste linja (minst avvik) er 66 km/s per
