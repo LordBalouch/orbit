@@ -59,6 +59,7 @@ import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
+import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1115,6 +1116,37 @@ async function main() {
   let starbirthK = 0;
   let leavittYear = 1923;
   let deepK = 0;
+  // «Lokalgruppen på én flytur»: the stop, and the timer when it plays by itself.
+  let localK = -1;
+  let localTimer = 0;
+  function goLocal(k: number) {
+    localK = Math.max(0, Math.min(STOPS.length - 1, k));
+    const stop = STOPS[localK];
+    const i = nearby.findIndex((g) => g.catalogue === stop.catalogue);
+    const a = nearby[milkyWayK];
+    const b = nearby[andromedaK];
+    const target: [number, number, number] =
+      i >= 0
+        ? [nearby[i].x, nearby[i].y, nearby[i].z]
+        : [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2];
+    scene.flyTo(target, stop.distance, 2600);
+    const out = panel.querySelector("[data-local-out]");
+    if (out) out.innerHTML = localOut(localK);
+  }
+  function playLocal(on: boolean) {
+    clearTimeout(localTimer);
+    localTimer = 0;
+    const play = panel.querySelector('[data-act="local-play"]');
+    if (play) play.textContent = on ? "❚❚" : "▶";
+    if (!on) return;
+    goLocal(localK + 1 >= STOPS.length ? 0 : localK + 1);
+    if (localK < STOPS.length - 1)
+      localTimer = window.setTimeout(
+        () => playLocal(panel.querySelector("[data-local-out]") !== null),
+        7000,
+      );
+    else if (play) play.textContent = "▶";
+  }
   // «Stjernefødsel nå»: the counter runs from when the page was opened.
   setInterval(() => {
     const count = panel.querySelector("[data-starbirth-count]");
@@ -1220,6 +1252,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste store", "The nearest big ones")}</div>
         <ul class="list">${[milkyWayK, ...big].map((i) => `<li><button type="button" data-pick="nearby:${i}"><span>${escapeHtml(nearbyName(i))}</span><small>${i === milkyWayK ? tr("her", "here") : distanceText(nearby[i].distance)}</small></button></li>`).join("")}</ul>
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
+        ${localHtml(localK, localTimer !== 0)}
         ${hereHtml(hereK)}
         ${satellitesBox()}
         ${blueshiftBox()}
@@ -1281,6 +1314,11 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    "local-play": () => playLocal(localTimer === 0),
+    "local-step": (button) => {
+      playLocal(false);
+      goLocal(localK + Number(button.dataset.step));
     },
     deep: (button) => {
       deepK = Number(button.dataset.k);
