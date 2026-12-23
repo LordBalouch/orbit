@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Fermi-boblene:** de to boblene av gammastråler over og under sentrum, 25 000 lysår høye, funnet
+  i 2010 (Su, Slatyer og Finkbeiner) i dataene fra NASAs Fermi-teleskop, med NASAs bilde. En glider
+  for farten de vokste med gir alderen. Den målte farten, rundt 1000 km/s (Fox mfl. 2015), gir
+  7,5 millioner år, og boksen viser hva som skjedde på jorda da.
 - **Melkeveien i hånda:** krymp Melkeveien til en tallerken, en fotballbane eller Norge på langs,
   og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
   Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med

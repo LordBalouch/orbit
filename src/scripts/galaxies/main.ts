@@ -65,6 +65,7 @@ import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
 import { enceladusHtml, enceladusOut } from "./enceladus.ts";
+import { MEASURED, fermiHtml, fermiOut } from "./fermi.ts";
 import { handHtml, handOut } from "./in-hand.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
@@ -1192,6 +1193,7 @@ async function main() {
   let missingYear = 1999;
   let enceladusLit = false;
   let handK = 0;
+  let fermiKms = MEASURED;
   let radioL = 30;
   const radioHeard = new Set<number>([30]);
   let radioArms = false;
@@ -1543,6 +1545,7 @@ async function main() {
         ${deepHtml(deepK)}
         ${irHtml(irGalaxy, irK)}
         ${handHtml(handK)}
+        ${fermiHtml(fermiKms)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${activeBox()}
@@ -1800,6 +1803,11 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-fermi]")) {
+      fermiKms = Number(input.value);
+      const out = panel.querySelector("[data-fermi-out]");
+      if (out) out.innerHTML = fermiOut(fermiKms);
     }
     if (input.matches("input[data-missing]")) {
       missingYear = Number(input.value);
