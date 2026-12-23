@@ -2312,6 +2312,17 @@ body[data-mode="whatif"] #chips {
   margin: 6px 0;
   line-height: 1.45;
 }
+.sz-height {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sz-height input {
+  width: 64px;
+}
 .sz-bar {
   position: fixed;
   left: 50%;

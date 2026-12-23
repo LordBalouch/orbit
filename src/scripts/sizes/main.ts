@@ -13,6 +13,7 @@ import {
   zoomRange,
   type Thing,
 } from "./things.ts";
+import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 
 const LEVEL = 8;
 const THINGS = layOut(EN);
@@ -34,7 +35,11 @@ const card = {
   size: element("#sz-size"),
   text: element("#sz-text"),
   relation: element("#sz-rel"),
+  you: element("#sz-you"),
 };
+const heightInput = element<HTMLInputElement>("#sz-height");
+let heightCm = savedHeight();
+heightInput.value = String(heightCm);
 const widthLabel = element("#sz-width");
 
 let width = 0;
@@ -304,6 +309,7 @@ function showCard(i: number): void {
         `${timesText(thing.size / before.size)} times the size of ${lowerArticle(before.name)}.`,
       )
     : "";
+  card.you.innerHTML = youLine(thing.size, heightCm);
   const hash = new URLSearchParams(location.hash.slice(1));
   hash.delete("ting");
   hash.set("thing", thing.key);
@@ -374,6 +380,12 @@ addEventListener("keydown", (e) => {
     e.preventDefault();
     setPlaying(!playing);
   }
+});
+heightInput.addEventListener("change", () => {
+  heightCm = heightOf(Number(heightInput.value));
+  heightInput.value = String(heightCm);
+  saveHeight(heightCm);
+  card.you.innerHTML = youLine(THINGS[focus].size, heightCm);
 });
 const about = element("#about");
 element("#open-about").addEventListener("click", () => {
