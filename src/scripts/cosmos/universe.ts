@@ -28,6 +28,7 @@ import {
   sliderOfRedshift,
   sphereLines,
 } from "./redshift.ts";
+import { EVENT_HORIZON, HUBBLE_SPHERE, horizonHtml, reachAfter, signalOut } from "./horizon.ts";
 import {
   galaxiesNow,
   hashSelection,
@@ -528,8 +529,65 @@ async function main() {
     if (slider && input) input.value = String(sliderOfRedshift(z));
     drawRings(true);
   }
+  // «Grensen vi aldri når»: three spheres, and a light signal sent today.
+  let horizonMade = false;
+  let signalGyr = 0;
+  let signalRaf = 0;
+  const SIGNAL_END = 100;
+  const quasarsBeyond = Q.distance.reduce((n, d) => n + (d > EVENT_HORIZON ? 1 : 0), 0);
+  function showHorizon(on: boolean) {
+    if (on && !horizonMade) {
+      const unit = sphereLines();
+      scene.setLines("hz-hubble", unit, "#60a5fa", 0.6);
+      scene.setLines("hz-event", unit, "#f87171", 0.9);
+      scene.setLines("hz-signal", unit, "#4ade80", 0.9);
+      scene.setLinesScale("hz-hubble", HUBBLE_SPHERE);
+      scene.setLinesScale("hz-event", EVENT_HORIZON);
+      horizonMade = true;
+    }
+    if (!horizonMade) return;
+    scene.setLinesAlpha("hz-hubble", on ? 1 : 0);
+    scene.setLinesAlpha("hz-event", on ? 1 : 0);
+    scene.setLinesAlpha("hz-signal", on && signalGyr > 0 ? 1 : 0);
+  }
+  function setSignal(gyr: number) {
+    signalGyr = gyr;
+    scene.setLinesScale("hz-signal", Math.max(1e-3, reachAfter(gyr)));
+    scene.setLinesAlpha("hz-signal", gyr > 0 ? 1 : 0);
+    const out = panel.querySelector("[data-horizon-out]");
+    if (out) out.innerHTML = signalOut(gyr);
+  }
+  function stopSignal() {
+    cancelAnimationFrame(signalRaf);
+    signalRaf = 0;
+    const button = panel.querySelector('[data-act="horizon-send"]');
+    if (button) button.textContent = tr("▶ Send et lyssignal", "▶ Send a light signal");
+  }
+  // A hundred billion years in twelve seconds, slow at first so the start can be seen.
+  function sendSignal() {
+    if (signalRaf) {
+      stopSignal();
+      return;
+    }
+    showHorizon(true);
+    // Close enough to see the spheres fill the view.
+    if (signalGyr === 0 || signalGyr >= SIGNAL_END) scene.flyTo([0, 0, 0], EVENT_HORIZON * 3.2);
+    const from = signalGyr >= SIGNAL_END ? 0 : signalGyr;
+    const start = performance.now() - 12000 * Math.sqrt(from / SIGNAL_END);
+    const button = panel.querySelector('[data-act="horizon-send"]');
+    if (button) button.textContent = tr("❚❚ Pause", "❚❚ Pause");
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / 12000);
+      setSignal(SIGNAL_END * p * p);
+      if (p < 1) signalRaf = requestAnimationFrame(step);
+      else stopSignal();
+    };
+    signalRaf = requestAnimationFrame(step);
+  }
   function showDossier(sel: Pick) {
     drawRings(false);
+    stopSignal();
+    showHorizon(false);
     panel.hidden = false;
     const stillWanted = () => sameSelection(state.selection, sel);
     const notFound = tr("Fant ingen artikkel.", "No article found.");
@@ -658,8 +716,10 @@ async function main() {
       <ul class="list">${marks.map((m, k) => pickButton(`landmark:${k}`, m.name, `${redshiftText(m.redshift)} · ${mpcText(m.distance)}`)).join("")}
         ${deep ? pickButton("deep:0", deep.name, tr("retning", "direction")) : ""}
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
-      ${redshiftHtml(redshiftZ, redshiftPresets)}`;
+      ${redshiftHtml(redshiftZ, redshiftPresets)}
+      ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}`;
     drawRings(redshiftRings);
+    if (signalGyr > 0) setSignal(signalGyr);
   }
   panel.addEventListener("click", (e) => {
     const target = e.target as Element;
@@ -673,7 +733,11 @@ async function main() {
     else if (action === "release") select(null);
     else if (action === "clusters" && state.selection)
       warpTo(6, LEVEL, `#select=${encodeURIComponent(keyOf(state.selection))}`);
-    else if (action === "redshift")
+    else if (action === "horizon-send") sendSignal();
+    else if (action === "horizon-off") {
+      stopSignal();
+      showHorizon(false);
+    } else if (action === "redshift")
       setRedshift(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
   });
   panel.addEventListener("input", (e) => {
