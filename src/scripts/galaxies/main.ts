@@ -53,7 +53,8 @@ import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
 import { debateHtml, debateOut } from "./debate.ts";
 import { hereHtml, hereOut } from "./you-are-here.ts";
-import { MILKY_WAY_STARS, haloFor, haloesHtml } from "./haloes.ts";
+import { MILKY_WAY_STARS, haloFor, haloesHtml, starsOf } from "./haloes.ts";
+import { gasRatio, isDead, redDeadHtml } from "./red-dead.ts";
 import { recordOut, recordsHtml } from "./records.ts";
 import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
@@ -314,6 +315,12 @@ async function main() {
     scene.setGalaxies("survey", nSurvey, positions, new Float32Array(nSurvey), colors, minPx, age);
   }
   const foundYears = nearby.map((g) => foundYear(g.catalogue));
+  const deadPoints = nearby.map((g, i) => {
+    if (g.magnitudeK == null || i === milkyWayK) return null;
+    const stars = starsOf(g.magnitudeK - 25 - 5 * Math.log10(g.distance));
+    const ratio = gasRatio(g.logHydrogen, stars);
+    return { stars: Math.log10(stars), ratio, dead: isDead(g.typeT, ratio) };
+  });
   const foundBy = (year: number) => foundYears.filter((y) => y <= year).length;
   // «Mørk materie-briller»: the dark matter round each nearby galaxy, hidden until asked for.
   const haloes = nearby.map((g, i) =>
@@ -364,6 +371,8 @@ async function main() {
     haloes: false,
     /** «Galaksene i den rekkefølgen vi fant dem»: galaxies named later are hidden. */
     found: FOUND_LAST,
+    /** «Rød og død»: show only the galaxies that have stopped making stars. */
+    dead: false,
     filters: {
       hubble: null,
       nearDistance: null,
@@ -424,7 +433,10 @@ async function main() {
     let count = 0;
     if (state.mode === "nearby") {
       for (let i = 0; i < nNear; i++) {
-        visibleNear[i] = passNear(i, "") && foundYears[i] <= state.found ? 1 : 0;
+        visibleNear[i] =
+          passNear(i, "") && foundYears[i] <= state.found && (!state.dead || deadPoints[i]?.dead)
+            ? 1
+            : 0;
         count += visibleNear[i];
       }
       scene.setGalaxyVisible("nearby", visibleNear);
@@ -1344,6 +1356,10 @@ async function main() {
         ${deepHtml(deepK)}
         ${recordsHtml(recordK)}
         ${activeBox()}
+        ${redDeadHtml(
+          deadPoints.filter((p) => p !== null),
+          state.dead,
+        )}
         ${starbirthHtml(starbirthK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
@@ -1392,6 +1408,11 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    "red-dead": (button) => {
+      state.dead = !state.dead;
+      button.setAttribute("aria-pressed", String(state.dead));
+      apply();
     },
     "count-reveal": () => {
       countReveal = true;
