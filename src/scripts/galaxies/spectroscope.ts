@@ -96,8 +96,8 @@ export const fits = (guess: number, z: number): boolean =>
   Math.abs(guess - z) <= Math.max(0.0012, z * 0.03);
 
 /** Speed in km/s and Hubble distance in million light-years for a redshift. */
-export const speedOf = (z: number): number => C_KMS * z;
-export const hubbleMly = (z: number): number => (speedOf(z) / HUBBLE) * MLY_PER_MPC;
+export const redshiftSpeed = (z: number): number => C_KMS * z;
+export const hubbleMly = (z: number): number => (redshiftSpeed(z) / HUBBLE) * MLY_PER_MPC;
 
 /** The colour of light of a wavelength, roughly, as the eye sees it. */
 export function colourOf(nm: number): string {
@@ -168,7 +168,7 @@ export function spectroOut(k: number, guess: number): string {
   const t = TARGETS[k];
   const hit = fits(guess, t.z);
   const rows = `<tr><td>${tr("Rødforskyvning z", "Redshift z")}</td><td>${fmt3.format(guess)}</td></tr>
-    <tr><td>${tr("Fart bort fra oss", "Speed away from us")}</td><td>${fmt.format(speedOf(guess))} km/s</td></tr>
+    <tr><td>${tr("Fart bort fra oss", "Speed away from us")}</td><td>${fmt.format(redshiftSpeed(guess))} km/s</td></tr>
     <tr><td>${tr("Avstand etter Hubbles lov", "Distance by Hubble's law")}</td><td>${fmt.format(hubbleMly(guess))} ${tr("millioner lysår", "million light-years")}</td></tr>`;
   const verdict = hit
     ? `<p class="note"><strong>${tr("Linjene passer!", "The lines fit!")}</strong> ${tr(
