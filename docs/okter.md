@@ -29,8 +29,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   jordas historie), 3 (#147, `galaxies/satellites.ts`; #148 ga `eventAt` nytt navn
   `nearestEvent` for fallow, BSD-sed kan ikke `\b`), 4 (#149/#150, `cosmos/web.ts`: 2D-leke-simulering
   i superhop-oversikten, tidsstyrt fordi headless Chrome bare gir 3 bilder/s der; viser knuter, ikke
-  tydelige tråder, og teksten sier det). **Neste:** 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20,
-  22, 23, 24.
+  tydelige tråder, og teksten sier det). 5 (#151, `cosmos/bullet.ts`: Kulehopen),
+  6 (#152, `cosmos/void.ts`: Boötes). **Neste:** 7, 8, 9, 10, 11, 12, 14, 16, 17, 19, 20, 22, 23, 24.
 
 - **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
   forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
