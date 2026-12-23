@@ -829,6 +829,9 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   klinkekule), Hawking-temperaturen og hvor lenge det varer før det har strålt seg bort (deg: 3·10⁻¹¹
   sekunder; Sola: 2·10⁶⁷ år). Store hull er kaldere enn bakgrunnsstrålingen og vokser i stedet.
   `src/scripts/black-holes/squeeze.ts`.
+- **M87\* ved siden av Sgr A\*:** de to svarte hullene Event Horizon Telescope har tatt bilde av, tegnet
+  slik vi ser dem på himmelen (51,8 og 42 µas) og i ekte størrelse, der ringen til M87\* er 667 AU
+  og Sgr A\* er en prikk innenfor Plutos bane.
 - **Kollisjoner:** 282 sammenstøt målt av LIGO, Virgo og KAGRA, 273 av dem mellom to svarte
   hull. Den du velger, spiraler inn og smelter sammen i sakte film, regnet fra de målte massene.
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.

@@ -5201,3 +5201,27 @@ svg.fall {
 .fall .fall-person circle {
   fill: var(--fall-colour, #50dc78);
 }
+/* «M87* ved siden av Sgr A*»: two drawn rings, on the sky and to scale. */
+svg.compare {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 6px auto;
+  background: #05070d;
+  border-radius: 8px;
+}
+.compare .cmp-shadow {
+  fill: #000;
+}
+.compare .cmp-dot {
+  fill: #fb923c;
+}
+.compare .cmp-orbit {
+  fill: none;
+  stroke: rgba(148, 180, 220, 0.45);
+  stroke-dasharray: 2 2;
+}
+.compare .cmp-label {
+  fill: var(--text-3);
+  font-size: 9px;
+}

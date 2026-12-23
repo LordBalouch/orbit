@@ -56,6 +56,7 @@ import {
 } from "./physics.ts";
 import { fallHtml, fallLook, fallOut, fallR, fallSlider } from "./fall.ts";
 import { squeezeHtml, squeezeMass, squeezeOut, squeezeSlider } from "./squeeze.ts";
+import { compareHtml, compareView } from "./compare.ts";
 import { NEUTRON_MAX, ownHtml, ownMass, ownOut, ownSlider, remnant } from "./own-merger.ts";
 import { type Hole, HoleScene } from "./scene.ts";
 
@@ -876,6 +877,8 @@ async function main() {
     hand.setAttribute("transform", `rotate(${fallAngle.toFixed(2)} 60 60)`);
     fallRaf = requestAnimationFrame(spinClock);
   }
+  // «M87* ved siden av Sgr A*»: which view.
+  let compareMode: "sky" | "true" = "sky";
   // «Gjør det om til et svart hull»: the mass, kept between visits.
   let squeezeKg = 5.97e24;
   function setSqueeze(kg: number, slider: boolean) {
@@ -905,6 +908,7 @@ async function main() {
       ${holeFacts()}${diskNote()}
       ${fallHtml(fallM, fallAt)}
       ${squeezeHtml(squeezeKg)}
+      ${compareHtml(compareMode)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
@@ -928,6 +932,14 @@ async function main() {
     "own-play": (button) => playSound(ownSound(Number(button.dataset.shift))),
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
+    compare: (button) => {
+      compareMode = button.dataset.view === "true" ? "true" : "sky";
+      const view = panel.querySelector("[data-compare-view]");
+      if (view) view.innerHTML = compareView(compareMode);
+      elements('[data-act="compare"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.view === compareMode)),
+      );
+    },
   };
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
