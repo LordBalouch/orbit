@@ -9,7 +9,7 @@ import {
   shifted,
   spectroHtml,
   spectroOut,
-  speedOf,
+  redshiftSpeed,
 } from "./spectroscope.ts";
 
 describe("the spectroscope", () => {
@@ -18,7 +18,7 @@ describe("the spectroscope", () => {
   });
 
   it("gives speeds and Hubble distances near the measured ones", () => {
-    expect(Math.round(speedOf(TARGETS[0].z))).toBe(1283);
+    expect(Math.round(redshiftSpeed(TARGETS[0].z))).toBe(1283);
     for (const t of TARGETS) {
       expect(t.z).toBeLessThanOrEqual(Z_MAX);
       const ratio = hubbleMly(t.z) / t.known;
