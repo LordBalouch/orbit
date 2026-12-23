@@ -785,6 +785,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   grensen (rød) og et lyssignal (grønt) som «Send et lyssignal» følger 100 milliarder år fram.
   95 % av galaksene vi ser, og 63 693 av kvasarene på kartet, når vi aldri.
   `src/scripts/cosmos/horizon.ts`.
+- **Framtida:** spol opp til 150 milliarder år fram. Kula viser hvor langt ut en galakse kan være
+  og fortsatt sende oss nytt lys, og den krymper: om 54 milliarder år er det 730 millioner lysår,
+  om 103 milliarder år 41 millioner lysår (Virgohopen er ute), og til slutt er bare vår egen
+  gruppe igjen. Det som er utenfor, dempes, og bakgrunnsstrålingen blekner mens den kjølnes
+  (0,11 K om 54 milliarder år). Med Andromeda, sola som rød kjempe og hvit dverg.
+  `src/scripts/cosmos/future.ts`.
 - **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
 - **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
   kvasarenes rødforskyvning og hvor på himmelen de er.
