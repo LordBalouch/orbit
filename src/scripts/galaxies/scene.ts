@@ -60,6 +60,7 @@ export class GalaxyScene extends SolScene {
   private readonly clouds: Record<string, Cloud> = {};
   private milkyWay?: THREE.ShaderMaterial;
   private light?: THREE.Mesh;
+  private arrows?: THREE.LineSegments;
   private collision?: {
     points: THREE.Points;
     position: THREE.BufferAttribute;
@@ -226,6 +227,38 @@ export class GalaxyScene extends SolScene {
     }
     this.light.visible = r > 0;
     this.light.scale.setScalar(Math.max(r, 1e-9));
+  }
+
+  /** Straight lines, two points each: positions 6n galactic Mpc, colours 6n linear RGB. */
+  setArrows(positions: Float32Array, colors: Float32Array): void {
+    if (this.arrows) {
+      this.scene.remove(this.arrows);
+      this.arrows.geometry.dispose();
+    }
+    const three = new Float32Array(positions.length);
+    for (let i = 0; i < positions.length; i += 3) {
+      three[i] = positions[i];
+      three[i + 1] = positions[i + 2];
+      three[i + 2] = -positions[i + 1];
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(three, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const material = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.arrows = new THREE.LineSegments(geometry, material);
+    this.arrows.frustumCulled = false;
+    this.arrows.visible = false;
+    this.scene.add(this.arrows);
+  }
+
+  showArrows(on: boolean): void {
+    if (this.arrows) this.arrows.visible = on;
   }
 
   get hasCollision(): boolean {
