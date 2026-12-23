@@ -11,6 +11,7 @@ import { ClusterCharts, type Group } from "./charts.ts";
 import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmology.ts";
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
+import { voidHtml } from "./void.ts";
 import { bulletHtml, bulletOut, bulletSvg } from "./bullet.ts";
 import { createWeb, done, paintWeb, stepWeb, webHtml, webOut } from "./web.ts";
 import {
@@ -812,6 +813,7 @@ async function main() {
         <div class="kicker" style="margin-top:12px">${tr("Navngitte superhoper", "Named superclusters")}</div>
         <ul class="list">${list.map((j) => pickButton(`super:${j}`, superName(j), `${fmt.format(supers[j].count)} ${CLUSTERS_WORD} · ${mpcText(supers[j].distance)}`)).join("")}</ul>
         ${webHtml(web.dark, webPlaying)}
+        ${voidHtml()}
         ${addressHtml()}`;
       webPlaying = false;
       requestAnimationFrame(webTick);
