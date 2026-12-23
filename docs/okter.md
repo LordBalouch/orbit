@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-23 (nivå 4–6 og svarte hull, runde 1, første pulje, PR #126–#129; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-23 (nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -24,8 +24,20 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   (#128, `cosmos/redshift.ts`: z fra 0 til 1 090, gule/blå ringer via `setLinesScale`; egen
   tekst for den mørke tidsalderen fordi `historyAt` er for grov der), 12 (#129: lyden fantes
   allerede, så det ble **«Lag din egen kollisjon»**, `black-holes/own-merger.ts`, to
-  massebrytere, kvitring, nytt hull, LIGO/LISA). **Neste:** resten i rekkefølge 2, 3, 4, 6, 7,
-  9, 10, 11, 13, 14, 15, én PR per idé.
+  massebrytere, kvitring, nytt hull, LIGO/LISA).
+  **Resten også ferdig, én PR per idé:** 2 spol utvidelsen (#130, `galaxies/expansion.ts`, skalerer
+  posisjonene i nivå 4 rundt valgt sentrum), 3 hvem kommer mot oss (#131, `galaxies/blueshift.ts`,
+  79 galakser nærmer seg sola, 39 Lokalgruppen), 4 stemmegaffelen (#132,
+  `galaxies/tuning-fork.ts`, klikk filtrerer typen), 6 kosmisk adresse (#133, `cosmos/address.ts`,
+  i oversikten over superhoper), 7 gravitasjonslinse (#134, `cosmos/lens.ts`, dra en bakgrunn
+  bak hopen; hoper med masse og z ≥ 0,1), 9 grensen vi aldri når (#135, `cosmos/horizon.ts`,
+  hendelseshorisont 16,6 mrd. lysår, send et signal), 10 framtida (#136, `cosmos/future.ts`, til
+  150 mrd. år), 11 Olbers (#137, `cosmos/olbers.ts`), 13 kast noe inn (#138,
+  `black-holes/fall.ts`, klokke, spaghettifisering, 10 M☉ river en person 3 753 km utenfor), 14
+  gjør det om til et svart hull (#139, `black-holes/squeeze.ts`, radius og Hawking-tid), 15 M87*
+  ved Sgr A* (#140, `black-holes/compare.ts`, himmelstørrelse og ekte størrelse med Plutos bane).
+  Alt sjekket i headless Chrome uten konsollfeil. **Neste:** brukeren tester; nye idéer når de
+  ber om det. Spill/quiz og mobil venter fortsatt til slutt.
 
 - **Nyest (2026-12-23, natt): nivå 3 runde 1 helt ferdig, alle tolv idéer.** Etter første
   pulje kom resten, hver sjekket i Chrome 90 uten konsollfeil: 3 stjernebildet er en illusjon
@@ -1215,7 +1227,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 
 | 2026-12-22 – 2026-12-23 natt | Mac mini (Apple M4) | `~/kode/orbit` | Runde 4 på nivå 2 og grupperte deler, Småplaneter, lås først (PR #101–#113). Nivå 3 runde 1, alle tolv idéer (PR #114–#125). Alle grener merget og pushet. |
 
-| 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: Hubbles lov, Zwicky, rødforskyvning, egen kollisjon (PR #126–#129). Resten pågår. |
+| 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: alle 15 idéer (PR #126–#140). Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
@@ -1224,7 +1236,8 @@ Neste økt skal startes fra `~/kode/orbit`.
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
 
 - **2026-12-23 (Mac mini, `~/kode/orbit`):** nye idéer for nivå 4–6 og svarte hull. «Start med
-  1,5,8,12 deretter resten»: 1, 5, 8 og 12 publisert (#126–#129). Resten pågår.
+  1,5,8,12 deretter resten»: alle 15 publisert (#126–#140), idé 12 ble «Lag din egen kollisjon»
+  fordi lyden fantes fra før.
 
 - **2026-12-22 – 2026-12-23 natt (Mac mini, `~/kode/orbit`):** nivå 2 runde 4, grupperte deler,
   Småplaneter og «lås først» (#101–#113). Så nivå 3: brukeren sa «start 1,2,5,6 og 9, deretter
