@@ -769,6 +769,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   starter nesten jevnt med små krusninger, tyngdekraften drar dem sammen og utvidelsen holder
   igjen. Med mørk materie ligger 73 % i klumper i dag, med bare vanlig stoff (en sjettedel av
   massen) 7 %. Illustrasjon, ikke en ekte kosmologisk simulering.
+- **Tomrommet:** Boötes-tomrommet, 330 millioner lysår på tvers med omtrent 60 galakser der vanlig
+  rom har 2 000, tegnet side om side. Fra midten ville den nærmeste store galaksen hatt
+  størrelsesklasse 12, langt under det øyet ser (6,5).
 - **Din kosmiske adresse:** i panelet for superhopene står adressen vår som på et brev, fra Jorda
   via Solsystemet, Orion-armen, Melkeveien, Den lokale gruppen, Virgo-superhopen og Laniakea til
   det observerbare universet. Hvert ledd har størrelse, hva det rommer, hvor mange ganger større

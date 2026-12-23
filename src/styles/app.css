@@ -5112,6 +5112,22 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.void-cmp {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.void-cmp .vd-ball {
+  fill: rgba(148, 180, 220, 0.06);
+  stroke: rgba(148, 180, 220, 0.25);
+}
+.void-cmp .vd-dot {
+  fill: #fef3c7;
+}
+.void-cmp .vd-label {
+  fill: #94a3b8;
+  font-size: 9.5px;
+}
 .bullet {
   display: block;
   width: 100%;
