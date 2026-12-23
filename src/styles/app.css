@@ -5412,7 +5412,8 @@ svg.tuning-fork {
 .rotation .rc-ghost {
   fill: #7dd3fc;
 }
-.rotation .rc-tick {
+.rotation .rc-tick,
+.tf-line .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
 }
@@ -5610,4 +5611,18 @@ svg.compare {
     opacity: 0.35;
     transform: scale(0.8);
   }
+}
+.tf-line {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.tf-curve {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.5;
+}
+.tf-width {
+  stroke: #fbbf24;
+  stroke-dasharray: 3 3;
 }

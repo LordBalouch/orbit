@@ -726,6 +726,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   like svak ut som den gjør. δ Cephei er målt og havner på 960 lysår, mot 887 fra parallaksen.
   For de andre er lysstyrken regnet ut fra avstanden vi kjenner. Med Hubbles V1 i Andromeda og
   hvorfor han fikk 900 000 lysår i 1925.
+- **Vei en galakse:** Tully–Fisher. Dra rotasjonsfarten, eller velg Melkeveien, Andromeda,
+  Triangelgalaksen, Den store magellanske sky eller dvergen DDO 154 med målt fart. 21-cm-linjen
+  tegnes med to horn, og loven til McGaugh (2012) gir vekten av stjernene og gassen: 47 soler per
+  (km/s)⁴. Dobbelt så fort er 16 ganger så tungt.
 - **Kollider to galakser selv:** Toomre-forsøket fra 1972 i 2D. To galakser er punktmasser med
   en skive av stjerner rundt, som kjenner tyngden fra begge, og de suser forbi hverandre på en
   parabel. Velg nærmeste avstand og om skivene snurrer samme vei som banen eller motsatt. Samme

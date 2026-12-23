@@ -51,6 +51,7 @@ import { setPartGroups } from "../shared/parts.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
+import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
   makeToomre,
@@ -1070,6 +1071,7 @@ async function main() {
   let hubbleH = 70;
   let cepheidK = 0;
   let cepheidLy = 10_000;
+  let tullyV = 229;
   // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
   let toomre = makeToomre(TOOMRE_START, true);
   let toomrePlaying = false;
@@ -1128,6 +1130,13 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-hubble]");
     if (slider && input) input.value = String(sliderOfHubble(h));
   }
+  function setTully(v: number, slider: boolean) {
+    tullyV = v;
+    const out = panel.querySelector("[data-tully-out]");
+    if (out) out.innerHTML = tullyOut(v);
+    const input = panel.querySelector<HTMLInputElement>("input[data-tully]");
+    if (slider && input) input.value = String(sliderOfSpeed(v));
+  }
   function satellitesBox() {
     const list = nearby
       .map((g, k) => ({ k, name: g.name, label: escapeHtml(nearbyName(k)), mpc: g.distance }))
@@ -1157,6 +1166,7 @@ async function main() {
         <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
         ${hubbleBox()}
         ${rotationHtml(rotationR)}
+        ${tullyHtml(tullyV)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
@@ -1193,6 +1203,7 @@ async function main() {
       const box = panel.querySelector("[data-cepheid-box]");
       if (box) box.innerHTML = cepheidHtml(cepheidK, cepheidLy);
     },
+    tully: (button) => setTully(Number(button.dataset.v), true),
     "toomre-play": () => playToomre(),
     "toomre-spin": (button) => resetToomre(toomre.peri, button.dataset.pro === "1"),
     fork: (part) => {
@@ -1235,6 +1246,7 @@ async function main() {
       const out = panel.querySelector("[data-cepheid-out]");
       if (out) out.innerHTML = cepheidOut(cepheidK, cepheidLy);
     }
+    if (input.matches("input[data-tully]")) setTully(speedOf(Number(input.value)), false);
     if (input.matches("input[data-toomre]"))
       resetToomre(periOf(Number(input.value)), toomre.prograde);
     if (input.matches("input[data-rotation]")) {
