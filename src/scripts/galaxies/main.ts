@@ -50,6 +50,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
+import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
 import {
   TOOMRE_START,
   makeToomre,
@@ -1067,6 +1068,8 @@ async function main() {
   let rotationR = SUN;
   let galacticMyr = 66;
   let hubbleH = 70;
+  let cepheidK = 0;
+  let cepheidLy = 10_000;
   // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
   let toomre = makeToomre(TOOMRE_START, true);
   let toomrePlaying = false;
@@ -1151,6 +1154,7 @@ async function main() {
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
         ${satellitesBox()}
         ${blueshiftBox()}
+        <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
         ${hubbleBox()}
         ${rotationHtml(rotationR)}
         ${galacticHtml(galacticMyr)}
@@ -1184,6 +1188,11 @@ async function main() {
     },
     sideways: (button) => setCollision(true, Number(button.dataset.speed)),
     hubble: (button) => setHubble(Number(button.dataset.h), true),
+    cepheid: (button) => {
+      cepheidK = Number(button.dataset.k);
+      const box = panel.querySelector("[data-cepheid-box]");
+      if (box) box.innerHTML = cepheidHtml(cepheidK, cepheidLy);
+    },
     "toomre-play": () => playToomre(),
     "toomre-spin": (button) => resetToomre(toomre.peri, button.dataset.pro === "1"),
     fork: (part) => {
@@ -1220,6 +1229,11 @@ async function main() {
       galacticMyr = myrOf(Number(input.value));
       const out = panel.querySelector("[data-galactic-out]");
       if (out) out.innerHTML = galacticOut(galacticMyr);
+    }
+    if (input.matches("input[data-cepheid]")) {
+      cepheidLy = lyOf(Number(input.value));
+      const out = panel.querySelector("[data-cepheid-out]");
+      if (out) out.innerHTML = cepheidOut(cepheidK, cepheidLy);
     }
     if (input.matches("input[data-toomre]"))
       resetToomre(periOf(Number(input.value)), toomre.prograde);

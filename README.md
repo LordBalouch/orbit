@@ -720,6 +720,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   fra sentrum i Melkeveien. Den målte farten (Eilers mfl. 2019, Gaia og APOGEE) er nesten flat,
   229 km/s ved sola, mens det vi ser (en bule og en skive, 5,9·10¹⁰ solmasser) bare ville gitt
   105 km/s ytterst. Gapet er den mørke materien: ytterst trengs 3,8 ganger så mye masse.
+- **Mål avstanden med en cefeide:** velg en cefeide i Melkeveien, Den store magellanske sky,
+  Andromeda eller M100. Stjernen blinker i takt med perioden. Leavitts lov (Benedict mfl. 2007)
+  gjør perioden om til hvor sterkt den egentlig lyser, og du drar avstanden til den ville sett
+  like svak ut som den gjør. δ Cephei er målt og havner på 960 lysår, mot 887 fra parallaksen.
+  For de andre er lysstyrken regnet ut fra avstanden vi kjenner. Med Hubbles V1 i Andromeda og
+  hvorfor han fikk 900 000 lysår i 1925.
 - **Kollider to galakser selv:** Toomre-forsøket fra 1972 i 2D. To galakser er punktmasser med
   en skive av stjerner rundt, som kjenner tyngden fra begge, og de suser forbi hverandre på en
   parabel. Velg nærmeste avstand og om skivene snurrer samme vei som banen eller motsatt. Samme
