@@ -68,6 +68,7 @@ import { enceladusHtml, enceladusOut } from "./enceladus.ts";
 import { MEASURED, fermiHtml, fermiOut } from "./fermi.ts";
 import { type HillsRun, hillsHtml, hillsOut, paintHills, runHills } from "./hills.ts";
 import { handHtml, handOut } from "./in-hand.ts";
+import { messierHtml, messierOut } from "./messier.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1194,6 +1195,8 @@ async function main() {
   let missingYear = 1999;
   let enceladusLit = false;
   let handK = 0;
+  let messierYear = 1781;
+  let messierNow = false;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1568,6 +1571,7 @@ async function main() {
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
         ${enceladusHtml(enceladusLit)}
+        ${messierHtml(messierYear, messierNow)}
         ${deepHtml(deepK)}
         ${irHtml(irGalaxy, irK)}
         ${handHtml(handK)}
@@ -1754,6 +1758,12 @@ async function main() {
         b.setAttribute("aria-pressed", String(b === button)),
       );
     },
+    "messier-now": (button) => {
+      messierNow = !messierNow;
+      button.setAttribute("aria-pressed", String(messierNow));
+      const out = panel.querySelector("[data-messier-out]");
+      if (out) out.innerHTML = messierOut(messierYear, messierNow);
+    },
     enceladus: (button) => {
       enceladusLit = !enceladusLit;
       button.setAttribute("aria-pressed", String(enceladusLit));
@@ -1848,6 +1858,11 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-messier]")) {
+      messierYear = Number(input.value);
+      const out = panel.querySelector("[data-messier-out]");
+      if (out) out.innerHTML = messierOut(messierYear, messierNow);
     }
     if (input.matches("input[data-fermi]")) {
       fermiKms = Number(input.value);

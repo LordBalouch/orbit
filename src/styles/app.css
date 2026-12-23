@@ -5748,6 +5748,24 @@ svg.compare {
   white-space: nowrap;
   vertical-align: top;
 }
+.mes-grid {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 3px;
+  margin: 8px 0;
+}
+.mes-cell {
+  font-size: 10px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 4px;
+  color: rgba(226, 232, 240, 0.25);
+  background: rgba(148, 163, 184, 0.06);
+}
+.mes-cell.on {
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.3);
+}
 .mis-dots {
   display: block;
   width: 100%;
