@@ -54,6 +54,7 @@ import {
   separation,
   tauOf,
 } from "./physics.ts";
+import { fallHtml, fallLook, fallOut, fallR, fallSlider } from "./fall.ts";
 import { NEUTRON_MAX, ownHtml, ownMass, ownOut, ownSlider, remnant } from "./own-merger.ts";
 import { type Hole, HoleScene } from "./scene.ts";
 
@@ -835,6 +836,45 @@ async function main() {
     );
   }
 
+  // «Kast noe inn»: the hole's mass, how close, and the clock's hand, turned every frame.
+  let fallM = 4.3e6;
+  let fallAt = 10;
+  let fallAngle = 0;
+  let fallRaf = 0;
+  let fallLast = 0;
+  function setFall(mass: number, r: number, slider: boolean) {
+    fallM = mass;
+    fallAt = r;
+    const out = panel.querySelector("[data-fall-out]");
+    if (out) out.innerHTML = fallOut(mass, r);
+    const input = panel.querySelector<HTMLInputElement>("input[data-fall]");
+    if (slider && input) input.value = String(fallSlider(r));
+    const look = fallLook(mass, r);
+    const svg = panel.querySelector<SVGElement>("svg.fall");
+    svg?.style.setProperty("--fall-colour", look.colour);
+    panel
+      .querySelector(".fall-person")
+      ?.setAttribute("transform", `scale(${look.scaleX.toFixed(3)} ${look.scaleY.toFixed(3)})`);
+    elements('[data-act="fall-mass"]').forEach((b) =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.m) === mass)),
+    );
+    if (!fallRaf) {
+      fallLast = performance.now();
+      fallRaf = requestAnimationFrame(spinClock);
+    }
+  }
+  function spinClock(now: number) {
+    const hand = panel.querySelector(".fall-hand");
+    if (!hand) {
+      fallRaf = 0;
+      return;
+    }
+    fallAngle =
+      (fallAngle + ((now - fallLast) / 1000) * (360 / fallLook(fallM, fallAt).period)) % 360;
+    fallLast = now;
+    hand.setAttribute("transform", `rotate(${fallAngle.toFixed(2)} 60 60)`);
+    fallRaf = requestAnimationFrame(spinClock);
+  }
   function showSide() {
     if (state.mode === "mergers") {
       showMerger();
@@ -853,8 +893,10 @@ async function main() {
       <p class="muted">${tr("Et svart hull på fire millioner solmasser. Vi ser det ikke, men stjernene rundt det går i baner som bare et så tungt og lite objekt kan holde. Det ga Nobelprisen i fysikk i 2020.", "A black hole of four million solar masses. We cannot see it, but the stars round it move in orbits that only such a heavy, small object can hold. It earned the Nobel Prize in Physics in 2020.")}</p>
       <div class="row"><button type="button" class="btn primary" data-act="hole" data-dock>${tr("Fly inn til hullet", "Fly in to the hole")} <kbd>H</kbd></button>${diskButton()}</div>
       ${holeFacts()}${diskNote()}
+      ${fallHtml(fallM, fallAt)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
+    setFall(fallM, fallAt, false);
   }
   function setDisk(on: boolean) {
     state.disk = on;
@@ -873,9 +915,11 @@ async function main() {
     play: (button) => play(Number(button.dataset.shift)),
     own: (button) => setOwn(Number(button.dataset.m1), Number(button.dataset.m2), true),
     "own-play": (button) => playSound(ownSound(Number(button.dataset.shift))),
+    "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
   };
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-fall]")) setFall(fallM, fallR(Number(input.value)), false);
     if (!input.matches("input[data-own]")) return;
     const m = ownMass(Number(input.value));
     if (input.dataset.own === "1") setOwn(m, ownM2, false);
