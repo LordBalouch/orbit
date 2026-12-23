@@ -695,6 +695,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   megaparsec. Knapper for Hubbles eget tall fra 1929 (500, som gjør universet yngre enn jorda),
   Planck (67,4) og SH0ES (73), med Hubble-spenningen. Lenger ut er katalogen ikke komplett, så
   de galaksene er ikke med. `src/scripts/galaxies/hubble-law.ts`.
+- **Spol utvidelsen:** i panelet for det store bildet spoler en glidebryter opp til 12 milliarder
+  år tilbake, og alle avstandene mellom galaksene krymper med skalafaktoren for den tida (39 %
+  for 9,6 milliarder år siden), mens galaksene selv beholder størrelsen. «Spill av» lar
+  universet utvide seg fram til i dag. Sentrum kan være Melkeveien, Comahopen eller
+  Perseushopen, og bildet er det samme fra alle: det finnes ikke noe midtpunkt.
+  `src/scripts/galaxies/expansion.ts`.
 - **Kollisjonen med Andromeda (K):** en forenklet simulering av hva som kan skje når Andromeda
   kommer. To galakser med haloer av mørk materie som bremser hverandre (dynamisk friksjon), og
   14 000 stjerner som testpartikler, Sola med. Andromedas fart sidelengs er det store ukjente:
