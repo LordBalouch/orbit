@@ -695,6 +695,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
   Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med
   Melkeveien som tallerken er solsystemet 2,5 nm og Andromeda 6,5 m unna.
+- **Melkeveiens vekt:** fire måter å veie Melkeveien på, med anslag og usikkerhet på en
+  logaritmisk akse: rotasjonskurven fra Gaia DR3 (Jiao mfl. 2023, rundt 0,2 billioner soler),
+  kulehopene (Watkins mfl. 2019, 1,5), de raskeste stjernene (Deason mfl. 2019, 1,0) og
+  følgegalaksene (Callingham mfl. 2019, 1,2). Stjerner og gass er rundt 0,06, og boksen viser hvor
+  stor andel som da må være mørk materie.
 - **For store for tidlig:** JWST fant flere lyssterke galakser tidlig enn modellene ga. En glider
   for rødforskyvningen (6–15) gir universets alder (flat, H₀ = 70, 30 % materie) og hvor
   ultrafiolett lys havner (1 + z ganger lenger, langt inne i infrarødt), og tenner GN-z11,

@@ -72,6 +72,7 @@ import { messierHtml, messierOut } from "./messier.ts";
 import { modelOut, modelsHtml } from "./models.ts";
 import { DF2_SIGMA, noDarkHtml, noDarkOut } from "./no-dark.ts";
 import { earlyHtml, earlyOut } from "./too-early.ts";
+import { massHtml, massOut } from "./mw-mass.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1203,6 +1204,7 @@ async function main() {
   let modelK = 1;
   let noDarkSigma = DF2_SIGMA;
   let earlyZ = 10;
+  let massK = 1;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1587,6 +1589,7 @@ async function main() {
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
+        ${massHtml(massK)}
         ${activeBox()}
         ${redDeadHtml(
           deadPoints.filter((p) => p !== null),
@@ -1764,6 +1767,14 @@ async function main() {
       const out = panel.querySelector("[data-hand-out]");
       if (out) out.innerHTML = handOut(handK);
       elements('[data-act="in-hand"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+    },
+    "mw-mass": (button) => {
+      massK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-mw-mass-out]");
+      if (out) out.innerHTML = massOut(massK);
+      elements('[data-act="mw-mass"]').forEach((b) =>
         b.setAttribute("aria-pressed", String(b === button)),
       );
     },
