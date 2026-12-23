@@ -5415,6 +5415,7 @@ svg.tuning-fork {
 .rotation .rc-tick,
 .tf-line .rc-tick,
 .ir-ruler .rc-tick,
+.sun-wave .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5715,6 +5716,40 @@ svg.compare {
 }
 .deep-field {
   fill: #fbbf24;
+}
+.sun-wave {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.sun-wave text {
+  paint-order: stroke;
+  stroke: #0b1220;
+  stroke-width: 3px;
+}
+.sw-disk {
+  fill: rgba(148, 163, 184, 0.12);
+}
+.sw-mid {
+  stroke: rgba(226, 232, 240, 0.35);
+  stroke-dasharray: 3 3;
+}
+.sw-event {
+  stroke: rgba(248, 113, 113, 0.6);
+  stroke-dasharray: 2 3;
+}
+.sw-now {
+  stroke: rgba(125, 211, 252, 0.5);
+}
+.sw-path {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 1.5;
+}
+.sw-sun {
+  fill: #fde68a;
+  stroke: #f59e0b;
+  stroke-width: 2;
 }
 .spec {
   display: block;
