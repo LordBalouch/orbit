@@ -746,6 +746,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kvasarene J0313−1806 og ULAS J1342+0928, og retningen til Hubble Ultra Deep Field.
 - **Lysets reise:** spol tiden, så ser du bare det lyset som har nådd oss fram til da, og hva
   som skjedde i universet.
+- **Reis bakover i rødforskyvning:** en glidebryter for z fra i dag til bakgrunnsstrålingen
+  (z = 1 090), med knapper for landemerkene og da sola ble født. Panelet viser hvor lenge lyset
+  har reist, hvor gammelt universet var, hvor langt unna kilden var da og er nå, hvor mye mindre
+  universet var, hvor varm bakgrunnsstrålingen var (rundt z = 100 mellom frysepunktet og
+  kokepunktet for vann), hvilken bølgelengde grønt lys har fått, og hvor mye raskere enn lyset
+  kilden fjerner seg nå. En gul ring i rommet er der kilden er nå, en blå der den var.
+  `src/scripts/cosmos/redshift.ts`.
 - **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
 - **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
   kvasarenes rødforskyvning og hvor på himmelen de er.

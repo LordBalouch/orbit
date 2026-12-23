@@ -77,6 +77,11 @@ export class CosmosScene extends GalaxyScene {
     this.lines.set(key, { object, material, alpha });
   }
 
+  /** Grow a set of lines about the origin. */
+  setLinesScale(key: string, k: number): void {
+    this.lines.get(key)?.object.scale.setScalar(k);
+  }
+
   setLinesAlpha(key: string, k: number): void {
     const lines = this.lines.get(key);
     if (!lines) return;
