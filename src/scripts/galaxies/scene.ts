@@ -160,6 +160,15 @@ export class GalaxyScene extends SolScene {
     cloud.points.visible = dim > 0;
   }
 
+  /** Draw a set of galaxies together towards a centre (galactic Mpc) by the scale factor a, the
+      galaxies keeping their size («Spol utvidelsen»). */
+  setExpansion(key: string, a: number, centre: readonly [number, number, number]): void {
+    const points = this.clouds[key]?.points;
+    if (!points) return;
+    points.scale.setScalar(a);
+    toThree(centre, points.position).multiplyScalar(1 - a);
+  }
+
   /** The time chosen (Myr): galaxies whose light is older are dimmed. */
   setAge(myr: number): void {
     for (const cloud of Object.values(this.clouds)) cloud.material.uniforms.uAge.value = myr;

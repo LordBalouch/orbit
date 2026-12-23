@@ -42,6 +42,7 @@ import type { Vector } from "./collision.ts";
 import type { CentreFile, GalaxyHole } from "../black-holes/data.ts";
 import type { ClusterLabel, GalaxyMeta, NearbyGalaxy, SurveyColumns } from "./data.ts";
 import { GalaxyScene } from "./scene.ts";
+import { FURTHEST, expansionHtml, expansionOut, scaleAt, shrink } from "./expansion.ts";
 import {
   fitHubble,
   hubbleHtml,
@@ -476,8 +477,71 @@ async function main() {
     apply();
   });
 
+  // ---------- «Spol utvidelsen» ----------
+  let expandGyr = 0;
+  let expandCentre = "mw";
+  let expandRaf = 0;
+  const bigCluster = (en: string) => clusters.findIndex((c) => c.nameEn === en);
+  const expandCentres: [string, string][] = [
+    ["mw", tr("Melkeveien", "The Milky Way")],
+    ...["Coma Cluster", "Perseus Cluster"]
+      .map(bigCluster)
+      .filter((k) => k >= 0)
+      .map((k): [string, string] => [`cluster:${k}`, shown(clusters[k].name)]),
+  ];
+  function centreOf(key: string): Point {
+    if (!key.startsWith("cluster:")) return [0, 0, 0];
+    const c = clusters[Number(key.slice(8))];
+    return [c.x, c.y, c.z];
+  }
+  function expanded(p: Point): Point {
+    return expandGyr > 0 ? shrink(p, centreOf(expandCentre), scaleAt(expandGyr)) : p;
+  }
+  function applyExpansion() {
+    const a = expandGyr > 0 ? scaleAt(expandGyr) : 1;
+    scene.setExpansion("survey", a, centreOf(expandCentre));
+    clusters.forEach((c, k) => scene.setMarker(1 + k, expanded([c.x, c.y, c.z])));
+    const out = panel.querySelector("[data-expand-out]");
+    if (out) out.innerHTML = expansionOut(expandGyr);
+  }
+  function stopExpansion() {
+    cancelAnimationFrame(expandRaf);
+    expandRaf = 0;
+    const play = panel.querySelector('[data-act="expand-play"]');
+    if (play) play.textContent = tr("▶ Spill av", "▶ Play");
+  }
+  function setExpansion(gyr: number) {
+    expandGyr = gyr;
+    applyExpansion();
+    const input = panel.querySelector<HTMLInputElement>("input[data-expand]");
+    if (input) input.value = String(Math.round((1000 * gyr) / FURTHEST));
+  }
+  // Play the expansion from the furthest back to today, in eight seconds.
+  function playExpansion() {
+    if (expandRaf) {
+      stopExpansion();
+      return;
+    }
+    const from = expandGyr > 0.05 ? expandGyr : FURTHEST;
+    const start = performance.now();
+    const play = panel.querySelector('[data-act="expand-play"]');
+    if (play) play.textContent = tr("❚❚ Pause", "❚❚ Pause");
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ((8000 * from) / FURTHEST));
+      setExpansion(from * (1 - t));
+      if (t < 1) expandRaf = requestAnimationFrame(step);
+      else stopExpansion();
+    };
+    expandRaf = requestAnimationFrame(step);
+  }
+  function resetExpansion() {
+    stopExpansion();
+    if (expandGyr > 0) setExpansion(0);
+  }
+
   // ---------- modes ----------
   function setMode(mode: Mode, fly = true) {
+    resetExpansion();
     state.mode = mode;
     const h = new URLSearchParams(location.hash.slice(1));
     for (const key of LEGACY_KEYS) h.delete(key);
@@ -523,9 +587,9 @@ async function main() {
     }
     if (sel.kind === "cluster") {
       const c = clusters[sel.k];
-      return [c.x, c.y, c.z];
+      return expanded([c.x, c.y, c.z]);
     }
-    return [survey.x[sel.k], survey.y[sel.k], survey.z[sel.k]];
+    return expanded([survey.x[sel.k], survey.y[sel.k], survey.z[sel.k]]);
   }
   const labeller = new Labeller(scene);
   interface PickLabel extends Label {
@@ -650,6 +714,7 @@ async function main() {
     return j >= 0 ? { kind: "survey", k: j } : null;
   }
   function select(sel: Pick | null, fly = false) {
+    if (sel) resetExpansion();
     if (state.following && !sel) toggleFollow(false);
     state.selection = sel;
     const h = new URLSearchParams(location.hash.slice(1));
@@ -968,7 +1033,8 @@ async function main() {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
         <div class="kicker spaced">${tr("Hopene", "The clusters")}</div>
-        <ul class="list">${clusters.map((c, k) => `<li><button type="button" data-pick="cluster:${k}"><span>${escapeHtml(shown(c.name))}</span><small>${distanceText(c.distance)}</small></button></li>`).join("")}</ul>`;
+        <ul class="list">${clusters.map((c, k) => `<li><button type="button" data-pick="cluster:${k}"><span>${escapeHtml(shown(c.name))}</span><small>${distanceText(c.distance)}</small></button></li>`).join("")}</ul>
+        ${expansionHtml(expandGyr, expandCentres, expandCentre, expandRaf !== 0)}`;
     }
   }
   const actions: Record<string, (button: HTMLElement) => void> = {
@@ -989,6 +1055,15 @@ async function main() {
     },
     sideways: (button) => setCollision(true, Number(button.dataset.speed)),
     hubble: (button) => setHubble(Number(button.dataset.h), true),
+    "expand-play": () => playExpansion(),
+    "expand-centre": (button) => {
+      expandCentre = button.dataset.centre ?? "mw";
+      elements('[data-act="expand-centre"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.centre === expandCentre)),
+      );
+      applyExpansion();
+      scene.flyTo(expanded(centreOf(expandCentre)), VIEW_DISTANCE.survey);
+    },
   };
   panel.addEventListener("click", (e) => {
     const from = e.target as Element;
@@ -1003,6 +1078,11 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-hubble]")) setHubble(hubbleOf(Number(input.value)), false);
+    if (input.matches("input[data-expand]")) {
+      stopExpansion();
+      expandGyr = (Number(input.value) / 1000) * FURTHEST;
+      applyExpansion();
+    }
   });
   function setHoles(on: boolean) {
     state.holes = on;
