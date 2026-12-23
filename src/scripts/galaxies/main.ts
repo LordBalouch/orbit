@@ -71,6 +71,7 @@ import { handHtml, handOut } from "./in-hand.ts";
 import { messierHtml, messierOut } from "./messier.ts";
 import { modelOut, modelsHtml } from "./models.ts";
 import { DF2_SIGMA, noDarkHtml, noDarkOut } from "./no-dark.ts";
+import { earlyHtml, earlyOut } from "./too-early.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1201,6 +1202,7 @@ async function main() {
   let messierNow = false;
   let modelK = 1;
   let noDarkSigma = DF2_SIGMA;
+  let earlyZ = 10;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1584,6 +1586,7 @@ async function main() {
         ${fermiHtml(fermiKms)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
+        ${earlyHtml(earlyZ)}
         ${activeBox()}
         ${redDeadHtml(
           deadPoints.filter((p) => p !== null),
@@ -1872,6 +1875,11 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-early]")) {
+      earlyZ = Number(input.value);
+      const out = panel.querySelector("[data-early-out]");
+      if (out) out.innerHTML = earlyOut(earlyZ);
     }
     if (input.matches("input[data-no-dark]")) {
       noDarkSigma = Number(input.value);
