@@ -5413,7 +5413,8 @@ svg.tuning-fork {
   fill: #7dd3fc;
 }
 .rotation .rc-tick,
-.tf-line .rc-tick {
+.tf-line .rc-tick,
+.ir-ruler .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
 }
@@ -5713,6 +5714,80 @@ svg.compare {
 }
 .deep-field {
   fill: #fbbf24;
+}
+.ir-strip {
+  position: relative;
+  display: flex;
+  margin: 8px 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+}
+.ir-strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ir-dim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  background: rgba(0, 0, 0, 0.72);
+  transition: background 0.3s;
+}
+.ir-dim[data-ir-dim="1"] {
+  left: 25%;
+}
+.ir-dim[data-ir-dim="2"] {
+  left: 50%;
+}
+.ir-dim[data-ir-dim="3"] {
+  left: 75%;
+}
+.ir-dim.on {
+  background: transparent;
+  outline: 2px solid #fbbf24;
+  outline-offset: -2px;
+}
+.ir-name {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.ir-ruler {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+}
+.ir-axis {
+  stroke: rgba(226, 232, 240, 0.5);
+}
+.ir-mark {
+  fill: #ef4444;
+  stroke: #fff;
+  stroke-width: 1;
+}
+.ir-mark.eye {
+  fill: #fbbf24;
+}
+.ir-key {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  font-size: 0.85em;
+}
+.ir-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+}
+.ir-key span {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
 }
 .count-sim {
   cursor: crosshair;
