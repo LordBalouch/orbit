@@ -29,7 +29,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   16 (#171 Hubble Deep Field), 2 (#172 Lokalgruppen på én flytur, overskriften må begynne med
   «Lokalgruppen» for Se-regexen), 4 (#173 himmelen fra Andromeda, kamera via `flyTo(..., dir)`),
   10 (#174 bygg en galakse, lerret), 12 (#175 tell galaksene, klikk på lerret i panelets
-  click-lytter), 18 (#176 aktive galakser). Neste: 20 Rød og død, 21 Lokalgruppen i bevegelse, 5, 6. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  click-lytter), 18 (#176 aktive galakser), 20 (#177 rød og død, `state.dead` i apply()), 21 (#178
+  Lokalgruppen i bevegelse, `scene.setArrows`). Neste: 5 Ekte bilder (NASA), 6 Synlig mot infrarødt. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
 
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
