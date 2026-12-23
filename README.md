@@ -730,6 +730,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Triangelgalaksen, Den store magellanske sky eller dvergen DDO 154 med målt fart. 21-cm-linjen
   tegnes med to horn, og loven til McGaugh (2012) gir vekten av stjernene og gassen: 47 soler per
   (km/s)⁴. Dobbelt så fort er 16 ganger så tungt.
+- **Den store debatten 1920 (Historie):** Shapley mot Curtis 26. april 1920, i fem punkter:
+  størrelsen, sola, spiraltåkene, novaen i 1885 og van Maanens snurr. Hva hver sa, hva vi vet i
+  dag og hvem som fikk rett. Curtis vant 3–1 med én uavgjort, men Shapley vant det som varte
+  lengst: sola er ikke i midten.
 - **Kollider to galakser selv:** Toomre-forsøket fra 1972 i 2D. To galakser er punktmasser med
   en skive av stjerner rundt, som kjenner tyngden fra begge, og de suser forbi hverandre på en
   parabel. Velg nærmeste avstand og om skivene snurrer samme vei som banen eller motsatt. Samme
