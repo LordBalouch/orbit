@@ -36,7 +36,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   #128; S-stjernene med 39 målte baner). 11 (#155, `black-holes/orbits.ts`: Schwarzschild-baner,
   rosett, ISCO). 12 (#156, `black-holes/tde.ts`). 14 og 16 hoppet over:
   dekket av gåtid (13), Reis dit/Reis hit, og den kosmiske kalenderen. 17 (#157,
-  `theories/tension.ts`: knapper på Hubble-kortet). **Neste:** 19, 20, 22, 23, 24.
+  `theories/tension.ts`: knapper på Hubble-kortet). 19 (#158, `theories/shortcut.ts`: knapper på ormehull-kortet).
+  20, 22, 23 og 24 ikke laget: finnes i stor grad (hvert objekt har panel; Lysets reise og Følg en
+  lysstråle; «På himmelen i kveld» i Norge-visningen; Lyd med romlyd per nivå). Kan tas opp igjen
+  hvis brukeren vil ha dem som egne ting (f.eks. en ukevisning av himmelen).
+  **Runde 2 ferdig: #141–#158.** **Neste:** brukeren tester; nye idéer når de ber om det. Spill/quiz
+  og mobil venter fortsatt til slutt.
 
 - **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
   forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
@@ -1256,13 +1261,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 
 | 2026-12-22 – 2026-12-23 natt | Mac mini (Apple M4) | `~/kode/orbit` | Runde 4 på nivå 2 og grupperte deler, Småplaneter, lås først (PR #101–#113). Nivå 3 runde 1, alle tolv idéer (PR #114–#125). Alle grener merget og pushet. |
 
-| 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: alle 15 idéer (PR #126–#140). Alle grener merget og pushet. |
+| 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: alle 15 idéer (PR #126–#140). Runde 2 med 24 idéer: 18 laget (PR #141–#158), 6 hoppet over fordi de fantes. Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-23 (Mac mini, `~/kode/orbit`), runde 2:** 24 nye idéer, «kjør i den rekkefølge, deretteer
+  resten». Laget 13, 15, 18, 21, så 1–8, 11, 12, 17, 19 (#141–#158). Hoppet over 9, 10, 14, 16, 20,
+  22, 23, 24 fordi de fantes fra før.
 
 - **2026-12-23 (Mac mini, `~/kode/orbit`):** nye idéer for nivå 4–6 og svarte hull. «Start med
   1,5,8,12 deretter resten»: alle 15 publisert (#126–#140), idé 12 ble «Lag din egen kollisjon»
