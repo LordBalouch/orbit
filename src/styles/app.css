@@ -3798,6 +3798,12 @@ table.sources td:last-child {
   color: var(--text);
   font-weight: 600;
 }
+.th-drake {
+  margin-top: 14px;
+}
+.th-drake .roche-slider {
+  margin: 8px 0;
+}
 .th-level {
   font:
     600 10.5px/1 "JetBrains Mono",

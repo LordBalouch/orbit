@@ -1,4 +1,4 @@
-/* ORBIT, theme: theories. Seven cards, each with a small picture that moves. The picture is
+/* ORBIT, theme: theories. Eight cards, each with a small picture that moves. The picture is
    marked as measured, worked out (physics.ts) or only an illustration, and each idea with how
    solid it is. */
 
@@ -22,6 +22,7 @@ import {
   polyline,
   seededRandom,
 } from "./plot.ts";
+import { fermiCard } from "./fermi.ts";
 
 type PictureKind = "measured" | "computed" | "illustration";
 type Support = "solid" | "open" | "interpretation" | "speculative";
@@ -38,6 +39,9 @@ export interface TheoryCard {
   draw(ctx: CanvasRenderingContext2D, width: number, height: number, t: number, dt: number): void;
   /** Start again after the picture changed size. */
   reset?(): void;
+  /** Sliders and buttons under the text, and what they do. */
+  controls?(): string;
+  act?(el: HTMLElement, article: HTMLElement): void;
 }
 
 export const KIND_LABELS: Readonly<Record<PictureKind, string>> = {
@@ -555,6 +559,7 @@ export const CARDS: readonly TheoryCard[] = [
   darkMatterCard,
   multiverseCard(),
   manyWorldsCard,
+  fermiCard,
   wormholeCard,
   dimensionsCard,
 ];

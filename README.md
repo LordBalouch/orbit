@@ -931,6 +931,11 @@ uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** ell
 - **Mørk materie eller MOND:** rotasjonskurven til en galakse med 6 × 10¹⁰ solmasser, med bare
   synlig masse, med en halo av mørk materie og med MOND (a0 = 1,2 × 10⁻¹⁰ m/s²). Utregnet.
 - **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
+- **Fermis paradoks:** Drake-likningen med glidebrytere. De tre første leddene er målt (1,65 nye
+  stjerner i året, nesten alle har planeter, 0,4 har en beboelig planet); liv, intelligens,
+  signaler og hvor lenge de sender er gjetning. Ut kommer hvor mange som sender nå, avstanden til
+  den nærmeste, hvor mange samtaler de rekker, og hvor mange vi burde ha i vår egen radioboble.
+  Melkeveien tegnes ovenfra med én prikk per sivilisasjon. Utregnet.
 - **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt.
 
 Fysikken ligger i `src/scripts/theories/physics.ts` og testes i `physics.test.ts`, tegningene i
