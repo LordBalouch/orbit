@@ -22,7 +22,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `galaxies/spectroscope.ts`; #183 rettet dobbelt eksportnavn: kjør fallow med `&&` i kjeden), 3 (#184 `galaxies/sun-wave.ts`), 5 (#185 `galaxies/stream.ts`,
   Sagittarius revet i stykker, leapfrog), 10 (#186 `galaxies/radio.ts`, 21 cm-kart; eksporterer nå
   `ARMS`/`armRadius`/`R_SUN` fra `you-are-here.ts`), 15 (#187 `galaxies/missing.ts`, Fakta), 12 (#188
-  `galaxies/enceladus.ts`, Historie), 2 (#189 `galaxies/in-hand.ts`).
+  `galaxies/enceladus.ts`, Historie), 2 (#189 `galaxies/in-hand.ts`), 4 (#190 `galaxies/fermi.ts`, NASA-bilde), 11 (#191
+  `galaxies/hills.ts`, tre legemer med RK4, logaritmisk bilde).
 
 - **Nyest (2026-12-23): nivå 4 (galaksene), 21 idéer.** Brukeren: «nå til Galaxy, kom opp med masse
   ideer», så **«kjør alle sammen i den rekkefølgen som du mener er best»**. Idéene: 1 faner Se/Prøv
