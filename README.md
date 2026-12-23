@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Melkeveien i hånda:** krymp Melkeveien til en tallerken, en fotballbane eller Norge på langs,
+  og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
+  Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med
+  Melkeveien som tallerken er solsystemet 2,5 nm og Andromeda 6,5 m unna.
 - **Gaia-Enceladus:** fartsdiagrammet som Gaia ga i 2018, med skiva som går rundt og «pølsa» av
   gamle stjerner som bare går inn og ut (Belokurov mfl. 2018, Helmi mfl. 2018). En knapp
   fremhever dem. Punktene er tegnet for å ligne det virkelige diagrammet. Under står Melkeveiens
