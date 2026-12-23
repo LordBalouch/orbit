@@ -61,6 +61,7 @@ import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
+import { buildHtml, buildOut, paintBuild } from "./build.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1121,6 +1122,18 @@ async function main() {
   let localK = -1;
   // «Himmelen fra Andromeda»: where you stand, and how the big three look from there.
   let skyK = 0;
+  // «Bygg en galakse»: a spiral like ours to start with.
+  const built = { bulge: 0.25, gas: 0.15, merged: false };
+  function drawBuild() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.build-sim");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) paintBuild(ctx, built, canvas.width);
+    const out = panel.querySelector("[data-build-out]");
+    if (out) out.innerHTML = buildOut(built);
+    panel
+      .querySelector('[data-act="build-merge"]')
+      ?.setAttribute("aria-pressed", String(built.merged));
+  }
   const byCatalogue = (c: string) => nearby.findIndex((g) => g.catalogue === c);
   const where = (i: number): [number, number, number] => [nearby[i].x, nearby[i].y, nearby[i].z];
   function skyRows(k: number) {
@@ -1295,6 +1308,7 @@ async function main() {
         ${rotationHtml(rotationR)}
         <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
+        ${buildHtml(built)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
@@ -1305,6 +1319,7 @@ async function main() {
         ${starbirthHtml(starbirthK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
+      drawBuild();
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
@@ -1348,6 +1363,10 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    "build-merge": () => {
+      built.merged = !built.merged;
+      drawBuild();
     },
     "sky-from": (button) => {
       skyFrom(Number(button.dataset.k));
@@ -1437,6 +1456,10 @@ async function main() {
       galacticMyr = myrOf(Number(input.value));
       const out = panel.querySelector("[data-galactic-out]");
       if (out) out.innerHTML = galacticOut(galacticMyr);
+    }
+    if (input.matches("input[data-build]")) {
+      built[input.dataset.build === "gas" ? "gas" : "bulge"] = Number(input.value) / 1000;
+      drawBuild();
     }
     if (input.matches("input[data-found]")) {
       state.found = Number(input.value);
