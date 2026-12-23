@@ -17,7 +17,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   uten mørk materie, 17 for store for tidlig (JWST), 18 Melkeveiens vekt, 19 Milkomeda, 20
   nattehimmelen om 4 mrd år. **Hoppet over:** 7 (finnes på nivå 5, `cosmos/lens.ts`) og 19 (finnes i
   `galaxies/collision-view.ts` med Sawala 2025). Rekkefølge: 1, 6, 8, 3, 5, 10, 15, 12, 2, 4, 11,
-  13, 14, 16, 17, 18, 20, 9. Én PR per idé. **Ferdig:** (ingen ennå)
+  13, 14, 16, 17, 18, 20, 9. Én PR per idé. Idé 1 fantes også (`lightNote`/`eventAt` i
+  `galaxies/words.ts`), hoppet over. **Ferdig:** 6 (#181 `galaxies/spiral.ts`, Prøv selv), 8 (#182
+  `galaxies/spectroscope.ts`; #183 rettet dobbelt eksportnavn: kjør fallow med `&&` i kjeden).
 
 - **Nyest (2026-12-23): nivå 4 (galaksene), 21 idéer.** Brukeren: «nå til Galaxy, kom opp med masse
   ideer», så **«kjør alle sammen i den rekkefølgen som du mener er best»**. Idéene: 1 faner Se/Prøv
