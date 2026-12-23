@@ -5714,3 +5714,6 @@ svg.compare {
 .deep-field {
   fill: #fbbf24;
 }
+.count-sim {
+  cursor: crosshair;
+}
