@@ -5112,6 +5112,51 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.bh-orbits {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  margin: 6px auto;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-orbits .ob-hole {
+  fill: #000;
+  stroke: #fb923c;
+}
+.bh-orbits .ob-photon {
+  fill: none;
+  stroke: rgba(251, 146, 60, 0.5);
+  stroke-dasharray: 2 2;
+}
+.bh-orbits .ob-isco {
+  fill: none;
+  stroke: rgba(125, 211, 252, 0.45);
+  stroke-dasharray: 4 3;
+}
+.bh-orbits .ob-gr {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 1.2;
+}
+.bh-orbits .ob-newton {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.6);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.bh-orbits .ob-start {
+  fill: #fff;
+}
+.bh-orbits .ob-key {
+  font-size: 10px;
+}
+.bh-orbits .ob-key.gr {
+  fill: #fbbf24;
+}
+.bh-orbits .ob-key.newton {
+  fill: #94a3b8;
+}
 .cmb-peaks {
   display: block;
   width: 100%;
