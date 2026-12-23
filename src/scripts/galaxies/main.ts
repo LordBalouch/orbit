@@ -56,6 +56,8 @@ import { hereHtml, hereOut } from "./you-are-here.ts";
 import { MILKY_WAY_STARS, haloFor, haloesHtml, starsOf } from "./haloes.ts";
 import { gasRatio, isDead, redDeadHtml } from "./red-dead.ts";
 import { GROUP_MPC, MPC_PER_KMS_GYR, motionHtml, towardsCentre } from "./motion.ts";
+import { Gallery } from "../solar-system/gallery.ts";
+import { galleryQuery } from "./pictures.ts";
 import { recordOut, recordsHtml } from "./records.ts";
 import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
@@ -125,6 +127,10 @@ const ONE_OF_GROUP = EN
       "Galakse",
     ];
 type Mode = "nearby" | "survey";
+/** Where NASA's pictures go in a panel (gallery.ts fills it), or nothing without a search. */
+function pictures(query: string | null): string {
+  return query ? `<div id="gallery" data-world="${escapeHtml(query)}"></div>` : "";
+}
 const VIEW_DISTANCE: Record<Mode, number> = { nearby: 9, survey: 1400 };
 const RINGS_MLY = [1, 5, 10, 30, 80, 300, 1000, 2000];
 // The clock is log10 of the light's travel time in Myr: from ten thousand years to the edge.
@@ -990,7 +996,8 @@ async function main() {
             true,
           ],
         ])}
-        <div id="wiki" class="wiki"></div>`;
+        <div id="wiki" class="wiki"></div>${pictures("Milky Way")}`;
+      gallery.fill();
       void tell(
         [
           ["no", "Melkeveien"],
@@ -1064,7 +1071,8 @@ async function main() {
         ])}${buttons(state.following, collide)}
         <p class="muted">${escapeHtml(lightNote(t))}</p>
         ${facts(rows)}
-        <div id="wiki" class="wiki"></div>`;
+        <div id="wiki" class="wiki"></div>${pictures(galleryQuery(g.catalogue, g.wiki))}`;
+      gallery.fill();
       void tell(
         [
           ["no", g.name],
@@ -1101,7 +1109,8 @@ async function main() {
             ),
           ],
         ])}
-        <div id="wiki" class="wiki"></div>`;
+        <div id="wiki" class="wiki"></div>${pictures(c.wiki)}`;
+      gallery.fill();
       void tell([["en", c.wiki, fromEnglish]], tr("Fant ingen artikkel.", "No article found."));
       return;
     }
@@ -1144,6 +1153,9 @@ async function main() {
           ),
     );
   }
+
+  // «Ekte bilder»: pictures from NASA's library in the panel of a galaxy or cluster with a name.
+  const gallery = new Gallery(() => gallery.fill());
 
   // ---------- the side panel ----------
   // «Mål Hubbles lov selv»: the slope on the slider, and the best fit, worked out on first showing.

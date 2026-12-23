@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Ekte bilder fra NASA:** panelet for Melkeveien, en hop eller en nabogalakse med navn
+  (Messier, NGC, IC eller et kjent navn) viser bilder og film fra NASA Image and Video Library,
+  hentet live som på nivå 2. Dvergene som bare har katalognummer, får ingen, siden søket ville gitt
+  bilder av noe annet. `src/scripts/galaxies/pictures.ts`.
 - **Fanene Se, Prøv selv, Historie og Fakta:** sidepanelet deler delene i fire faner, som på
   nivå 2 og 3. Faner uten innhold vises ikke.
 - **Nabolaget:** alle 869 kjente galakser innenfor omtrent 85 millioner lysår, hver med sin
