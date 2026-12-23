@@ -69,6 +69,7 @@ import { MEASURED, fermiHtml, fermiOut } from "./fermi.ts";
 import { type HillsRun, hillsHtml, hillsOut, paintHills, runHills } from "./hills.ts";
 import { handHtml, handOut } from "./in-hand.ts";
 import { messierHtml, messierOut } from "./messier.ts";
+import { modelOut, modelsHtml } from "./models.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1197,6 +1198,7 @@ async function main() {
   let handK = 0;
   let messierYear = 1781;
   let messierNow = false;
+  let modelK = 1;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1572,6 +1574,7 @@ async function main() {
         ${debateHtml(debateK)}
         ${enceladusHtml(enceladusLit)}
         ${messierHtml(messierYear, messierNow)}
+        ${modelsHtml(modelK)}
         ${deepHtml(deepK)}
         ${irHtml(irGalaxy, irK)}
         ${handHtml(handK)}
@@ -1755,6 +1758,14 @@ async function main() {
       const out = panel.querySelector("[data-hand-out]");
       if (out) out.innerHTML = handOut(handK);
       elements('[data-act="in-hand"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+    },
+    model: (button) => {
+      modelK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-model-out]");
+      if (out) out.innerHTML = modelOut(modelK);
+      elements('[data-act="model"]').forEach((b) =>
         b.setAttribute("aria-pressed", String(b === button)),
       );
     },

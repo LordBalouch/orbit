@@ -695,6 +695,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
   Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med
   Melkeveien som tallerken er solsystemet 2,5 nm og Andromeda 6,5 m unna.
+- **Fra Galileo til Gaia:** bildet av Melkeveien gjennom tidene, tegnet fra siden i samme
+  målestokk med dagens Melkevei stiplet bak: Galileo (1610), Herschels slipestein (1785),
+  Shapleys altfor store galakse (1918), Kapteyns lille linse (1922), støvet til Trumpler (1930) og
+  Gaia. Størrelsene på de gamle modellene er omtrentlige.
 - **Messiers liste:** alle 110 Messier-objekter i et rutenett. En glider fra 1770 til 1970 viser
   når de kom på lista (45 i 1774, 103 i 1781, 104–110 lagt til 1921–1966), og «Se dem med dagens
   øyne» farger dem etter hva de er: 40 galakser, 29 kulehoper, 26 åpne hoper, tåker og én
