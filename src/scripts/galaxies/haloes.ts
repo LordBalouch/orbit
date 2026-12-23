@@ -36,7 +36,7 @@ export function haloOf(stars: number): number {
 }
 
 /** R200 in Mpc. */
-export const radiusOf = (halo: number): number => Math.cbrt((3 * halo) / (4 * Math.PI * RHO_200));
+export const r200Of = (halo: number): number => Math.cbrt((3 * halo) / (4 * Math.PI * RHO_200));
 
 const fmt = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const LY_PER_MPC = 3.26156e6;
@@ -55,7 +55,7 @@ export function haloFor(absK: number | null, stars?: number): Halo | null {
   const s = stars ?? (absK === null ? null : starsOf(absK));
   if (s === null) return null;
   const halo = haloOf(s);
-  return { stars: s, halo, r: radiusOf(halo) };
+  return { stars: s, halo, r: r200Of(halo) };
 }
 
 const kly = (mpc: number) => `${fmt.format(Math.round((mpc * LY_PER_MPC) / 10_000) * 10)} 000`;
