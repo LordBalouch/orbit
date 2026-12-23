@@ -43,6 +43,7 @@ import type { CentreFile, GalaxyHole } from "../black-holes/data.ts";
 import type { ClusterLabel, GalaxyMeta, NearbyGalaxy, SurveyColumns } from "./data.ts";
 import { GalaxyScene } from "./scene.ts";
 import { FURTHEST, expansionHtml, expansionOut, scaleAt, shrink } from "./expansion.ts";
+import { type Frame, blueshiftHtml, coming, speedColour, speedIn } from "./blueshift.ts";
 import {
   fitHubble,
   hubbleHtml,
@@ -249,10 +250,12 @@ async function main() {
   // ---------- scene ----------
   const scene = new GalaxyScene(element("#gl"), { still: STILL });
   scene.setGrid(RINGS_MLY.map((v) => v / MLY_PER_MPC));
+  // The nearby galaxies' colours by type, kept for when the speed colours are turned off.
+  const typeColors = new Float32Array(nNear * 3);
   {
     const positions = new Float32Array(nNear * 3);
     const radius = new Float32Array(nNear);
-    const colors = new Float32Array(nNear * 3);
+    const colors = typeColors;
     const minPx = new Float32Array(nNear);
     const age = new Float32Array(nNear);
     nearby.forEach((g, i) => {
@@ -476,6 +479,52 @@ async function main() {
     clearFilters(which === "all" ? FILTERS[state.mode] : [which as FilterKey]);
     apply();
   });
+
+  // ---------- «Hvem kommer mot oss?» ----------
+  let speedFrame: Frame = "type";
+  const towardsSun = coming(nearby, "sun");
+  const towardsGroup = new Set(coming(nearby, "group"));
+  function setSpeedFrame(chosen: Frame) {
+    speedFrame = chosen;
+    if (chosen === "type") scene.setGalaxyColors("nearby", typeColors);
+    else {
+      const colors = new Float32Array(nNear * 3);
+      nearby.forEach((g, i) => colors.set(speedColour(speedIn(g, chosen)), i * 3));
+      scene.setGalaxyColors("nearby", colors);
+    }
+    elements('[data-act="speed-frame"]').forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.frame === chosen)),
+    );
+  }
+  function blueshiftBox() {
+    // Those that seem to come towards the Sun, but move away from the Local Group.
+    // Named ones first, since most are faint dwarfs with catalogue numbers.
+    const only = towardsSun
+      .filter((i) => !towardsGroup.has(i))
+      .sort((a, b) => familiar(b) - familiar(a) || nearby[b].distance - nearby[a].distance)
+      .slice(0, 3);
+    const names = only
+      .map(
+        (i) =>
+          `<button type="button" class="linkish" data-pick="nearby:${i}">${escapeHtml(nearbyName(i))}</button> (${distanceText(nearby[i].distance)})`,
+      )
+      .join(", ");
+    const farthest = names
+      ? tr(
+          `Noen kommer mot sola, men fjerner seg fra Den lokale gruppen, blant dem ${names}. Det er vi som farer mot dem, med sola rundt Melkeveien.`,
+          `Some come towards the Sun but move away from the Local Group, among them ${names}. It is we who rush towards them, with the Sun round the Milky Way.`,
+        )
+      : "";
+    return blueshiftHtml(
+      speedFrame,
+      {
+        sun: towardsSun.length,
+        group: towardsGroup.size,
+        measured: nearby.filter((g) => g.velocityHelio !== null).length,
+      },
+      farthest,
+    );
+  }
 
   // ---------- «Spol utvidelsen» ----------
   let expandGyr = 0;
@@ -1028,6 +1077,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste store", "The nearest big ones")}</div>
         <ul class="list">${[milkyWayK, ...big].map((i) => `<li><button type="button" data-pick="nearby:${i}"><span>${escapeHtml(nearbyName(i))}</span><small>${i === milkyWayK ? tr("her", "here") : distanceText(nearby[i].distance)}</small></button></li>`).join("")}</ul>
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
+        ${blueshiftBox()}
         ${hubbleBox()}`;
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
@@ -1055,6 +1105,7 @@ async function main() {
     },
     sideways: (button) => setCollision(true, Number(button.dataset.speed)),
     hubble: (button) => setHubble(Number(button.dataset.h), true),
+    "speed-frame": (button) => setSpeedFrame((button.dataset.frame ?? "type") as Frame),
     "expand-play": () => playExpansion(),
     "expand-centre": (button) => {
       expandCentre = button.dataset.centre ?? "mw";
