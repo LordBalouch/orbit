@@ -780,6 +780,12 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.
   GW150914 mistet 3,1 solmasser som bølger, like mye energi som sola stråler ut på 46 billioner
   år.
+- **Lag din egen kollisjon:** to glidebrytere for massene (1 til 10 000 solmasser) i panelet for
+  en kollisjon, med knapper for to nøytronstjerner, GW150914, GW190521 og et ulikt par. Hør
+  kvitringen, se bølgeformen, hvor tungt det nye hullet blir og hvor fort det spinner, hvor mye
+  som ble til bølger, og om LIGO hører den (to nøytronstjerner i 3 minutter, de tyngste bare som
+  ringing, og over rundt 900 solmasser bare LISA). Tilpasninger til simuleringer (Barausse mfl.
+  2012, Rezzolla mfl. 2008). `src/scripts/black-holes/own-merger.ts`.
 - **På nivå 3 og 4:** knappen «Svarte hull» (eller `B`) viser 34 svarte hull i Melkeveien (de
   nærmeste er Gaia BH1, 1 600 lysår unna, og Gaia BH3 på 33 solmasser) og 219 supermassive
   hull med målt masse i andre galakser.
