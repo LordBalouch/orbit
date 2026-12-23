@@ -3,7 +3,7 @@
    Norwegian and English; anything not named here is a fact. */
 
 const SEE =
-  /^(De nærmeste store|The nearest big ones|Følgesvennene|The companions|Hvem kommer mot oss|Who is coming towards us|Hopene|The clusters|Stemmegaffelen|The tuning fork|Du er her|You are here|Himmelen fra|The sky from|Lokalgruppen|The Local Group|Bilder og film|Pictures and films|Synlig mot infrarødt|Visible against infrared)/;
+  /^(De nærmeste store|The nearest big ones|Følgesvennene|The companions|Hvem kommer mot oss|Who is coming towards us|Hopene|The clusters|Stemmegaffelen|The tuning fork|Du er her|You are here|Himmelen fra|The sky from|Lokalgruppen|The Local Group|Bilder og film|Pictures and films|Synlig mot infrarødt|Visible against infrared|Solas bølgende bane|The Sun's wavy path)/;
 const TRY =
   /^(Mål Hubbles lov selv|Measure Hubble's law yourself|Spol utvidelsen|Rewind the expansion|Rotasjonskurven|The rotation curve|Det galaktiske året|The galactic year|Kollider|Collide|Mål avstanden|Measure the distance|Vei en galakse|Weigh a galaxy|Bygg en galakse|Build a galaxy|Mørk materie-briller|Dark matter glasses|Tell galaksene|Count the galaxies|Spiralarmer|Spiral arms|Spektroskopet|The spectroscope)/;
 const HISTORY =

@@ -65,6 +65,7 @@ import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
+import { sunWaveHtml, sunWaveOut } from "./sun-wave.ts";
 import { type SpiralMode, paintSpiral, spiralHtml, spiralOut } from "./spiral.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
@@ -1176,6 +1177,7 @@ async function main() {
   let deepK = 0;
   let irGalaxy = 0;
   let spectroK = 0;
+  let sunWaveT = 0;
   let spectroZ = 0;
   let irK = 0;
   // «Lokalgruppen på én flytur»: the stop, and the timer when it plays by itself.
@@ -1431,6 +1433,7 @@ async function main() {
         ${buildHtml(built)}
         ${countHtml(counted.size, inTarget(countField).length, countReveal)}
         ${galacticHtml(galacticMyr)}
+        ${sunWaveHtml(sunWaveT)}
         ${toomreHtml(toomre, toomrePlaying)}
         ${spiralHtml(Math.round(spiralMyr), spiralMode, spiralPlaying)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
@@ -1666,6 +1669,11 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-sun-wave]")) {
+      sunWaveT = Number(input.value);
+      const out = panel.querySelector("[data-sun-wave-out]");
+      if (out) out.innerHTML = sunWaveOut(sunWaveT);
     }
     if (input.matches("input[data-spectro]")) {
       spectroZ = Number(input.value) / 10_000;

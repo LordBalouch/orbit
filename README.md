@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Solas bølgende bane:** Sola vugger opp og ned gjennom skiva mens den går rundt galaksen.
+  Fra høyden i dag (20,8 pc, Bennett og Bovy 2019) og farten oppover (7,25 km/s) og en periode på
+  64 millioner år blir utslaget rundt 78 pc, og siste kryssing for knapt 3 millioner år siden. En
+  glider fra 500 millioner år siden til 200 millioner år fram viser høyden, rundene, kryssingene og
+  hva som skjedde på jorda.
 - **Spektroskopet:** spekteret til M87, NGC 4889 i Coma, IC 1101 og kvasaren 3C 273 med linjene
   fra atomene. Dra linjene fra lampa til de passer, og få rødforskyvning, fart og avstand etter
   Hubbles lov (70 km/s per Mpc), sammenlignet med avstanden målt på andre måter. 3C 273 er
