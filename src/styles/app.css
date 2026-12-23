@@ -5421,6 +5421,7 @@ svg.tuning-fork {
 .mod-side .rc-tick,
 .nodm-speeds .rc-tick,
 .mw-bars .rc-tick,
+.ns-sky .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5750,6 +5751,21 @@ svg.compare {
 .enc-meals td:first-child {
   white-space: nowrap;
   vertical-align: top;
+}
+.ns-sky {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  border-radius: 6px;
+}
+.ns-back {
+  fill: #050a18;
+}
+.ns-moon {
+  fill: #f1f5f9;
+}
+.ns-land {
+  fill: #020408;
 }
 .mw-bars {
   display: block;

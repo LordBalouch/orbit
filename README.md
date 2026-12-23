@@ -687,6 +687,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   hverandre (Hills 1988): den ene blir fanget, og den andre skytes ut med tusenvis av km/s, som
   S5-HVS1 med 1755 km/s. Tre legemer regnet med Runge–Kutta og et skritt som krymper når noe er
   nært. Hvert nytt par snus med den gylne vinkelen, så de går forskjellig.
+- **Nattehimmelen når Andromeda kommer:** en logaritmisk glider for avstanden, fra 2,5 til 0,05
+  millioner lysår, viser Andromeda over en horisont med fullmånen i samme målestokk. I dag er den
+  3,2° bred, rundt seks fullmåner (θ = 2·atan(D/2d), D = 140 000 lysår). Den blir større, men ikke
+  lysere per flekk av himmelen.
 - **Fermi-boblene:** de to boblene av gammastråler over og under sentrum, 25 000 lysår høye, funnet
   i 2010 (Su, Slatyer og Finkbeiner) i dataene fra NASAs Fermi-teleskop, med NASAs bilde. En glider
   for farten de vokste med gir alderen. Den målte farten, rundt 1000 km/s (Fox mfl. 2015), gir
