@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import {
   LAP,
   OLDEST,
-  eventAt,
+  nearestEvent,
   galacticOut,
   lapsSince,
   myrOf,
@@ -17,10 +17,10 @@ test("one lap is about 220 million years", () => {
 });
 
 test("the nearest event", () => {
-  expect(eventAt(0)[1]).toBe("I dag");
-  expect(eventAt(66)[1]).toContain("Dinosaurene dør ut");
-  expect(eventAt(140)[1]).toContain("fuglen");
-  expect(eventAt(OLDEST)[1]).toBe("Jorda blir til");
+  expect(nearestEvent(0)[1]).toBe("I dag");
+  expect(nearestEvent(66)[1]).toContain("Dinosaurene dør ut");
+  expect(nearestEvent(140)[1]).toContain("fuglen");
+  expect(nearestEvent(OLDEST)[1]).toBe("Jorda blir til");
 });
 
 test("the slider and the words", () => {

@@ -43,7 +43,7 @@ const EVENTS: readonly [number, string, string][] = [
 export const lapsSince = (myr: number): number => myr / LAP;
 
 /** The event nearest in time to t. */
-export function eventAt(myr: number): readonly [number, string, string] {
+export function nearestEvent(myr: number): readonly [number, string, string] {
   let best = EVENTS[0];
   for (const e of EVENTS) if (Math.abs(e[0] - myr) < Math.abs(best[0] - myr)) best = e;
   return best;
@@ -101,7 +101,7 @@ function picture(myr: number): string {
 
 /** The part that changes with the slider. */
 export function galacticOut(myr: number): string {
-  const [when, no, en] = eventAt(myr);
+  const [when, no, en] = nearestEvent(myr);
   const laps = lapsSince(myr);
   return `${picture(myr)}<p><b>${ago(myr)}</b>. ${tr("Nærmeste hendelse", "Nearest event")}: ${tr(no, en)}${when > 0 ? ` (${ago(when)})` : ""}.</p><p>${
     myr < 1
