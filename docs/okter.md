@@ -30,7 +30,13 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   «Lokalgruppen» for Se-regexen), 4 (#173 himmelen fra Andromeda, kamera via `flyTo(..., dir)`),
   10 (#174 bygg en galakse, lerret), 12 (#175 tell galaksene, klikk på lerret i panelets
   click-lytter), 18 (#176 aktive galakser), 20 (#177 rød og død, `state.dead` i apply()), 21 (#178
-  Lokalgruppen i bevegelse, `scene.setArrows`). Neste: 5 Ekte bilder (NASA), 6 Synlig mot infrarødt. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  Lokalgruppen i bevegelse, `scene.setArrows`), 5 (#179 ekte bilder fra NASA: galleriet fra nivå 2
+  i panelet for Melkeveien, hoper og navngitte galakser, søkeord fra `galaxies/pictures.ts`), 6 (#180
+  synlig mot infrarødt, `galaxies/infrared.ts`: Virvelgalaksen i fire NASA-paneler med glider, M82 i
+  røntgen/IR/synlig; bildene lastes rett fra images-assets.nasa.gov). **Alle 21 er ferdige.**
+  Fallgruve: en `.kicker` inne i en boks blir en egen del i fanene, så bruk en annen klasse for
+  overskrifter inni. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  **Neste:** venter på brukerens gjennomgang av nivå 4. Spill og quiz til slutt, mobil venter.
 
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
@@ -1286,11 +1292,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 
 | 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: alle 15 idéer (PR #126–#140). Runde 2 med 24 idéer: 18 laget (PR #141–#158), 6 hoppet over fordi de fantes. Alle grener merget og pushet. |
 
+| 2026-12-23 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 (galaksene): alle 21 idéer (PR #159–#180). Alle grener merget og pushet. |
+
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-23 (Mac mini, `~/kode/orbit`), nivå 4:** 21 idéer for galaksene, «kjør alle sammen i
+  den rekkefølgen som du mener er best». Alle 21 laget og merget (#159–#180).
 
 - **2026-12-23 (Mac mini, `~/kode/orbit`), runde 2:** 24 nye idéer, «kjør i den rekkefølge, deretteer
   resten». Laget 13, 15, 18, 21, så 1–8, 11, 12, 17, 19 (#141–#158). Hoppet over 9, 10, 14, 16, 20,
