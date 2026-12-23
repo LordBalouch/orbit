@@ -737,6 +737,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Melkeveien. En tabell viser hvor store og lyssterke de tre store spiralene ser ut derfra, målt i
   fullmåner og i lysstyrke. Fra Andromeda er Melkeveien en tåke på 3,5, omtrent som Andromeda er
   herfra.
+- **Lokalgruppen i bevegelse:** piler i 3D fra hvert medlem innenfor 5 millioner lysår, så lange
+  som hvor langt galaksen kommer på en milliard år: blå mot Melkeveien, røde bort. Farten langs
+  synslinja er regnet om fra sola til Melkeveiens sentrum. Med de raskeste begge veier.
 - **Du er her:** et kart over Melkeveien sett ovenfra, med baren og spiralarmene forenklet
   etter Reid mfl. 2019, og sola i Orionarmen 26 000 lysår fra sentrum. Knapper markerer
   Oriontåken, Ørnetåken, Carinatåken, Dobbelthopen i Perseus og Sgr A*, og hvilken arm de ligger i.

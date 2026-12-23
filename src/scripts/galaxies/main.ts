@@ -55,6 +55,7 @@ import { debateHtml, debateOut } from "./debate.ts";
 import { hereHtml, hereOut } from "./you-are-here.ts";
 import { MILKY_WAY_STARS, haloFor, haloesHtml, starsOf } from "./haloes.ts";
 import { gasRatio, isDead, redDeadHtml } from "./red-dead.ts";
+import { GROUP_MPC, MPC_PER_KMS_GYR, motionHtml, towardsCentre } from "./motion.ts";
 import { recordOut, recordsHtml } from "./records.ts";
 import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
@@ -344,6 +345,29 @@ async function main() {
     scene.setGalaxies("haloes", nNear, positions, radius, colors, new Float32Array(nNear), age);
     scene.setGalaxyDim("haloes", 0);
   }
+  // «Lokalgruppen i bevegelse»: an arrow from each member, along the line from the Milky Way's
+  // centre, as far as it would go in a billion years.
+  const movers = nearby.flatMap((g, i) => {
+    const pos: [number, number, number] = [g.x - MILKY_WAY_CENTRE[0], g.y, g.z];
+    const mpc = Math.hypot(...pos);
+    if (i === milkyWayK || g.velocityHelio === null || mpc > GROUP_MPC) return [];
+    return [{ i, v: towardsCentre(g.velocityHelio, [g.x, g.y, g.z]), mpc, pos }];
+  });
+  {
+    const positions = new Float32Array(movers.length * 6);
+    const colors = new Float32Array(movers.length * 6);
+    movers.forEach((m, k) => {
+      const g = nearby[m.i];
+      const step = (m.v * MPC_PER_KMS_GYR) / m.mpc;
+      positions.set(
+        [g.x, g.y, g.z, g.x + m.pos[0] * step, g.y + m.pos[1] * step, g.z + m.pos[2] * step],
+        k * 6,
+      );
+      const c = lin(m.v < 0 ? "#60a5fa" : "#f87171");
+      colors.set([...c, ...c], k * 6);
+    });
+    scene.setArrows(positions, colors);
+  }
   // The Milky Way: a sketch of the right size round its centre.
   scene.setMilkyWay(MILKY_WAY_CENTRE, 0.016);
   // Markers: 0 the selected galaxy, then the clusters.
@@ -373,6 +397,8 @@ async function main() {
     found: FOUND_LAST,
     /** «Rød og død»: show only the galaxies that have stopped making stars. */
     dead: false,
+    /** «Lokalgruppen i bevegelse»: the arrows in 3D. */
+    motion: false,
     filters: {
       hubble: null,
       nearDistance: null,
@@ -680,6 +706,7 @@ async function main() {
     // Tens of thousands of galaxies overlap in projection: each is kept faint.
     scene.setGalaxyDim("survey", mode === "survey" ? 0.32 : 0);
     showHaloes();
+    scene.showArrows(state.motion && mode === "nearby");
     for (let k = 0; k < nClusters; k++) markerSizes[1 + k] = mode === "survey" ? 7 : 0;
     scene.setMarkerSizes(markerSizes);
     if (fly && !state.selection) scene.flyTo([0, 0, 0], VIEW_DISTANCE[mode]);
@@ -1338,6 +1365,10 @@ async function main() {
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
         ${localHtml(localK, localTimer !== 0)}
         ${hereHtml(hereK)}
+        ${motionHtml(
+          movers.map((m) => ({ name: escapeHtml(nearbyName(m.i)), v: m.v, mpc: m.mpc })),
+          state.motion,
+        )}
         ${skyFromHtml(skyK, skyRows(skyK))}
         ${satellitesBox()}
         ${blueshiftBox()}
@@ -1408,6 +1439,12 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    motion: (button) => {
+      state.motion = !state.motion;
+      button.setAttribute("aria-pressed", String(state.motion));
+      scene.showArrows(state.motion && state.mode === "nearby");
+      if (state.motion && !state.selection) scene.flyTo(MILKY_WAY_CENTRE, 2.6);
     },
     "red-dead": (button) => {
       state.dead = !state.dead;
