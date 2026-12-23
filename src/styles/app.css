@@ -5715,6 +5715,19 @@ svg.compare {
 .deep-field {
   fill: #fbbf24;
 }
+.spiral-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.spiral-dot.inner {
+  background: #f87171;
+}
+.spiral-dot.sun {
+  background: #fbbf24;
+}
 .ir-strip {
   position: relative;
   display: flex;

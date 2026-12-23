@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Spiralarmer er trafikkø:** stjerner går rundt med 220 km/s på alle avstander, mens to armer
+  snurrer stivt med 25 km/s per kpc (tetthetsbølgen til Lin og Shu, 1964). Stjernene kjører inn i
+  armene, bremses i køen og kjører ut igjen, og nye blå stjerner tennes der. Med «Armene er
+  stjerner» vikler armene seg opp på noen hundre millioner år. En stjerne 13 000 lysår fra midten
+  går gjennom en arm omtrent hvert 100. millioner år, Sola nesten aldri.
 - **Synlig mot infrarødt:** Virvelgalaksen i fire paneler fra NASA (PIA23128), fra synlig lys
   til 24 mikrometer. En glider tenner ett panel om gangen og viser bølgelengdene på en
   logaritmisk linjal mot det øyet ser. Varmt støv ved 24 µm er rundt 121 K etter Wiens lov. M82
