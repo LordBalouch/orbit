@@ -6,6 +6,7 @@ describe("the groups on level 3", () => {
     expect(starGroupOf("Hvem kommer nær sola?")).toBe("see");
     expect(starGroupOf("The life of a star")).toBe("try");
     expect(starGroupOf("Reis hit")).toBe("try");
+    expect(starGroupOf("Din alder i universet")).toBe("try");
     expect(starGroupOf("Historien")).toBe("history");
     expect(starGroupOf("Rekordene blant naboene")).toBe("facts");
     expect(starGroupOf("De nærmeste")).toBe("facts");
