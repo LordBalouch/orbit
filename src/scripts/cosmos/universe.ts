@@ -47,6 +47,15 @@ import {
   sliderOfFuture,
 } from "./future.ts";
 import {
+  SEEN,
+  covered,
+  olbersHtml,
+  olbersOut,
+  paintSky,
+  reachOf,
+  sliderOfReach,
+} from "./olbers.ts";
+import {
   galaxiesNow,
   hashSelection,
   type ClusterFile,
@@ -647,6 +656,21 @@ async function main() {
     };
     futureRaf = requestAnimationFrame(step);
   }
+  // «Hvorfor er natta mørk?»: how far we look, and the patch of sky.
+  let olbersLy = SEEN;
+  function setOlbers(ly: number, slider: boolean) {
+    olbersLy = ly;
+    const out = panel.querySelector("[data-olbers-out]");
+    if (out) out.innerHTML = olbersOut(ly);
+    const input = panel.querySelector<HTMLInputElement>("input[data-olbers]");
+    if (slider && input) input.value = String(sliderOfReach(ly));
+    const canvas = panel.querySelector<HTMLCanvasElement>("#olbers");
+    const g = canvas?.getContext("2d");
+    if (!canvas || !g) return;
+    const image = g.createImageData(canvas.width, canvas.height);
+    paintSky(image.data, canvas.width * canvas.height, covered(ly));
+    g.putImageData(image, 0, 0);
+  }
   function showDossier(sel: Pick) {
     drawRings(false);
     stopFuture();
@@ -783,7 +807,9 @@ async function main() {
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
       ${redshiftHtml(redshiftZ, redshiftPresets)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
-      ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}`;
+      ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
+      ${olbersHtml(olbersLy)}`;
+    setOlbers(olbersLy, false);
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
   }
@@ -799,6 +825,8 @@ async function main() {
     else if (action === "release") select(null);
     else if (action === "clusters" && state.selection)
       warpTo(6, LEVEL, `#select=${encodeURIComponent(keyOf(state.selection))}`);
+    else if (action === "olbers")
+      setOlbers(Number(target.closest<HTMLElement>("[data-ly]")?.dataset.ly), true);
     else if (action === "future-play") playFuture();
     else if (action === "future-now") {
       stopFuture();
@@ -813,6 +841,7 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
+    if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
     if (input.matches("input[data-future]")) {
       stopFuture();
       setFuture(futureOf(Number(input.value)), false);

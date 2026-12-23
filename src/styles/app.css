@@ -5160,3 +5160,13 @@ canvas.lens {
   cursor: grab;
   touch-action: none;
 }
+/* «Hvorfor er natta mørk?»: a patch of sky, crisp pixels. */
+canvas.olbers {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 280 / 120;
+  margin: 6px auto;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
