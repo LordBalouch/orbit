@@ -5417,6 +5417,7 @@ svg.tuning-fork {
 .ir-ruler .rc-tick,
 .sun-wave .rc-tick,
 .radio-spec .rc-tick,
+.enc-plot .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5717,6 +5718,35 @@ svg.compare {
 }
 .deep-field {
   fill: #fbbf24;
+}
+.enc-plot {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.enc-dot {
+  fill: rgba(148, 163, 184, 0.55);
+}
+.enc-lit {
+  fill: #f97316;
+}
+.enc-grid {
+  stroke: rgba(226, 232, 240, 0.12);
+}
+.enc-plot .enc-label {
+  fill: #fdba74;
+  font-size: 11px;
+}
+.enc-head {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.enc-meals td:last-child {
+  text-align: left;
+}
+.enc-meals td:first-child {
+  white-space: nowrap;
+  vertical-align: top;
 }
 .mis-dots {
   display: block;
