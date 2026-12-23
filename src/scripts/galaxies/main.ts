@@ -73,6 +73,7 @@ import { modelOut, modelsHtml } from "./models.ts";
 import { DF2_SIGMA, noDarkHtml, noDarkOut } from "./no-dark.ts";
 import { earlyHtml, earlyOut } from "./too-early.ts";
 import { massHtml, massOut } from "./mw-mass.ts";
+import { distanceOf, nightHtml, nightOut } from "./night-sky.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1205,6 +1206,7 @@ async function main() {
   let noDarkSigma = DF2_SIGMA;
   let earlyZ = 10;
   let massK = 1;
+  let nightV = 0;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1586,6 +1588,7 @@ async function main() {
         ${irHtml(irGalaxy, irK)}
         ${handHtml(handK)}
         ${fermiHtml(fermiKms)}
+        ${nightHtml(nightV)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
@@ -1886,6 +1889,11 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-night]")) {
+      nightV = Number(input.value);
+      const out = panel.querySelector("[data-night-out]");
+      if (out) out.innerHTML = nightOut(distanceOf(nightV));
     }
     if (input.matches("input[data-early]")) {
       earlyZ = Number(input.value);
