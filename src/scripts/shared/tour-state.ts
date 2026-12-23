@@ -7,6 +7,8 @@ export const TOUR_STORAGE_KEY = "orbit-tour";
 
 interface TourState {
   step: number;
+  /** Which tour: the main one outwards, or the atom's inwards. */
+  tour?: "atom";
 }
 
 export const readTour = (): TourState | null => session.getJson<TourState>(TOUR_STORAGE_KEY);
