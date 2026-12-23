@@ -695,6 +695,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og se hvor solsystemet, nærmeste stjerne, Sola, Den store magellanske sky, Andromeda,
   Virgohopen og kanten av det synlige universet havner. Hver lengde holdes opp mot noe kjent. Med
   Melkeveien som tallerken er solsystemet 2,5 nm og Andromeda 6,5 m unna.
+- **Messiers liste:** alle 110 Messier-objekter i et rutenett. En glider fra 1770 til 1970 viser
+  når de kom på lista (45 i 1774, 103 i 1781, 104–110 lagt til 1921–1966), og «Se dem med dagens
+  øyne» farger dem etter hva de er: 40 galakser, 29 kulehoper, 26 åpne hoper, tåker og én
+  supernovarest.
 - **Gaia-Enceladus:** fartsdiagrammet som Gaia ga i 2018, med skiva som går rundt og «pølsa» av
   gamle stjerner som bare går inn og ut (Belokurov mfl. 2018, Helmi mfl. 2018). En knapp
   fremhever dem. Punktene er tegnet for å ligne det virkelige diagrammet. Under står Melkeveiens
