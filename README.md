@@ -720,6 +720,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   fra sentrum i Melkeveien. Den målte farten (Eilers mfl. 2019, Gaia og APOGEE) er nesten flat,
   229 km/s ved sola, mens det vi ser (en bule og en skive, 5,9·10¹⁰ solmasser) bare ville gitt
   105 km/s ytterst. Gapet er den mørke materien: ytterst trengs 3,8 ganger så mye masse.
+- **Kollider to galakser selv:** Toomre-forsøket fra 1972 i 2D. To galakser er punktmasser med
+  en skive av stjerner rundt, som kjenner tyngden fra begge, og de suser forbi hverandre på en
+  parabel. Velg nærmeste avstand og om skivene snurrer samme vei som banen eller motsatt. Samme
+  vei gir lange tidevannshaler, som i Antennene og Musene. Motsatt vei gir nesten ingen.
 - **Det galaktiske året:** sola bruker omtrent 220 millioner år på én runde rundt Melkeveien. En
   glidebryter spoler tilbake til jorda ble til (20 runder), sola flytter seg bakover i banen, og
   panelet sier hva som skjedde på jorda nærmest den tiden: dinosaurene, den kambriske

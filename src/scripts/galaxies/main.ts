@@ -50,6 +50,16 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
+import {
+  TOOMRE_START,
+  makeToomre,
+  paintToomre,
+  periOf,
+  stepToomre,
+  toomreDone,
+  toomreHtml,
+  toomreOut,
+} from "./toomre.ts";
 import { SATELLITE_MPC, satellitesHtml } from "./satellites.ts";
 import {
   fitHubble,
@@ -1057,6 +1067,48 @@ async function main() {
   let rotationR = SUN;
   let galacticMyr = 66;
   let hubbleH = 70;
+  // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
+  let toomre = makeToomre(TOOMRE_START, true);
+  let toomrePlaying = false;
+  let toomreLast = 0;
+  let toomreBehind = 0;
+  let toomreFrame = 0;
+  function toomreTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.toomre-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      toomrePlaying = false;
+      return;
+    }
+    const now = performance.now();
+    if (toomrePlaying) {
+      toomreBehind = Math.min(toomreBehind + now - toomreLast, 400);
+      for (; toomreBehind >= 8 && !toomreDone(toomre); toomreBehind -= 8) stepToomre(toomre);
+      if (toomreDone(toomre)) toomrePlaying = false;
+    }
+    toomreLast = now;
+    paintToomre(ctx, toomre, canvas.width);
+    toomreFrame++;
+    const out = panel.querySelector("[data-toomre-out]");
+    if (out && (!toomrePlaying || toomreFrame % 10 === 0)) out.innerHTML = toomreOut(toomre);
+    const play = panel.querySelector('[data-act="toomre-play"]');
+    if (play) play.textContent = toomrePlaying ? "❚❚" : "▶";
+    if (toomrePlaying) requestAnimationFrame(toomreTick);
+  }
+  function resetToomre(peri: number, prograde: boolean) {
+    toomre = makeToomre(peri, prograde);
+    panel
+      .querySelectorAll<HTMLElement>('[data-act="toomre-spin"]')
+      .forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.pro === "1") === prograde)));
+    if (!toomrePlaying) requestAnimationFrame(toomreTick);
+  }
+  function playToomre() {
+    if (toomreDone(toomre)) toomre = makeToomre(toomre.peri, toomre.prograde);
+    toomrePlaying = !toomrePlaying;
+    toomreLast = performance.now();
+    toomreBehind = 0;
+    requestAnimationFrame(toomreTick);
+  }
   let bestHubble: { h: number; n: number; off: number } | null = null;
   function hubbleBox() {
     if (!bestHubble) {
@@ -1102,7 +1154,9 @@ async function main() {
         ${hubbleBox()}
         ${rotationHtml(rotationR)}
         ${galacticHtml(galacticMyr)}
+        ${toomreHtml(toomre, toomrePlaying)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
+      requestAnimationFrame(toomreTick);
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
@@ -1130,6 +1184,8 @@ async function main() {
     },
     sideways: (button) => setCollision(true, Number(button.dataset.speed)),
     hubble: (button) => setHubble(Number(button.dataset.h), true),
+    "toomre-play": () => playToomre(),
+    "toomre-spin": (button) => resetToomre(toomre.peri, button.dataset.pro === "1"),
     fork: (part) => {
       const key = typeKey();
       const k = Number(part.dataset.type);
@@ -1165,6 +1221,8 @@ async function main() {
       const out = panel.querySelector("[data-galactic-out]");
       if (out) out.innerHTML = galacticOut(galacticMyr);
     }
+    if (input.matches("input[data-toomre]"))
+      resetToomre(periOf(Number(input.value)), toomre.prograde);
     if (input.matches("input[data-rotation]")) {
       rotationR = radiusOf(Number(input.value));
       const out = panel.querySelector("[data-rotation-out]");
