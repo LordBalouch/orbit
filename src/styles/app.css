@@ -5061,3 +5061,49 @@ button.linkish {
   cursor: pointer;
   text-decoration: underline dotted;
 }
+/* «Stemmegaffelen»: Hubble's tuning fork, each part a button. */
+svg.tuning-fork {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 6px auto;
+}
+.tuning-fork .tf-line {
+  fill: none;
+  stroke: rgba(148, 180, 220, 0.25);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.tuning-fork .tf-part {
+  cursor: pointer;
+}
+.tuning-fork .tf-hit {
+  fill: transparent;
+  rx: 6px;
+}
+.tuning-fork .tf-part:hover .tf-hit {
+  fill: rgba(148, 180, 220, 0.08);
+}
+.tuning-fork .tf-part.on .tf-hit {
+  fill: rgba(34, 211, 238, 0.14);
+  stroke: rgba(34, 211, 238, 0.5);
+}
+.tuning-fork ellipse {
+  fill: #fde68a;
+  opacity: 0.85;
+}
+.tuning-fork .tf-arm,
+.tuning-fork .tf-bar {
+  fill: none;
+  stroke: #bae6fd;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.tuning-fork .tf-bar {
+  stroke: #fde68a;
+  stroke-width: 2.2;
+}
+.tuning-fork .tf-label {
+  fill: var(--text-3);
+  font-size: 9px;
+}

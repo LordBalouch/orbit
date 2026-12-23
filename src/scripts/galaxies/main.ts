@@ -44,6 +44,7 @@ import type { ClusterLabel, GalaxyMeta, NearbyGalaxy, SurveyColumns } from "./da
 import { GalaxyScene } from "./scene.ts";
 import { FURTHEST, expansionHtml, expansionOut, scaleAt, shrink } from "./expansion.ts";
 import { type Frame, blueshiftHtml, coming, speedColour, speedIn } from "./blueshift.ts";
+import { forkHtml } from "./tuning-fork.ts";
 import {
   fitHubble,
   hubbleHtml,
@@ -390,6 +391,9 @@ async function main() {
     }
     showLegend();
     showChips();
+    // The tuning fork in the panel follows the type filter.
+    const type = filters[typeKey()];
+    elements(".tf-part").forEach((p) => p.classList.toggle("on", Number(p.dataset.type) === type));
   }
   let applyTimer = 0;
   const applySoon = () => {
@@ -1078,13 +1082,15 @@ async function main() {
         <ul class="list">${[milkyWayK, ...big].map((i) => `<li><button type="button" data-pick="nearby:${i}"><span>${escapeHtml(nearbyName(i))}</span><small>${i === milkyWayK ? tr("her", "here") : distanceText(nearby[i].distance)}</small></button></li>`).join("")}</ul>
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
         ${blueshiftBox()}
-        ${hubbleBox()}`;
+        ${hubbleBox()}
+        ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
         <div class="kicker spaced">${tr("Hopene", "The clusters")}</div>
         <ul class="list">${clusters.map((c, k) => `<li><button type="button" data-pick="cluster:${k}"><span>${escapeHtml(shown(c.name))}</span><small>${distanceText(c.distance)}</small></button></li>`).join("")}</ul>
-        ${expansionHtml(expandGyr, expandCentres, expandCentre, expandRaf !== 0)}`;
+        ${expansionHtml(expandGyr, expandCentres, expandCentre, expandRaf !== 0)}
+        ${forkHtml(filters.surveyType, meta.perGroupSurvey)}`;
     }
   }
   const actions: Record<string, (button: HTMLElement) => void> = {
@@ -1105,6 +1111,12 @@ async function main() {
     },
     sideways: (button) => setCollision(true, Number(button.dataset.speed)),
     hubble: (button) => setHubble(Number(button.dataset.h), true),
+    fork: (part) => {
+      const key = typeKey();
+      const k = Number(part.dataset.type);
+      filters[key] = filters[key] === k ? null : k;
+      apply();
+    },
     "speed-frame": (button) => setSpeedFrame((button.dataset.frame ?? "type") as Frame),
     "expand-play": () => playExpansion(),
     "expand-centre": (button) => {
