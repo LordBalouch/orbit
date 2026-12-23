@@ -1,0 +1,18 @@
+/* ORBIT, level 4: the parts of the panel in the same four groups as on levels 2 and 3 (what to
+   look at, what to try, the history, and the facts), sorted by the start of the heading in
+   Norwegian and English; anything not named here is a fact. */
+
+const SEE =
+  /^(De nærmeste store|The nearest big ones|Følgesvennene|The companions|Hvem kommer mot oss|Who is coming towards us|Hopene|The clusters|Stemmegaffelen|The tuning fork|Du er her|You are here|Himmelen fra|The sky from|Lokalgruppen|The Local Group)/;
+const TRY =
+  /^(Mål Hubbles lov selv|Measure Hubble's law yourself|Spol utvidelsen|Rewind the expansion|Rotasjonskurven|The rotation curve|Det galaktiske året|The galactic year|Kollider|Collide|Mål avstanden|Measure the distance|Vei en galakse|Weigh a galaxy|Bygg en galakse|Build a galaxy|Mørk materie-briller|Dark matter glasses|Tell galaksene|Count the galaxies)/;
+const HISTORY =
+  /^(Historien|The story|Den store debatten|The Great Debate|Leavitt og Hubble|Leavitt and Hubble|Galaksene i den rekkefølgen|The galaxies in the order|Hubble Deep Field)/;
+
+/** The group of a part by its short name: see, try, history or facts. */
+export function galaxyGroupOf(name: string): string {
+  if (SEE.test(name)) return "see";
+  if (TRY.test(name)) return "try";
+  if (HISTORY.test(name)) return "history";
+  return "facts";
+}

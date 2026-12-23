@@ -45,6 +45,9 @@ import { GalaxyScene } from "./scene.ts";
 import { FURTHEST, expansionHtml, expansionOut, scaleAt, shrink } from "./expansion.ts";
 import { type Frame, blueshiftHtml, coming, speedColour, speedIn } from "./blueshift.ts";
 import { forkHtml } from "./tuning-fork.ts";
+import { galaxyGroupOf } from "./groups.ts";
+import { groupTabs } from "../solar-system/groups.ts";
+import { setPartGroups } from "../shared/parts.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import { SATELLITE_MPC, satellitesHtml } from "./satellites.ts";
@@ -738,6 +741,7 @@ async function main() {
 
   // ---------- locking a target ----------
   const panel = element("#side");
+  setPartGroups({ tabs: groupTabs(), of: galaxyGroupOf });
   const reticle = element("#reticle");
   function keyOf(sel: Pick): string {
     if (sel.kind === "cluster") return `cluster:${clusters[sel.k].nameEn}`;
