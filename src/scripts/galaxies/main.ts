@@ -58,6 +58,7 @@ import { recordOut, recordsHtml } from "./records.ts";
 import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
+import { deepHtml, deepOut } from "./deep-field.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1113,6 +1114,7 @@ async function main() {
   let recordK = 0;
   let starbirthK = 0;
   let leavittYear = 1923;
+  let deepK = 0;
   // «Stjernefødsel nå»: the counter runs from when the page was opened.
   setInterval(() => {
     const count = panel.querySelector("[data-starbirth-count]");
@@ -1231,6 +1233,7 @@ async function main() {
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
+        ${deepHtml(deepK)}
         ${recordsHtml(recordK)}
         ${starbirthHtml(starbirthK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
@@ -1278,6 +1281,14 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    deep: (button) => {
+      deepK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-deep-out]");
+      if (out) out.innerHTML = deepOut(deepK);
+      elements('[data-act="deep"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     starbirth: (button) => {
       starbirthK = Number(button.dataset.k);

@@ -5695,3 +5695,22 @@ svg.compare {
 .rec-tick {
   stroke: #94a3b8;
 }
+.deep-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deep-row .travel {
+  flex: 1;
+}
+.deep-moon {
+  flex: none;
+  width: 110px;
+}
+.deep-disk {
+  fill: rgba(226, 232, 240, 0.14);
+  stroke: rgba(226, 232, 240, 0.4);
+}
+.deep-field {
+  fill: #fbbf24;
+}
