@@ -779,6 +779,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kokepunktet for vann), hvilken bølgelengde grønt lys har fått, og hvor mye raskere enn lyset
   kilden fjerner seg nå. En gul ring i rommet er der kilden er nå, en blå der den var.
   `src/scripts/cosmos/redshift.ts`.
+- **Grensen vi aldri når:** lys vi sender i dag, når aldri lenger enn til galakser som nå er 16,6
+  milliarder lysår unna (den kosmiske hendelseshorisonten, z ≈ 1,85), fordi mørk energi får
+  rommet til å vokse stadig fortere. Tre kuler i rommet: der farten er lik lysfarten nå (14,5),
+  grensen (rød) og et lyssignal (grønt) som «Send et lyssignal» følger 100 milliarder år fram.
+  95 % av galaksene vi ser, og 63 693 av kvasarene på kartet, når vi aldri.
+  `src/scripts/cosmos/horizon.ts`.
 - **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
 - **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
   kvasarenes rødforskyvning og hvor på himmelen de er.
