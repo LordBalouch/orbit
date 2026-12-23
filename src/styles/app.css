@@ -5685,3 +5685,13 @@ svg.compare {
   fill: #fff;
   font-weight: 600;
 }
+.rec-bar {
+  fill: rgba(125, 211, 252, 0.7);
+}
+.rec-one {
+  stroke: #fbbf24;
+  stroke-width: 2;
+}
+.rec-tick {
+  stroke: #94a3b8;
+}
