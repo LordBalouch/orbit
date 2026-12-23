@@ -64,6 +64,8 @@ export interface GalaxyFile {
   y: number[];
   z: number[];
   cz: number[];
+  /** apparent K magnitude */
+  magnitudeK: (number | null)[];
 }
 
 /** The galaxies of level 4, moved to the distances of this universe: positions (3n, Mpc) and
