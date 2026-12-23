@@ -23,7 +23,10 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   nummerrekkefølge 1–24. Én PR per idé. **Ferdig:** 13 (#141, `sizes/you.ts`: høyden din på
   kortet i Størrelser, antall av deg, gåtid, tierpotens), 15 (#142, `stars/birth.ts`: fødselsdato
   under «Prøv selv» på nivå 3, bare stjerner synlige med øyet), 18 (#143, `theories/fermi.ts`:
-  nytt Teorier-kort; kortene kan nå ha `controls`/`act`).
+  nytt Teorier-kort; kortene kan nå ha `controls`/`act`). 21 (#144, ny tur «Følg ett atom» innover; stegene
+  flyttet til `shared/tour-steps.ts`, lenke under tur-pillen). **Neste:** resten i rekkefølge 1–12,
+  14, 16, 17, 19, 20, 22, 23, 24. Merk: Teorier har alt en rotasjonskurve (MOND-kortet), så idé 1
+  bør bruke Melkeveiens målte kurve på nivå 4.
 
 - **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
   forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
