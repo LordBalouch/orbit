@@ -19,7 +19,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   galakser, 19 stjernefødsel nå, 20 rød og død, 21 Lokalgruppen i bevegelse. Rekkefølge valgt av
   Claude: 1, 7, 8, 9, 13, 3, 11, 17, 19, 14, 15, 16, 2, 4, 10, 12, 18, 20, 21, 5, 6. Én PR per idé.
   **Ferdig:** 1 (#159), 7 (#160 Toomre, `galaxies/toomre.ts`; halene vises best ~100 mill. år etter
-  passeringen, så kjøringen stopper der). Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  passeringen, så kjøringen stopper der). 8 (#161 cefeide, `galaxies/cepheid.ts`), 9 (#162 Tully–Fisher,
+  `galaxies/tully-fisher.ts`). Nye overskrifter må passe regexene i `galaxies/groups.ts`.
 
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
