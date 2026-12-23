@@ -63,6 +63,7 @@ import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
+import { irHtml, irOut, irView } from "./infrared.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
 import { buildHtml, buildOut, paintBuild } from "./build.ts";
@@ -1171,6 +1172,8 @@ async function main() {
   let starbirthK = 0;
   let leavittYear = 1923;
   let deepK = 0;
+  let irGalaxy = 0;
+  let irK = 0;
   // «Lokalgruppen på én flytur»: the stop, and the timer when it plays by itself.
   let localK = -1;
   // «Himmelen fra Andromeda»: where you stand, and how the big three look from there.
@@ -1397,6 +1400,7 @@ async function main() {
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
         ${deepHtml(deepK)}
+        ${irHtml(irGalaxy, irK)}
         ${recordsHtml(recordK)}
         ${activeBox()}
         ${redDeadHtml(
@@ -1488,6 +1492,14 @@ async function main() {
     "local-step": (button) => {
       playLocal(false);
       goLocal(localK + Number(button.dataset.step));
+    },
+    ir: (button) => {
+      irGalaxy = Number(button.dataset.k);
+      const view = panel.querySelector("[data-ir-view]");
+      if (view) view.innerHTML = irView(irGalaxy, irK);
+      elements('[data-act="ir"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     deep: (button) => {
       deepK = Number(button.dataset.k);
@@ -1592,6 +1604,14 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-ir]")) {
+      irK = Number(input.value);
+      const out = panel.querySelector("[data-ir-out]");
+      if (out) out.innerHTML = irOut(irK);
+      elements("[data-ir-dim]").forEach((d) =>
+        d.classList.toggle("on", Number(d.dataset.irDim) === irK),
+      );
     }
     if (input.matches("input[data-leavitt]")) {
       leavittYear = Number(input.value);

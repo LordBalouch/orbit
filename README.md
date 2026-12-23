@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Synlig mot infrarødt:** Virvelgalaksen i fire paneler fra NASA (PIA23128), fra synlig lys
+  til 24 mikrometer. En glider tenner ett panel om gangen og viser bølgelengdene på en
+  logaritmisk linjal mot det øyet ser. Varmt støv ved 24 µm er rundt 121 K etter Wiens lov. M82
+  vises i røntgen, synlig og infrarødt på én gang (PIA08093). Bildene hentes fra NASA.
 - **Ekte bilder fra NASA:** panelet for Melkeveien, en hop eller en nabogalakse med navn
   (Messier, NGC, IC eller et kjent navn) viser bilder og film fra NASA Image and Video Library,
   hentet live som på nivå 2. Dvergene som bare har katalognummer, får ingen, siden søket ville gitt
