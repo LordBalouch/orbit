@@ -5025,3 +5025,29 @@ body.grabbing #gl {
 body.throwing #gl {
   cursor: crosshair;
 }
+/* «Vei hopen som Zwicky»: the galaxies across the sky, flying off when the mass is too small. */
+svg.zwicky {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 6px auto;
+  overflow: hidden;
+}
+.zwicky .zw-edge {
+  fill: rgba(148, 180, 220, 0.05);
+  stroke: rgba(148, 180, 220, 0.3);
+  stroke-dasharray: 3 3;
+}
+.zwicky .zw-label {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.zwicky .zw-dot {
+  transition:
+    transform 2.4s ease-in,
+    opacity 2.4s ease-in;
+}
+.zwicky .zw-dot.away {
+  transform: translate(var(--dx), var(--dy));
+  opacity: 0;
+}

@@ -11,6 +11,15 @@ import { ClusterCharts, type Group } from "./charts.ts";
 import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmology.ts";
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import {
+  type Weighing,
+  fliers,
+  weigh,
+  zwickyHtml,
+  zwickyMass,
+  zwickyOut,
+  zwickySlider,
+} from "./zwicky.ts";
+import {
   galaxiesNow,
   hashSelection,
   type ClusterFile,
@@ -421,6 +430,7 @@ async function main() {
   }
   const labeller = new Labeller(scene);
   const famous: number[] = [];
+  const comaK = C.nameEn.indexOf("Coma Cluster");
   for (let i = 0; i < n; i++) if (C.nameEn[i]) famous.push(i);
   const heavy: number[] = [];
   for (let i = 0; i < n; i++) if (!C.nameEn[i] && C.mass[i] !== null && C.name[i]) heavy.push(i);
@@ -552,7 +562,30 @@ async function main() {
     });
     scene.setPivot(state.following ? { minDistance: 1e-3, follow: true } : { minDistance: 1e-3 });
   }
+  // «Vei hopen som Zwicky»: the nearby clusters with enough bright galaxies, weighed on first look.
+  const weighed = new Map<number, Weighing | null>();
+  function weighing(i: number): Weighing | null {
+    if (!weighed.has(i)) {
+      const w =
+        C.redshift[i] < 0.04 ? weigh(galaxyFile, [C.x[i], C.y[i], C.z[i]], C.redshift[i]) : null;
+      weighed.set(i, w && w.members.length >= 25 && w.stars > 0 ? w : null);
+    }
+    return weighed.get(i) ?? null;
+  }
+  let zwicky: Weighing | null = null;
+  let zwickyTimer = 0;
+  function setZwicky(mass: number, slider: boolean) {
+    if (!zwicky) return;
+    const out = panel.querySelector("[data-zwicky-out]");
+    if (out) out.innerHTML = zwickyOut(zwicky, mass);
+    const input = panel.querySelector<HTMLInputElement>("input[data-zwicky]");
+    if (slider && input) input.value = String(zwickySlider(zwicky, mass));
+    const away = fliers(zwicky, mass);
+    panel.querySelectorAll(".zw-dot").forEach((dot, k) => dot.classList.toggle("away", away[k]));
+  }
   function showDossier(sel: Pick) {
+    zwicky = null;
+    clearTimeout(zwickyTimer);
     panel.hidden = false;
     const stillWanted = () => sameSelection(state.selection, sel);
     if (sel.kind === "super") {
@@ -600,6 +633,7 @@ async function main() {
     }
     const i = sel.k;
     const m = C.mass[i];
+    zwicky = weighing(i);
     const sj = C.abell[i] ? superOf.get(C.abell[i]) : undefined;
     const superButton =
       sj !== undefined
@@ -629,7 +663,14 @@ async function main() {
         sj !== undefined ? [SUPERCLUSTER, superName(sj) || `MSCC ${supers[sj].number}`] : null,
         [tr("Kilde", "Source"), SOURCES[C.catalogue[i]]],
       ])}
+      ${zwicky ? zwickyHtml(zwicky, zwicky.stars) : ""}
       <div id="wiki" class="wiki"></div>`;
+    // Let the galaxies sit a moment before the stars alone let them go.
+    clearTimeout(zwickyTimer);
+    if (zwicky) {
+      const w = zwicky;
+      zwickyTimer = window.setTimeout(() => zwicky === w && setZwicky(w.stars, false), 900);
+    }
     const abell = C.abell[i];
     const tries = C.nameEn[i]
       ? bothWikis(C.nameEn[i])
@@ -651,7 +692,14 @@ async function main() {
       panel.innerHTML = `<div class="kicker">${tr("Galaksehopene", "The galaxy clusters")}</div><h2>${fmt.format(n)} ${tr("hoper ut til", "clusters out to")} ${fmt1.format(furthest)} ${tr("milliarder lysår", "billion light years")}</h2>
         <p class="muted">${tr("En galaksehop er hundrevis eller tusenvis av galakser som holdes sammen av tyngdekraften, i en sky av glovarm gass. Det meste av massen er mørk materie. Størrelsen på prikkene følger massen.", "A galaxy cluster is hundreds or thousands of galaxies held together by gravity, in a cloud of searing hot gas. Most of the mass is dark matter. The size of the dots follows the mass.")}</p>
         <div class="kicker" style="margin-top:12px">${tr("Kjente hoper", "Well-known clusters")}</div>
-        <ul class="list">${list.map((i) => pickButton(`cluster:${i}`, clusterName(i), mpcText(distances[i]))).join("")}</ul>`;
+        <ul class="list">${list.map((i) => pickButton(`cluster:${i}`, clusterName(i), mpcText(distances[i]))).join("")}</ul>
+        ${
+          comaK >= 0
+            ? `<div class="kicker spaced">${tr("Vei en hop som Zwicky", "Weigh a cluster like Zwicky")}</div>
+        <p class="muted">${tr("Galaksene i en hop farer rundt så fort at stjernene alene ikke kan holde på dem. Slik ble mørk materie oppdaget, i Comahopen i 1933. Prøv selv: lås Comahopen og dra i massen.", "The galaxies in a cluster rush about so fast that the stars alone cannot hold on to them. That is how dark matter was discovered, in the Coma Cluster in 1933. Try it yourself: lock the Coma Cluster and drag the mass.")}</p>
+        <ul class="list">${pickButton(`cluster:${comaK}`, clusterName(comaK), tr("vei den", "weigh it"))}</ul>`
+            : ""
+        }`;
     } else {
       const list = supers
         .map((_, j) => j)
@@ -672,12 +720,21 @@ async function main() {
       goTo({ kind: kind as Kind, k: Number(k) });
     }
     const action = target.closest<HTMLElement>("[data-act]")?.dataset.act;
+    if (action === "zwicky") {
+      const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
+      if (m) setZwicky(m, true);
+    }
     if (action === "follow") toggleFollow();
     else if (action === "release") select(null);
     else if (action === "super" && state.selection) {
       const j = superOf.get(C.abell[state.selection.k]);
       if (j !== undefined) goTo({ kind: "super", k: j });
     }
+  });
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (zwicky && input.matches("input[data-zwicky]"))
+      setZwicky(zwickyMass(zwicky, Number(input.value)), false);
   });
   function goTo(sel: Pick) {
     const mode: Mode = sel.kind === "super" ? "superclusters" : "clusters";

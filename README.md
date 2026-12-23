@@ -719,6 +719,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Wikipedia-tekst.
 - **Superhopene:** 601 superhoper fra Main SuperCluster Catalogue, tegnet som linjer fra hver hop
   til midten. Laniakea, vår egen superhop, er merket. Shapley-superhopen har 24 hoper.
+- **Vei hopen som Zwicky:** i panelet for en nær hop (49 hoper, med Comahopen i oversikten)
+  ligger de lyseste galaksene fra 2MRS innenfor 5 millioner lysår, blå mot oss og røde bort fra
+  oss. Spredningen i fart (Coma: 1 008 km/s) gir massen med virialteoremet, lyset i infrarødt gir
+  stjernene. Dra i massen: med bare stjernene flyr galaksene av gårde (55 av 67 i Coma), med det
+  farten krever (281 ganger stjernene) blir de. Slik oppdaget Zwicky mørk materie i 1933.
+  `src/scripts/cosmos/zwicky.ts`.
 - **Galaksene fra nivå 4** ligger under som et svakt slør og blir tydeligere når du flyr inn.
 - **Grafene:** masse mot avstand, massefordelingen, lysets reisetid, kildene, og størrelse og
   antall hoper i superhopene.
