@@ -64,6 +64,7 @@ import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
+import { enceladusHtml, enceladusOut } from "./enceladus.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1188,6 +1189,7 @@ async function main() {
   let irGalaxy = 0;
   let spectroK = 0;
   let missingYear = 1999;
+  let enceladusLit = false;
   let radioL = 30;
   const radioHeard = new Set<number>([30]);
   let radioArms = false;
@@ -1535,6 +1537,7 @@ async function main() {
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
+        ${enceladusHtml(enceladusLit)}
         ${deepHtml(deepK)}
         ${irHtml(irGalaxy, irK)}
         ${recordsHtml(recordK)}
@@ -1698,6 +1701,12 @@ async function main() {
     "spiral-play": () => playSpiral(!spiralPlaying),
     "stream-play": () => playStream(!streamPlaying),
     "radio-sweep": () => sweepRadio(radioSweep === 0),
+    enceladus: (button) => {
+      enceladusLit = !enceladusLit;
+      button.setAttribute("aria-pressed", String(enceladusLit));
+      const out = panel.querySelector("[data-enceladus-out]");
+      if (out) out.innerHTML = enceladusOut(enceladusLit);
+    },
     "radio-arms": (button) => {
       radioArms = !radioArms;
       button.setAttribute("aria-pressed", String(radioArms));

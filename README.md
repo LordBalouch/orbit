@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Gaia-Enceladus:** fartsdiagrammet som Gaia ga i 2018, med skiva som går rundt og «pølsa» av
+  gamle stjerner som bare går inn og ut (Belokurov mfl. 2018, Helmi mfl. 2018). En knapp
+  fremhever dem. Punktene er tegnet for å ligne det virkelige diagrammet. Under står Melkeveiens
+  kjente måltider: Kraken/Heracles, Gaia-Enceladus, Sequoia, Sagittarius og de magellanske skyene.
 - **Satellittproblemet:** modellene av mørk materie ga i 1999 rundt 500 små haloer rundt en
   galakse som vår, men vi kjente elleve følgesvenner. En glider fra 1930 til 2035 viser hvor mange
   som er funnet (SDSS, DES, Pan-STARRS, HSC, DELVE, rundt 60 i dag) mot de 500, og anslaget på
