@@ -18,6 +18,14 @@ addLanguageButton();
 const container = document.querySelector<HTMLElement>("#cards");
 if (container) mount(container);
 
+/** A slider or button on a card. */
+function act(e: Event): void {
+  const el = (e.target as Element).closest<HTMLElement>("input, button");
+  const article = el?.closest<HTMLElement>(".th-card");
+  const card = CARDS.find((c) => c.id === article?.id);
+  if (el && article && card?.act) card.act(el, article);
+}
+
 function mount(box: HTMLElement): void {
   box.innerHTML = CARDS.map(
     (card) => `<article class="th-card" id="${card.id}">
@@ -28,8 +36,12 @@ function mount(box: HTMLElement): void {
     <p class="th-status">${card.status}</p>
     <p>${card.text}</p>
     <p class="note">${card.note}</p>
+    ${card.controls?.() ?? ""}
   </div></article>`,
   ).join("");
+
+  box.addEventListener("input", act);
+  box.addEventListener("click", act);
 
   const visible = new Set<string>();
   const observer = new IntersectionObserver(
