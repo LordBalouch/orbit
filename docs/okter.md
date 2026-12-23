@@ -26,7 +26,8 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   CI ikke fanger: kjør alltid `npx fallow dead-code` lokalt), 17 (#167 rekordene, Fakta),
   19 (#168 stjernefødsel nå, Fakta, teller med setInterval), 14 (#169 Leavitt og Hubble), 15 (#170
   rekkefølgen vi fant dem, `galaxies/found.ts`, skjuler galakser i 3D via `state.found`).
-  Neste: 16 Hubble Deep Field 1995, så 2, 4, 10, 12, 18, 20, 21, 5, 6. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  16 (#171 Hubble Deep Field), 2 (#172 Lokalgruppen på én flytur, overskriften må begynne med
+  «Lokalgruppen» for Se-regexen). Neste: 4, 10, 12, 18, 20, 21, 5, 6. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
 
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
