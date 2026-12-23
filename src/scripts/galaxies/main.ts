@@ -64,6 +64,7 @@ import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
+import { type SpiralMode, paintSpiral, spiralHtml, spiralOut } from "./spiral.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
 import { buildHtml, buildOut, paintBuild } from "./build.ts";
@@ -1306,6 +1307,37 @@ async function main() {
     if (play) play.textContent = toomrePlaying ? "❚❚" : "▶";
     if (toomrePlaying) requestAnimationFrame(toomreTick);
   }
+  let spiralMyr = 0;
+  let spiralMode: SpiralMode = "wave";
+  let spiralPlaying = false;
+  let spiralLast = 0;
+  let spiralFrame = 0;
+  function spiralTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.spiral-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      spiralPlaying = false;
+      return;
+    }
+    const now = performance.now();
+    // 100 million years a second, whatever the frame rate.
+    if (spiralPlaying) spiralMyr += Math.min(now - spiralLast, 250) / 10;
+    spiralLast = now;
+    paintSpiral(ctx, spiralMyr, spiralMode, canvas.width);
+    spiralFrame++;
+    const out = panel.querySelector("[data-spiral-out]");
+    if (out && (!spiralPlaying || spiralFrame % 6 === 0))
+      out.innerHTML = spiralOut(Math.round(spiralMyr), spiralMode);
+    const play = panel.querySelector('[data-act="spiral-play"]');
+    if (play) play.textContent = spiralPlaying ? "❚❚" : "▶";
+    if (spiralPlaying) requestAnimationFrame(spiralTick);
+  }
+  function playSpiral(on: boolean) {
+    const was = spiralPlaying;
+    spiralPlaying = on;
+    spiralLast = performance.now();
+    if (!was) requestAnimationFrame(spiralTick);
+  }
   function resetToomre(peri: number, prograde: boolean) {
     toomre = makeToomre(peri, prograde);
     panel
@@ -1396,6 +1428,7 @@ async function main() {
         ${countHtml(counted.size, inTarget(countField).length, countReveal)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
+        ${spiralHtml(Math.round(spiralMyr), spiralMode, spiralPlaying)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1410,6 +1443,7 @@ async function main() {
         ${starbirthHtml(starbirthK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
+      requestAnimationFrame(spiralTick);
       drawBuild();
       drawCount();
     } else {
@@ -1543,6 +1577,19 @@ async function main() {
     },
     tully: (button) => setTully(Number(button.dataset.v), true),
     "toomre-play": () => playToomre(),
+    "spiral-play": () => playSpiral(!spiralPlaying),
+    "spiral-reset": () => {
+      spiralMyr = 0;
+      playSpiral(spiralPlaying);
+    },
+    "spiral-mode": (button) => {
+      spiralMode = button.dataset.mode === "stars" ? "stars" : "wave";
+      elements('[data-act="spiral-mode"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+      spiralMyr = 0;
+      playSpiral(spiralPlaying);
+    },
     "toomre-spin": (button) => resetToomre(toomre.peri, button.dataset.pro === "1"),
     fork: (part) => {
       const key = typeKey();
