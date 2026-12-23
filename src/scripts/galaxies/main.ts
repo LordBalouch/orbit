@@ -63,6 +63,7 @@ import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
 import { buildHtml, buildOut, paintBuild } from "./build.ts";
 import { countHtml, countOut, hit, inTarget, makeField, paintField } from "./count.ts";
+import { activeHtml, activeOut, angleOf } from "./active.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1126,6 +1127,18 @@ async function main() {
   // «Bygg en galakse»: a spiral like ours to start with.
   const built = { bulge: 0.25, gas: 0.15, merged: false };
   // «Tell galaksene»: the drawn field, the galaxies clicked, and whether the answer is shown.
+  let activeAngle = 30;
+  function activeBox() {
+    const examples = ["NGC5128", "CIRCINUS", "NGC4945"]
+      .map((c) => nearby.findIndex((g) => g.catalogue === c))
+      .filter((i) => i >= 0)
+      .map(
+        (i) =>
+          `<button type="button" class="linkish" data-pick="nearby:${i}">${escapeHtml(nearbyName(i))}</button>`,
+      )
+      .join(", ");
+    return activeHtml(activeAngle, examples);
+  }
   let countSeed = 1;
   let countField = makeField(countSeed);
   const counted = new Set<number>();
@@ -1330,6 +1343,7 @@ async function main() {
         ${debateHtml(debateK)}
         ${deepHtml(deepK)}
         ${recordsHtml(recordK)}
+        ${activeBox()}
         ${starbirthHtml(starbirthK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
@@ -1493,6 +1507,11 @@ async function main() {
       galacticMyr = myrOf(Number(input.value));
       const out = panel.querySelector("[data-galactic-out]");
       if (out) out.innerHTML = galacticOut(galacticMyr);
+    }
+    if (input.matches("input[data-active]")) {
+      activeAngle = angleOf(Number(input.value));
+      const out = panel.querySelector("[data-active-out]");
+      if (out) out.innerHTML = activeOut(activeAngle);
     }
     if (input.matches("input[data-build]")) {
       built[input.dataset.build === "gas" ? "gas" : "bulge"] = Number(input.value) / 1000;
