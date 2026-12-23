@@ -5420,6 +5420,7 @@ svg.tuning-fork {
 .enc-plot .rc-tick,
 .mod-side .rc-tick,
 .nodm-speeds .rc-tick,
+.mw-bars .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5749,6 +5750,28 @@ svg.compare {
 .enc-meals td:first-child {
   white-space: nowrap;
   vertical-align: top;
+}
+.mw-bars {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+}
+.mw-range {
+  stroke: rgba(148, 163, 184, 0.6);
+  stroke-width: 2;
+}
+.mw-range.lit {
+  stroke: #f472b6;
+  stroke-width: 3;
+}
+.mw-dot {
+  fill: #94a3b8;
+}
+.mw-dot.lit {
+  fill: #f472b6;
+}
+.mw-seen {
+  fill: #fbbf24;
 }
 .early-list {
   list-style: none;
