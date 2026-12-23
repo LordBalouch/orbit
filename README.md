@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Stjernestrømmer:** Sagittarius-dvergen i polar bane rundt Melkeveien (sett fra siden), 60 kpc ut
+  og 16 kpc inn. Hver nære passering river løs stjerner som legger seg i strømmer foran og bak den.
+  Melkeveien har flat rotasjonskurve (220 km/s), dvergen er 4·10⁸ solmasser, og 1400 stjerner
+  regnes med leapfrog. Etter fire passeringer på 3 milliarder år er rundt to tredjedeler revet løs.
 - **Solas bølgende bane:** Sola vugger opp og ned gjennom skiva mens den går rundt galaksen.
   Fra høyden i dag (20,8 pc, Bennett og Bovy 2019) og farten oppover (7,25 km/s) og en periode på
   64 millioner år blir utslaget rundt 78 pc, og siste kryssing for knapt 3 millioner år siden. En
