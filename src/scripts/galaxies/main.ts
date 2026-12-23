@@ -66,6 +66,14 @@ import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
 import { sunWaveHtml, sunWaveOut } from "./sun-wave.ts";
+import {
+  makeStream,
+  paintStream,
+  stepStream,
+  streamDone,
+  streamHtml,
+  streamOut,
+} from "./stream.ts";
 import { type SpiralMode, paintSpiral, spiralHtml, spiralOut } from "./spiral.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
@@ -1337,6 +1345,42 @@ async function main() {
     if (play) play.textContent = spiralPlaying ? "❚❚" : "▶";
     if (spiralPlaying) requestAnimationFrame(spiralTick);
   }
+  let stream = makeStream();
+  let streamPlaying = false;
+  let streamLast = 0;
+  let streamBehind = 0;
+  let streamFrame = 0;
+  function streamTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.stream-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      streamPlaying = false;
+      return;
+    }
+    const now = performance.now();
+    if (streamPlaying) {
+      // One million years every 5 ms: 200 million years a second.
+      streamBehind = Math.min(streamBehind + now - streamLast, 500);
+      for (; streamBehind >= 5 && !streamDone(stream); streamBehind -= 5) stepStream(stream);
+      if (streamDone(stream)) streamPlaying = false;
+    }
+    streamLast = now;
+    paintStream(ctx, stream, canvas.width);
+    streamFrame++;
+    const out = panel.querySelector("[data-stream-out]");
+    if (out && (!streamPlaying || streamFrame % 6 === 0)) out.innerHTML = streamOut(stream);
+    const play = panel.querySelector('[data-act="stream-play"]');
+    if (play) play.textContent = streamPlaying ? "❚❚" : "▶";
+    if (streamPlaying) requestAnimationFrame(streamTick);
+  }
+  function playStream(on: boolean) {
+    if (on && streamDone(stream)) stream = makeStream();
+    const was = streamPlaying;
+    streamPlaying = on;
+    streamLast = performance.now();
+    streamBehind = 0;
+    if (!was) requestAnimationFrame(streamTick);
+  }
   function playSpiral(on: boolean) {
     const was = spiralPlaying;
     spiralPlaying = on;
@@ -1436,6 +1480,7 @@ async function main() {
         ${sunWaveHtml(sunWaveT)}
         ${toomreHtml(toomre, toomrePlaying)}
         ${spiralHtml(Math.round(spiralMyr), spiralMode, spiralPlaying)}
+        ${streamHtml(stream, streamPlaying)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1451,6 +1496,7 @@ async function main() {
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
       requestAnimationFrame(spiralTick);
+      requestAnimationFrame(streamTick);
       drawBuild();
       drawCount();
     } else {
@@ -1596,6 +1642,11 @@ async function main() {
     tully: (button) => setTully(Number(button.dataset.v), true),
     "toomre-play": () => playToomre(),
     "spiral-play": () => playSpiral(!spiralPlaying),
+    "stream-play": () => playStream(!streamPlaying),
+    "stream-reset": () => {
+      stream = makeStream();
+      playStream(streamPlaying);
+    },
     "spiral-reset": () => {
       spiralMyr = 0;
       playSpiral(spiralPlaying);
