@@ -54,6 +54,7 @@ import {
   separation,
   tauOf,
 } from "./physics.ts";
+import { NEUTRON_MAX, ownHtml, ownMass, ownOut, ownSlider, remnant } from "./own-merger.ts";
 import { type Hole, HoleScene } from "./scene.ts";
 
 const LEVEL = 5;
@@ -730,6 +731,27 @@ async function main() {
   }
 
   /** The merger panel: always shown in the mergers view. */
+  // «Lag din egen kollisjon»: the two masses, kept between mergers.
+  let ownM1 = 36;
+  let ownM2 = 29;
+  const ownSound = (shift: number) => {
+    const { mf } = remnant(ownM1, ownM2);
+    const ring = ownM1 >= NEUTRON_MAX || ownM2 >= NEUTRON_MAX;
+    return chirpSound(ownM1, ownM2, mf, 0, 44100, shift, 4, ring);
+  };
+  function setOwn(m1: number, m2: number, sliders: boolean) {
+    ownM1 = m1;
+    ownM2 = m2;
+    const out = panel.querySelector("[data-own-out]");
+    if (out) out.innerHTML = ownOut(m1, m2);
+    [m1, m2].forEach((m, k) => {
+      const label = panel.querySelector(`[data-own-m="${k + 1}"]`);
+      if (label) label.textContent = fmt1.format(m);
+      const input = panel.querySelector<HTMLInputElement>(`input[data-own="${k + 1}"]`);
+      if (sliders && input) input.value = String(ownSlider(m));
+    });
+    paintWave("#own-wave", ownSound(1));
+  }
   function showMerger() {
     const k = state.merger;
     const z = E.redshift[k];
@@ -792,6 +814,7 @@ async function main() {
         ],
       ])}
       <p class="note">${tr("Avstanden er fra hvor sterkt signalet var. Retningen er bare et stort område på himmelen, så kollisjonen står ikke på kartet.", "The distance comes from how strong the signal was. The direction is only a large patch of sky, so the merger is not on the map.")}</p>
+      <div class="sound">${ownHtml(ownM1, ownM2)}</div>
       <div class="kicker spaced">${tr("Kjente kollisjoner", "Famous mergers")}</div>
       <ul class="list">${FAMOUS.filter(([n]) => mergerIndex(n) >= 0)
         .map(
@@ -801,6 +824,7 @@ async function main() {
         .join("")}</ul>
       <div id="wiki" class="wiki"></div>`;
     drawWave(k);
+    paintWave("#own-wave", ownSound(1));
     const title = WIKI_MERGER[E.name[k]];
     tell(
       title ? [["en", title, FROM_ENGLISH]] : [],
@@ -847,7 +871,16 @@ async function main() {
     release: () => select(null),
     hole: () => goTo({ kind: "hole", k: 0 }),
     play: (button) => play(Number(button.dataset.shift)),
+    own: (button) => setOwn(Number(button.dataset.m1), Number(button.dataset.m2), true),
+    "own-play": (button) => playSound(ownSound(Number(button.dataset.shift))),
   };
+  panel.addEventListener("input", (e) => {
+    const input = e.target as HTMLInputElement;
+    if (!input.matches("input[data-own]")) return;
+    const m = ownMass(Number(input.value));
+    if (input.dataset.own === "1") setOwn(m, ownM2, false);
+    else setOwn(ownM1, m, false);
+  });
   panel.addEventListener("click", (e) => {
     const from = e.target as Element;
     const star = from.closest<HTMLElement>("[data-pick]");
@@ -911,11 +944,11 @@ async function main() {
       4,
       E.kind[k] === "BBH",
     );
-  function drawWave(k: number) {
-    const canvas = document.querySelector<HTMLCanvasElement>("#wave");
+  type Sound = ReturnType<typeof chirpSound>;
+  function paintWave(selector: string, s: Sound) {
+    const canvas = document.querySelector<HTMLCanvasElement>(selector);
     const g = canvas?.getContext("2d");
     if (!canvas || !g) return;
-    const s = sound(k, 1);
     const r = Math.min(devicePixelRatio, 2);
     canvas.width = canvas.clientWidth * r;
     canvas.height = canvas.clientHeight * r;
@@ -936,6 +969,10 @@ async function main() {
       g.lineTo(x + 0.5, h / 2 - lo * h * 0.45);
     }
     g.stroke();
+  }
+  function drawWave(k: number) {
+    const s = sound(k, 1);
+    paintWave("#wave", s);
     const from = fmt.format(Math.round(s.fStart));
     const to = fmt.format(Math.round(s.fEnd));
     const seconds = fmt1.format(s.seconds);
@@ -950,10 +987,10 @@ async function main() {
           ? `så ringer det nye hullet på ${ring} Hz.`
           : "så slutter det: nøytronstjerner blir revet i stykker, og slutten er forenklet her.");
   }
-  function play(shift: number) {
+  const play = (shift: number) => playSound(sound(state.merger, shift));
+  function playSound(s: Sound) {
     audio ??= new AudioContext();
     source?.stop();
-    const s = sound(state.merger, shift);
     const buffer = audio.createBuffer(1, s.samples.length, 44100);
     buffer.copyToChannel(s.samples, 0);
     source = audio.createBufferSource();
