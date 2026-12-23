@@ -5112,6 +5112,48 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.tde,
+.tde-curve {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.tde .td-tidal {
+  fill: none;
+  stroke: rgba(244, 114, 182, 0.6);
+  stroke-dasharray: 4 3;
+}
+.tde .td-hole {
+  fill: #000;
+  stroke: #fb923c;
+}
+.tde .td-star {
+  fill: #fde68a;
+}
+.tde .td-stream {
+  fill: none;
+  stroke: rgba(253, 230, 138, 0.7);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.tde .td-fall {
+  fill: none;
+  stroke: rgba(251, 146, 60, 0.8);
+  stroke-width: 2;
+}
+.tde .td-key,
+.tde-curve .td-key {
+  fill: #94a3b8;
+  font-size: 9px;
+}
+.tde .td-key.tidal {
+  fill: #f472b6;
+}
+.tde-curve .td-light {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 1.6;
+}
 .bh-orbits {
   display: block;
   width: 260px;
