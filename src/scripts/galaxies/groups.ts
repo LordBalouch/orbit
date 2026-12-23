@@ -7,7 +7,7 @@ const SEE =
 const TRY =
   /^(Mål Hubbles lov selv|Measure Hubble's law yourself|Spol utvidelsen|Rewind the expansion|Rotasjonskurven|The rotation curve|Det galaktiske året|The galactic year|Kollider|Collide|Mål avstanden|Measure the distance|Vei en galakse|Weigh a galaxy|Bygg en galakse|Build a galaxy|Mørk materie-briller|Dark matter glasses|Tell galaksene|Count the galaxies|Spiralarmer|Spiral arms|Spektroskopet|The spectroscope|Bygg en radioantenne|Build a radio antenna|Kast en stjerne ut|Throw a star out)/;
 const HISTORY =
-  /^(Historien|The story|Den store debatten|The Great Debate|Leavitt og Hubble|Leavitt and Hubble|Galaksene i den rekkefølgen|The galaxies in the order|Hubble Deep Field|Gaia-Enceladus|Messiers liste|Messier's list)/;
+  /^(Historien|The story|Den store debatten|The Great Debate|Leavitt og Hubble|Leavitt and Hubble|Galaksene i den rekkefølgen|The galaxies in the order|Hubble Deep Field|Gaia-Enceladus|Messiers liste|Messier's list|Fra Galileo til Gaia|From Galileo to Gaia)/;
 
 /** The group of a part by its short name: see, try, history or facts. */
 export function galaxyGroupOf(name: string): string {
