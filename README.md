@@ -767,6 +767,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Aktive galakser (Fakta):** den forente modellen: et svart hull med glødende skive, støvring og
   stråler. Dra synsvinkelen, og det samme blir en blasar, en kvasar eller Seyfert 1, eller en
   radiogalakse eller Seyfert 2. Med knapper til Centaurus A, Circinus og NGC 4945 i nabolaget.
+- **Rød og død (Fakta):** nabogalaksene i et diagram over stjerner mot hydrogengass per sol av
+  stjerner. Elliptiske, linseformede og sfæroidale galakser, og de med under en hundredel gass,
+  regnes som røde og døde. En knapp viser bare dem i 3D.
 - **Den store debatten 1920 (Historie):** Shapley mot Curtis 26. april 1920, i fem punkter:
   størrelsen, sola, spiraltåkene, novaen i 1885 og van Maanens snurr. Hva hver sa, hva vi vet i
   dag og hvem som fikk rett. Curtis vant 3–1 med én uavgjort, men Shapley vant det som varte
