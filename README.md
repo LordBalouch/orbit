@@ -965,7 +965,9 @@ uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** ell
   Planck 2018 gir alder 13,8 milliarder år og varmedøden, mørk energi med w = −1,5 gir Big Rip om
   22 milliarder år, og et tenkt univers med Ωm = 3 faller sammen etter 41. Utregnet.
 - **Hubble-spenningen:** H0 fra Planck 2018, DESI 2024, CCHP 2024 (JWST) og SH0ES 2022 med
-  ett standardavvik. Målt.
+  ett standardavvik. Målt. To knapper prøver de mest omtalte utveiene: tidlig mørk energi løfter verdiene
+  fra det tidlige universet, og en feil i lysstyrken til cefeidene flytter SH0ES. Kortet sier hvor
+  mange σ Planck og SH0ES da er fra hverandre (4,9 som målt), og hva utveien koster.
 - **Mørk materie eller MOND:** rotasjonskurven til en galakse med 6 × 10¹⁰ solmasser, med bare
   synlig masse, med en halo av mørk materie og med MOND (a0 = 1,2 × 10⁻¹⁰ m/s²). Utregnet.
 - **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
