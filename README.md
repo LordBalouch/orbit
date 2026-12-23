@@ -862,6 +862,11 @@ piltastene, klikk en ting, eller trykk «Fra et menneske til universet» for hel
 et minutt. Kortet viser størrelsen, en setning og hvor mange ganger større tingen er enn den
 forrige. Lenke: `sizes.html#thing=betelgeuse`.
 
+**Deg som målestokk:** skriv inn høyden din nederst på kortet, så måles hver ting i deg («7,3
+millioner av deg på rad»), i hvor lenge du ville gått for å komme tvers over i 5 km/t (Jorda: 106
+dager, sola: 32 år, universet: mange ganger universets alder) og i tierpotensen den hører til.
+Høyden lagres bare i nettleseren din.
+
 Svarte hull er tegnet med hendelseshorisonten regnet ut fra massen (4GM/c²). Størrelsene på
 kjempestjerner og galakser er usikre, og det står på siden. Tegningene er enkle former, ikke
 bilder. Alt ligger i `src/scripts/sizes/`, uten data fra jobben.
