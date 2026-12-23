@@ -791,6 +791,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   gruppe igjen. Det som er utenfor, dempes, og bakgrunnsstrålingen blekner mens den kjølnes
   (0,11 K om 54 milliarder år). Med Andromeda, sola som rød kjempe og hvit dverg.
   `src/scripts/cosmos/future.ts`.
+- **Hvorfor er natta mørk?** Olbers' paradoks: i et uendelig og evig univers ville hver siktlinje
+  ende på en stjerne. En glidebryter for hvor langt vi ser (10⁹ til 10²⁷ lysår) fyller en bit av
+  himmelen med stjerneoverflate: med en milliard stjerner per kubikk-megaparsec må en siktlinje gå
+  2·10²⁴ lysår før den treffer en, mens vi bare ser 1,4·10¹⁰ lysår, så 7·10⁻¹³ % av himmelen er
+  dekket. Med Olbers (1823) og Poes svar (1848). `src/scripts/cosmos/olbers.ts`.
 - **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
 - **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
   kvasarenes rødforskyvning og hvor på himmelen de er.
