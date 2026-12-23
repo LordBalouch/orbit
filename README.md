@@ -772,6 +772,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kommer en type på stemmegaffelen (E, S0, Sa, Sb, Sc eller uregelmessig), tegnet med armer, unge
   blå stjerner og rosa gasskyer, og et ekte eksempel: M87, Spindelgalaksen, Sombreroen, Andromeda,
   Triangelgalaksen eller Den store magellanske sky.
+- **Tell galaksene:** et tegnet dypfelt et halvt bueminutt bredt, med like mange galakser per
+  flate som Hubble Ultra Deep Field. Klikk galaksene i den gule ruta, og tellingen ganges opp til
+  hele bildet og hele himmelen. «Vis fasit» viser dem du ikke fant.
 - **Kollider to galakser selv:** Toomre-forsøket fra 1972 i 2D. To galakser er punktmasser med
   en skive av stjerner rundt, som kjenner tyngden fra begge, og de suser forbi hverandre på en
   parabel. Velg nærmeste avstand og om skivene snurrer samme vei som banen eller motsatt. Samme

@@ -62,6 +62,7 @@ import { deepHtml, deepOut } from "./deep-field.ts";
 import { STOPS, localHtml, localOut } from "./local-tour.ts";
 import { BIG, VIEWS, seen, skyFromHtml, skyFromOut } from "./sky-from.ts";
 import { buildHtml, buildOut, paintBuild } from "./build.ts";
+import { countHtml, countOut, hit, inTarget, makeField, paintField } from "./count.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1124,6 +1125,18 @@ async function main() {
   let skyK = 0;
   // «Bygg en galakse»: a spiral like ours to start with.
   const built = { bulge: 0.25, gas: 0.15, merged: false };
+  // «Tell galaksene»: the drawn field, the galaxies clicked, and whether the answer is shown.
+  let countSeed = 1;
+  let countField = makeField(countSeed);
+  const counted = new Set<number>();
+  let countReveal = false;
+  function drawCount() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.count-sim");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) paintField(ctx, countField, counted, countReveal);
+    const out = panel.querySelector("[data-count-out]");
+    if (out) out.innerHTML = countOut(counted.size, inTarget(countField).length, countReveal);
+  }
   function drawBuild() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.build-sim");
     const ctx = canvas?.getContext("2d");
@@ -1309,6 +1322,7 @@ async function main() {
         <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
         ${buildHtml(built)}
+        ${countHtml(counted.size, inTarget(countField).length, countReveal)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
@@ -1320,6 +1334,7 @@ async function main() {
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
       drawBuild();
+      drawCount();
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
         <p class="muted">${tr("Galaksene ligger ikke jevnt fordelt, men i hoper, vegger og tråder med tomrom imellom. Båndet uten galakser er Melkeveiens eget støv, som skjuler det som ligger bak.", "The galaxies are not spread evenly, but lie in clusters, walls and filaments with voids between. The band without galaxies is the Milky Way&#39;s own dust, which hides what lies behind.")}</p>
@@ -1363,6 +1378,17 @@ async function main() {
       }
       const box = panel.querySelector("[data-haloes-box]");
       if (box) box.innerHTML = haloesBox();
+    },
+    "count-reveal": () => {
+      countReveal = true;
+      drawCount();
+    },
+    "count-new": () => {
+      countSeed++;
+      countField = makeField(countSeed);
+      counted.clear();
+      countReveal = false;
+      drawCount();
     },
     "build-merge": () => {
       built.merged = !built.merged;
@@ -1441,6 +1467,17 @@ async function main() {
   };
   panel.addEventListener("click", (e) => {
     const from = e.target as Element;
+    if (from instanceof HTMLCanvasElement && from.matches("canvas.count-sim")) {
+      const box = from.getBoundingClientRect();
+      const k = hit(
+        countField,
+        ((e.clientX - box.left) / box.width) * from.width,
+        ((e.clientY - box.top) / box.height) * from.height,
+      );
+      if (k >= 0 && !counted.delete(k)) counted.add(k);
+      drawCount();
+      return;
+    }
     const picked = from.closest<HTMLElement>("[data-pick]");
     if (picked) {
       const [kind, k] = (picked.dataset.pick ?? "").split(":");
