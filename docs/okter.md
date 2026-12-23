@@ -24,7 +24,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   valgte `.life-presets`-knapper), 3 (#164 du er her, `galaxies/you-are-here.ts`), 11 (#165 mørk materie-briller,
   `galaxies/haloes.ts`, egen punktsky «haloes» i scenen; #166 rettet dobbelt eksportnavn, som
   CI ikke fanger: kjør alltid `npx fallow dead-code` lokalt), 17 (#167 rekordene, Fakta),
-  19 (#168 stjernefødsel nå, Fakta, teller med setInterval). Neste: 14 Leavitt og Hubble. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
+  19 (#168 stjernefødsel nå, Fakta, teller med setInterval), 14 (#169 Leavitt og Hubble), 15 (#170
+  rekkefølgen vi fant dem, `galaxies/found.ts`, skjuler galakser i 3D via `state.found`).
+  Neste: 16 Hubble Deep Field 1995, så 2, 4, 10, 12, 18, 20, 21, 5, 6. Nye overskrifter må passe regexene i `galaxies/groups.ts`.
 
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
