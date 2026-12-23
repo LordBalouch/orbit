@@ -148,8 +148,8 @@ export function webOut(w: Web): string {
       ? ` ${
           w.dark
             ? tr(
-                "I dag: tråder, knuter og tomrom, som i kartet over hopene.",
-                "Today: threads, knots and voids, as in the map of the clusters.",
+                "I dag: knuter med tomrom imellom, slik hopene ligger. Med millioner av klumper i 3D blir knutene bundet sammen av tråder.",
+                "Today: knots with voids between, as the clusters lie. With millions of lumps in 3D the knots are tied together by threads.",
               )
             : tr(
                 "I dag, uten mørk materie: nesten ingen struktur. Tyngdekraften fra vanlig stoff alene rekker ikke.",
