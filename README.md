@@ -693,6 +693,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   millioner år før den største masseutryddelsen.
 - **Grafene:** Hubbles lov (fart mot avstand), avstander, typer og størrelser. I det store
   bildet viser himmelkartet båndet der Melkeveiens støv skjuler galaksene bak.
+- **Følgesvennene:** de 29 små galaksene innenfor en million lysår, nærmest først, med én setning
+  om de best kjente (Magellanskyene, Skytten-dvergen som rives i stykker nå, Segue 1, Draco,
+  Fornax, Leo I) og en skisse av Skytten-strømmen rundt skiva og Magellanstrømmen. Klikk for å
+  velge.
 - **Hvem kommer mot oss?** I panelet for nabolaget fargelegger knappene galaksene etter farten
   langs synslinja, blå mot oss og rød bort fra oss, sett fra sola eller fra Den lokale gruppen.
   79 av 761 kommer mot sola, men bare 39 mot Den lokale gruppen. Forskjellen er solas egen fart

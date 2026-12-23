@@ -47,6 +47,7 @@ import { type Frame, blueshiftHtml, coming, speedColour, speedIn } from "./blues
 import { forkHtml } from "./tuning-fork.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
+import { SATELLITE_MPC, satellitesHtml } from "./satellites.ts";
 import {
   fitHubble,
   hubbleHtml,
@@ -1068,6 +1069,13 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-hubble]");
     if (slider && input) input.value = String(sliderOfHubble(h));
   }
+  function satellitesBox() {
+    const list = nearby
+      .map((g, k) => ({ k, name: g.name, label: escapeHtml(nearbyName(k)), mpc: g.distance }))
+      .filter((s) => s.k !== milkyWayK && s.mpc < SATELLITE_MPC)
+      .sort((a, b) => a.mpc - b.mpc);
+    return satellitesHtml(list);
+  }
   function showOverview() {
     if (collision.on) {
       collision.showPanel();
@@ -1085,6 +1093,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste store", "The nearest big ones")}</div>
         <ul class="list">${[milkyWayK, ...big].map((i) => `<li><button type="button" data-pick="nearby:${i}"><span>${escapeHtml(nearbyName(i))}</span><small>${i === milkyWayK ? tr("her", "here") : distanceText(nearby[i].distance)}</small></button></li>`).join("")}</ul>
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
+        ${satellitesBox()}
         ${blueshiftBox()}
         ${hubbleBox()}
         ${rotationHtml(rotationR)}

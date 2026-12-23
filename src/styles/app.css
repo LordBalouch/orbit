@@ -5112,6 +5112,42 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.satellites {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.satellites .sat-stream {
+  fill: none;
+  stroke: rgba(251, 191, 36, 0.45);
+  stroke-width: 3;
+  stroke-dasharray: 2 3;
+}
+.satellites .sat-disk {
+  fill: rgba(148, 180, 220, 0.35);
+}
+.satellites .sat-bulge {
+  fill: rgba(253, 230, 170, 0.7);
+}
+.satellites .sat-sgr {
+  fill: #fbbf24;
+}
+.satellites .sat-mag {
+  fill: none;
+  stroke: rgba(125, 211, 252, 0.45);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.satellites .sat-cloud {
+  fill: #7dd3fc;
+}
+.satellites .sat-label {
+  fill: #94a3b8;
+  font-size: 9px;
+}
+.sat-list li .note {
+  margin: 0 0 6px 10px;
+}
 .galactic-year {
   display: block;
   width: 220px;
