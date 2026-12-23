@@ -5641,3 +5641,47 @@ svg.compare {
   border-color: rgba(125, 211, 252, 0.6);
   background: rgba(125, 211, 252, 0.12);
 }
+.here-map {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 6px auto;
+}
+.here-disk {
+  fill: rgba(148, 163, 184, 0.06);
+}
+.here-bar {
+  fill: rgba(253, 230, 138, 0.35);
+}
+.here-arm {
+  fill: none;
+  stroke: rgba(125, 211, 252, 0.35);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.here-arm.orion {
+  stroke-width: 4;
+}
+.here-arm.lit {
+  stroke: rgba(125, 211, 252, 0.8);
+}
+.here-ray {
+  stroke: #fbbf24;
+  stroke-dasharray: 3 3;
+}
+.here-place {
+  fill: #fbbf24;
+}
+.here-sun {
+  fill: #fff;
+  stroke: #fbbf24;
+  stroke-width: 2;
+}
+.here-label {
+  fill: #94a3b8;
+  font-size: 10px;
+}
+.here-label.you {
+  fill: #fff;
+  font-weight: 600;
+}

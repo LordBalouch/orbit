@@ -52,6 +52,7 @@ import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
 import { debateHtml, debateOut } from "./debate.ts";
+import { hereHtml, hereOut } from "./you-are-here.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1074,6 +1075,7 @@ async function main() {
   let cepheidLy = 10_000;
   let tullyV = 229;
   let debateK = 0;
+  let hereK = 0;
   // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
   let toomre = makeToomre(TOOMRE_START, true);
   let toomrePlaying = false;
@@ -1163,6 +1165,7 @@ async function main() {
         <div class="kicker spaced">${tr("De nærmeste store", "The nearest big ones")}</div>
         <ul class="list">${[milkyWayK, ...big].map((i) => `<li><button type="button" data-pick="nearby:${i}"><span>${escapeHtml(nearbyName(i))}</span><small>${i === milkyWayK ? tr("her", "here") : distanceText(nearby[i].distance)}</small></button></li>`).join("")}</ul>
         <div class="row spaced"><button type="button" class="btn" data-act="collide" title="${tr("Hva skjer når Andromeda kommer? (K)", "What happens when Andromeda arrives? (K)")}">${tr("Kollisjonen med Andromeda", "The collision with Andromeda")}</button></div>
+        ${hereHtml(hereK)}
         ${satellitesBox()}
         ${blueshiftBox()}
         <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
@@ -1205,6 +1208,14 @@ async function main() {
       cepheidK = Number(button.dataset.k);
       const box = panel.querySelector("[data-cepheid-box]");
       if (box) box.innerHTML = cepheidHtml(cepheidK, cepheidLy);
+    },
+    here: (button) => {
+      hereK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-here-out]");
+      if (out) out.innerHTML = hereOut(hereK);
+      elements('[data-act="here"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     debate: (button) => {
       debateK = Number(button.dataset.k);
