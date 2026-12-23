@@ -633,6 +633,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   stjernene innenfor 100 parsec med målt radialfart, snudd (rundt 25 km/s mot Lyren, like ved
   Herschels Herkules). «Vis veien og spol» tegner veien fem millioner år framover og bakover,
   snur kameraet og spoler 10 000 år/s, så naboene strømmer forbi. `src/scripts/stars/apex.ts`.
+- **Din alder i universet:** under «Prøv selv» skriver du inn fødselsdatoen din og ser hvor langt
+  lyset fra den dagen har kommet, hvor mange stjerner det har nådd, hvilken stjerne du kan se
+  med øynene der lyset dro omtrent da du ble født (født 1985: Capella), og hvilken den når
+  neste gang. Pluss hvor langt du har reist med jorda og sola. Datoen lagres bare i nettleseren.
 - **Stå på en planet:** i panelet for et planetsystem, en knapp per planet. Kortet tegner sola
   deres over horisonten i riktig størrelse og farge mot vår, og sier hvor bred og sterk den er,
   hvor lenge et år varer, hva 40 kg veier der, og temperaturen uten luft. Det som ikke er målt,

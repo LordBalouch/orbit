@@ -62,6 +62,16 @@ import { neighbourRecords, neighbourRecordsHtml, properMotion } from "./neighbou
 import { standHtml, standOut } from "./stand.ts";
 import { lifeHtml, lifeOut, massOf, sliderOf } from "./life.ts";
 import {
+  ageYears,
+  birthHtml,
+  birthInfo,
+  birthOrExample,
+  birthOut,
+  parseBirth,
+  saveBirth,
+  savedBirth,
+} from "./birth.ts";
+import {
   BEHIND,
   Constellations,
   EYE_LIMIT,
@@ -1419,6 +1429,25 @@ async function main() {
     live.innerHTML = cells.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
   }
 
+  // ---------- your age in the universe ----------
+  let birthIso = savedBirth();
+  let allLy: number[] | null = null;
+  function birthText(): string {
+    const now = new Date();
+    const age = ageYears(birthOrExample(birthIso, now), now);
+    allLy ??= Array.from({ length: n }, (_, i) => i)
+      .filter((i) => S.inSample[i])
+      .map((i) => S.distance[i] * LY_PER_PC);
+    // Only stars you can see with your eyes, brighter than magnitude 5.
+    const eyeStars = [];
+    for (let i = 0; i < n; i++) {
+      const bright = S.magnitude[i] + 5 * Math.log10(S.distance[i]) - 5 < 5;
+      const name = S.inSample[i] && bright ? starName(i) : null;
+      if (name) eyeStars.push({ name: escapeHtml(name), ly: S.distance[i] * LY_PER_PC });
+    }
+    return birthOut(age, birthInfo(age, eyeStars, allLy), !parseBirth(birthIso, now));
+  }
+
   function showSide() {
     if (state.selection || sky) return;
     if (state.radio && radio) {
@@ -1434,6 +1463,7 @@ async function main() {
         <p class="muted">${tr("Hver prikk er en ekte stjerne, målt av romteleskopet Gaia. Fargen er stjernens egen. Spol tiden for å se dem bevege seg.", "Every dot is a real star, measured by the Gaia space telescope. The colour is the star&#39;s own. Run time to watch them move.")}</p>
         <div class="kicker spaced">${tr("De nærmeste", "The nearest")}</div>
         <ul class="list">${nearest.map((i) => `<li><button type="button" data-pick="star:${i}"><span>${escapeHtml(starName(i) ?? (ids ? idText(i) : "…"))}</span><small>${lightYears(S.distance[i])}</small></button></li>`).join("")}</ul>
+        ${birthHtml(birthIso, birthText())}
         ${encounterBox()}
         ${recordsBox()}
         ${apexBox()}
@@ -1707,6 +1737,12 @@ async function main() {
   });
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
+    if (input.matches("input[data-birth]")) {
+      birthIso = input.value;
+      if (parseBirth(birthIso, new Date())) saveBirth(birthIso);
+      const out = panel.querySelector("[data-birth-out]");
+      if (out) out.innerHTML = birthText();
+    }
     if (input.matches("input[data-life]")) showLife(massOf(Number(input.value)), false);
     if (input.matches("input[data-ship]")) {
       shipV = Number(input.value);
