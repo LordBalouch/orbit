@@ -51,6 +51,7 @@ import { setPartGroups } from "../shared/parts.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
 import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
+import { debateHtml, debateOut } from "./debate.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -1072,6 +1073,7 @@ async function main() {
   let cepheidK = 0;
   let cepheidLy = 10_000;
   let tullyV = 229;
+  let debateK = 0;
   // «Kollider to galakser selv»: a step per 8 ms, about ten seconds for a run.
   let toomre = makeToomre(TOOMRE_START, true);
   let toomrePlaying = false;
@@ -1169,6 +1171,7 @@ async function main() {
         ${tullyHtml(tullyV)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
+        ${debateHtml(debateK)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
       requestAnimationFrame(toomreTick);
     } else {
@@ -1202,6 +1205,14 @@ async function main() {
       cepheidK = Number(button.dataset.k);
       const box = panel.querySelector("[data-cepheid-box]");
       if (box) box.innerHTML = cepheidHtml(cepheidK, cepheidLy);
+    },
+    debate: (button) => {
+      debateK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-debate-out]");
+      if (out) out.innerHTML = debateOut(debateK);
+      elements('[data-act="debate"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     tully: (button) => setTully(Number(button.dataset.v), true),
     "toomre-play": () => playToomre(),
