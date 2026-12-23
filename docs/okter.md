@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-22 kveld (gruppert rad og Småplaneter, PR #110–#112; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-23 (nivå 4–6 og svarte hull, runde 1, første pulje, PR #126–#129; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
+  forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
+  (blå/rød), 4 stemmegaffelen, 5 vei en hop som Zwicky, 6 din kosmiske adresse, 7
+  gravitasjonslinse, 8 glidebryter for rødforskyvning, 9 grensen vi aldri når (hendelseshorisont
+  ~16,7 mrd. lysår), 10 framtida (100 mrd. år), 11 Olbers' paradoks, 12 lyden av sammenstøtet,
+  13 kast noe inn (klokke, spaghettifisering), 14 gjør det om til et svart hull (Hawking-tid), 15
+  M87* ved Sgr A*. Brukeren: **«start med 1,5,8,12 deretter resten»**.
+  **Ferdig:** 1 (#126, `galaxies/hubble-law.ts`: glidebryter flytter linja i Hubble-grafen,
+  `GalaxyCharts.setHubble`; tilpasningen bruker 1–10 Mpc fordi UNGC bare er komplett dit, og
+  «beste linje» er minst median-avvik, 66,2, ikke minste kvadrater, som ga 75 men større
+  median), 5 (#127, `cosmos/zwicky.ts`: galaksene fra 2MRS rundt nære hoper, Coma σ = 1 008 km/s,
+  virialmasse 281 × stjernene, galakser flyr ut med for lite masse; 49 hoper får boksen), 8
+  (#128, `cosmos/redshift.ts`: z fra 0 til 1 090, gule/blå ringer via `setLinesScale`; egen
+  tekst for den mørke tidsalderen fordi `historyAt` er for grov der), 12 (#129: lyden fantes
+  allerede, så det ble **«Lag din egen kollisjon»**, `black-holes/own-merger.ts`, to
+  massebrytere, kvitring, nytt hull, LIGO/LISA). **Neste:** resten i rekkefølge 2, 3, 4, 6, 7,
+  9, 10, 11, 13, 14, 15, én PR per idé.
 
 - **Nyest (2026-12-23, natt): nivå 3 runde 1 helt ferdig, alle tolv idéer.** Etter første
   pulje kom resten, hver sjekket i Chrome 90 uten konsollfeil: 3 stjernebildet er en illusjon
@@ -1197,11 +1215,16 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 
 | 2026-12-22 – 2026-12-23 natt | Mac mini (Apple M4) | `~/kode/orbit` | Runde 4 på nivå 2 og grupperte deler, Småplaneter, lås først (PR #101–#113). Nivå 3 runde 1, alle tolv idéer (PR #114–#125). Alle grener merget og pushet. |
 
+| 2026-12-23 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4–6 og svarte hull, runde 1: Hubbles lov, Zwicky, rødforskyvning, egen kollisjon (PR #126–#129). Resten pågår. |
+
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-23 (Mac mini, `~/kode/orbit`):** nye idéer for nivå 4–6 og svarte hull. «Start med
+  1,5,8,12 deretter resten»: 1, 5, 8 og 12 publisert (#126–#129). Resten pågår.
 
 - **2026-12-22 – 2026-12-23 natt (Mac mini, `~/kode/orbit`):** nivå 2 runde 4, grupperte deler,
   Småplaneter og «lås først» (#101–#113). Så nivå 3: brukeren sa «start 1,2,5,6 og 9, deretter
