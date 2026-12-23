@@ -20,7 +20,10 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   ormehull som snarvei, 20 «hva er dette?» på alt, 21 følg ett atom (guidet tur), 22 lyset fra ett
   punkt, 23 ukas himmel i Norge, 24 lydlandskap. Claude anbefalte 13, 15, 18, 21. Brukeren:
   **«kjør i den rekkefølge, deretteer resten»**. Tolket som 13, 15, 18, 21, så resten i
-  nummerrekkefølge 1–24. Én PR per idé. **Ferdig:** ingen ennå.
+  nummerrekkefølge 1–24. Én PR per idé. **Ferdig:** 13 (#141, `sizes/you.ts`: høyden din på
+  kortet i Størrelser, antall av deg, gåtid, tierpotens), 15 (#142, `stars/birth.ts`: fødselsdato
+  under «Prøv selv» på nivå 3, bare stjerner synlige med øyet), 18 (#143, `theories/fermi.ts`:
+  nytt Teorier-kort; kortene kan nå ha `controls`/`act`).
 
 - **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
   forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
