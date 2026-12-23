@@ -19,7 +19,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `galaxies/collision-view.ts` med Sawala 2025). Rekkefølge: 1, 6, 8, 3, 5, 10, 15, 12, 2, 4, 11,
   13, 14, 16, 17, 18, 20, 9. Én PR per idé. Idé 1 fantes også (`lightNote`/`eventAt` i
   `galaxies/words.ts`), hoppet over. **Ferdig:** 6 (#181 `galaxies/spiral.ts`, Prøv selv), 8 (#182
-  `galaxies/spectroscope.ts`; #183 rettet dobbelt eksportnavn: kjør fallow med `&&` i kjeden).
+  `galaxies/spectroscope.ts`; #183 rettet dobbelt eksportnavn: kjør fallow med `&&` i kjeden), 3 (#184 `galaxies/sun-wave.ts`), 5 (#185 `galaxies/stream.ts`,
+  Sagittarius revet i stykker, leapfrog), 10 (#186 `galaxies/radio.ts`, 21 cm-kart; eksporterer nå
+  `ARMS`/`armRadius`/`R_SUN` fra `you-are-here.ts`).
 
 - **Nyest (2026-12-23): nivå 4 (galaksene), 21 idéer.** Brukeren: «nå til Galaxy, kom opp med masse
   ideer», så **«kjør alle sammen i den rekkefølgen som du mener er best»**. Idéene: 1 faner Se/Prøv
