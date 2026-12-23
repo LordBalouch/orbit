@@ -9,6 +9,17 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-23): nivå 4 (galaksene), 21 idéer.** Brukeren: «nå til Galaxy, kom opp med masse
+  ideer», så **«kjør alle sammen i den rekkefølgen som du mener er best»**. Idéene: 1 faner Se/Prøv
+  selv/Historie/Fakta, 2 fly gjennom Lokalgruppen, 3 «du er her» (spiralarmene), 4 himmelen fra
+  Andromeda, 5 ekte bilder (NASA), 6 synlig mot infrarødt, 7 kollider to galakser selv (Toomre), 8 mål
+  avstanden med en cefeide, 9 vei en galakse (Tully–Fisher), 10 bygg en galakse, 11 mørk
+  materie-briller (haloer), 12 tell galaksene (Deep Field), 13 den store debatten 1920, 14 Leavitt og
+  Hubble, 15 galaksene i rekkefølgen vi fant dem, 16 Hubble Deep Field, 17 rekordene, 18 aktive
+  galakser, 19 stjernefødsel nå, 20 rød og død, 21 Lokalgruppen i bevegelse. Rekkefølge valgt av
+  Claude: 1, 7, 8, 9, 13, 3, 11, 17, 19, 14, 15, 16, 2, 4, 10, 12, 18, 20, 21, 5, 6. Én PR per idé.
+  **Ferdig:** ingen ennå.
+
 - **Nyest (2026-12-23): runde 2, 24 nye idéer.** Brukeren spurte «more ideas?» to ganger.
   Første liste (nivå 4–6 og svarte hull): 1 rotasjonskurven, 2 det galaktiske året, 3
   følgesvennene (Magellanske skyer, Sagittarius-strømmen), 4 bygg den kosmiske veven (2D-simulering),
