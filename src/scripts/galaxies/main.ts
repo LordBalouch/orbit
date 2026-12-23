@@ -64,6 +64,7 @@ import { leavittHtml, leavittOut } from "./leavitt.ts";
 import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { deepHtml, deepOut } from "./deep-field.ts";
 import { irHtml, irOut, irView } from "./infrared.ts";
+import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
 import { sunWaveHtml, sunWaveOut } from "./sun-wave.ts";
@@ -1186,6 +1187,7 @@ async function main() {
   let deepK = 0;
   let irGalaxy = 0;
   let spectroK = 0;
+  let missingYear = 1999;
   let radioL = 30;
   const radioHeard = new Set<number>([30]);
   let radioArms = false;
@@ -1536,6 +1538,7 @@ async function main() {
         ${deepHtml(deepK)}
         ${irHtml(irGalaxy, irK)}
         ${recordsHtml(recordK)}
+        ${missingHtml(missingYear)}
         ${activeBox()}
         ${redDeadHtml(
           deadPoints.filter((p) => p !== null),
@@ -1777,6 +1780,11 @@ async function main() {
       apply();
       const out = panel.querySelector("[data-found-out]");
       if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
+    }
+    if (input.matches("input[data-missing]")) {
+      missingYear = Number(input.value);
+      const out = panel.querySelector("[data-missing-out]");
+      if (out) out.innerHTML = missingOut(missingYear);
     }
     if (input.matches("input[data-radio]")) {
       sweepRadio(false);

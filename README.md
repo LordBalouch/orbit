@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Satellittproblemet:** modellene av mørk materie ga i 1999 rundt 500 små haloer rundt en
+  galakse som vår, men vi kjente elleve følgesvenner. En glider fra 1930 til 2035 viser hvor mange
+  som er funnet (SDSS, DES, Pan-STARRS, HSC, DELVE, rundt 60 i dag) mot de 500, og anslaget på
+  noen hundre som har stjerner. Tallene er avrundet, og 2035 er en spådom for Rubin-observatoriet.
 - **Bygg en radioantenne:** pek en antenne langs galaktisk lengde og se 21 cm-spekteret fra
   hydrogengassen, med en topp for hver arm langs siktlinja. Farten følger av en flat
   rotasjonskurve (236 km/s, Reid mfl. 2019), v = V₀ sin l (R₀/R − 1). Sveip hele himmelen, så
