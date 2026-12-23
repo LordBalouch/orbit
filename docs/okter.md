@@ -34,7 +34,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `cosmicFate` fra theories/physics.ts). 8 (#154, `cosmos/cmb-peaks.ts`: forenklet
   spekter, lærermodell). 9 og 10 hoppet over: finnes alt (lightNote i hvert valg + rødforskyvning
   #128; S-stjernene med 39 målte baner). 11 (#155, `black-holes/orbits.ts`: Schwarzschild-baner,
-  rosett, ISCO). **Neste:** 12, 14, 16, 17, 19, 20, 22, 23, 24.
+  rosett, ISCO). 12 (#156, `black-holes/tde.ts`). 14 og 16 hoppet over:
+  dekket av gåtid (13), Reis dit/Reis hit, og den kosmiske kalenderen. 17 (#157,
+  `theories/tension.ts`: knapper på Hubble-kortet). **Neste:** 19, 20, 22, 23, 24.
 
 - **Nyest (2026-12-23): nivå 4–6 og svarte hull, runde 1.** Brukeren ba om «flere kule
   forslag». Forslag: 1 mål Hubbles lov selv, 2 spol utvidelsen, 3 hvem kommer mot oss
