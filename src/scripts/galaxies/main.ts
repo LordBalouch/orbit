@@ -46,6 +46,7 @@ import { FURTHEST, expansionHtml, expansionOut, scaleAt, shrink } from "./expans
 import { type Frame, blueshiftHtml, coming, speedColour, speedIn } from "./blueshift.ts";
 import { forkHtml } from "./tuning-fork.ts";
 import { SUN, radiusOf, rotationHtml, rotationOut } from "./rotation.ts";
+import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import {
   fitHubble,
   hubbleHtml,
@@ -1049,6 +1050,7 @@ async function main() {
   // ---------- the side panel ----------
   // «Mål Hubbles lov selv»: the slope on the slider, and the best fit, worked out on first showing.
   let rotationR = SUN;
+  let galacticMyr = 66;
   let hubbleH = 70;
   let bestHubble: { h: number; n: number; off: number } | null = null;
   function hubbleBox() {
@@ -1086,6 +1088,7 @@ async function main() {
         ${blueshiftBox()}
         ${hubbleBox()}
         ${rotationHtml(rotationR)}
+        ${galacticHtml(galacticMyr)}
         ${forkHtml(filters.nearType, meta.perGroupNearby)}`;
     } else {
       panel.innerHTML = `<div class="kicker">${tr("Det store bildet", "The big picture")}</div><h2>${fmt.format(nSurvey)} ${tr("galakser ut til", "galaxies out to")} ${fmt1.format(Math.max(...survey.lookback) / 1000)} ${BILLION_LIGHT_YEARS}</h2>
@@ -1144,6 +1147,11 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-hubble]")) setHubble(hubbleOf(Number(input.value)), false);
+    if (input.matches("input[data-galactic]")) {
+      galacticMyr = myrOf(Number(input.value));
+      const out = panel.querySelector("[data-galactic-out]");
+      if (out) out.innerHTML = galacticOut(galacticMyr);
+    }
     if (input.matches("input[data-rotation]")) {
       rotationR = radiusOf(Number(input.value));
       const out = panel.querySelector("[data-rotation-out]");

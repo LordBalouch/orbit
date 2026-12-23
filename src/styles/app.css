@@ -5112,6 +5112,39 @@ svg.tuning-fork {
   max-width: 300px;
   margin: 6px auto;
 }
+.galactic-year {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  margin: 6px auto;
+}
+.galactic-year .gy-disk {
+  fill: rgba(148, 180, 220, 0.06);
+}
+.galactic-year .gy-arm {
+  fill: none;
+  stroke: rgba(148, 180, 220, 0.25);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.galactic-year .gy-bulge {
+  fill: rgba(253, 230, 170, 0.6);
+}
+.galactic-year .gy-orbit {
+  fill: none;
+  stroke: rgba(251, 191, 36, 0.45);
+  stroke-dasharray: 3 3;
+}
+.galactic-year .gy-mark {
+  fill: #c084fc;
+}
+.galactic-year .gy-now {
+  fill: none;
+  stroke: #e2e8f0;
+}
+.galactic-year .gy-sun {
+  fill: #fbbf24;
+}
 .rotation {
   display: block;
   width: 100%;
