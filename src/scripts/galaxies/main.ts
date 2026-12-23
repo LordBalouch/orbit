@@ -57,6 +57,7 @@ import { MILKY_WAY_STARS, haloFor, haloesHtml } from "./haloes.ts";
 import { recordOut, recordsHtml } from "./records.ts";
 import { starbirthCount, starbirthHtml, starbirthOut } from "./starbirth.ts";
 import { leavittHtml, leavittOut } from "./leavitt.ts";
+import { FOUND_LAST, foundHtml, foundOut, foundYear } from "./found.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -306,6 +307,8 @@ async function main() {
     const age = Float32Array.from(survey.lookback);
     scene.setGalaxies("survey", nSurvey, positions, new Float32Array(nSurvey), colors, minPx, age);
   }
+  const foundYears = nearby.map((g) => foundYear(g.catalogue));
+  const foundBy = (year: number) => foundYears.filter((y) => y <= year).length;
   // «Mørk materie-briller»: the dark matter round each nearby galaxy, hidden until asked for.
   const haloes = nearby.map((g, i) =>
     haloFor(
@@ -353,6 +356,8 @@ async function main() {
     following: false,
     holes: false,
     haloes: false,
+    /** «Galaksene i den rekkefølgen vi fant dem»: galaxies named later are hidden. */
+    found: FOUND_LAST,
     filters: {
       hubble: null,
       nearDistance: null,
@@ -413,7 +418,7 @@ async function main() {
     let count = 0;
     if (state.mode === "nearby") {
       for (let i = 0; i < nNear; i++) {
-        visibleNear[i] = passNear(i, "") ? 1 : 0;
+        visibleNear[i] = passNear(i, "") && foundYears[i] <= state.found ? 1 : 0;
         count += visibleNear[i];
       }
       scene.setGalaxyVisible("nearby", visibleNear);
@@ -1223,6 +1228,7 @@ async function main() {
         ${tullyHtml(tullyV)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
+        ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
         ${recordsHtml(recordK)}
@@ -1342,6 +1348,12 @@ async function main() {
       galacticMyr = myrOf(Number(input.value));
       const out = panel.querySelector("[data-galactic-out]");
       if (out) out.innerHTML = galacticOut(galacticMyr);
+    }
+    if (input.matches("input[data-found]")) {
+      state.found = Number(input.value);
+      apply();
+      const out = panel.querySelector("[data-found-out]");
+      if (out) out.innerHTML = foundOut(state.found, foundBy(state.found), nNear);
     }
     if (input.matches("input[data-leavitt]")) {
       leavittYear = Number(input.value);
