@@ -53,6 +53,7 @@ import { galacticHtml, galacticOut, myrOf } from "./galactic-year.ts";
 import { cepheidHtml, cepheidOut, lyOf } from "./cepheid.ts";
 import { debateHtml, debateOut } from "./debate.ts";
 import { hereHtml, hereOut } from "./you-are-here.ts";
+import { MILKY_WAY_STARS, haloFor, haloesHtml } from "./haloes.ts";
 import { sliderOfSpeed, speedOf, tullyHtml, tullyOut } from "./tully-fisher.ts";
 import {
   TOOMRE_START,
@@ -302,6 +303,28 @@ async function main() {
     const age = Float32Array.from(survey.lookback);
     scene.setGalaxies("survey", nSurvey, positions, new Float32Array(nSurvey), colors, minPx, age);
   }
+  // «Mørk materie-briller»: the dark matter round each nearby galaxy, hidden until asked for.
+  const haloes = nearby.map((g, i) =>
+    haloFor(
+      g.magnitudeK == null ? null : g.magnitudeK - 25 - 5 * Math.log10(g.distance),
+      i === milkyWayK ? MILKY_WAY_STARS : undefined,
+    ),
+  );
+  {
+    const positions = new Float32Array(nNear * 3);
+    const radius = new Float32Array(nNear);
+    const colors = new Float32Array(nNear * 3);
+    const age = new Float32Array(nNear);
+    const purple = lin("#a78bfa");
+    nearby.forEach((g, i) => {
+      positions.set([g.x, g.y, g.z], i * 3);
+      radius[i] = haloes[i]?.r ?? 0;
+      colors.set(purple, i * 3);
+      age[i] = g.distance * MLY_PER_MPC;
+    });
+    scene.setGalaxies("haloes", nNear, positions, radius, colors, new Float32Array(nNear), age);
+    scene.setGalaxyDim("haloes", 0);
+  }
   // The Milky Way: a sketch of the right size round its centre.
   scene.setMilkyWay(MILKY_WAY_CENTRE, 0.016);
   // Markers: 0 the selected galaxy, then the clusters.
@@ -326,6 +349,7 @@ async function main() {
     selection: null as Pick | null,
     following: false,
     holes: false,
+    haloes: false,
     filters: {
       hubble: null,
       nearDistance: null,
@@ -390,6 +414,7 @@ async function main() {
         count += visibleNear[i];
       }
       scene.setGalaxyVisible("nearby", visibleNear);
+      scene.setGalaxyVisible("haloes", visibleNear);
       element("#shown").innerHTML =
         `<b>${fmt.format(count)}</b> ${tr("av", "of")} ${fmt.format(nNear)} ${tr("nabogalakser", "nearby galaxies")}`;
       const r = charts?.updateNearby(nearby, passNear, groups, filters.nearType);
@@ -628,6 +653,7 @@ async function main() {
     scene.setGalaxyDim("nearby", mode === "nearby" ? 1 : 0);
     // Tens of thousands of galaxies overlap in projection: each is kept faint.
     scene.setGalaxyDim("survey", mode === "survey" ? 0.32 : 0);
+    showHaloes();
     for (let k = 0; k < nClusters; k++) markerSizes[1 + k] = mode === "survey" ? 7 : 0;
     scene.setMarkerSizes(markerSizes);
     if (fly && !state.selection) scene.flyTo([0, 0, 0], VIEW_DISTANCE[mode]);
@@ -1141,6 +1167,17 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-tully]");
     if (slider && input) input.value = String(sliderOfSpeed(v));
   }
+  function showHaloes() {
+    scene.setGalaxyDim("haloes", state.haloes && state.mode === "nearby" ? 1 : 0);
+  }
+  function haloesBox() {
+    const home = haloes[milkyWayK];
+    const andromeda = haloes[andromedaK];
+    if (!home || !andromeda) return "";
+    const a = nearby[milkyWayK];
+    const b = nearby[andromedaK];
+    return haloesHtml(state.haloes, home, andromeda, Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z));
+  }
   function satellitesBox() {
     const list = nearby
       .map((g, k) => ({ k, name: g.name, label: escapeHtml(nearbyName(k)), mpc: g.distance }))
@@ -1171,6 +1208,7 @@ async function main() {
         <div data-cepheid-box>${cepheidHtml(cepheidK, cepheidLy)}</div>
         ${hubbleBox()}
         ${rotationHtml(rotationR)}
+        <div data-haloes-box>${haloesBox()}</div>
         ${tullyHtml(tullyV)}
         ${galacticHtml(galacticMyr)}
         ${toomreHtml(toomre, toomrePlaying)}
@@ -1208,6 +1246,18 @@ async function main() {
       cepheidK = Number(button.dataset.k);
       const box = panel.querySelector("[data-cepheid-box]");
       if (box) box.innerHTML = cepheidHtml(cepheidK, cepheidLy);
+    },
+    haloes: () => {
+      state.haloes = !state.haloes;
+      showHaloes();
+      // Into the Local Group, between the Milky Way and Andromeda, where the haloes are big.
+      if (state.haloes && !state.selection) {
+        const a = nearby[milkyWayK];
+        const b = nearby[andromedaK];
+        scene.flyTo([(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], 2.2);
+      }
+      const box = panel.querySelector("[data-haloes-box]");
+      if (box) box.innerHTML = haloesBox();
     },
     here: (button) => {
       hereK = Number(button.dataset.k);
@@ -1310,6 +1360,7 @@ async function main() {
     const was = collision.on;
     scene.setGalaxyDim("nearby", 0);
     scene.setGalaxyDim("survey", 0);
+    scene.setGalaxyDim("haloes", 0);
     scene.setMarkerSizes(new Float32Array(markerSizes.length));
     showHoleMarks(false);
     tip.hidden = true;
