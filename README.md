@@ -753,6 +753,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Messier 1781, NGC 1888, IC 1908, dvergene fra Palomar-platene, og til slutt de svake dvergene
   fra Sloan og radiokartleggingene etter 2005. Mange ble sett før katalogen, så året er en
   seneste dato.
+- **Hubble Deep Field 1995 (Historie):** Robert Williams' veddemål: ti dager på en tom flekk
+  ved Karlsvogna, og 3 000 galakser. Knapper for HDF 1995, Ultra Deep Field 2004 og eXtreme Deep
+  Field 2012, hvert felt tegnet inne i fullmånen, og antallet ganget opp til hele himmelen: 100–200
+  milliarder galakser.
 - **Den store debatten 1920 (Historie):** Shapley mot Curtis 26. april 1920, i fem punkter:
   størrelsen, sola, spiraltåkene, novaen i 1885 og van Maanens snurr. Hva hver sa, hva vi vet i
   dag og hvem som fikk rett. Curtis vant 3–1 med én uavgjort, men Shapley vant det som varte
