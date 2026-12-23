@@ -9,6 +9,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-23 kveld): nivå 4 runde 2, 20 nye idéer.** «more cool ideas?», så «kjør i egen
+  rekkefølge. one go». Idéene: 1 lyset forlot galaksen da …, 2 Melkeveien som tallerken, 3 solas
+  bølgende bane, 4 Fermi-boblene, 5 stjernestrømmer (Sagittarius), 6 spiralarmer som trafikkø, 7
+  gravitasjonslinse, 8 spektroskopet, 9 Galaxy Zoo, 10 radioantenne 21 cm, 11 stjerne kastet ut, 12
+  Gaia-Enceladus, 13 Messiers liste, 14 fra Galileo til Gaia, 15 satellittproblemet, 16 galakser
+  uten mørk materie, 17 for store for tidlig (JWST), 18 Melkeveiens vekt, 19 Milkomeda, 20
+  nattehimmelen om 4 mrd år. **Hoppet over:** 7 (finnes på nivå 5, `cosmos/lens.ts`) og 19 (finnes i
+  `galaxies/collision-view.ts` med Sawala 2025). Rekkefølge: 1, 6, 8, 3, 5, 10, 15, 12, 2, 4, 11,
+  13, 14, 16, 17, 18, 20, 9. Én PR per idé. **Ferdig:** (ingen ennå)
+
 - **Nyest (2026-12-23): nivå 4 (galaksene), 21 idéer.** Brukeren: «nå til Galaxy, kom opp med masse
   ideer», så **«kjør alle sammen i den rekkefølgen som du mener er best»**. Idéene: 1 faner Se/Prøv
   selv/Historie/Fakta, 2 fly gjennom Lokalgruppen, 3 «du er her» (spiralarmene), 4 himmelen fra
