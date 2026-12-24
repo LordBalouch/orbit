@@ -5376,6 +5376,13 @@ svg.hs-line {
   fill: var(--text-3);
   font-size: 10px;
 }
+/* «Slik ble Laniakea funnet»: streams of gravity in the supergalactic plane. */
+.lk-flow {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  margin: 6px 0;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
