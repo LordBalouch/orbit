@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Støvet som skjuler sentrum:** en glider for bølgelengden fra fiolett til 21 cm viser hvor mye
+  av lyset fra sentrum som kommer gjennom 26 000 lysår med støv: 1 av en billion i synlig lys (30
+  størrelsesklasser), rundt 1 av 9 i nær-infrarødt (A_Ks 2,42, Nogueras-Lara m.fl. 2018) og nesten
+  alt i radio. Tre potenslover skjøtt sammen, glattet over silikat-toppen ved 10 µm.
 - **Pulsarkartet på Pioneer-platen:** de 14 pulsarene fra platen til Pioneer 10 og 11 (Sagan og
   Drake 1972), med dagens periode, oppbremsing, retning og avstand fra ATNF-katalogen (versjon
   2.6.0). Trykk på en linje for perioden i hydrogenenheter (0,704 ns) og i platens totallsskrift

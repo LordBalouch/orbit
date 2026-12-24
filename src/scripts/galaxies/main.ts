@@ -78,6 +78,7 @@ import { centreHtml, centreOut } from "./centre-north.ts";
 import { bortleHtml, bortleOut, paintBortle } from "./bortle.ts";
 import { type Player, playGrid, readGrid, soundHtml } from "./sound.ts";
 import { pioneerHtml, pioneerOut } from "./pioneer.ts";
+import { dustHtml, dustOut, waveOf } from "./dust.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
@@ -1216,6 +1217,7 @@ async function main() {
   let centreLat = 59.9;
   let bortleK = 8;
   let pioneerK = 2;
+  let dustV = 2;
   let pioneerV = 40;
   let soundPlayer: Player | null = null;
   let soundGrid: Float32Array[] | null = null;
@@ -1512,6 +1514,14 @@ async function main() {
     if (play) play.textContent = tr("Stopp", "Stop");
     requestAnimationFrame(soundTick);
   }
+  function setDust(v: number) {
+    dustV = v;
+    const out = panel.querySelector("[data-dust-out]");
+    if (out) out.innerHTML = dustOut(waveOf(dustV));
+    elements('[data-act="dust-wave"]').forEach((b) =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.v) === dustV)),
+    );
+  }
   function drawBortle() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.bortle-sim");
     const ctx = canvas?.getContext("2d");
@@ -1663,6 +1673,7 @@ async function main() {
         ${streamHtml(stream, streamPlaying)}
         ${wheelHtml(wheel, wheelPlaying)}
         ${pioneerHtml(pioneerK, pioneerV)}
+        ${dustHtml(dustV)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1867,6 +1878,11 @@ async function main() {
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
     },
+    "dust-wave": (button) => {
+      setDust(Number(button.dataset.v));
+      const slider = panel.querySelector<HTMLInputElement>("input[data-dust]");
+      if (slider) slider.value = String(dustV);
+    },
     pulsar: (button) => {
       pioneerK = Number(button.dataset.k);
       const out = panel.querySelector("[data-pioneer-out]");
@@ -2022,6 +2038,7 @@ async function main() {
       cancelAnimationFrame(hillsRaf);
       hillsTick();
     }
+    if (input.matches("input[data-dust]")) setDust(Number(input.value));
     if (input.matches("input[data-pioneer]")) {
       pioneerV = Number(input.value);
       const out = panel.querySelector("[data-pioneer-out]");

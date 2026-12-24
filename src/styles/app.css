@@ -5424,6 +5424,7 @@ svg.tuning-fork {
 .ns-sky .rc-tick,
 .gc-strip .rc-tick,
 .pp-map .rc-tick,
+.dust-view .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5773,6 +5774,17 @@ svg.compare {
 }
 .ns-land {
   fill: #020408;
+}
+.dust-view {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.dust-cloud {
+  fill: rgba(120, 85, 60, 0.35);
+}
+.dust-centre {
+  fill: #fde68a;
 }
 .pp-map {
   display: block;
