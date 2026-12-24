@@ -21,8 +21,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   Gaia-himmelen (sjekk ESA-lisens). Rekkefølge: 1, 2, 3, 4, 6, 5, 8, 7, 11, 9, 10, 12, 13, 14, 15,
   16, 17, 18. **Ferdig:** 1 (#198 `galaxies/centre-north.ts`, Se), 2 (#199 `galaxies/bortle.ts`, Se),
   3 (#200 `galaxies/sound.ts`, Se, bildet lagret lokalt i `public/img/galaxies/centre-sound.jpg`
-  fordi NASA-serveren ikke sender CORS, så piksler kan ikke leses fra deres adresse). Web Audio i
-  headless Chrome trenger et ekte museklikk (`Input.dispatchMouseEvent`), ikke `.click()`.
+  fordi NASA-serveren ikke sender CORS, så piksler kan ikke leses fra deres adresse), 4 (#201
+  `galaxies/cartwheel.ts`, Prøv selv), 6 (#202 `galaxies/pioneer.ts`, Prøv selv, data fra
+  ATNF-katalogen), 5 (#203, knapp i `galaxies/night-sky.ts`; glorien er 2·asin(1,3/2,5) ≈ 63°, ikke
+  55°), 8 (#204 `galaxies/dust.ts`, Prøv selv), 7 (#205 `galaxies/frb.ts`, Prøv selv). Web Audio i
+  headless Chrome trenger et ekte museklikk (`Input.dispatchMouseEvent`), ikke `.click()`. zsh deler
+  ikke `$var` i ord, så bruk Python-løkker for parameterforsøk.
 - **Nyest (2026-12-23 kveld): nivå 4 runde 2, 20 nye idéer.** «more cool ideas?», så «kjør i egen
   rekkefølge. one go». Idéene: 1 lyset forlot galaksen da …, 2 Melkeveien som tallerken, 3 solas
   bølgende bane, 4 Fermi-boblene, 5 stjernestrømmer (Sagittarius), 6 spiralarmer som trafikkø, 7
