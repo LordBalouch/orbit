@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Raske radioglimt:** et fossefallsbilde (64 kanaler, 1,1–1,5 GHz) av et glimt som er smurt ut
+  av elektronene på veien, forsinkelse 4,149 ms · DM · (f⁻² − f_topp⁻²). Dra anslaget for DM til
+  sveipet står rett og den samlede pulsen er høyest. Tre glimt: FRB 20200428A fra en magnetar i
+  Melkeveien (DM 332,7), FRB 20121102A (557, z 0,193) og FRB 20220610A (1458, z 1,016). Avstanden
+  anslås med Macquart-relasjonen (rundt 935 per z) og sammenlignes med den målte.
 - **Støvet som skjuler sentrum:** en glider for bølgelengden fra fiolett til 21 cm viser hvor mye
   av lyset fra sentrum som kommer gjennom 26 000 lysår med støv: 1 av en billion i synlig lys (30
   størrelsesklasser), rundt 1 av 9 i nær-infrarødt (A_Ks 2,42, Nogueras-Lara m.fl. 2018) og nesten
