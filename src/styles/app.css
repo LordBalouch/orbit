@@ -5191,6 +5191,13 @@ svg.sz-pic {
   fill: var(--text-3);
   font-size: 11px;
 }
+/* «Maneter i hopen». */
+.jelly-sim {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  margin: 6px 0;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;

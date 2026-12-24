@@ -984,6 +984,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   faller som (1+z)⁻⁴ (12 % ved z = 0,8), mens skyggen den kaster i bakgrunnsstrålingen
   (Sunyaev–Zeldovich) er like dyp. Fra katalogen: hopene bare Planck fant ligger på z = 0,32 i
   midten, røntgenhopene på 0,14. `src/scripts/cosmos/sz.ts`.
+- **Maneter i hopen:** slipp en galakse som Melkeveien gjennom gassen i en hop som Coma
+  (β-modell). Gass rives av der motvinden ρv² presser hardere enn galaksen holder (Gunn og Gott
+  1972), og blir haler bak galaksen der nye stjerner tennes. Velg farten; ved 1 500 km/s er
+  tre firedeler av gassen borte når galaksen er nær midten. Halene er tegnet, ikke regnet ut.
+  `src/scripts/cosmos/jellyfish.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
