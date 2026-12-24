@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Pulsarkartet på Pioneer-platen:** de 14 pulsarene fra platen til Pioneer 10 og 11 (Sagan og
+  Drake 1972), med dagens periode, oppbremsing, retning og avstand fra ATNF-katalogen (versjon
+  2.6.0). Trykk på en linje for perioden i hydrogenenheter (0,704 ns) og i platens totallsskrift
+  (| for én, — for null). En glider spoler fram tiden etter oppskytingen, og Krabbepulsarens nye
+  periode forteller hvor lenge siden platen ble laget.
 - **Vognhjulgalaksen:** en liten galakse (25 milliarder solmasser) skytes rett gjennom en skive
   med 4 000 stjerner (logaritmisk potensial, 200 km/s), sett rett ovenfra. Draget gjør at alle
   stjernene faller innover et øyeblikk og svinger ut igjen, og ringer løper utover som bølger i et
