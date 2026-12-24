@@ -1040,6 +1040,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og Laniakea til Den store ringen, Sloans store mur, Quipu, Den kjempestore buen, Huge-LQG og
   Herkules–Nordkronen-muren (10 milliarder lysår), mot grensen der universet skal se jevnt ut
   (1,2 milliarder lysår, Yadav mfl. 2010). Trykk på en stolpe for historien. `src/scripts/cosmos/largest.ts`.
+- **eROSITA-himmelen:** de 12 247 hopene og gruppene eROSITA fant i den tyske halvdelen av himmelen
+  (eRASS1, Bulbul mfl. 2024), tegnet her fra katalogen på hele himmelen, blå nær og røde langt
+  unna. Dra ut i rødforskyvning (ut til z = 0,24: 4 863). Hentes med
+  `node pipeline/cosmos.ts fetch erass1` til `public/data/cosmos/erass1.json`, og lastes først når
+  boksen vises. `src/scripts/cosmos/erosita.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
@@ -1630,6 +1635,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Galaksehoper fra Planck (nivå 5) | [PSZ2](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/594/A27), Planck-samarbeidet 2016, via VizieR | Kreditert her |
 | Abell-hoper og superhoper (nivå 5) | [Main SuperCluster Catalogue](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/445/4073), Chow-Martínez mfl. 2014, via VizieR | Kreditert her |
 | Abell 1689 i røntgen og synlig lys (nivå 5) | [Chandras bildearkiv](https://chandra.harvard.edu/photo/2008/a1689/): røntgen NASA/CXC/MIT/E.-H. Peng mfl., synlig lys NASA/STScI (Hubble), lagret i `public/img/clusters/` | NASA, fritt med kreditering ([retningslinjer](https://chandra.harvard.edu/photo/image_use.html)) |
+| eROSITA-himmelen (nivå 5) | [eRASS1](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/685/A106), Bulbul mfl. 2024, eROSITA-DE DR1, via VizieR; kartet er tegnet fra katalogen | Kreditert her |
 | Kvasarene (nivå 6) | [SDSS DR16Q](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/289), Lyke mfl. 2020, via VizieR | Kreditert her |
 | Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
 | Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |

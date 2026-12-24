@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { comoving } from "../src/scripts/cosmos/cosmology.ts";
-import { OUT, abellId, abellPart, buildQuasars, famousX } from "./cosmos.ts";
+import { OUT, abellId, abellPart, buildErass, buildQuasars, famousX } from "./cosmos.ts";
 import { equatorialToGalactic } from "./shared/sky.ts";
 import { vizierRows } from "./shared/vizier.ts";
 
@@ -65,4 +65,16 @@ describe.runIf(existsSync(`${OUT}meta.json`))("the built files", () => {
       "Shapley Supercluster",
     );
   });
+});
+
+test("eRASS1 keeps where each cluster is and its redshift", () => {
+  const text = [
+    "zBest\tM500\t_Glon\t_Glat",
+    "\t1e13Msun\tdeg\tdeg",
+    "---\t---\t---\t---",
+    "0.1234\t5\t200.04\t-30.06",
+    "\t5\t210\t10",
+    "0.5\t\t300\t40",
+  ].join("\n");
+  expect(buildErass(vizierRows(text))).toEqual({ l: [200, 300], b: [-30.1, 40], z: [0.123, 0.5] });
 });

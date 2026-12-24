@@ -9,5 +9,7 @@ describe("the groups on level 5", () => {
     expect(clusterGroupOf("The Bullet Cluster")).toBe("try");
     expect(clusterGroupOf("Bygg den kosmiske veven")).toBe("try");
     expect(clusterGroupOf("Din kosmiske adresse")).toBe("facts");
+    // The row capitalises the first letter of each heading.
+    expect(clusterGroupOf("EROSITA-himmelen")).toBe("see");
   });
 });
