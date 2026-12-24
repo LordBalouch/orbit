@@ -26,6 +26,7 @@ import { FINDINGS, clusterHistoryHtml, historyOut } from "./cluster-history.ts";
 import { type Flow, flowOf, laniakeaHtml, lumpsOf, paintFlow } from "./laniakea.ts";
 import { dresslerHtml, dresslerOut } from "./dressler.ts";
 import { GIANTS, largestHtml, largestOut } from "./largest.ts";
+import { type ErassFile, erassHtml, erassOut, erassZ, paintErass } from "./erosita.ts";
 import {
   type Meal,
   cannibalHtml,
@@ -482,6 +483,27 @@ async function main() {
   let clusterZoom = 0;
   let historyK = 0;
   let dresslerS = 0;
+  let erassS = 60;
+  let erass: ErassFile | null = null;
+  let erassAsked = false;
+  function drawErass() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.er-map");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    if (!erass) {
+      if (!erassAsked) {
+        erassAsked = true;
+        void getJson<ErassFile>("cosmos/erass1").then((f) => {
+          erass = f;
+          drawErass();
+        });
+      }
+      return;
+    }
+    paintErass(ctx, erass, erassZ(erassS), canvas.width, canvas.height);
+    const out = panel.querySelector("[data-erass-out]");
+    if (out) out.innerHTML = erassOut(erass, erassZ(erassS));
+  }
   let largestK = GIANTS.length - 1;
   let mealMassS = 67;
   let mealRadiusS = 34;
@@ -1013,7 +1035,9 @@ async function main() {
         ${clusterRecipeHtml(clusterZoom)}
         ${clusterHistoryHtml(historyK)}
         ${cannibalHtml(mealMassS, mealRadiusS, false)}
-        ${dresslerHtml(dresslerS)}`;
+        ${dresslerHtml(dresslerS)}
+        ${erassHtml(erassS, erass)}`;
+      drawErass();
       mealPlaying = false;
       requestAnimationFrame(mealTick);
       jellyPlaying = false;
@@ -1167,6 +1191,10 @@ async function main() {
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
     }
     if (input.matches("input[data-cfa]")) setCfa(Number(input.value));
+    if (input.matches("input[data-erass]")) {
+      erassS = Number(input.value);
+      drawErass();
+    }
     if (input.matches("input[data-dressler]")) {
       dresslerS = Number(input.value);
       const out = panel.querySelector("[data-dressler-out]");

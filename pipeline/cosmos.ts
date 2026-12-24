@@ -1,7 +1,7 @@
 /* Level 5, the clusters, and level 6, the observable universe: download the sources and build
    the files the pages read.
 
-       node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q]   # to data/raw/cosmos/
+       node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q erass1]   # to data/raw/cosmos/
        node pipeline/cosmos.ts build                                # to public/data/cosmos/
 
    Sources, all open (VizieR, CDS):
@@ -14,6 +14,9 @@
      to redshift 0.15, with their members, and the Abell clusters with redshift it was built from.
    - SDSS DR16Q (Lyke et al. 2020, VII/289): 750 000 quasars, the brightest objects in the
      universe, out to redshift 7. A sample of them is kept, and every one beyond redshift 5.
+   - eRASS1 (Bulbul et al. 2024, J/A+A/685/A106): 12 247 galaxy clusters and groups that
+     eROSITA found in the first half-year of its X-ray survey, over the western half of the
+     galactic sky. Only where they are on the sky and their redshift are kept, for a map.
 
    Distances are comoving, with the Planck 2018 values (src/scripts/cosmos/cosmology.ts).
    Coordinates are galactic in megaparsecs, like level 4: x towards the centre of the Milky Way,
@@ -39,7 +42,7 @@ import { DATA_DIR, RAW_DIR } from "./shared/paths.ts";
 import { ensureDir, round, sizesIn, writeJson } from "./shared/files.ts";
 import { seededRandom, shuffle } from "./shared/random.ts";
 import { equatorialToGalactic, galacticXyz } from "./shared/sky.ts";
-import { vizier, vizierRows, type VizierRow } from "./shared/vizier.ts";
+import { numberOf, vizier, vizierRows, type VizierRow } from "./shared/vizier.ts";
 
 const RAW = `${RAW_DIR}cosmos/`;
 export const OUT = `${DATA_DIR}cosmos/`;
@@ -62,6 +65,11 @@ const QUERIES: Record<string, Record<string, string>> = {
     "-out.add": "_Glon,_Glat",
   },
   "dr16q.tsv": { "-source": "VII/289/dr16q", "-out": "SDSS,z", "-out.add": "_Glon,_Glat" },
+  "erass1.tsv": {
+    "-source": "J/A+A/685/A106/emain",
+    "-out": "zBest,M500",
+    "-out.add": "_Glon,_Glat",
+  },
 };
 
 // ---------- helpers ----------
@@ -500,6 +508,23 @@ function landmarks(): Landmark[] {
   });
 }
 
+// ---------- eRASS1 ----------
+
+/** The eRASS1 clusters as galactic longitude and latitude (0.1°) and redshift (0.001). */
+export function buildErass(rows: VizierRow[]): { l: number[]; b: number[]; z: number[] } {
+  const out = { l: [] as number[], b: [] as number[], z: [] as number[] };
+  for (const r of rows) {
+    const l = numberOf(r._Glon);
+    const b = numberOf(r._Glat);
+    const z = numberOf(r.zBest);
+    if (l === null || b === null || z === null || z <= 0) continue;
+    out.l.push(round(l, 1));
+    out.b.push(round(b, 1));
+    out.z.push(round(z, 3));
+  }
+  return out;
+}
+
 // ---------- build and fetch ----------
 
 const gly = (mpc: number) => ((mpc * MLY_PER_MPC) / 1000).toFixed(2);
@@ -541,6 +566,9 @@ function build(): void {
   writeJson(`${OUT}superclusters.json`, superclusters);
   writeJson(`${OUT}landmarks.json`, landmarks());
   writeFileSync(`${OUT}quasars.bin`, quasars.data);
+  const erass = buildErass(readRows("erass1.tsv"));
+  writeJson(`${OUT}erass1.json`, erass);
+  console.log(`  ${erass.l.length} eRASS1 clusters`);
 
   const named = [...new Set(superclusters.map((s) => s.name).filter(Boolean))].sort();
   const q = quasars.summary;
@@ -572,7 +600,9 @@ if (import.meta.main) {
   if (command === "fetch") await fetchRaw(rest);
   else if (command === "build") build();
   else {
-    console.error("Usage: node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q] | build");
+    console.error(
+      "Usage: node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q erass1] | build",
+    );
     process.exitCode = 1;
   }
 }

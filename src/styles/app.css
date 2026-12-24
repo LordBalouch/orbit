@@ -5461,6 +5461,12 @@ svg.lg-pic {
   fill: var(--text-3);
   font-size: 9px;
 }
+/* «eROSITA-himmelen»: the clusters of eRASS1 on the whole sky. */
+.er-map {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
