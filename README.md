@@ -1036,6 +1036,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   slipper unna. `src/scripts/cosmos/cannibal.ts`.
 - **Fra blå til rød:** hundre galakser etter form, fra tomt rom (70 spiraler) til midten av en rik
   hop (12 spiraler, resten elliptiske og S0), etter Dressler 1980. `src/scripts/cosmos/dressler.ts`.
+- **Det største vi vet om:** åtte strukturer som stolper, fra Den store muren (0,5 milliarder lysår)
+  og Laniakea til Den store ringen, Sloans store mur, Quipu, Den kjempestore buen, Huge-LQG og
+  Herkules–Nordkronen-muren (10 milliarder lysår), mot grensen der universet skal se jevnt ut
+  (1,2 milliarder lysår, Yadav mfl. 2010). Trykk på en stolpe for historien. `src/scripts/cosmos/largest.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
