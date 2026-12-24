@@ -5768,6 +5768,13 @@ svg.compare {
 .ns-land {
   fill: #020408;
 }
+.bortle-sim {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  margin: 6px 0;
+  border-radius: 8px;
+}
 .gc-strip {
   display: block;
   width: 100%;

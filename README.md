@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Lysforurensning:** samme himmel fra ni steder, Bortle-klasse 9 (Oslo sentrum) til 1
+  (Finnmarksvidda en vinternatt). Hver klasse gir den svakeste stjerna øyet ser, og dermed hvor
+  mange stjerner som er oppe, N = 10^(0,48·m + 0,83)/2. Tegnet himmel med flere stjerner langs
+  Melkeveien, et bånd som blekner og bylys fra horisonten. Falchi m.fl. (2016): over en tredjedel
+  av menneskene ser ikke Melkeveien.
 - **Sentrum sett fra Norge:** velg et sted eller en breddegrad og se hvor høyt sentrum av
   Melkeveien (deklinasjon −29°) kommer: 90° − |φ − δ|. Fra Oslo bare rundt 1°, nord for 61° aldri.
   Et bånd viser hele Melkeveien fra lengde +180° til −180°, regnet om med den galaktiske nordpolen
