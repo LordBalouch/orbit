@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-24 (nivå 5 runde 1 i gang, PR #217–#229; før det nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-24 (nivå 5 runde 1 ferdig, PR #217–#235; før det nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -25,7 +25,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `cosmos/bound.ts`), 3 (#226 `cosmos/xray.ts`, Abell 1689 fra Chandra-arkivet, NASA, lagret i
   `public/img/clusters/`), 16 (#227 `cosmos/cluster-recipe.ts`, bruker `partsOut` fra
   `galaxies/recipe.ts`), 17 (#228 `cosmos/dipole.ts`), 4 (#229 `cosmos/sky-size.ts`, i panelet
-  for hver hop med masse). Igjen: 14, 15, 10, 11, 18, 5. Boksene for hopene står i
+  for hver hop med masse), 14 (#230 `cosmos/cluster-history.ts`, Historie), 15 (#231
+  `cosmos/laniakea.ts`, Historie, leke-strømlinjer fra hopenes tyngde i det supergalaktiske planet,
+  utjevnet 20 Mpc; vår strøm ender ved Centaurus), 10 (#232 `cosmos/cannibal.ts`), 11 (#233
+  `cosmos/dressler.ts`), 18 (#234 `cosmos/largest.ts`, Fakta), 5 (#235 `cosmos/erosita.ts`, Se).
+  eROSITA-bildet fra MPE har ingen åpen lisens, så kartet tegnes fra eRASS1-katalogen (Bulbul mfl.
+  2024, VizieR J/A+A/685/A106/emain), hentet med `node pipeline/cosmos.ts fetch erass1` til
+  `public/data/cosmos/erass1.json` (210 kB, lastes først når boksen vises). Fane-raden gjør første
+  bokstav stor, så regexen må ha «EROSITA-himmelen». **Hele runden er ferdig (PR #217–#235).**
+  Neste: venter på brukerens gjennomgang av nivå 5. Spill og quiz til slutt (blant annet «gjett
+  hopen» og å fly til Den store attraktoren), mobil venter. Boksene for hopene står i
   `showOverview` (modus «clusters» eller «superclusters») eller `showDossier` i
   `cosmos/clusters.ts`. Les fallow-utdata nøye: `grep -c "No issues"` må gi 1.
 - **Nyest (2026-12-24): nivå 4 runde 3, 18 nye idéer.** «flere ideer og kule ting vi kan gjøre
@@ -1341,6 +1350,9 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
   vitest med `--root /` (søker hele disken).
 
 ## Hvor øktene har kjørt
+
+- **2026-12-24 (Mac mini, `~/kode/orbit`), nivå 5:** 18 idéer for hopene, «kjør i den rekkefølgen
+  du mener er best». Faner først (#217), så alle 18 laget og merget (#218–#235).
 
 | Dato | Maskin | Mappe | Merknad |
 | --- | --- | --- | --- |
