@@ -998,6 +998,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   er 2 428 igjen og båndet nesten tomt, slik «de sju samuraiene» hadde det i 1986. I infrarødt
   dukker Norma-hopen opp ved båndet, funnet av Kraan-Korteweg mfl. i 1996.
   `src/scripts/cosmos/attractor.ts`.
+- **Kakestykket fra 1986:** galaksene fra 2MRS tegnet som de Lapparent, Geller og Huchra gjorde,
+  i en vifte fra 8 til 17 timer i rektascensjon og ut til 12 000 km/s, med oss i spissen. Ved
+  deklinasjon 25–35° står pinnemannen med Comahopen som kropp (1 301 galakser); glidebryteren
+  flytter skiva over himmelen. `src/scripts/cosmos/cfa.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har

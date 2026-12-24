@@ -5264,6 +5264,28 @@ svg.ga-sky {
   fill: var(--text-3);
   font-size: 10px;
 }
+/* «Kakestykket fra 1986»: a fan of galaxies with us at the tip. */
+svg.cfa-fan {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.cfa-fan .cfa-edge,
+.cfa-fan .cfa-arc {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.3);
+}
+.cfa-fan .cfa-dot {
+  fill: rgba(226, 232, 240, 0.85);
+}
+.cfa-fan .cfa-label {
+  fill: var(--text-3);
+  font-size: 10px;
+}
+.cfa-fan .cfa-name {
+  fill: #fde68a;
+  font-size: 11px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
