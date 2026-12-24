@@ -18,6 +18,7 @@ import { found, szHtml, szOut, zOf } from "./sz.ts";
 import { heatHtml, heatOut } from "./heat.ts";
 import { attractorHtml, spotsOf } from "./attractor.ts";
 import { CFA_DEC, cfaHtml, cfaOut, fanOf } from "./cfa.ts";
+import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
@@ -462,6 +463,8 @@ async function main() {
   let attractorOptical = true;
   const cfaPoints = fanOf(galaxyFile);
   let cfaDec = CFA_DEC;
+  let boundMass = LUMPS[3][2];
+  let boundRadius = LUMPS[3][3];
   for (let i = 0; i < n; i++) if (C.nameEn[i]) famous.push(i);
   const heavy: number[] = [];
   for (let i = 0; i < n; i++) if (!C.nameEn[i] && C.mass[i] !== null && C.name[i]) heavy.push(i);
@@ -812,6 +815,22 @@ async function main() {
     if (play) play.textContent = webPlaying ? "❚❚" : "▶";
     if (webPlaying) requestAnimationFrame(webTick);
   }
+  function setBound(mass: number, r: number, sliders: boolean) {
+    boundMass = mass;
+    boundRadius = r;
+    const out = panel.querySelector("[data-bound-out]");
+    if (out) out.innerHTML = boundOut(mass, r);
+    if (sliders) {
+      const m = panel.querySelector<HTMLInputElement>('input[data-bound="mass"]');
+      const rr = panel.querySelector<HTMLInputElement>('input[data-bound="radius"]');
+      if (m) m.value = String(massSlider(mass));
+      if (rr) rr.value = String(radiusSlider(r));
+    }
+    panel.querySelectorAll<HTMLElement>('[data-act="bound"]').forEach((b) => {
+      const lump = LUMPS[Number(b.dataset.k)];
+      b.setAttribute("aria-pressed", String(lump[2] === mass && lump[3] === r));
+    });
+  }
   function setCfa(dec: number) {
     cfaDec = dec;
     const out = panel.querySelector("[data-cfa-out]");
@@ -916,7 +935,8 @@ async function main() {
         ${voidHtml()}
         ${addressHtml()}
         <div data-attractor>${attractorHtml(attractorSpots, attractorOptical)}</div>
-        ${cfaHtml(cfaPoints, cfaDec)}`;
+        ${cfaHtml(cfaPoints, cfaDec)}
+        ${boundHtml(boundMass, boundRadius)}`;
       webPlaying = false;
       requestAnimationFrame(webTick);
     }
@@ -961,6 +981,10 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "bound") {
+      const lump = LUMPS[Number(target.closest<HTMLElement>("[data-k]")?.dataset.k)];
+      if (lump) setBound(lump[2], lump[3], true);
+    }
     if (action === "heat") {
       heatSigma = Number(target.closest<HTMLElement>("[data-sigma]")?.dataset.sigma);
       setHeat();
@@ -1003,6 +1027,11 @@ async function main() {
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
     }
     if (input.matches("input[data-cfa]")) setCfa(Number(input.value));
+    if (input.matches("input[data-bound]")) {
+      const s = Number(input.value);
+      if (input.dataset.bound === "mass") setBound(massOf(s), boundRadius, false);
+      else setBound(boundMass, radiusOf(s), false);
+    }
     if (input.matches("input[data-heat]")) {
       heatSigma = Number(input.value);
       setHeat();

@@ -1002,6 +1002,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   i en vifte fra 8 til 17 timer i rektascensjon og ut til 12 000 km/s, med oss i spissen. Ved
   deklinasjon 25–35° står pinnemannen med Comahopen som kropp (1 301 galakser); glidebryteren
   flytter skiva over himmelen. `src/scripts/cosmos/cfa.ts`.
+- **Bundet eller ikke?** velg Lokalgruppen, Virgo, Coma eller Laniakea, eller dra i masse og
+  radius. Grensen for å holde sammen mot den mørke energien er R<sub>max</sub> = (3GM/Λc²)<sup>⅓</sup>
+  (Pavlidou og Tomaras 2014). Gruppene og hopene er bundet; Laniakea (10<sup>17</sup> solmasser,
+  261 millioner lysår i radius, grensen 168) er det ikke. `src/scripts/cosmos/bound.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
