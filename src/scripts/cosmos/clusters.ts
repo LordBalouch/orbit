@@ -17,6 +17,7 @@ import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { found, szHtml, szOut, zOf } from "./sz.ts";
 import { heatHtml, heatOut } from "./heat.ts";
 import { xrayHtml } from "./xray.ts";
+import { CLUSTER_DEEPEST, clusterRecipeHtml, clusterRecipeOut } from "./cluster-recipe.ts";
 import { attractorHtml, spotsOf } from "./attractor.ts";
 import { CFA_DEC, cfaHtml, cfaOut, fanOf } from "./cfa.ts";
 import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
@@ -461,6 +462,7 @@ async function main() {
   let szS = 0;
   let heatSigma = 1008;
   let xrayMix = 0;
+  let clusterZoom = 0;
   const attractorSpots = spotsOf(galaxyFile);
   let attractorOptical = true;
   const cfaPoints = fanOf(galaxyFile);
@@ -931,7 +933,8 @@ async function main() {
         ${szHtml(szS, szFound)}
         ${jellyHtml(jelly, jellyPlaying)}
         ${heatHtml(heatSigma)}
-        ${xrayHtml(xrayMix)}`;
+        ${xrayHtml(xrayMix)}
+        ${clusterRecipeHtml(clusterZoom)}`;
       jellyPlaying = false;
       requestAnimationFrame(jellyTick);
     } else {
@@ -994,6 +997,12 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "cluster-zoom") {
+      const step = Number(target.closest<HTMLElement>("[data-step]")?.dataset.step);
+      clusterZoom = Math.max(0, Math.min(CLUSTER_DEEPEST, clusterZoom + step));
+      const out = panel.querySelector("[data-cluster-recipe-out]");
+      if (out) out.innerHTML = clusterRecipeOut(clusterZoom);
+    }
     if (action === "xray") setXray(Number(target.closest<HTMLElement>("[data-mix]")?.dataset.mix));
     if (action === "bound") {
       const lump = LUMPS[Number(target.closest<HTMLElement>("[data-k]")?.dataset.k)];

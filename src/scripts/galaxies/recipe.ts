@@ -7,7 +7,14 @@
 
 import { LOCALE, tr } from "../shared/language.ts";
 
-const PARTS: { no: string; en: string; mass: number; colour: string }[] = [
+export interface Part {
+  no: string;
+  en: string;
+  mass: number;
+  colour: string;
+}
+
+const PARTS: Part[] = [
   { no: "Mørk materie", en: "Dark matter", mass: 9e11, colour: "#6366f1" },
   {
     no: "Stjerner og restene av dem",
@@ -36,10 +43,10 @@ export const DEEPEST = PARTS.length - 2;
 export const shareOfAll = (k: number): number => PARTS[k].mass / TOTAL;
 
 /** Share of what is left after taking away the `zoom` biggest parts. */
-export function shareLeft(k: number, zoom: number): number {
+export function shareLeft(k: number, zoom: number, parts: Part[] = PARTS): number {
   let left = 0;
-  for (let i = zoom; i < PARTS.length; i++) left += PARTS[i].mass;
-  return PARTS[k].mass / left;
+  for (let i = zoom; i < parts.length; i++) left += parts[i].mass;
+  return parts[k].mass / left;
 }
 
 function percent(v: number): string {
@@ -56,25 +63,32 @@ function massText(m: number): string {
   return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(mant)}·10<sup>${exp}</sup>`;
 }
 
-/** The part that changes with the zoom. */
-export function recipeOut(zoom: number): string {
+/** The bar and the table for any list of parts, biggest first; `label` names the bar. */
+export function partsOut(parts: Part[], zoom: number, label: string): string {
+  const total = parts.reduce((s, p) => s + p.mass, 0);
   let x = 0;
   const bars: string[] = [];
-  for (let k = zoom; k < PARTS.length; k++) {
-    const w = shareLeft(k, zoom) * 290;
+  for (let k = zoom; k < parts.length; k++) {
+    const w = shareLeft(k, zoom, parts) * 290;
     if (w >= 0.3)
       bars.push(
-        `<rect x="${(5 + x).toFixed(2)}" y="6" width="${w.toFixed(2)}" height="34" fill="${PARTS[k].colour}"/>`,
+        `<rect x="${(5 + x).toFixed(2)}" y="6" width="${w.toFixed(2)}" height="34" fill="${parts[k].colour}"/>`,
       );
     x += w;
   }
-  const rows = PARTS.map((p, k) => {
-    const shown = k >= zoom;
-    return `<tr class="${shown ? "" : "mk-gone"}"><td><i class="mk-swatch" style="background:${p.colour}"></i>${tr(p.no, p.en)}</td><td>${massText(p.mass)}</td><td>${percent(shareOfAll(k))}</td><td>${shown ? percent(shareLeft(k, zoom)) : "–"}</td></tr>`;
-  }).join("");
-  return `<svg class="mk-bar" viewBox="0 0 300 46" role="img" aria-label="${tr("Melkeveien fordelt etter masse", "The Milky Way divided by mass")}">${bars.join("")}<rect x="5" y="6" width="290" height="34" class="mk-frame"/></svg>
+  const rows = parts
+    .map((p, k) => {
+      const shown = k >= zoom;
+      return `<tr class="${shown ? "" : "mk-gone"}"><td><i class="mk-swatch" style="background:${p.colour}"></i>${tr(p.no, p.en)}</td><td>${massText(p.mass)}</td><td>${percent(p.mass / total)}</td><td>${shown ? percent(shareLeft(k, zoom, parts)) : "–"}</td></tr>`;
+    })
+    .join("");
+  return `<svg class="mk-bar" viewBox="0 0 300 46" role="img" aria-label="${label}">${bars.join("")}<rect x="5" y="6" width="290" height="34" class="mk-frame"/></svg>
     <table class="travel mk-table"><tr><th></th><th>${tr("soler", "suns")}</th><th>${tr("av alt", "of all")}</th><th>${tr("i stolpen", "in the bar")}</th></tr>${rows}</table>`;
 }
+
+/** The part that changes with the zoom. */
+export const recipeOut = (zoom: number): string =>
+  partsOut(PARTS, zoom, tr("Melkeveien fordelt etter masse", "The Milky Way divided by mass"));
 
 /** The box. */
 export function recipeHtml(zoom: number): string {

@@ -1009,6 +1009,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Røntgen mot synlig lys:** Abell 1689 fra Hubble og Chandra, samme felt oppå hverandre. Dra fra
   galaksene og buene i synlig lys til den varme gassen i røntgen. Bildene ligger i
   `public/img/clusters/`. `src/scripts/cosmos/xray.ts`.
+- **Hva en hop består av:** en hop på 10<sup>15</sup> solmasser i samme stolpe som oppskriften på
+  nivå 4: mørk materie 85 %, varm gass 13 %, stjerner i galaksene 1,5 %, stjerner mellom
+  galaksene 0,5 %, kald gass og svarte hull. Zoom inn, så fyller resten stolpen.
+  `src/scripts/cosmos/cluster-recipe.ts` (stolpen er `partsOut` i `galaxies/recipe.ts`).
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
