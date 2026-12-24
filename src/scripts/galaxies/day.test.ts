@@ -14,6 +14,11 @@ describe("the Milky Way's history as one day", () => {
     expect(clockText(hourOf(0.0003))).toBe("23:59:58");
   });
 
+  it("says one billion in the singular", () => {
+    expect(dayOut(24)).toContain("1 milliard år siden");
+    expect(dayOut(24)).not.toContain("1 milliarder");
+  });
+
   it("dims what has not happened yet", () => {
     expect(dayOut(12)).toContain("day-ahead");
     expect(dayOut(24)).not.toContain("day-ahead");

@@ -58,6 +58,7 @@ export function clockText(hour: number): string {
 
 function agoText(gyr: number): string {
   const f = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 });
+  if (gyr === 1) return tr("1 milliard år siden", "1 billion years ago");
   if (gyr >= 1)
     return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(gyr)} ${tr("milliarder år siden", "billion years ago")}`;
   if (gyr >= 0.001)
