@@ -83,6 +83,7 @@ import { BURSTS, frbHtml, frbOut, paintFrb } from "./frb.ts";
 import { newCounter, runYears, supernovaHtml, supernovaOut } from "./supernova.ts";
 import { habitableHtml, habitableOut } from "./habitable.ts";
 import { elementsHtml, elementsOut } from "./elements.ts";
+import { dayHtml, dayOut } from "./day.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1229,6 +1230,7 @@ async function main() {
   let elGyr = 13.8;
   let elPicked = 26;
   let elBody = false;
+  let dayHour = 15.88;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1703,6 +1705,7 @@ async function main() {
         ${habitableHtml(habitableR)}
         ${lmcHtml(lmcV)}
         ${elementsHtml(elGyr, elPicked, elBody)}
+        ${dayHtml(dayHour)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -2098,6 +2101,11 @@ async function main() {
       hillsTick();
     }
     if (input.matches("input[data-dust]")) setDust(Number(input.value));
+    if (input.matches("input[data-day]")) {
+      dayHour = Number(input.value);
+      const out = panel.querySelector("[data-day-out]");
+      if (out) out.innerHTML = dayOut(dayHour);
+    }
     if (input.matches("input[data-elements]")) {
       elGyr = Number(input.value);
       drawElements();

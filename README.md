@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Melkeveiens historie som ett døgn:** 13,6 milliarder år klemt sammen til 24 timer (én time er
+  567 millioner år, ett sekund 157 000 år), med en viser og tolv hendelser: de eldste stjernene, den
+  tykke og den tynne skiva, Gaia-Enceladus, Sagittarius-passasjene (Ruiz-Lara m.fl. 2020), sola,
+  dinosaurene, den store magellanske skyen og mennesket, to sekunder før midnatt.
 - **Jernet i blodet ditt:** periodesystemet til og med uran, farget etter hvor grunnstoffene ble
   laget, forenklet etter Jennifer Johnson (Science, 2019) til hovedkilden eller de to største: Big
   Bang, eksploderende massive stjerner, eksploderende hvite dverger, døende lette stjerner,
