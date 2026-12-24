@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Supernovatelleren:** spol fram 100 eller 1000 år og se supernovaer dukke opp i Melkeveien, 1,63
+  per hundreår (Rozwadowska m.fl. 2021), i en eksponentiell skive. Tre av fire er kjernekollaps
+  (M_V ≈ −16,5), én av fire type Ia (−19,3). Støvet er 1 størrelsesklasse per kpc ved sola og
+  tettere innover (33 mot sentrum), og bare de som blir lysere enn 6 sees med øyet. I modellen
+  blir rundt 30 % sett; ingen er sett i virkeligheten siden Kepler i 1604.
 - **Raske radioglimt:** et fossefallsbilde (64 kanaler, 1,1–1,5 GHz) av et glimt som er smurt ut
   av elektronene på veien, forsinkelse 4,149 ms · DM · (f⁻² − f_topp⁻²). Dra anslaget for DM til
   sveipet står rett og den samlede pulsen er høyest. Tre glimt: FRB 20200428A fra en magnetar i

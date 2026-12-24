@@ -5425,6 +5425,7 @@ svg.tuning-fork {
 .gc-strip .rc-tick,
 .pp-map .rc-tick,
 .dust-view .rc-tick,
+.sn-map .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5774,6 +5775,19 @@ svg.compare {
 }
 .ns-land {
   fill: #020408;
+}
+.sn-map {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.sn-seen {
+  fill: #fde047;
+}
+.sn-hidden {
+  fill: none;
+  stroke: #f87171;
+  stroke-width: 1.2;
 }
 .frb-sim {
   display: block;
