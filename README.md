@@ -1017,6 +1017,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   bakgrunnsstrålingen, varm foran og kald bak, for sola (369,8 km/s, 3,36 tusendels grader,
   Planck 2018) og Lokalgruppen (620 km/s), og uten bevegelsen. Oppdelingen av de 620 km/s etter
   Tully mfl. 2008. `src/scripts/cosmos/dipole.ts`.
+- **Hopen på himmelen:** i panelet for hver hop med målt masse hvor bred den er på himmelen (to
+  ganger r<sub>500</sub> fra massen), tegnet ved siden av fullmånen, og hvor høyt den står over
+  Oslo. Virgo er 5,5° (11 fullmåner), Coma 1,3°, og Fornax kommer aldri over horisonten.
+  `src/scripts/cosmos/sky-size.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har

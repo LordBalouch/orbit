@@ -20,7 +20,8 @@ import { xrayHtml } from "./xray.ts";
 import { dipoleHtml, dipoleOut, paintDipole } from "./dipole.ts";
 import { CLUSTER_DEEPEST, clusterRecipeHtml, clusterRecipeOut } from "./cluster-recipe.ts";
 import { attractorHtml, spotsOf } from "./attractor.ts";
-import { CFA_DEC, cfaHtml, cfaOut, fanOf } from "./cfa.ts";
+import { CFA_DEC, cfaHtml, cfaOut, equatorialOf, fanOf } from "./cfa.ts";
+import { r500Of, skySizeHtml, widthOnSky } from "./sky-size.ts";
 import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
@@ -769,6 +770,14 @@ async function main() {
         sj !== undefined ? [SUPERCLUSTER, superName(sj) || `MSCC ${supers[sj].number}`] : null,
         [tr("Kilde", "Source"), SOURCES[C.catalogue[i]]],
       ])}
+      ${
+        m !== null
+          ? skySizeHtml(
+              widthOnSky(r500Of(m, C.redshift[i]), distances[i], C.redshift[i]),
+              equatorialOf(C.x[i], C.y[i], C.z[i])[1],
+            )
+          : ""
+      }
       ${zwicky ? zwickyHtml(zwicky, zwicky.stars) : ""}
       ${fingers ? fingersHtml(fingers, fingersRound) : ""}
       ${lensTheta ? lensHtml(lensTheta, lensPct) : ""}
