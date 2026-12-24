@@ -5423,6 +5423,7 @@ svg.tuning-fork {
 .mw-bars .rc-tick,
 .ns-sky .rc-tick,
 .gc-strip .rc-tick,
+.pp-map .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5767,6 +5768,41 @@ svg.compare {
 }
 .ns-land {
   fill: #020408;
+}
+.pp-map {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.pp-centre {
+  stroke: rgba(226, 232, 240, 0.5);
+  stroke-width: 1.5;
+}
+.pp-ray {
+  stroke: rgba(253, 224, 71, 0.55);
+  stroke-width: 1.2;
+}
+.pp-hit {
+  stroke: transparent;
+  stroke-width: 12;
+}
+.pp-line {
+  cursor: pointer;
+}
+.pp-line.on .pp-ray {
+  stroke: #fde047;
+  stroke-width: 2.5;
+}
+.pp-end {
+  fill: #fde047;
+}
+.pp-sun {
+  fill: #fbbf24;
+}
+.pp-bits {
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  word-break: break-all;
 }
 .snd-frame {
   position: relative;
