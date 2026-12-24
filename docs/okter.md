@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-24 (nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-24 (nivå 5 runde 1 i gang, PR #217–#221; før det nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,6 +9,20 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-24 ettermiddag): nivå 5 (hopene), 18 idéer.** «ideer til nivå 5», så «kjør i
+  den rekkefølgen du mener er best». Idéene: 1 Perseus synger, 2 Gudsfingrene, 3 røntgen mot synlig
+  lys, 4 hopene på himmelen (mot fullmånen), 5 eROSITA-himmelen (sjekk lisens), 6 SZ-skyggen, 7
+  maneter (ram pressure), 8 hvor varm er hopen, 9 bundet eller ikke, 10 kannibalen i midten, 11 fra
+  blå til rød (Dressler 1980), 12 Den store attraktoren bak Melkeveien, 13 CfA-skiva (1986), 14
+  hopenes historie (tidslinje), 15 hvordan Laniakea ble funnet (strømlinjer), 16 hva en hop består
+  av, 17 farten vår mot bakgrunnsstrålingen, 18 det største vi vet om. Rekkefølge: 2, 1, 6, 7, 8,
+  12, 13, 9, 3, 16, 17, 4, 14, 15, 10, 11, 18, 5. Først fikk nivå 5 faner (#217
+  `cosmos/groups.ts`, `clusterGroupOf`; nye overskrifter må inn i regexene der). **Ferdig:** 2
+  (#218 `cosmos/fingers.ts`, Se, i panelet for nære hoper; `skyAxes` brukes også av zwicky.ts), 1
+  (#219 `cosmos/perseus.ts`, Se, tonen lages med Web Audio), 6 (#220 `cosmos/sz.ts`, Prøv selv), 7
+  (#221 `cosmos/jellyfish.ts`, Prøv selv, canvas-simulering). Boksene for hopene står i
+  `showOverview` (modus «clusters» eller «superclusters») eller `showDossier` i
+  `cosmos/clusters.ts`. Les fallow-utdata nøye: `grep -c "No issues"` må gi 1.
 - **Nyest (2026-12-24): nivå 4 runde 3, 18 nye idéer.** «flere ideer og kule ting vi kan gjøre
   med nivå 4», så «kjør i den rekkefølgen du mener er best». Idéene: 1 sentrum sett fra Norge, 2
   lysforurensning (Bortle), 3 hør galaksen (lyd), 4 Vognhjulgalaksen (ringbølge), 5 Andromedas
