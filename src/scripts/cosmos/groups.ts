@@ -1,0 +1,17 @@
+/* ORBIT, level 5: the parts of the panel in the same four groups as on levels 2 to 4 (what to
+   look at, what to try, the history, and the facts), sorted by the start of the heading in
+   Norwegian and English; anything not named here is a fact. */
+
+const SEE =
+  /^(Kjente hoper|Well-known clusters|Navngitte superhoper|Named superclusters|Hoper i den|Clusters in it|Tomrommet|The void)/;
+const TRY =
+  /^(Vei en hop som Zwicky|Weigh a cluster like Zwicky|Vei hopen som Zwicky|Weigh the cluster like Zwicky|Kulehopen|The Bullet Cluster|Gravitasjonslinse|Gravitational lens|Bygg den kosmiske veven|Build the cosmic web)/;
+const HISTORY = /^(Historien|The story)/;
+
+/** The group of a part by its short name: see, try, history or facts. */
+export function clusterGroupOf(name: string): string {
+  if (SEE.test(name)) return "see";
+  if (TRY.test(name)) return "try";
+  if (HISTORY.test(name)) return "history";
+  return "facts";
+}
