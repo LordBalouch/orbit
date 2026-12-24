@@ -74,6 +74,7 @@ import { DF2_SIGMA, noDarkHtml, noDarkOut } from "./no-dark.ts";
 import { earlyHtml, earlyOut } from "./too-early.ts";
 import { massHtml, massOut } from "./mw-mass.ts";
 import { distanceOf, nightHtml, nightOut } from "./night-sky.ts";
+import { centreHtml, centreOut } from "./centre-north.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1207,6 +1208,7 @@ async function main() {
   let earlyZ = 10;
   let massK = 1;
   let nightV = 0;
+  let centreLat = 59.9;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1589,6 +1591,7 @@ async function main() {
         ${handHtml(handK)}
         ${fermiHtml(fermiKms)}
         ${nightHtml(nightV)}
+        ${centreHtml(centreLat)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
@@ -1773,6 +1776,16 @@ async function main() {
         b.setAttribute("aria-pressed", String(b === button)),
       );
     },
+    "centre-place": (button) => {
+      centreLat = Number(button.dataset.lat);
+      const out = panel.querySelector("[data-centre-out]");
+      if (out) out.innerHTML = centreOut(centreLat);
+      const slider = panel.querySelector<HTMLInputElement>("input[data-centre-lat]");
+      if (slider) slider.value = String(centreLat);
+      elements('[data-act="centre-place"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+    },
     "mw-mass": (button) => {
       massK = Number(button.dataset.k);
       const out = panel.querySelector("[data-mw-mass-out]");
@@ -1889,6 +1902,14 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-centre-lat]")) {
+      centreLat = Number(input.value);
+      const out = panel.querySelector("[data-centre-out]");
+      if (out) out.innerHTML = centreOut(centreLat);
+      elements('[data-act="centre-place"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(Number(b.dataset.lat) === centreLat)),
+      );
     }
     if (input.matches("input[data-night]")) {
       nightV = Number(input.value);
