@@ -16,6 +16,7 @@ import { fingersHtml, slice, type Slice } from "./fingers.ts";
 import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { found, szHtml, szOut, zOf } from "./sz.ts";
 import { heatHtml, heatOut } from "./heat.ts";
+import { attractorHtml, spotsOf } from "./attractor.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
@@ -456,6 +457,8 @@ async function main() {
   const szFound = found(C.catalogue, C.redshift);
   let szS = 0;
   let heatSigma = 1008;
+  const attractorSpots = spotsOf(galaxyFile);
+  let attractorOptical = true;
   for (let i = 0; i < n; i++) if (C.nameEn[i]) famous.push(i);
   const heavy: number[] = [];
   for (let i = 0; i < n; i++) if (!C.nameEn[i] && C.mass[i] !== null && C.name[i]) heavy.push(i);
@@ -901,7 +904,8 @@ async function main() {
         <ul class="list">${list.map((j) => pickButton(`super:${j}`, superName(j), `${fmt.format(supers[j].count)} ${CLUSTERS_WORD} · ${mpcText(supers[j].distance)}`)).join("")}</ul>
         ${webHtml(web.dark, webPlaying)}
         ${voidHtml()}
-        ${addressHtml()}`;
+        ${addressHtml()}
+        <div data-attractor>${attractorHtml(attractorSpots, attractorOptical)}</div>`;
       webPlaying = false;
       requestAnimationFrame(webTick);
     }
@@ -933,6 +937,17 @@ async function main() {
     if (action === "zwicky") {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);
+    }
+    if (action === "attractor") {
+      attractorOptical = target.closest<HTMLElement>("[data-optical]")?.dataset.optical === "1";
+      const box = panel.querySelector("[data-attractor]");
+      if (box) box.innerHTML = attractorHtml(attractorSpots, attractorOptical);
+      // Start from the old look, so the galaxies fade in or out.
+      const sky = panel.querySelector("svg.ga-sky");
+      sky?.classList.toggle("optical", !attractorOptical);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => sky?.classList.toggle("optical", attractorOptical)),
+      );
     }
     if (action === "heat") {
       heatSigma = Number(target.closest<HTMLElement>("[data-sigma]")?.dataset.sigma);

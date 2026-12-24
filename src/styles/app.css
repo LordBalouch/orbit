@@ -5225,6 +5225,45 @@ svg.ht-pic {
   font-size: 12px;
   font-weight: 600;
 }
+/* «Den store attraktoren»: galaxies behind the Milky Way, hidden by dust in visible light. */
+svg.ga-sky {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.ga-sky .ga-bg {
+  fill: #020617;
+}
+.ga-sky .ga-dust {
+  fill: rgba(120, 90, 60, 0);
+  transition: fill 1s;
+}
+.ga-sky.optical .ga-dust {
+  fill: rgba(120, 90, 60, 0.16);
+}
+.ga-sky .ga-dot {
+  fill: rgba(226, 232, 240, 0.8);
+  transition: opacity 1s;
+}
+.ga-sky.optical .ga-hid {
+  opacity: 0;
+}
+.ga-sky .ga-ring {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-dasharray: 3 2;
+}
+.ga-sky .ga-label {
+  fill: #fde68a;
+  font-size: 11px;
+  stroke: #020617;
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+.ga-sky .ga-axis {
+  fill: var(--text-3);
+  font-size: 10px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
