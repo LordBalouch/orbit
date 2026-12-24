@@ -17,6 +17,7 @@ import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { found, szHtml, szOut, zOf } from "./sz.ts";
 import { heatHtml, heatOut } from "./heat.ts";
 import { xrayHtml } from "./xray.ts";
+import { dipoleHtml, dipoleOut, paintDipole } from "./dipole.ts";
 import { CLUSTER_DEEPEST, clusterRecipeHtml, clusterRecipeOut } from "./cluster-recipe.ts";
 import { attractorHtml, spotsOf } from "./attractor.ts";
 import { CFA_DEC, cfaHtml, cfaOut, fanOf } from "./cfa.ts";
@@ -463,6 +464,12 @@ async function main() {
   let heatSigma = 1008;
   let xrayMix = 0;
   let clusterZoom = 0;
+  let dipoleK = 1;
+  function drawDipole() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.dipole-map");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) paintDipole(ctx, dipoleK, canvas.width, canvas.height);
+  }
   const attractorSpots = spotsOf(galaxyFile);
   let attractorOptical = true;
   const cfaPoints = fanOf(galaxyFile);
@@ -952,7 +959,9 @@ async function main() {
         ${addressHtml()}
         <div data-attractor>${attractorHtml(attractorSpots, attractorOptical)}</div>
         ${cfaHtml(cfaPoints, cfaDec)}
-        ${boundHtml(boundMass, boundRadius)}`;
+        ${boundHtml(boundMass, boundRadius)}
+        ${dipoleHtml(dipoleK)}`;
+      drawDipole();
       webPlaying = false;
       requestAnimationFrame(webTick);
     }
@@ -997,6 +1006,15 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "dipole") {
+      dipoleK = Number(target.closest<HTMLElement>("[data-k]")?.dataset.k);
+      drawDipole();
+      const out = panel.querySelector("[data-dipole-out]");
+      if (out) out.innerHTML = dipoleOut(dipoleK);
+      panel.querySelectorAll<HTMLElement>('[data-act="dipole"]').forEach((b) => {
+        b.setAttribute("aria-pressed", String(Number(b.dataset.k) === dipoleK));
+      });
+    }
     if (action === "cluster-zoom") {
       const step = Number(target.closest<HTMLElement>("[data-step]")?.dataset.step);
       clusterZoom = Math.max(0, Math.min(CLUSTER_DEEPEST, clusterZoom + step));

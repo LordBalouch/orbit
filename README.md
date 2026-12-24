@@ -1013,6 +1013,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   nivå 4: mørk materie 85 %, varm gass 13 %, stjerner i galaksene 1,5 %, stjerner mellom
   galaksene 0,5 %, kald gass og svarte hull. Zoom inn, så fyller resten stolpen.
   `src/scripts/cosmos/cluster-recipe.ts` (stolpen er `partsOut` i `galaxies/recipe.ts`).
+- **Farten vår gjennom universet:** hele himmelen i galaktiske koordinater med dipolen i
+  bakgrunnsstrålingen, varm foran og kald bak, for sola (369,8 km/s, 3,36 tusendels grader,
+  Planck 2018) og Lokalgruppen (620 km/s), og uten bevegelsen. Oppdelingen av de 620 km/s etter
+  Tully mfl. 2008. `src/scripts/cosmos/dipole.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
