@@ -15,6 +15,7 @@ import { clusterGroupOf } from "./groups.ts";
 import { fingersHtml, slice, type Slice } from "./fingers.ts";
 import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { found, szHtml, szOut, zOf } from "./sz.ts";
+import { heatHtml, heatOut } from "./heat.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
@@ -454,6 +455,7 @@ async function main() {
   const perseusK = C.nameEn.indexOf("Perseus Cluster");
   const szFound = found(C.catalogue, C.redshift);
   let szS = 0;
+  let heatSigma = 1008;
   for (let i = 0; i < n; i++) if (C.nameEn[i]) famous.push(i);
   const heavy: number[] = [];
   for (let i = 0; i < n; i++) if (!C.nameEn[i] && C.mass[i] !== null && C.name[i]) heavy.push(i);
@@ -804,6 +806,15 @@ async function main() {
     if (play) play.textContent = webPlaying ? "❚❚" : "▶";
     if (webPlaying) requestAnimationFrame(webTick);
   }
+  function setHeat() {
+    const out = panel.querySelector("[data-heat-out]");
+    if (out) out.innerHTML = heatOut(heatSigma);
+    const input = panel.querySelector<HTMLInputElement>("input[data-heat]");
+    if (input) input.value = String(heatSigma);
+    panel.querySelectorAll<HTMLElement>('[data-act="heat"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.sigma) === heatSigma));
+    });
+  }
   // ---------- jellyfish ----------
   let jelly = createJelly();
   let jellyPlaying = false;
@@ -874,7 +885,8 @@ async function main() {
         )}
         ${bulletHtml(bulletS)}
         ${szHtml(szS, szFound)}
-        ${jellyHtml(jelly, jellyPlaying)}`;
+        ${jellyHtml(jelly, jellyPlaying)}
+        ${heatHtml(heatSigma)}`;
       jellyPlaying = false;
       requestAnimationFrame(jellyTick);
     } else {
@@ -922,6 +934,10 @@ async function main() {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);
     }
+    if (action === "heat") {
+      heatSigma = Number(target.closest<HTMLElement>("[data-sigma]")?.dataset.sigma);
+      setHeat();
+    }
     if (action === "jelly-play") {
       if (jelly.at <= -EDGE) jelly = createJelly(1.5, jelly.speed);
       jellyPlaying = !jellyPlaying;
@@ -958,6 +974,10 @@ async function main() {
       bulletS = Number(input.value);
       const out = panel.querySelector("[data-bullet-out]");
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
+    }
+    if (input.matches("input[data-heat]")) {
+      heatSigma = Number(input.value);
+      setHeat();
     }
     if (input.matches("input[data-jelly]")) {
       jelly.speed = Number(input.value);

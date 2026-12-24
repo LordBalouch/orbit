@@ -989,6 +989,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   1972), og blir haler bak galaksen der nye stjerner tennes. Velg farten; ved 1 500 km/s er
   tre firedeler av gassen borte når galaksen er nær midten. Halene er tegnet, ikke regnet ut.
   `src/scripts/cosmos/jellyfish.ts`.
+- **Hvor varm er hopen?** dra i spredningen i fart, eller velg Fornax, Virgo, Perseus, Coma eller
+  El Gordo. kT ≈ μ·m<sub>p</sub>·σ² gir temperaturen (Coma: 74 millioner grader, målt 95), et
+  termometer med sola til sammenligning, og bølgelengden gassen lyser med: røntgen.
+  `src/scripts/cosmos/heat.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har

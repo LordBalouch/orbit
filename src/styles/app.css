@@ -5198,6 +5198,33 @@ svg.sz-pic {
   border-radius: 8px;
   margin: 6px 0;
 }
+/* «Hvor varm er hopen?»: a thermometer on a log scale. */
+svg.ht-pic {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 6px auto;
+}
+.ht-pic .ht-tube {
+  fill: rgba(148, 163, 184, 0.15);
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.ht-pic .ht-fill,
+.ht-pic .ht-bulb {
+  fill: #f87171;
+}
+.ht-pic .ht-mark {
+  stroke: rgba(226, 232, 240, 0.6);
+}
+.ht-pic .ht-label {
+  fill: var(--text-3);
+  font-size: 11px;
+}
+.ht-pic .ht-now {
+  fill: #fca5a5;
+  font-size: 12px;
+  font-weight: 600;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
