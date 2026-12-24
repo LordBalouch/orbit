@@ -5352,6 +5352,30 @@ svg.sk-pic {
   fill: var(--text-3);
   font-size: 11px;
 }
+/* «Hopenes historie»: a timeline with a dot for each step. */
+svg.hs-line {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.hs-line .hs-axis {
+  stroke: rgba(148, 163, 184, 0.4);
+}
+.hs-line .hs-dot {
+  fill: rgba(148, 163, 184, 0.5);
+  cursor: pointer;
+}
+.hs-line .hs-dot.past {
+  fill: rgba(251, 191, 36, 0.6);
+}
+.hs-line .hs-dot.on {
+  fill: #fbbf24;
+  stroke: #fff;
+}
+.hs-line .hs-label {
+  fill: var(--text-3);
+  font-size: 10px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;

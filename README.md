@@ -1021,6 +1021,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   ganger r<sub>500</sub> fra massen), tegnet ved siden av fullmånen, og hvor høyt den står over
   Oslo. Virgo er 5,5° (11 fullmåner), Coma 1,3°, og Fornax kommer aldri over horisonten.
   `src/scripts/cosmos/sky-size.ts`.
+- **Hopenes historie:** en tidslinje fra Messiers «tåker» i Jomfruen (1781) via Zwicky, Abell,
+  Uhuru, Sunyaev og Zeldovitsj, de første buene, Perseus, Kulehopen, Laniakea og Planck til
+  eROSITA (2024), med hvor mange hoper katalogene kjente: 2 712, 4 073 og 12 247.
+  `src/scripts/cosmos/cluster-history.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
