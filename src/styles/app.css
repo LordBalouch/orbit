@@ -5391,6 +5391,39 @@ svg.hs-line {
   margin: 6px auto;
   border-radius: 8px;
 }
+/* «Fra blå til rød»: a hundred galaxies by shape. */
+svg.dr-pic {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 6px auto;
+}
+.dr-pic .dr-e {
+  fill: #f87171;
+}
+.dr-pic .dr-s0 {
+  fill: rgba(251, 146, 60, 0.55);
+}
+.dr-pic .dr-s0c {
+  fill: #fb923c;
+}
+.dr-pic .dr-sc {
+  fill: #93c5fd;
+}
+.dr-pic .dr-sp {
+  fill: none;
+  stroke: #60a5fa;
+  stroke-width: 1.6;
+}
+.dr-te {
+  color: #f87171;
+}
+.dr-ts0 {
+  color: #fb923c;
+}
+.dr-tsp {
+  color: #60a5fa;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
