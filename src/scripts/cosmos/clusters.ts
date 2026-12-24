@@ -24,6 +24,7 @@ import { CFA_DEC, cfaHtml, cfaOut, equatorialOf, fanOf } from "./cfa.ts";
 import { r500Of, skySizeHtml, widthOnSky } from "./sky-size.ts";
 import { FINDINGS, clusterHistoryHtml, historyOut } from "./cluster-history.ts";
 import { type Flow, flowOf, laniakeaHtml, lumpsOf, paintFlow } from "./laniakea.ts";
+import { dresslerHtml, dresslerOut } from "./dressler.ts";
 import {
   type Meal,
   cannibalHtml,
@@ -479,6 +480,7 @@ async function main() {
   let xrayMix = 0;
   let clusterZoom = 0;
   let historyK = 0;
+  let dresslerS = 0;
   let mealMassS = 67;
   let mealRadiusS = 34;
   let meal: Meal = createMeal(cannibalRadius(mealRadiusS), cannibalMass(mealMassS));
@@ -1008,7 +1010,8 @@ async function main() {
         ${xrayHtml(xrayMix)}
         ${clusterRecipeHtml(clusterZoom)}
         ${clusterHistoryHtml(historyK)}
-        ${cannibalHtml(mealMassS, mealRadiusS, false)}`;
+        ${cannibalHtml(mealMassS, mealRadiusS, false)}
+        ${dresslerHtml(dresslerS)}`;
       mealPlaying = false;
       requestAnimationFrame(mealTick);
       jellyPlaying = false;
@@ -1156,6 +1159,11 @@ async function main() {
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
     }
     if (input.matches("input[data-cfa]")) setCfa(Number(input.value));
+    if (input.matches("input[data-dressler]")) {
+      dresslerS = Number(input.value);
+      const out = panel.querySelector("[data-dressler-out]");
+      if (out) out.innerHTML = dresslerOut(dresslerS);
+    }
     if (input.matches("input[data-cannibal]")) {
       if (input.dataset.cannibal === "mass") mealMassS = Number(input.value);
       else mealRadiusS = Number(input.value);
