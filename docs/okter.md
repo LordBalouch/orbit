@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-24 (nivå 5 runde 1 i gang, PR #217–#221; før det nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-24 (nivå 5 runde 1 i gang, PR #217–#229; før det nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -20,7 +20,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `cosmos/groups.ts`, `clusterGroupOf`; nye overskrifter må inn i regexene der). **Ferdig:** 2
   (#218 `cosmos/fingers.ts`, Se, i panelet for nære hoper; `skyAxes` brukes også av zwicky.ts), 1
   (#219 `cosmos/perseus.ts`, Se, tonen lages med Web Audio), 6 (#220 `cosmos/sz.ts`, Prøv selv), 7
-  (#221 `cosmos/jellyfish.ts`, Prøv selv, canvas-simulering). Boksene for hopene står i
+  (#221 `cosmos/jellyfish.ts`, Prøv selv, canvas-simulering), 8 (#222 `cosmos/heat.ts`), 12 (#223
+  `cosmos/attractor.ts`, Historie, superhoper), 13 (#224 `cosmos/cfa.ts`, Historie), 9 (#225
+  `cosmos/bound.ts`), 3 (#226 `cosmos/xray.ts`, Abell 1689 fra Chandra-arkivet, NASA, lagret i
+  `public/img/clusters/`), 16 (#227 `cosmos/cluster-recipe.ts`, bruker `partsOut` fra
+  `galaxies/recipe.ts`), 17 (#228 `cosmos/dipole.ts`), 4 (#229 `cosmos/sky-size.ts`, i panelet
+  for hver hop med masse). Igjen: 14, 15, 10, 11, 18, 5. Boksene for hopene står i
   `showOverview` (modus «clusters» eller «superclusters») eller `showDossier` i
   `cosmos/clusters.ts`. Les fallow-utdata nøye: `grep -c "No issues"` må gi 1.
 - **Nyest (2026-12-24): nivå 4 runde 3, 18 nye idéer.** «flere ideer og kule ting vi kan gjøre
