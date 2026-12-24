@@ -5334,6 +5334,24 @@ svg.bd-pic {
   width: 100%;
   margin: 6px 0;
 }
+/* «Hopen på himmelen»: the cluster and the full Moon to the same scale. */
+svg.sk-pic {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 6px auto;
+}
+.sk-pic .sk-cluster {
+  fill: rgba(167, 139, 250, 0.3);
+  stroke: #a78bfa;
+}
+.sk-pic .sk-moon {
+  fill: #e5e7eb;
+}
+.sk-pic .sk-label {
+  fill: var(--text-3);
+  font-size: 11px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
