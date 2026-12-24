@@ -682,6 +682,12 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Vognhjulgalaksen:** en liten galakse (25 milliarder solmasser) skytes rett gjennom en skive
+  med 4 000 stjerner (logaritmisk potensial, 200 km/s), sett rett ovenfra. Draget gjør at alle
+  stjernene faller innover et øyeblikk og svinger ut igjen, og ringer løper utover som bølger i et
+  vann. Der stjernene er presset sammen (60 % flere i en rute enn ved start), tegnes de blå. En
+  glider flytter treffpunktet ut fra midten, og da blir ringen skjev. Som Vognhjulgalaksen i
+  Billedhuggeren, truffet for rundt 400 millioner år siden.
 - **Hør galaksen:** sentrum av Melkeveien fra Spitzer, Hubble og Chandra (NASAs PIA12348, lagret
   i `public/img/galaxies/centre-sound.jpg`) gjort om til lyd, slik Chandra-teamet har gjort siden
   2020. Bildet deles i 160 kolonner og 16 rader, og en linje går over det på 20 sekunder. Hver rad

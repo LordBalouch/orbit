@@ -77,6 +77,7 @@ import { distanceOf, nightHtml, nightOut } from "./night-sky.ts";
 import { centreHtml, centreOut } from "./centre-north.ts";
 import { bortleHtml, bortleOut, paintBortle } from "./bortle.ts";
 import { type Player, playGrid, readGrid, soundHtml } from "./sound.ts";
+import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1423,6 +1424,42 @@ async function main() {
     streamBehind = 0;
     if (!was) requestAnimationFrame(streamTick);
   }
+  let wheel = makeWheel(0);
+  let wheelPlaying = false;
+  let wheelLast = 0;
+  let wheelBehind = 0;
+  let wheelFrame = 0;
+  function wheelTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.wheel-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      wheelPlaying = false;
+      return;
+    }
+    const now = performance.now();
+    if (wheelPlaying) {
+      // One million years every 20 ms: 50 million years a second.
+      wheelBehind = Math.min(wheelBehind + now - wheelLast, 500);
+      for (; wheelBehind >= 20 && !wheelDone(wheel); wheelBehind -= 20) stepWheel(wheel);
+      if (wheelDone(wheel)) wheelPlaying = false;
+    }
+    wheelLast = now;
+    paintWheel(ctx, wheel, canvas.width);
+    wheelFrame++;
+    const out = panel.querySelector("[data-wheel-out]");
+    if (out && (!wheelPlaying || wheelFrame % 6 === 0)) out.innerHTML = wheelOut(wheel);
+    const play = panel.querySelector('[data-act="wheel-play"]');
+    if (play) play.textContent = wheelPlaying ? "❚❚" : "▶";
+    if (wheelPlaying) requestAnimationFrame(wheelTick);
+  }
+  function playWheel(on: boolean) {
+    if (on && wheelDone(wheel)) wheel = makeWheel(wheel.offset);
+    const was = wheelPlaying;
+    wheelPlaying = on;
+    wheelLast = performance.now();
+    wheelBehind = 0;
+    if (!was) requestAnimationFrame(wheelTick);
+  }
   function hillsTick() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.hills-sim");
     const ctx = canvas?.getContext("2d");
@@ -1620,6 +1657,7 @@ async function main() {
         ${toomreHtml(toomre, toomrePlaying)}
         ${spiralHtml(Math.round(spiralMyr), spiralMode, spiralPlaying)}
         ${streamHtml(stream, streamPlaying)}
+        ${wheelHtml(wheel, wheelPlaying)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1648,6 +1686,7 @@ async function main() {
       requestAnimationFrame(toomreTick);
       requestAnimationFrame(spiralTick);
       requestAnimationFrame(streamTick);
+      requestAnimationFrame(wheelTick);
       sweepRadio(false);
       drawRadio();
       drawBortle();
@@ -1816,6 +1855,11 @@ async function main() {
     "toomre-play": () => playToomre(),
     "spiral-play": () => playSpiral(!spiralPlaying),
     "stream-play": () => playStream(!streamPlaying),
+    "wheel-play": () => playWheel(!wheelPlaying),
+    "wheel-reset": () => {
+      wheel = makeWheel(wheel.offset);
+      requestAnimationFrame(wheelTick);
+    },
     "radio-sweep": () => sweepRadio(radioSweep === 0),
     "hills-go": () => {
       hillsShots++;
@@ -1961,6 +2005,10 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-wheel]")) {
+      wheel = makeWheel(Number(input.value));
+      requestAnimationFrame(wheelTick);
     }
     if (input.matches("input[data-bortle]")) {
       bortleK = 8 - Number(input.value);
