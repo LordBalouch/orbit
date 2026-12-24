@@ -86,6 +86,7 @@ import { elementsHtml, elementsOut } from "./elements.ts";
 import { dayHtml, dayOut } from "./day.ts";
 import { namesHtml, namesOut } from "./names.ts";
 import { DEEPEST, recipeHtml, recipeOut } from "./recipe.ts";
+import { hundredHtml, hundredOut } from "./hundred.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1235,6 +1236,8 @@ async function main() {
   let dayHour = 15.88;
   let namesK = 0;
   let recipeZoom = 0;
+  let hundredLight = false;
+  let hundredK = 6;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1730,6 +1733,7 @@ async function main() {
         ${earlyHtml(earlyZ)}
         ${massHtml(massK)}
         ${recipeHtml(recipeZoom)}
+        ${hundredHtml(hundredLight, hundredK)}
         ${activeBox()}
         ${redDeadHtml(
           deadPoints.filter((p) => p !== null),
@@ -1916,6 +1920,19 @@ async function main() {
       button.setAttribute("aria-pressed", String(nightHalo));
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
+    "hundred-by": (button) => {
+      hundredLight = button.dataset.light === "1";
+      elements('[data-act="hundred-by"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+      const out = panel.querySelector("[data-hundred-out]");
+      if (out) out.innerHTML = hundredOut(hundredLight, hundredK);
+    },
+    "hundred-kind": (button) => {
+      hundredK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-hundred-out]");
+      if (out) out.innerHTML = hundredOut(hundredLight, hundredK);
     },
     "recipe-zoom": (button) => {
       recipeZoom = Math.max(0, Math.min(DEEPEST, recipeZoom + Number(button.dataset.step)));

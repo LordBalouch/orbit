@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Melkeveien som 100 stjerner:** 100 ruter fordelt på stjerneklassene O til M etter hvor vanlige
+  de er nær sola (LeDrew 2001): 76 røde dverger, 12 K, 8 G, 3 F og 1 A. Knappen «Etter lys» vekter
+  med typisk lysstyrke, og da tar de sjeldne B-stjernene over tre fjerdedeler av rutene. Trykk på en
+  klasse for temperatur og levetid.
 - **Hva Melkeveien består av:** en stolpe med Melkeveien fordelt etter masse, i runde tall: mørk
   materie 9·10¹¹ soler, stjerner 6·10¹⁰ (Licquia og Newman 2015), gass 10¹⁰, støv 10⁸, planeter
   grovt anslått 3·10⁷, det svarte hullet 4,3·10⁶ og jorda 3·10⁻⁶. Hver zoom tar bort den største
