@@ -1030,6 +1030,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   over 20 Mpc) nedover til de står stille. Linjene farges etter hvilken tung hop de ender ved, og
   vår egen strøm ender ved Centaurus, rett ved Den store attraktoren, som i Tully mfl. 2014. En
   leke-versjon: galaksene og tomrommene er ikke med. `src/scripts/cosmos/laniakea.ts`.
+- **Kannibalen i midten:** velg masse og avstand for en galakse i en hop som Coma, og se den
+  spiralere inn mot kjempegalaksen i midten, bremset av dynamisk friksjon (Binney og Tremaine).
+  10<sup>12</sup> solmasser fra 100 kpc blir spist på 1,2 milliarder år; lette galakser langt ute
+  slipper unna. `src/scripts/cosmos/cannibal.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
