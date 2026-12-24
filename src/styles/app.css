@@ -5785,6 +5785,42 @@ table.travel.names-list td:first-child {
 table.travel.names-list td:last-child {
   text-align: left;
 }
+.mk-bar {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.mk-frame {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.mk-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+table.travel.mk-table td,
+table.travel.mk-table th {
+  font-size: 12px;
+}
+table.travel.mk-table th {
+  font-weight: 500;
+  color: var(--muted);
+  text-align: right;
+}
+table.travel.mk-table td:first-child {
+  text-align: left;
+}
+table.travel.mk-table td:nth-child(n + 2) {
+  padding-left: 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.mk-gone {
+  opacity: 0.4;
+}
 .day-face {
   display: block;
   width: 70%;

@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Hva Melkeveien består av:** en stolpe med Melkeveien fordelt etter masse, i runde tall: mørk
+  materie 9·10¹¹ soler, stjerner 6·10¹⁰ (Licquia og Newman 2015), gass 10¹⁰, støv 10⁸, planeter
+  grovt anslått 3·10⁷, det svarte hullet 4,3·10⁶ og jorda 3·10⁻⁶. Hver zoom tar bort den største
+  delen, så resten fyller stolpen, helt ned til det svarte hullet mot jorda.
 - **Navnene på Melkeveien:** hva folk har kalt båndet over himmelen, sortert etter hva de så i det:
   melk (gresk, latin), en vei (norrønt Vetrarbraut, ungarsk), en elv (kinesisk, japansk, sanskrit),
   fugler (nordsamisk Lodderáidaras, finsk, litauisk), halm og mel (arabisk, tyrkisk, cherokee) og
