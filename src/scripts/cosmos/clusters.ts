@@ -14,6 +14,7 @@ import { addressHtml } from "./address.ts";
 import { clusterGroupOf } from "./groups.ts";
 import { fingersHtml, slice, type Slice } from "./fingers.ts";
 import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
+import { found, szHtml, szOut, zOf } from "./sz.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { voidHtml } from "./void.ts";
@@ -450,6 +451,8 @@ async function main() {
   const famous: number[] = [];
   const comaK = C.nameEn.indexOf("Coma Cluster");
   const perseusK = C.nameEn.indexOf("Perseus Cluster");
+  const szFound = found(C.catalogue, C.redshift);
+  let szS = 0;
   for (let i = 0; i < n; i++) if (C.nameEn[i]) famous.push(i);
   const heavy: number[] = [];
   for (let i = 0; i < n; i++) if (!C.nameEn[i] && C.mass[i] !== null && C.name[i]) heavy.push(i);
@@ -838,7 +841,8 @@ async function main() {
             ? `<button type="button" class="btn ghost" data-pick="cluster:${perseusK}">${tr("Lås Perseushopen", "Lock the Perseus Cluster")}</button>`
             : "",
         )}
-        ${bulletHtml(bulletS)}`;
+        ${bulletHtml(bulletS)}
+        ${szHtml(szS, szFound)}`;
     } else {
       const list = supers
         .map((_, j) => j)
@@ -909,6 +913,11 @@ async function main() {
       bulletS = Number(input.value);
       const out = panel.querySelector("[data-bullet-out]");
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
+    }
+    if (input.matches("input[data-sz]")) {
+      szS = Number(input.value);
+      const out = panel.querySelector("[data-sz-out]");
+      if (out) out.innerHTML = szOut(zOf(szS));
     }
     if (input.matches("input[data-perseus]")) {
       perseusOct = Number(input.value);
