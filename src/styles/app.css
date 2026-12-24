@@ -5095,6 +5095,31 @@ svg.zwicky {
   transform: translate(var(--dx), var(--dy));
   opacity: 0;
 }
+/* «Gudsfingrene»: a slice round a cluster from the side, the members pulled in when round. */
+svg.fingers {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 6px auto;
+}
+.fingers .fg-box {
+  fill: rgba(148, 180, 220, 0.04);
+  stroke: rgba(148, 180, 220, 0.25);
+}
+.fingers .fg-dot {
+  fill: rgba(186, 210, 240, 0.55);
+}
+.fingers .fg-member {
+  fill: #fbbf24;
+  transition: transform 1.6s ease-in-out;
+}
+.fingers.round .fg-member {
+  transform: translateY(var(--dy));
+}
+.fingers .fg-label {
+  fill: var(--text-3);
+  font-size: 10px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;

@@ -12,6 +12,7 @@ import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmolo
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
 import { clusterGroupOf } from "./groups.ts";
+import { fingersHtml, slice, type Slice } from "./fingers.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { voidHtml } from "./void.ts";
@@ -589,6 +590,8 @@ async function main() {
     return weighed.get(i) ?? null;
   }
   let zwicky: Weighing | null = null;
+  let fingers: Slice | null = null;
+  let fingersRound = false;
   let zwickyTimer = 0;
   function setZwicky(mass: number, slider: boolean) {
     if (!zwicky) return;
@@ -686,6 +689,7 @@ async function main() {
     const i = sel.k;
     const m = C.mass[i];
     zwicky = weighing(i);
+    fingers = zwicky ? slice(galaxyFile, [C.x[i], C.y[i], C.z[i]], zwicky.sigma) : null;
     // Strong lenses: heavy clusters far enough away for the bending to show.
     const lensTheta =
       m !== null && C.redshift[i] >= 0.1 ? einsteinRadius(m * 1e14, C.redshift[i]) : 0;
@@ -719,6 +723,7 @@ async function main() {
         [tr("Kilde", "Source"), SOURCES[C.catalogue[i]]],
       ])}
       ${zwicky ? zwickyHtml(zwicky, zwicky.stars) : ""}
+      ${fingers ? fingersHtml(fingers, fingersRound) : ""}
       ${lensTheta ? lensHtml(lensTheta, lensPct) : ""}
       <div id="wiki" class="wiki"></div>`;
     const lensCanvas = panel.querySelector<HTMLCanvasElement>("#lens");
@@ -849,6 +854,13 @@ async function main() {
     if (action === "zwicky") {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);
+    }
+    if (action === "fingers") {
+      fingersRound = target.closest<HTMLElement>("[data-round]")?.dataset.round === "1";
+      panel.querySelector("svg.fingers")?.classList.toggle("round", fingersRound);
+      panel.querySelectorAll<HTMLElement>('[data-act="fingers"]').forEach((b) => {
+        b.setAttribute("aria-pressed", String((b.dataset.round === "1") === fingersRound));
+      });
     }
     if (action === "follow") toggleFollow();
     else if (action === "release") select(null);
