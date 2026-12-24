@@ -82,6 +82,7 @@ import { dustHtml, dustOut, waveOf } from "./dust.ts";
 import { BURSTS, frbHtml, frbOut, paintFrb } from "./frb.ts";
 import { newCounter, runYears, supernovaHtml, supernovaOut } from "./supernova.ts";
 import { habitableHtml, habitableOut } from "./habitable.ts";
+import { elementsHtml, elementsOut } from "./elements.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1225,6 +1226,9 @@ async function main() {
   let frbK = 0;
   let snCounter = newCounter();
   let habitableR = 8.2;
+  let elGyr = 13.8;
+  let elPicked = 26;
+  let elBody = false;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1530,6 +1534,10 @@ async function main() {
     const out = panel.querySelector("[data-frb-out]");
     if (out) out.innerHTML = frbOut(frbK, frbGuess);
   }
+  function drawElements() {
+    const out = panel.querySelector("[data-elements-out]");
+    if (out) out.innerHTML = elementsOut(elGyr, elPicked, elBody);
+  }
   function setDust(v: number) {
     dustV = v;
     const out = panel.querySelector("[data-dust-out]");
@@ -1694,6 +1702,7 @@ async function main() {
         ${supernovaHtml(snCounter)}
         ${habitableHtml(habitableR)}
         ${lmcHtml(lmcV)}
+        ${elementsHtml(elGyr, elPicked, elBody)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1899,6 +1908,15 @@ async function main() {
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
     },
+    element: (button) => {
+      elPicked = Number(button.dataset.z);
+      drawElements();
+    },
+    "elements-body": (button) => {
+      elBody = !elBody;
+      button.setAttribute("aria-pressed", String(elBody));
+      drawElements();
+    },
     "sn-run": (button) => {
       runYears(snCounter, Number(button.dataset.years));
       const out = panel.querySelector("[data-sn-out]");
@@ -2080,6 +2098,10 @@ async function main() {
       hillsTick();
     }
     if (input.matches("input[data-dust]")) setDust(Number(input.value));
+    if (input.matches("input[data-elements]")) {
+      elGyr = Number(input.value);
+      drawElements();
+    }
     if (input.matches("input[data-lmc]")) {
       lmcV = Number(input.value);
       const out = panel.querySelector("[data-lmc-out]");
