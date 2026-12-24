@@ -972,6 +972,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 - **Fanene:** panelet er delt i Se, Prøv selv, Historie og Fakta, som på nivå 2–4.
   `src/scripts/cosmos/groups.ts`.
+- **Gudsfingrene:** i panelet for en nær hop en tynn skive av 2MRS rundt hopen, sett fra siden
+  med jorda under. Avstanden fra rødforskyvningen strekker hopen til en finger som peker mot oss
+  (Coma: 25 ganger så lang som bred). En bryter viser hopen rund, slik den trolig ligger.
+  `src/scripts/cosmos/fingers.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har

@@ -9,6 +9,7 @@
 
 import { LOCALE, tr } from "../shared/language.ts";
 import type { Vector } from "./data.ts";
+import { skyAxes } from "./fingers.ts";
 
 const fmt = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const LIGHT_KMS = 299792.458;
@@ -47,16 +48,7 @@ export interface Weighing {
 /** The galaxies around a cluster at `centre` (Mpc) with redshift z, and what they weigh. */
 export function weigh(survey: Survey, centre: Vector, z: number): Weighing {
   const d = Math.hypot(...centre);
-  const u = centre.map((v) => v / d) as Vector;
-  // Across the sky: e1 at right angles to the galactic pole and u, e2 at right angles to both.
-  const e1Raw: Vector = [-u[1], u[0], 0];
-  const e1Len = Math.hypot(...e1Raw) || 1;
-  const e1 = e1Raw.map((v) => v / e1Len) as Vector;
-  const e2: Vector = [
-    u[1] * e1[2] - u[2] * e1[1],
-    u[2] * e1[0] - u[0] * e1[2],
-    u[0] * e1[1] - u[1] * e1[0],
-  ];
+  const [u, e1, e2] = skyAxes(centre);
   let near: { i: number; dx: number; dy: number; cz: number }[] = [];
   const cz0 = z * LIGHT_KMS;
   for (let i = 0; i < survey.cz.length; i++) {
