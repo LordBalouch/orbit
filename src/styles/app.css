@@ -5328,6 +5328,12 @@ svg.bd-pic {
   inset: 0;
   transition: opacity 0.4s;
 }
+/* «Farten vår gjennom universet»: the whole sky, warm ahead and cold behind. */
+.dipole-map {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
