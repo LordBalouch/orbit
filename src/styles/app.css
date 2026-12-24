@@ -5120,6 +5120,63 @@ svg.fingers {
   fill: var(--text-3);
   font-size: 10px;
 }
+/* «Perseus synger»: rings of sound from the black hole, and the octaves up to the ear. */
+svg.ps-waves {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 6px auto;
+}
+.ps-waves .ps-gas {
+  fill: rgba(236, 72, 153, 0.12);
+}
+.ps-waves .ps-ring {
+  fill: none;
+  stroke: rgba(244, 114, 182, 0.55);
+  stroke-width: 2;
+  transform-origin: 100px 60px;
+  transform: scale(0.5);
+  opacity: 0.5;
+}
+.ps-waves.playing .ps-ring {
+  animation: ps-ripple 4s linear infinite;
+}
+@keyframes ps-ripple {
+  from {
+    transform: scale(0.08);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+.ps-waves .ps-hole {
+  fill: #000;
+  stroke: #fbbf24;
+}
+svg.ps-ruler {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+}
+.ps-ruler .ps-quiet {
+  fill: rgba(148, 163, 184, 0.25);
+}
+.ps-ruler .ps-loud {
+  fill: rgba(52, 211, 153, 0.6);
+}
+.ps-ruler .ps-mark {
+  stroke: rgba(226, 232, 240, 0.5);
+}
+.ps-ruler .ps-label {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.ps-ruler .ps-now {
+  fill: #f472b6;
+  stroke: #fff;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;

@@ -976,6 +976,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   med jorda under. Avstanden fra rødforskyvningen strekker hopen til en finger som peker mot oss
   (Coma: 25 ganger så lang som bred). En bryter viser hopen rund, slik den trolig ligger.
   `src/scripts/cosmos/fingers.ts`.
+- **Perseus synger:** i oversikten over hopene lydbølgene i gassen i Perseushopen (Fabian mfl.
+  2003): en b, 57 oktaver under b-en over midterste C, én svingning på 9,8 millioner år. Løft
+  tonen oktav for oktav langs en linjal med ett år, ett døgn og 1 Hz; fra oktav 53 kan øret høre
+  den, og knappen spiller den, laget i nettleseren. `src/scripts/cosmos/perseus.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har

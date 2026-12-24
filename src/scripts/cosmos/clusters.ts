@@ -13,6 +13,7 @@ import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
 import { clusterGroupOf } from "./groups.ts";
 import { fingersHtml, slice, type Slice } from "./fingers.ts";
+import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { voidHtml } from "./void.ts";
@@ -448,6 +449,7 @@ async function main() {
   const labeller = new Labeller(scene);
   const famous: number[] = [];
   const comaK = C.nameEn.indexOf("Coma Cluster");
+  const perseusK = C.nameEn.indexOf("Perseus Cluster");
   for (let i = 0; i < n; i++) if (C.nameEn[i]) famous.push(i);
   const heavy: number[] = [];
   for (let i = 0; i < n; i++) if (!C.nameEn[i] && C.mass[i] !== null && C.name[i]) heavy.push(i);
@@ -638,7 +640,26 @@ async function main() {
     });
     canvas.addEventListener("pointerup", () => canvas.removeEventListener("pointermove", move));
   }
+  // «Perseus synger»: the note, raised an octave at a time.
+  let perseusOct = 57;
+  let hum: Hum | null = null;
+  function stopHum() {
+    hum?.stop();
+    hum = null;
+  }
+  function paintPerseus() {
+    const out = panel.querySelector("[data-perseus-out]");
+    if (out) out.innerHTML = perseusOut(perseusOct);
+    panel.querySelector("[data-perseus-dot]")?.setAttribute("cx", rulerX(perseusOct).toFixed(1));
+    panel.querySelector("svg.ps-waves")?.classList.toggle("playing", hum !== null);
+    const play = panel.querySelector('[data-act="perseus-play"]');
+    if (play) {
+      play.textContent = hum ? tr("Stopp", "Stop") : tr("▶ Spill tonen", "▶ Play the note");
+      play.setAttribute("aria-pressed", String(hum !== null));
+    }
+  }
   function showDossier(sel: Pick) {
+    stopHum();
     zwicky = null;
     clearTimeout(zwickyTimer);
     panel.hidden = false;
@@ -794,6 +815,7 @@ async function main() {
 
   function showOverview() {
     if (state.selection) return;
+    stopHum();
     panel.hidden = false;
     if (state.mode === "clusters") {
       const list = [...famous].sort((a, b) => distances[a] - distances[b]);
@@ -809,6 +831,13 @@ async function main() {
         <ul class="list">${pickButton(`cluster:${comaK}`, clusterName(comaK), tr("vei den", "weigh it"))}</ul>`
             : ""
         }
+        ${perseusHtml(
+          perseusOct,
+          false,
+          perseusK >= 0
+            ? `<button type="button" class="btn ghost" data-pick="cluster:${perseusK}">${tr("Lås Perseushopen", "Lock the Perseus Cluster")}</button>`
+            : "",
+        )}
         ${bulletHtml(bulletS)}`;
     } else {
       const list = supers
@@ -855,6 +884,11 @@ async function main() {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);
     }
+    if (action === "perseus-play") {
+      if (hum) stopHum();
+      else hum = new Hum(hzAt(perseusOct));
+      paintPerseus();
+    }
     if (action === "fingers") {
       fingersRound = target.closest<HTMLElement>("[data-round]")?.dataset.round === "1";
       panel.querySelector("svg.fingers")?.classList.toggle("round", fingersRound);
@@ -875,6 +909,11 @@ async function main() {
       bulletS = Number(input.value);
       const out = panel.querySelector("[data-bullet-out]");
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
+    }
+    if (input.matches("input[data-perseus]")) {
+      perseusOct = Number(input.value);
+      hum?.set(hzAt(perseusOct));
+      paintPerseus();
     }
     if (input.matches("input[data-lens]")) {
       lensPct = Number(input.value);
