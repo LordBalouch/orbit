@@ -79,6 +79,7 @@ import { bortleHtml, bortleOut, paintBortle } from "./bortle.ts";
 import { type Player, playGrid, readGrid, soundHtml } from "./sound.ts";
 import { pioneerHtml, pioneerOut } from "./pioneer.ts";
 import { dustHtml, dustOut, waveOf } from "./dust.ts";
+import { BURSTS, frbHtml, frbOut, paintFrb } from "./frb.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
@@ -1218,6 +1219,8 @@ async function main() {
   let bortleK = 8;
   let pioneerK = 2;
   let dustV = 2;
+  let frbK = 0;
+  let frbGuess = 0;
   let pioneerV = 40;
   let soundPlayer: Player | null = null;
   let soundGrid: Float32Array[] | null = null;
@@ -1514,6 +1517,13 @@ async function main() {
     if (play) play.textContent = tr("Stopp", "Stop");
     requestAnimationFrame(soundTick);
   }
+  function drawFrb() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.frb-sim");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) paintFrb(ctx, BURSTS[frbK], frbGuess, canvas.width, canvas.height);
+    const out = panel.querySelector("[data-frb-out]");
+    if (out) out.innerHTML = frbOut(frbK, frbGuess);
+  }
   function setDust(v: number) {
     dustV = v;
     const out = panel.querySelector("[data-dust-out]");
@@ -1674,6 +1684,7 @@ async function main() {
         ${wheelHtml(wheel, wheelPlaying)}
         ${pioneerHtml(pioneerK, pioneerV)}
         ${dustHtml(dustV)}
+        ${frbHtml(frbK, frbGuess)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1706,6 +1717,7 @@ async function main() {
       sweepRadio(false);
       drawRadio();
       drawBortle();
+      drawFrb();
       requestAnimationFrame(soundTick);
       cancelAnimationFrame(hillsRaf);
       hillsFrom = 0;
@@ -1878,6 +1890,16 @@ async function main() {
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
     },
+    "frb-pick": (button) => {
+      frbK = Number(button.dataset.k);
+      frbGuess = 0;
+      const slider = panel.querySelector<HTMLInputElement>("input[data-frb]");
+      if (slider) slider.value = "0";
+      elements('[data-act="frb-pick"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+      drawFrb();
+    },
     "dust-wave": (button) => {
       setDust(Number(button.dataset.v));
       const slider = panel.querySelector<HTMLInputElement>("input[data-dust]");
@@ -2039,6 +2061,10 @@ async function main() {
       hillsTick();
     }
     if (input.matches("input[data-dust]")) setDust(Number(input.value));
+    if (input.matches("input[data-frb]")) {
+      frbGuess = Number(input.value);
+      drawFrb();
+    }
     if (input.matches("input[data-pioneer]")) {
       pioneerV = Number(input.value);
       const out = panel.querySelector("[data-pioneer-out]");
