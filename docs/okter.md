@@ -1345,6 +1345,8 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-23 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 (galaksene): alle 21 idéer (PR #159–#180). Alle grener merget og pushet. |
 | 2026-12-23 sent | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 2: 16 idéer (PR #181–#197). Alle grener merget og pushet. |
 
+| 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
+
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
@@ -1455,5 +1457,3 @@ Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
   tidsmaskin, jorda og sola og guidet tur på grenen `tur`.
 - **2026-12-15:** nivå 2–4 publisert (PR #3).
 - **2026-12-14:** nivå 1 publisert, og jobben «Ferske data» satt opp (PR #1 og #2).
-
-| 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
