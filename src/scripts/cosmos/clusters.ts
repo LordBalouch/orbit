@@ -25,6 +25,7 @@ import { r500Of, skySizeHtml, widthOnSky } from "./sky-size.ts";
 import { FINDINGS, clusterHistoryHtml, historyOut } from "./cluster-history.ts";
 import { type Flow, flowOf, laniakeaHtml, lumpsOf, paintFlow } from "./laniakea.ts";
 import { dresslerHtml, dresslerOut } from "./dressler.ts";
+import { GIANTS, largestHtml, largestOut } from "./largest.ts";
 import {
   type Meal,
   cannibalHtml,
@@ -481,6 +482,7 @@ async function main() {
   let clusterZoom = 0;
   let historyK = 0;
   let dresslerS = 0;
+  let largestK = GIANTS.length - 1;
   let mealMassS = 67;
   let mealRadiusS = 34;
   let meal: Meal = createMeal(cannibalRadius(mealRadiusS), cannibalMass(mealMassS));
@@ -1033,7 +1035,8 @@ async function main() {
         ${cfaHtml(cfaPoints, cfaDec)}
         ${boundHtml(boundMass, boundRadius)}
         ${dipoleHtml(dipoleK)}
-        ${laniakeaHtml(flowOnlyOurs)}`;
+        ${laniakeaHtml(flowOnlyOurs)}
+        ${largestHtml(largestK)}`;
       drawDipole();
       drawFlow();
       webPlaying = false;
@@ -1080,6 +1083,11 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "largest") {
+      largestK = Number(target.closest<HTMLElement>("[data-k]")?.dataset.k);
+      const out = panel.querySelector("[data-largest-out]");
+      if (out) out.innerHTML = largestOut(largestK);
+    }
     if (action === "cannibal-play") {
       if (meal.t >= mealSpan()) meal = createMeal(meal.r0, meal.mass);
       mealPlaying = !mealPlaying;
