@@ -5311,6 +5311,23 @@ svg.bd-pic {
   fill: var(--text-3);
   font-size: 10px;
 }
+/* «Røntgen mot synlig lys»: two pictures of the same field, one over the other. */
+.xr-stack {
+  position: relative;
+  margin: 6px auto;
+  max-width: 360px;
+}
+.xr-stack img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.xr-stack .xr-xray {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
