@@ -11,6 +11,9 @@ import { ClusterCharts, type Group } from "./charts.ts";
 import { MLY_PER_MPC, MPC_METRES, comovingAtLookback, lookback } from "./cosmology.ts";
 import { gyrText, historyAt, lightNote, mpcText } from "./words.ts";
 import { addressHtml } from "./address.ts";
+import { clusterGroupOf } from "./groups.ts";
+import { groupTabs } from "../solar-system/groups.ts";
+import { setPartGroups } from "../shared/parts.ts";
 import { voidHtml } from "./void.ts";
 import { bulletHtml, bulletOut, bulletSvg } from "./bullet.ts";
 import { createWeb, done, paintWeb, stepWeb, webHtml, webOut } from "./web.ts";
@@ -962,6 +965,7 @@ async function main() {
       state.selection ? select(null) : scene.flyTo([0, 0, 0], VIEW_DISTANCE[state.mode]),
   });
   setupPanels(() => charts);
+  setPartGroups({ tabs: groupTabs(), of: clusterGroupOf });
   element("#about-n").textContent = fmt.format(n);
   element("#about-m").textContent = fmt.format(meta.withMass);
   element("#about-s").textContent = fmt.format(NS);

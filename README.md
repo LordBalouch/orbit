@@ -970,6 +970,8 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Shapley-superhopen låst: 24 hoper, 700 millioner lysår unna](public/img/screens/clusters-shapley.jpg)
 
+- **Fanene:** panelet er delt i Se, Prøv selv, Historie og Fakta, som på nivå 2–4.
+  `src/scripts/cosmos/groups.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
