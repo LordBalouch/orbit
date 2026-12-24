@@ -75,6 +75,7 @@ import { earlyHtml, earlyOut } from "./too-early.ts";
 import { massHtml, massOut } from "./mw-mass.ts";
 import { distanceOf, nightHtml, nightOut } from "./night-sky.ts";
 import { centreHtml, centreOut } from "./centre-north.ts";
+import { bortleHtml, bortleOut, paintBortle } from "./bortle.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1209,6 +1210,7 @@ async function main() {
   let massK = 1;
   let nightV = 0;
   let centreLat = 59.9;
+  let bortleK = 8;
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1436,6 +1438,11 @@ async function main() {
     const out = panel.querySelector("[data-hills-out]");
     if (out) out.innerHTML = hillsOut(hillsRun, hillsShare);
   }
+  function drawBortle() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.bortle-sim");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx) paintBortle(ctx, bortleK, canvas.width, canvas.height);
+  }
   function drawRadio() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.radio-sim");
     const ctx = canvas?.getContext("2d");
@@ -1592,6 +1599,7 @@ async function main() {
         ${fermiHtml(fermiKms)}
         ${nightHtml(nightV)}
         ${centreHtml(centreLat)}
+        ${bortleHtml(bortleK)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
@@ -1608,6 +1616,7 @@ async function main() {
       requestAnimationFrame(streamTick);
       sweepRadio(false);
       drawRadio();
+      drawBortle();
       cancelAnimationFrame(hillsRaf);
       hillsFrom = 0;
       hillsTick();
@@ -1902,6 +1911,12 @@ async function main() {
       hillsRun = null;
       cancelAnimationFrame(hillsRaf);
       hillsTick();
+    }
+    if (input.matches("input[data-bortle]")) {
+      bortleK = 8 - Number(input.value);
+      const out = panel.querySelector("[data-bortle-out]");
+      if (out) out.innerHTML = bortleOut(bortleK);
+      drawBortle();
     }
     if (input.matches("input[data-centre-lat]")) {
       centreLat = Number(input.value);
