@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Sentrum sett fra Norge:** velg et sted eller en breddegrad og se hvor høyt sentrum av
+  Melkeveien (deklinasjon −29°) kommer: 90° − |φ − δ|. Fra Oslo bare rundt 1°, nord for 61° aldri.
+  Et bånd viser hele Melkeveien fra lengde +180° til −180°, regnet om med den galaktiske nordpolen
+  (J2000) og farget etter hvor høyt hver del kan komme.
 - **Kast en stjerne ut:** et stjernepar (to solmasser, 0,1 AU fra hverandre) faller inn mot
   Sgr A* (4,3 millioner solmasser). Innenfor tidevannsradien, rundt 13 AU, river hullet dem fra
   hverandre (Hills 1988): den ene blir fanget, og den andre skytes ut med tusenvis av km/s, som

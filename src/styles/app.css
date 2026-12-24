@@ -5422,6 +5422,7 @@ svg.tuning-fork {
 .nodm-speeds .rc-tick,
 .mw-bars .rc-tick,
 .ns-sky .rc-tick,
+.gc-strip .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5766,6 +5767,14 @@ svg.compare {
 }
 .ns-land {
   fill: #020408;
+}
+.gc-strip {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.gc-mark {
+  stroke: #94a3b8;
 }
 .mw-bars {
   display: block;
