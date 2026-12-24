@@ -5427,6 +5427,7 @@ svg.tuning-fork {
 .dust-view .rc-tick,
 .sn-map .rc-tick,
 .hab-chart .rc-tick,
+.lmc-view .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5776,6 +5777,36 @@ svg.compare {
 }
 .ns-land {
   fill: #020408;
+}
+.lmc-view {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.lmc-disc {
+  fill: rgba(253, 230, 138, 0.7);
+}
+.lmc-bulge {
+  fill: #fde68a;
+}
+.lmc-arrow {
+  stroke: #fde047;
+  stroke-width: 2.5;
+}
+.lmc-halo-arrow {
+  stroke: #94a3b8;
+  stroke-width: 1.2;
+}
+.lmc-star {
+  fill: #cbd5e1;
+}
+.lmc-path {
+  fill: none;
+  stroke: rgba(147, 197, 253, 0.5);
+  stroke-dasharray: 4 3;
+}
+.lmc-cloud {
+  fill: rgba(147, 197, 253, 0.6);
 }
 .hab-chart {
   display: block;

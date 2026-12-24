@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Den store magellanske skyen drar i oss:** en glider for massen til skyen, 10 til 300 milliarder
+  solmasser (Erkal m.fl. 2019 fant rundt 140). Et halvt støt, Δv ≈ G·M/(b·v) med b = 50 kpc og
+  v = 321 km/s, gir hvor fort den indre Melkeveien dras, rundt 37 km/s, mens den ytre glorien
+  henger igjen og ser ut til å strømme andre veien (målt til rundt 32 km/s av Petersen og
+  Peñarrubia 2021).
 - **Galaksens beboelige sone:** flytt sola fra 0,5 til 20 kpc fra sentrum og se to kurver dra mot
   hverandre: nok metaller til steinplaneter ([Fe/H] faller 0,06 per kpc utover, og kjempeplaneter
   ødelegger ved høy metallisitet) og rolig nok (supernovaer følger stjernene, skalalengde 2,9 kpc).
