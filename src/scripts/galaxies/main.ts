@@ -88,6 +88,7 @@ import { namesHtml, namesOut } from "./names.ts";
 import { DEEPEST, recipeHtml, recipeOut } from "./recipe.ts";
 import { hundredHtml, hundredOut } from "./hundred.ts";
 import { methuselahHtml, methuselahOut } from "./methuselah.ts";
+import { gaiaHtml, gaiaOut } from "./gaia-sky.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1240,6 +1241,7 @@ async function main() {
   let hundredLight = false;
   let hundredK = 6;
   let methuselahK = 0;
+  let gaiaK = 0;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1731,6 +1733,7 @@ async function main() {
         ${centreHtml(centreLat)}
         ${bortleHtml(bortleK)}
         ${soundHtml(soundPlayer !== null, soundOn)}
+        ${gaiaHtml(gaiaK)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
@@ -1923,6 +1926,14 @@ async function main() {
       button.setAttribute("aria-pressed", String(nightHalo));
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
+    "gaia-map": (button) => {
+      gaiaK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-gaia-out]");
+      if (out) out.innerHTML = gaiaOut(gaiaK);
+      elements('[data-act="gaia-map"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     methuselah: (button) => {
       methuselahK = Number(button.dataset.k);
