@@ -5426,6 +5426,7 @@ svg.tuning-fork {
 .pp-map .rc-tick,
 .dust-view .rc-tick,
 .sn-map .rc-tick,
+.hab-chart .rc-tick,
 .spec .rc-tick {
   fill: #94a3b8;
   font-size: 9px;
@@ -5775,6 +5776,47 @@ svg.compare {
 }
 .ns-land {
   fill: #020408;
+}
+.hab-chart {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.hab-zone {
+  fill: rgba(74, 222, 128, 0.25);
+  stroke: #4ade80;
+  stroke-width: 1.5;
+}
+.hab-metal,
+.hab-quiet {
+  fill: none;
+  stroke-width: 1.5;
+}
+.hab-metal {
+  stroke: #60a5fa;
+}
+.hab-quiet {
+  stroke: #f87171;
+}
+.hab-chart .hab-metal-t {
+  fill: #60a5fa;
+}
+.hab-chart .hab-quiet-t {
+  fill: #f87171;
+}
+.hab-chart .hab-zone-t {
+  fill: #4ade80;
+}
+.hab-sun {
+  stroke: #fbbf24;
+  stroke-dasharray: 3 3;
+}
+.hab-you {
+  stroke: #e2e8f0;
+}
+.hab-dot {
+  fill: #4ade80;
+  stroke: #e2e8f0;
 }
 .sn-map {
   display: block;

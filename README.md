@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Galaksens beboelige sone:** flytt sola fra 0,5 til 20 kpc fra sentrum og se to kurver dra mot
+  hverandre: nok metaller til steinplaneter ([Fe/H] faller 0,06 per kpc utover, og kjempeplaneter
+  ødelegger ved høy metallisitet) og rolig nok (supernovaer følger stjernene, skalalengde 2,9 kpc).
+  Produktet topper seg rundt sola, en grov modell i ånden av Lineweaver, Fenner og Gibson (2004).
 - **Supernovatelleren:** spol fram 100 eller 1000 år og se supernovaer dukke opp i Melkeveien, 1,63
   per hundreår (Rozwadowska m.fl. 2021), i en eksponentiell skive. Tre av fire er kjernekollaps
   (M_V ≈ −16,5), én av fire type Ia (−19,3). Støvet er 1 størrelsesklasse per kpc ved sola og
