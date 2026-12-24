@@ -84,6 +84,7 @@ import { newCounter, runYears, supernovaHtml, supernovaOut } from "./supernova.t
 import { habitableHtml, habitableOut } from "./habitable.ts";
 import { elementsHtml, elementsOut } from "./elements.ts";
 import { dayHtml, dayOut } from "./day.ts";
+import { namesHtml, namesOut } from "./names.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1231,6 +1232,7 @@ async function main() {
   let elPicked = 26;
   let elBody = false;
   let dayHour = 15.88;
+  let namesK = 0;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1706,6 +1708,7 @@ async function main() {
         ${lmcHtml(lmcV)}
         ${elementsHtml(elGyr, elPicked, elBody)}
         ${dayHtml(dayHour)}
+        ${namesHtml(namesK)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1910,6 +1913,14 @@ async function main() {
       button.setAttribute("aria-pressed", String(nightHalo));
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
+    "names-theme": (button) => {
+      namesK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-names-out]");
+      if (out) out.innerHTML = namesOut(namesK);
+      elements('[data-act="names-theme"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
     },
     element: (button) => {
       elPicked = Number(button.dataset.z);

@@ -5778,6 +5778,13 @@ svg.compare {
 .ns-land {
   fill: #020408;
 }
+table.travel.names-list td:first-child {
+  white-space: nowrap;
+  vertical-align: top;
+}
+table.travel.names-list td:last-child {
+  text-align: left;
+}
 .day-face {
   display: block;
   width: 70%;

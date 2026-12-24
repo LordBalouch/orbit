@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Navnene på Melkeveien:** hva folk har kalt båndet over himmelen, sortert etter hva de så i det:
+  melk (gresk, latin), en vei (norrønt Vetrarbraut, ungarsk), en elv (kinesisk, japansk, sanskrit),
+  fugler (nordsamisk Lodderáidaras, finsk, litauisk), halm og mel (arabisk, tyrkisk, cherokee) og
+  mørke figurer i støvet (emuen i Australia, inkaenes lama).
 - **Melkeveiens historie som ett døgn:** 13,6 milliarder år klemt sammen til 24 timer (én time er
   567 millioner år, ett sekund 157 000 år), med en viser og tolv hendelser: de eldste stjernene, den
   tykke og den tynne skiva, Gaia-Enceladus, Sagittarius-passasjene (Ruiz-Lara m.fl. 2020), sola,
