@@ -80,6 +80,7 @@ import { type Player, playGrid, readGrid, soundHtml } from "./sound.ts";
 import { pioneerHtml, pioneerOut } from "./pioneer.ts";
 import { dustHtml, dustOut, waveOf } from "./dust.ts";
 import { BURSTS, frbHtml, frbOut, paintFrb } from "./frb.ts";
+import { newCounter, runYears, supernovaHtml, supernovaOut } from "./supernova.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
@@ -1220,6 +1221,7 @@ async function main() {
   let pioneerK = 2;
   let dustV = 2;
   let frbK = 0;
+  let snCounter = newCounter();
   let frbGuess = 0;
   let pioneerV = 40;
   let soundPlayer: Player | null = null;
@@ -1685,6 +1687,7 @@ async function main() {
         ${pioneerHtml(pioneerK, pioneerV)}
         ${dustHtml(dustV)}
         ${frbHtml(frbK, frbGuess)}
+        ${supernovaHtml(snCounter)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1889,6 +1892,16 @@ async function main() {
       button.setAttribute("aria-pressed", String(nightHalo));
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
+    "sn-run": (button) => {
+      runYears(snCounter, Number(button.dataset.years));
+      const out = panel.querySelector("[data-sn-out]");
+      if (out) out.innerHTML = supernovaOut(snCounter);
+    },
+    "sn-reset": () => {
+      snCounter = newCounter();
+      const out = panel.querySelector("[data-sn-out]");
+      if (out) out.innerHTML = supernovaOut(snCounter);
     },
     "frb-pick": (button) => {
       frbK = Number(button.dataset.k);
