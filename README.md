@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Jernet i blodet ditt:** periodesystemet til og med uran, farget etter hvor grunnstoffene ble
+  laget, forenklet etter Jennifer Johnson (Science, 2019) til hovedkilden eller de to største: Big
+  Bang, eksploderende massive stjerner, eksploderende hvite dverger, døende lette stjerner,
+  kolliderende nøytronstjerner og kosmisk stråling. En glider for tiden etter Big Bang fyller
+  tabellen i den rekkefølgen kildene kom i gang, og en knapp ringer inn det kroppen trenger.
 - **Den store magellanske skyen drar i oss:** en glider for massen til skyen, 10 til 300 milliarder
   solmasser (Erkal m.fl. 2019 fant rundt 140). Et halvt støt, Δv ≈ G·M/(b·v) med b = 50 kpc og
   v = 321 km/s, gir hvor fort den indre Melkeveien dras, rundt 37 km/s, mens den ytre glorien
