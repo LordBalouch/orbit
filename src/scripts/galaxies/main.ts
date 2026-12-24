@@ -85,6 +85,7 @@ import { habitableHtml, habitableOut } from "./habitable.ts";
 import { elementsHtml, elementsOut } from "./elements.ts";
 import { dayHtml, dayOut } from "./day.ts";
 import { namesHtml, namesOut } from "./names.ts";
+import { DEEPEST, recipeHtml, recipeOut } from "./recipe.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1233,6 +1234,7 @@ async function main() {
   let elBody = false;
   let dayHour = 15.88;
   let namesK = 0;
+  let recipeZoom = 0;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1727,6 +1729,7 @@ async function main() {
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
         ${massHtml(massK)}
+        ${recipeHtml(recipeZoom)}
         ${activeBox()}
         ${redDeadHtml(
           deadPoints.filter((p) => p !== null),
@@ -1913,6 +1916,11 @@ async function main() {
       button.setAttribute("aria-pressed", String(nightHalo));
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
+    "recipe-zoom": (button) => {
+      recipeZoom = Math.max(0, Math.min(DEEPEST, recipeZoom + Number(button.dataset.step)));
+      const out = panel.querySelector("[data-recipe-out]");
+      if (out) out.innerHTML = recipeOut(recipeZoom);
     },
     "names-theme": (button) => {
       namesK = Number(button.dataset.k);
