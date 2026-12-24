@@ -682,6 +682,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Hør galaksen:** sentrum av Melkeveien fra Spitzer, Hubble og Chandra (NASAs PIA12348, lagret
+  i `public/img/galaxies/centre-sound.jpg`) gjort om til lyd, slik Chandra-teamet har gjort siden
+  2020. Bildet deles i 160 kolonner og 16 rader, og en linje går over det på 20 sekunder. Hver rad
+  er en tone i en pentatonisk skala, og lysstyrken i hvert teleskops farge styrer hvor sterkt det
+  teleskopets tone spiller (Web Audio). Hvert teleskop kan slås av og på.
 - **Lysforurensning:** samme himmel fra ni steder, Bortle-klasse 9 (Oslo sentrum) til 1
   (Finnmarksvidda en vinternatt). Hver klasse gir den svakeste stjerna øyet ser, og dermed hvor
   mange stjerner som er oppe, N = 10^(0,48·m + 0,83)/2. Tegnet himmel med flere stjerner langs
