@@ -87,6 +87,7 @@ import { dayHtml, dayOut } from "./day.ts";
 import { namesHtml, namesOut } from "./names.ts";
 import { DEEPEST, recipeHtml, recipeOut } from "./recipe.ts";
 import { hundredHtml, hundredOut } from "./hundred.ts";
+import { methuselahHtml, methuselahOut } from "./methuselah.ts";
 import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
@@ -1238,6 +1239,7 @@ async function main() {
   let recipeZoom = 0;
   let hundredLight = false;
   let hundredK = 6;
+  let methuselahK = 0;
   let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
@@ -1714,6 +1716,7 @@ async function main() {
         ${elementsHtml(elGyr, elPicked, elBody)}
         ${dayHtml(dayHour)}
         ${namesHtml(namesK)}
+        ${methuselahHtml(methuselahK)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -1920,6 +1923,11 @@ async function main() {
       button.setAttribute("aria-pressed", String(nightHalo));
       const out = panel.querySelector("[data-night-out]");
       if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
+    methuselah: (button) => {
+      methuselahK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-methuselah-out]");
+      if (out) out.innerHTML = methuselahOut(methuselahK);
     },
     "hundred-by": (button) => {
       hundredLight = button.dataset.light === "1";

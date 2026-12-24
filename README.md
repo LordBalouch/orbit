@@ -682,6 +682,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 
 ![Andromedagalaksen låst, 2,5 millioner lysår unna](public/img/screens/galaxies-andromeda.jpg)
 
+- **Metusalem-stjerna:** HD 140283, 200 lysår unna, med en 250-del av solas jern. Fire alderanslag
+  med feilmarginer mot universets alder (13,79 milliarder år, Planck 2018): Bond m.fl. 2013 (14,46 ±
+  0,8, «eldre enn universet»), Tang og Joyce 2021 (12,0 ± 0,5) og Guillaume m.fl. 2024 (12,3 med
+  stjernas egen blanding, 14 med solas). Alderen henger på hva modellene antar.
 - **Melkeveien som 100 stjerner:** 100 ruter fordelt på stjerneklassene O til M etter hvor vanlige
   de er nær sola (LeDrew 2001): 76 røde dverger, 12 K, 8 G, 3 F og 1 A. Knappen «Etter lys» vekter
   med typisk lysstyrke, og da tar de sjeldne B-stjernene over tre fjerdedeler av rutene. Trykk på en
