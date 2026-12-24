@@ -23,6 +23,7 @@ import { attractorHtml, spotsOf } from "./attractor.ts";
 import { CFA_DEC, cfaHtml, cfaOut, equatorialOf, fanOf } from "./cfa.ts";
 import { r500Of, skySizeHtml, widthOnSky } from "./sky-size.ts";
 import { FINDINGS, clusterHistoryHtml, historyOut } from "./cluster-history.ts";
+import { type Flow, flowOf, laniakeaHtml, lumpsOf, paintFlow } from "./laniakea.ts";
 import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
@@ -467,6 +468,15 @@ async function main() {
   let xrayMix = 0;
   let clusterZoom = 0;
   let historyK = 0;
+  let flow: Flow | null = null;
+  let flowOnlyOurs = false;
+  function drawFlow() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.lk-flow");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    flow ??= flowOf(lumpsOf(C));
+    paintFlow(ctx, flow, canvas.width, flowOnlyOurs);
+  }
   function setHistory(k: number) {
     historyK = Math.max(0, Math.min(FINDINGS.length - 1, k));
     const out = panel.querySelector("[data-cluster-history-out]");
@@ -977,8 +987,10 @@ async function main() {
         <div data-attractor>${attractorHtml(attractorSpots, attractorOptical)}</div>
         ${cfaHtml(cfaPoints, cfaDec)}
         ${boundHtml(boundMass, boundRadius)}
-        ${dipoleHtml(dipoleK)}`;
+        ${dipoleHtml(dipoleK)}
+        ${laniakeaHtml(flowOnlyOurs)}`;
       drawDipole();
+      drawFlow();
       webPlaying = false;
       requestAnimationFrame(webTick);
     }
@@ -1023,6 +1035,13 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "laniakea") {
+      flowOnlyOurs = target.closest<HTMLElement>("[data-only]")?.dataset.only === "1";
+      drawFlow();
+      panel.querySelectorAll<HTMLElement>('[data-act="laniakea"]').forEach((b) => {
+        b.setAttribute("aria-pressed", String((b.dataset.only === "1") === flowOnlyOurs));
+      });
+    }
     if (action === "cluster-history")
       setHistory(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k));
     if (action === "cluster-history-step")

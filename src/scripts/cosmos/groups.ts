@@ -7,7 +7,7 @@ const SEE =
 const TRY =
   /^(Vei en hop som Zwicky|Weigh a cluster like Zwicky|Vei hopen som Zwicky|Weigh the cluster like Zwicky|Kulehopen|The Bullet Cluster|Gravitasjonslinse|Gravitational lens|Bygg den kosmiske veven|Build the cosmic web|Skyggen i bakgrunnsstrålingen|The shadow in the background radiation|Maneter i hopen|Jellyfish in the cluster|Hvor varm er hopen|How hot is the cluster|Bundet eller ikke|Bound or not)/;
 const HISTORY =
-  /^(Historien|The story|Den store attraktoren|The Great Attractor|Kakestykket fra 1986|The 1986 slice|Hopenes historie|The story of the clusters)/;
+  /^(Historien|The story|Den store attraktoren|The Great Attractor|Kakestykket fra 1986|The 1986 slice|Hopenes historie|The story of the clusters|Slik ble Laniakea funnet|How Laniakea was found)/;
 
 /** The group of a part by its short name: see, try, history or facts. */
 export function clusterGroupOf(name: string): string {

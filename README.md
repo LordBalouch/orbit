@@ -1025,6 +1025,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Uhuru, Sunyaev og Zeldovitsj, de første buene, Perseus, Kulehopen, Laniakea og Planck til
   eROSITA (2024), med hvor mange hoper katalogene kjente: 2 712, 4 073 og 12 247.
   `src/scripts/cosmos/cluster-history.ts`.
+- **Slik ble Laniakea funnet:** i oversikten over superhopene (Historie) strømlinjer i det
+  supergalaktiske planet, 320 Mpc på tvers, som følger tyngden fra hopene med målt masse (utjevnet
+  over 20 Mpc) nedover til de står stille. Linjene farges etter hvilken tung hop de ender ved, og
+  vår egen strøm ender ved Centaurus, rett ved Den store attraktoren, som i Tully mfl. 2014. En
+  leke-versjon: galaksene og tomrommene er ikke med. `src/scripts/cosmos/laniakea.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
