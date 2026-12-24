@@ -5177,6 +5177,20 @@ svg.ps-ruler {
   fill: #f472b6;
   stroke: #fff;
 }
+/* «Skyggen i bakgrunnsstrålingen»: the cluster in X-rays and as a shadow, side by side. */
+svg.sz-pic {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 6px auto;
+}
+.sz-pic .sz-sky {
+  fill: #020617;
+}
+.sz-pic .sz-label {
+  fill: var(--text-3);
+  font-size: 11px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;

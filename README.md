@@ -980,6 +980,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   2003): en b, 57 oktaver under b-en over midterste C, én svingning på 9,8 millioner år. Løft
   tonen oktav for oktav langs en linjal med ett år, ett døgn og 1 Hz; fra oktav 53 kan øret høre
   den, og knappen spiller den, laget i nettleseren. `src/scripts/cosmos/perseus.ts`.
+- **Skyggen i bakgrunnsstrålingen:** dra en hop fra z = 0,05 til 2. Røntgenlyset per flate
+  faller som (1+z)⁻⁴ (12 % ved z = 0,8), mens skyggen den kaster i bakgrunnsstrålingen
+  (Sunyaev–Zeldovich) er like dyp. Fra katalogen: hopene bare Planck fant ligger på z = 0,32 i
+  midten, røntgenhopene på 0,14. `src/scripts/cosmos/sz.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
