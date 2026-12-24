@@ -6097,6 +6097,12 @@ table.travel.day-list td:last-child {
   font-size: 11px;
   word-break: break-all;
 }
+.gaia-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0;
+}
 .snd-frame {
   position: relative;
   margin: 6px 0;
