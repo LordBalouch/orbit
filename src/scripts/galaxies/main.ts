@@ -82,6 +82,7 @@ import { dustHtml, dustOut, waveOf } from "./dust.ts";
 import { BURSTS, frbHtml, frbOut, paintFrb } from "./frb.ts";
 import { newCounter, runYears, supernovaHtml, supernovaOut } from "./supernova.ts";
 import { habitableHtml, habitableOut } from "./habitable.ts";
+import { MEASURED_MASS, lmcHtml, lmcMassOf, lmcOut, lmcSliderOf } from "./lmc-pull.ts";
 import { makeWheel, paintWheel, stepWheel, wheelDone, wheelHtml, wheelOut } from "./cartwheel.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
@@ -1224,6 +1225,7 @@ async function main() {
   let frbK = 0;
   let snCounter = newCounter();
   let habitableR = 8.2;
+  let lmcV = lmcSliderOf(MEASURED_MASS);
   let frbGuess = 0;
   let pioneerV = 40;
   let soundPlayer: Player | null = null;
@@ -1691,6 +1693,7 @@ async function main() {
         ${frbHtml(frbK, frbGuess)}
         ${supernovaHtml(snCounter)}
         ${habitableHtml(habitableR)}
+        ${lmcHtml(lmcV)}
         ${foundHtml(state.found, foundBy(state.found), nNear)}
         ${leavittHtml(leavittYear)}
         ${debateHtml(debateK)}
@@ -2077,6 +2080,11 @@ async function main() {
       hillsTick();
     }
     if (input.matches("input[data-dust]")) setDust(Number(input.value));
+    if (input.matches("input[data-lmc]")) {
+      lmcV = Number(input.value);
+      const out = panel.querySelector("[data-lmc-out]");
+      if (out) out.innerHTML = lmcOut(lmcMassOf(lmcV));
+    }
     if (input.matches("input[data-habitable]")) {
       habitableR = Number(input.value);
       const out = panel.querySelector("[data-habitable-out]");
