@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-24 (nivå 4 runde 3 pågår; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-24 (nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -28,7 +28,11 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `galaxies/supernova.ts`), 9 (#207 `galaxies/habitable.ts`), 10 (#208 `galaxies/lmc-pull.ts`), 12
   (#209 `galaxies/elements.ts`, Historie), 13 (#210 + rettelse #211 `galaxies/day.ts`, Historie), 14
   (#212 `galaxies/names.ts`, Historie), 15 (#213 `galaxies/recipe.ts`, Fakta), 16 (#214
-  `galaxies/hundred.ts`, Fakta). Igjen: 17 Metusalem-stjerna, 18 Gaia-himmelen. Web Audio i
+  `galaxies/hundred.ts`, Fakta), 17 (#215 `galaxies/methuselah.ts`, Historie), 18 (#216
+  `galaxies/gaia-sky.ts`, Se; fire kart klippet ut av ESAs DR3-collage, lagret i
+  `public/img/galaxies/gaia-*.jpg`, ESA/Gaia/DPAC, CC BY-SA 3.0 IGO, kreditering og lenke i
+  boksen). **Hele runde 3 er ferdig.** Neste: venter på brukerens gjennomgang av nivå 4. Spill og
+  quiz (med Galaxy Zoo, pulsarnavigering, «gjett galaksetypen») til slutt, mobil venter. Web Audio i
   headless Chrome trenger et ekte museklikk (`Input.dispatchMouseEvent`), ikke `.click()`. zsh deler
   ikke `$var` i ord, så bruk Python-løkker for parameterforsøk.
 - **Nyest (2026-12-23 kveld): nivå 4 runde 2, 20 nye idéer.** «more cool ideas?», så «kjør i egen
@@ -1451,3 +1455,5 @@ Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
   tidsmaskin, jorda og sola og guidet tur på grenen `tur`.
 - **2026-12-15:** nivå 2–4 publisert (PR #3).
 - **2026-12-14:** nivå 1 publisert, og jobben «Ferske data» satt opp (PR #1 og #2).
+
+| 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
