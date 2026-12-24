@@ -76,6 +76,7 @@ import { massHtml, massOut } from "./mw-mass.ts";
 import { distanceOf, nightHtml, nightOut } from "./night-sky.ts";
 import { centreHtml, centreOut } from "./centre-north.ts";
 import { bortleHtml, bortleOut, paintBortle } from "./bortle.ts";
+import { type Player, playGrid, readGrid, soundHtml } from "./sound.ts";
 import { missingHtml, missingOut } from "./missing.ts";
 import { paintRadio, radioHtml, radioOut } from "./radio.ts";
 import { spectroHtml, spectroOut } from "./spectroscope.ts";
@@ -1211,6 +1212,9 @@ async function main() {
   let nightV = 0;
   let centreLat = 59.9;
   let bortleK = 8;
+  let soundPlayer: Player | null = null;
+  let soundGrid: Float32Array[] | null = null;
+  const soundOn = [true, true, true];
   let fermiKms = MEASURED;
   let hillsShare = 0.6;
   let hillsShots = 0;
@@ -1438,6 +1442,35 @@ async function main() {
     const out = panel.querySelector("[data-hills-out]");
     if (out) out.innerHTML = hillsOut(hillsRun, hillsShare);
   }
+  function stopSound() {
+    soundPlayer?.stop();
+    soundPlayer = null;
+    const line = panel.querySelector<HTMLElement>(".snd-line");
+    if (line) line.hidden = true;
+    const play = panel.querySelector('[data-act="sound-play"]');
+    if (play) play.textContent = tr("Spill av", "Play");
+  }
+  function soundTick() {
+    if (!soundPlayer) return;
+    const sndFrame = panel.querySelector<HTMLElement>(".snd-frame");
+    const line = panel.querySelector<HTMLElement>(".snd-line");
+    const at = soundPlayer.at();
+    if (!sndFrame || !line || sndFrame.offsetParent === null || at >= 1) {
+      stopSound();
+      return;
+    }
+    line.hidden = false;
+    line.style.left = `${(at * 100).toFixed(2)}%`;
+    soundPlayer.update(soundOn);
+    requestAnimationFrame(soundTick);
+  }
+  function startSound(img: HTMLImageElement) {
+    soundGrid ??= readGrid(img);
+    soundPlayer = playGrid(soundGrid);
+    const play = panel.querySelector('[data-act="sound-play"]');
+    if (play) play.textContent = tr("Stopp", "Stop");
+    requestAnimationFrame(soundTick);
+  }
   function drawBortle() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.bortle-sim");
     const ctx = canvas?.getContext("2d");
@@ -1600,6 +1633,7 @@ async function main() {
         ${nightHtml(nightV)}
         ${centreHtml(centreLat)}
         ${bortleHtml(bortleK)}
+        ${soundHtml(soundPlayer !== null, soundOn)}
         ${recordsHtml(recordK)}
         ${missingHtml(missingYear)}
         ${earlyHtml(earlyZ)}
@@ -1617,6 +1651,7 @@ async function main() {
       sweepRadio(false);
       drawRadio();
       drawBortle();
+      requestAnimationFrame(soundTick);
       cancelAnimationFrame(hillsRaf);
       hillsFrom = 0;
       hillsTick();
@@ -1640,6 +1675,21 @@ async function main() {
       warpTo(5, LEVEL, centre ? "#select=Sgr%20A*" : "");
     },
     collide: () => setCollision(true),
+    "sound-play": () => {
+      if (soundPlayer) {
+        stopSound();
+        return;
+      }
+      const img = panel.querySelector<HTMLImageElement>("img.snd-img");
+      if (!img) return;
+      if (img.complete) startSound(img);
+      else img.addEventListener("load", () => startSound(img), { once: true });
+    },
+    "sound-scope": (button) => {
+      const ch = Number(button.dataset.ch);
+      soundOn[ch] = !soundOn[ch];
+      button.setAttribute("aria-pressed", String(soundOn[ch]));
+    },
     play: () => collision.play(!collision.running),
     restart: () => collision.reset(true),
     exit: () => setCollision(false),

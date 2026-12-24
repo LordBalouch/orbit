@@ -5768,6 +5768,32 @@ svg.compare {
 .ns-land {
   fill: #020408;
 }
+.snd-frame {
+  position: relative;
+  margin: 6px 0;
+}
+.snd-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.snd-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+}
+.snd-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
 .bortle-sim {
   display: block;
   width: 100%;
