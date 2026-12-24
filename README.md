@@ -993,6 +993,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   El Gordo. kT ≈ μ·m<sub>p</sub>·σ² gir temperaturen (Coma: 74 millioner grader, målt 95), et
   termometer med sola til sammenligning, og bølgelengden gassen lyser med: røntgen.
   `src/scripts/cosmos/heat.ts`.
+- **Den store attraktoren:** i oversikten over superhopene (Historie) de 4 196 galaksene fra 2MRS
+  bak Melkeveiens bånd mot Centaurus, mellom 2 000 og 7 000 km/s. I synlig lys, med støv lagt på,
+  er 2 428 igjen og båndet nesten tomt, slik «de sju samuraiene» hadde det i 1986. I infrarødt
+  dukker Norma-hopen opp ved båndet, funnet av Kraan-Korteweg mfl. i 1996.
+  `src/scripts/cosmos/attractor.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
