@@ -15,6 +15,7 @@ import { clusterGroupOf } from "./groups.ts";
 import { fingersHtml, slice, type Slice } from "./fingers.ts";
 import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { found, szHtml, szOut, zOf } from "./sz.ts";
+import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { voidHtml } from "./void.ts";
@@ -803,6 +804,36 @@ async function main() {
     if (play) play.textContent = webPlaying ? "❚❚" : "▶";
     if (webPlaying) requestAnimationFrame(webTick);
   }
+  // ---------- jellyfish ----------
+  let jelly = createJelly();
+  let jellyPlaying = false;
+  let jellyLast = 0;
+  let jellyBehind = 0;
+  let jellyFrame = 0;
+  function jellyTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.jelly-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      jellyPlaying = false;
+      return;
+    }
+    const now = performance.now();
+    if (jellyPlaying) {
+      jellyBehind = Math.min(jellyBehind + now - jellyLast, 160);
+      for (; jellyBehind >= 20; jellyBehind -= 20) stepJelly(jelly, true);
+      if (jelly.at <= -EDGE) jellyPlaying = false;
+    }
+    jellyLast = now;
+    paintJelly(ctx, jelly, canvas.width, canvas.height);
+    const out = panel.querySelector("[data-jelly-out]");
+    if (out && (!jellyPlaying || jellyFrame++ % 10 === 0)) out.innerHTML = jellyOut(jelly);
+    const play = panel.querySelector('[data-act="jelly-play"]');
+    if (play)
+      play.textContent = jellyPlaying
+        ? "❚❚"
+        : tr("▶ Fall gjennom hopen", "▶ Fall through the cluster");
+    if (jellyPlaying) requestAnimationFrame(jellyTick);
+  }
   function setWeb(dark: boolean) {
     web = createWeb(dark);
     panel
@@ -842,7 +873,10 @@ async function main() {
             : "",
         )}
         ${bulletHtml(bulletS)}
-        ${szHtml(szS, szFound)}`;
+        ${szHtml(szS, szFound)}
+        ${jellyHtml(jelly, jellyPlaying)}`;
+      jellyPlaying = false;
+      requestAnimationFrame(jellyTick);
     } else {
       const list = supers
         .map((_, j) => j)
@@ -888,6 +922,17 @@ async function main() {
       const m = Number(target.closest<HTMLElement>("[data-m]")?.dataset.m);
       if (m) setZwicky(m, true);
     }
+    if (action === "jelly-play") {
+      if (jelly.at <= -EDGE) jelly = createJelly(1.5, jelly.speed);
+      jellyPlaying = !jellyPlaying;
+      jellyLast = performance.now();
+      requestAnimationFrame(jellyTick);
+    }
+    if (action === "jelly-reset") {
+      jelly = createJelly(1.5, jelly.speed);
+      jellyPlaying = false;
+      requestAnimationFrame(jellyTick);
+    }
     if (action === "perseus-play") {
       if (hum) stopHum();
       else hum = new Hum(hzAt(perseusOct));
@@ -913,6 +958,12 @@ async function main() {
       bulletS = Number(input.value);
       const out = panel.querySelector("[data-bullet-out]");
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
+    }
+    if (input.matches("input[data-jelly]")) {
+      jelly.speed = Number(input.value);
+      const label = panel.querySelector("[data-jelly-speed]");
+      if (label) label.textContent = `${fmt.format(jelly.speed)} km/s`;
+      if (!jellyPlaying) requestAnimationFrame(jellyTick);
     }
     if (input.matches("input[data-sz]")) {
       szS = Number(input.value);

@@ -35,7 +35,7 @@ const median = (v: number[]) => {
 /** The share of redshifts beyond z = 0.5. */
 const far = (v: number[]) => (v.length ? v.filter((z) => z > 0.5).length / v.length : 0);
 
-export interface Found {
+interface Found {
   /** median redshift: X-ray, Planck */
   xray: number;
   planck: number;
