@@ -24,6 +24,17 @@ import { CFA_DEC, cfaHtml, cfaOut, equatorialOf, fanOf } from "./cfa.ts";
 import { r500Of, skySizeHtml, widthOnSky } from "./sky-size.ts";
 import { FINDINGS, clusterHistoryHtml, historyOut } from "./cluster-history.ts";
 import { type Flow, flowOf, laniakeaHtml, lumpsOf, paintFlow } from "./laniakea.ts";
+import {
+  type Meal,
+  cannibalHtml,
+  cannibalMass,
+  cannibalOut,
+  cannibalRadius,
+  createMeal,
+  paintMeal,
+  sinkTime,
+  stepMeal,
+} from "./cannibal.ts";
 import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
@@ -468,6 +479,34 @@ async function main() {
   let xrayMix = 0;
   let clusterZoom = 0;
   let historyK = 0;
+  let mealMassS = 67;
+  let mealRadiusS = 34;
+  let meal: Meal = createMeal(cannibalRadius(mealRadiusS), cannibalMass(mealMassS));
+  let mealPlaying = false;
+  let mealLast = 0;
+  let mealBehind = 0;
+  /** How long a run lasts in the model, Gyr: until eaten, at most 20. */
+  const mealSpan = () => Math.min(20, sinkTime(meal.r0, meal.mass) * 1.08);
+  function mealTick() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.cn-sim");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) {
+      mealPlaying = false;
+      return;
+    }
+    const now = performance.now();
+    if (mealPlaying) {
+      mealBehind = Math.min(mealBehind + now - mealLast, 160);
+      // About six seconds a run: 300 steps of 20 ms.
+      for (; mealBehind >= 20; mealBehind -= 20) stepMeal(meal, mealSpan() / 300);
+      if (meal.t >= mealSpan()) mealPlaying = false;
+    }
+    mealLast = now;
+    paintMeal(ctx, meal, canvas.width);
+    const play = panel.querySelector('[data-act="cannibal-play"]');
+    if (play) play.textContent = mealPlaying ? "❚❚" : tr("▶ Slipp galaksen", "▶ Let the galaxy go");
+    if (mealPlaying) requestAnimationFrame(mealTick);
+  }
   let flow: Flow | null = null;
   let flowOnlyOurs = false;
   function drawFlow() {
@@ -968,7 +1007,10 @@ async function main() {
         ${heatHtml(heatSigma)}
         ${xrayHtml(xrayMix)}
         ${clusterRecipeHtml(clusterZoom)}
-        ${clusterHistoryHtml(historyK)}`;
+        ${clusterHistoryHtml(historyK)}
+        ${cannibalHtml(mealMassS, mealRadiusS, false)}`;
+      mealPlaying = false;
+      requestAnimationFrame(mealTick);
       jellyPlaying = false;
       requestAnimationFrame(jellyTick);
     } else {
@@ -1035,6 +1077,12 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "cannibal-play") {
+      if (meal.t >= mealSpan()) meal = createMeal(meal.r0, meal.mass);
+      mealPlaying = !mealPlaying;
+      mealLast = performance.now();
+      requestAnimationFrame(mealTick);
+    }
     if (action === "laniakea") {
       flowOnlyOurs = target.closest<HTMLElement>("[data-only]")?.dataset.only === "1";
       drawFlow();
@@ -1108,6 +1156,15 @@ async function main() {
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
     }
     if (input.matches("input[data-cfa]")) setCfa(Number(input.value));
+    if (input.matches("input[data-cannibal]")) {
+      if (input.dataset.cannibal === "mass") mealMassS = Number(input.value);
+      else mealRadiusS = Number(input.value);
+      meal = createMeal(cannibalRadius(mealRadiusS), cannibalMass(mealMassS));
+      mealPlaying = false;
+      const out = panel.querySelector("[data-cannibal-out]");
+      if (out) out.innerHTML = cannibalOut(meal.r0, meal.mass);
+      requestAnimationFrame(mealTick);
+    }
     if (input.matches("input[data-xray]")) setXray(Number(input.value));
     if (input.matches("input[data-bound]")) {
       const s = Number(input.value);
