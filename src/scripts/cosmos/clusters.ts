@@ -22,6 +22,7 @@ import { CLUSTER_DEEPEST, clusterRecipeHtml, clusterRecipeOut } from "./cluster-
 import { attractorHtml, spotsOf } from "./attractor.ts";
 import { CFA_DEC, cfaHtml, cfaOut, equatorialOf, fanOf } from "./cfa.ts";
 import { r500Of, skySizeHtml, widthOnSky } from "./sky-size.ts";
+import { FINDINGS, clusterHistoryHtml, historyOut } from "./cluster-history.ts";
 import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
 import { EDGE, createJelly, jellyHtml, jellyOut, paintJelly, stepJelly } from "./jellyfish.ts";
 import { groupTabs } from "../solar-system/groups.ts";
@@ -465,6 +466,12 @@ async function main() {
   let heatSigma = 1008;
   let xrayMix = 0;
   let clusterZoom = 0;
+  let historyK = 0;
+  function setHistory(k: number) {
+    historyK = Math.max(0, Math.min(FINDINGS.length - 1, k));
+    const out = panel.querySelector("[data-cluster-history-out]");
+    if (out) out.innerHTML = historyOut(historyK);
+  }
   let dipoleK = 1;
   function drawDipole() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.dipole-map");
@@ -950,7 +957,8 @@ async function main() {
         ${jellyHtml(jelly, jellyPlaying)}
         ${heatHtml(heatSigma)}
         ${xrayHtml(xrayMix)}
-        ${clusterRecipeHtml(clusterZoom)}`;
+        ${clusterRecipeHtml(clusterZoom)}
+        ${clusterHistoryHtml(historyK)}`;
       jellyPlaying = false;
       requestAnimationFrame(jellyTick);
     } else {
@@ -1015,6 +1023,10 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "cluster-history")
+      setHistory(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k));
+    if (action === "cluster-history-step")
+      setHistory(historyK + Number(target.closest<HTMLElement>("[data-step]")?.dataset.step));
     if (action === "dipole") {
       dipoleK = Number(target.closest<HTMLElement>("[data-k]")?.dataset.k);
       drawDipole();
