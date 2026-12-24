@@ -5763,6 +5763,11 @@ svg.compare {
 .ns-back {
   fill: #050a18;
 }
+.ns-halo {
+  fill: rgba(129, 140, 248, 0.12);
+  stroke: rgba(165, 180, 252, 0.55);
+  stroke-dasharray: 4 3;
+}
 .ns-moon {
   fill: #f1f5f9;
 }

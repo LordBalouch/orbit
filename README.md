@@ -715,7 +715,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
 - **Nattehimmelen når Andromeda kommer:** en logaritmisk glider for avstanden, fra 2,5 til 0,05
   millioner lysår, viser Andromeda over en horisont med fullmånen i samme målestokk. I dag er den
   3,2° bred, rundt seks fullmåner (θ = 2·atan(D/2d), D = 140 000 lysår). Den blir større, men ikke
-  lysere per flekk av himmelen.
+  lysere per flekk av himmelen. En knapp viser den usynlige glorien av varm gass rundt Andromeda,
+  1,3 millioner lysår ut (Lehner m.fl. 2020, Project AMIGA): rundt 60° på himmelen allerede i dag,
+  og nærmere enn 1,3 millioner lysår er vi inne i den.
 - **Fermi-boblene:** de to boblene av gammastråler over og under sentrum, 25 000 lysår høye, funnet
   i 2010 (Su, Slatyer og Finkbeiner) i dataene fra NASAs Fermi-teleskop, med NASAs bilde. En glider
   for farten de vokste med gir alderen. Den målte farten, rundt 1000 km/s (Fox mfl. 2015), gir
