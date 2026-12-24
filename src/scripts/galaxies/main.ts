@@ -1212,6 +1212,7 @@ async function main() {
   let earlyZ = 10;
   let massK = 1;
   let nightV = 0;
+  let nightHalo = false;
   let centreLat = 59.9;
   let bortleK = 8;
   let pioneerK = 2;
@@ -1672,7 +1673,7 @@ async function main() {
         ${irHtml(irGalaxy, irK)}
         ${handHtml(handK)}
         ${fermiHtml(fermiKms)}
-        ${nightHtml(nightV)}
+        ${nightHtml(nightV, nightHalo)}
         ${centreHtml(centreLat)}
         ${bortleHtml(bortleK)}
         ${soundHtml(soundPlayer !== null, soundOn)}
@@ -1860,6 +1861,12 @@ async function main() {
     "spiral-play": () => playSpiral(!spiralPlaying),
     "stream-play": () => playStream(!streamPlaying),
     "wheel-play": () => playWheel(!wheelPlaying),
+    "night-halo": (button) => {
+      nightHalo = !nightHalo;
+      button.setAttribute("aria-pressed", String(nightHalo));
+      const out = panel.querySelector("[data-night-out]");
+      if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
+    },
     pulsar: (button) => {
       pioneerK = Number(button.dataset.k);
       const out = panel.querySelector("[data-pioneer-out]");
@@ -2041,7 +2048,7 @@ async function main() {
     if (input.matches("input[data-night]")) {
       nightV = Number(input.value);
       const out = panel.querySelector("[data-night-out]");
-      if (out) out.innerHTML = nightOut(distanceOf(nightV));
+      if (out) out.innerHTML = nightOut(distanceOf(nightV), nightHalo);
     }
     if (input.matches("input[data-early]")) {
       earlyZ = Number(input.value);
