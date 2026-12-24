@@ -24,7 +24,11 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   fordi NASA-serveren ikke sender CORS, så piksler kan ikke leses fra deres adresse), 4 (#201
   `galaxies/cartwheel.ts`, Prøv selv), 6 (#202 `galaxies/pioneer.ts`, Prøv selv, data fra
   ATNF-katalogen), 5 (#203, knapp i `galaxies/night-sky.ts`; glorien er 2·asin(1,3/2,5) ≈ 63°, ikke
-  55°), 8 (#204 `galaxies/dust.ts`, Prøv selv), 7 (#205 `galaxies/frb.ts`, Prøv selv). Web Audio i
+  55°), 8 (#204 `galaxies/dust.ts`, Prøv selv), 7 (#205 `galaxies/frb.ts`, Prøv selv), 11 (#206
+  `galaxies/supernova.ts`), 9 (#207 `galaxies/habitable.ts`), 10 (#208 `galaxies/lmc-pull.ts`), 12
+  (#209 `galaxies/elements.ts`, Historie), 13 (#210 + rettelse #211 `galaxies/day.ts`, Historie), 14
+  (#212 `galaxies/names.ts`, Historie), 15 (#213 `galaxies/recipe.ts`, Fakta), 16 (#214
+  `galaxies/hundred.ts`, Fakta). Igjen: 17 Metusalem-stjerna, 18 Gaia-himmelen. Web Audio i
   headless Chrome trenger et ekte museklikk (`Input.dispatchMouseEvent`), ikke `.click()`. zsh deler
   ikke `$var` i ord, så bruk Python-løkker for parameterforsøk.
 - **Nyest (2026-12-23 kveld): nivå 4 runde 2, 20 nye idéer.** «more cool ideas?», så «kjør i egen
