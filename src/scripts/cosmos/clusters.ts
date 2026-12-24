@@ -16,6 +16,7 @@ import { fingersHtml, slice, type Slice } from "./fingers.ts";
 import { Hum, hzAt, perseusHtml, perseusOut, rulerX } from "./perseus.ts";
 import { found, szHtml, szOut, zOf } from "./sz.ts";
 import { heatHtml, heatOut } from "./heat.ts";
+import { xrayHtml } from "./xray.ts";
 import { attractorHtml, spotsOf } from "./attractor.ts";
 import { CFA_DEC, cfaHtml, cfaOut, fanOf } from "./cfa.ts";
 import { LUMPS, boundHtml, boundOut, massOf, massSlider, radiusOf, radiusSlider } from "./bound.ts";
@@ -459,6 +460,7 @@ async function main() {
   const szFound = found(C.catalogue, C.redshift);
   let szS = 0;
   let heatSigma = 1008;
+  let xrayMix = 0;
   const attractorSpots = spotsOf(galaxyFile);
   let attractorOptical = true;
   const cfaPoints = fanOf(galaxyFile);
@@ -831,6 +833,16 @@ async function main() {
       b.setAttribute("aria-pressed", String(lump[2] === mass && lump[3] === r));
     });
   }
+  function setXray(mix: number) {
+    xrayMix = mix;
+    const img = panel.querySelector<HTMLElement>("img.xr-xray");
+    if (img) img.style.opacity = String(mix / 100);
+    const input = panel.querySelector<HTMLInputElement>("input[data-xray]");
+    if (input) input.value = String(mix);
+    panel.querySelectorAll<HTMLElement>('[data-act="xray"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.mix) === mix));
+    });
+  }
   function setCfa(dec: number) {
     cfaDec = dec;
     const out = panel.querySelector("[data-cfa-out]");
@@ -918,7 +930,8 @@ async function main() {
         ${bulletHtml(bulletS)}
         ${szHtml(szS, szFound)}
         ${jellyHtml(jelly, jellyPlaying)}
-        ${heatHtml(heatSigma)}`;
+        ${heatHtml(heatSigma)}
+        ${xrayHtml(xrayMix)}`;
       jellyPlaying = false;
       requestAnimationFrame(jellyTick);
     } else {
@@ -981,6 +994,7 @@ async function main() {
       );
     }
     if (action === "cfa") setCfa(CFA_DEC);
+    if (action === "xray") setXray(Number(target.closest<HTMLElement>("[data-mix]")?.dataset.mix));
     if (action === "bound") {
       const lump = LUMPS[Number(target.closest<HTMLElement>("[data-k]")?.dataset.k)];
       if (lump) setBound(lump[2], lump[3], true);
@@ -1027,6 +1041,7 @@ async function main() {
       if (out) out.innerHTML = `${bulletSvg(bulletS)}<p>${bulletOut(bulletS)}</p>`;
     }
     if (input.matches("input[data-cfa]")) setCfa(Number(input.value));
+    if (input.matches("input[data-xray]")) setXray(Number(input.value));
     if (input.matches("input[data-bound]")) {
       const s = Number(input.value);
       if (input.dataset.bound === "mass") setBound(massOf(s), boundRadius, false);

@@ -1006,6 +1006,9 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   radius. Grensen for å holde sammen mot den mørke energien er R<sub>max</sub> = (3GM/Λc²)<sup>⅓</sup>
   (Pavlidou og Tomaras 2014). Gruppene og hopene er bundet; Laniakea (10<sup>17</sup> solmasser,
   261 millioner lysår i radius, grensen 168) er det ikke. `src/scripts/cosmos/bound.ts`.
+- **Røntgen mot synlig lys:** Abell 1689 fra Hubble og Chandra, samme felt oppå hverandre. Dra fra
+  galaksene og buene i synlig lys til den varme gassen i røntgen. Bildene ligger i
+  `public/img/clusters/`. `src/scripts/cosmos/xray.ts`.
 - **Galaksehopene:** 6 689 hoper over hele himmelen. 1 743 er funnet med røntgenstråling fra den
   varme gassen mellom galaksene (MCXC), 543 til av Planck fra skyggen de kaster i
   bakgrunnsstrålingen, og 4 403 til er Abells hoper, talt fra fotografiske plater. 2 286 har
@@ -1595,6 +1598,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Galaksehoper fra røntgen (nivå 5) | [MCXC](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/534/A109), Piffaretti mfl. 2011, via VizieR | Kreditert her |
 | Galaksehoper fra Planck (nivå 5) | [PSZ2](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/594/A27), Planck-samarbeidet 2016, via VizieR | Kreditert her |
 | Abell-hoper og superhoper (nivå 5) | [Main SuperCluster Catalogue](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/445/4073), Chow-Martínez mfl. 2014, via VizieR | Kreditert her |
+| Abell 1689 i røntgen og synlig lys (nivå 5) | [Chandras bildearkiv](https://chandra.harvard.edu/photo/2008/a1689/): røntgen NASA/CXC/MIT/E.-H. Peng mfl., synlig lys NASA/STScI (Hubble), lagret i `public/img/clusters/` | NASA, fritt med kreditering ([retningslinjer](https://chandra.harvard.edu/photo/image_use.html)) |
 | Kvasarene (nivå 6) | [SDSS DR16Q](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/289), Lyke mfl. 2020, via VizieR | Kreditert her |
 | Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
 | Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |

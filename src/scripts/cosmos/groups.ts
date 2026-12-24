@@ -3,7 +3,7 @@
    Norwegian and English; anything not named here is a fact. */
 
 const SEE =
-  /^(Kjente hoper|Well-known clusters|Navngitte superhoper|Named superclusters|Hoper i den|Clusters in it|Tomrommet|The void|Gudsfingrene|The Fingers of God|Perseus synger|Perseus sings)/;
+  /^(Kjente hoper|Well-known clusters|Navngitte superhoper|Named superclusters|Hoper i den|Clusters in it|Tomrommet|The void|Gudsfingrene|The Fingers of God|Perseus synger|Perseus sings|Røntgen mot synlig lys|X-rays against visible light)/;
 const TRY =
   /^(Vei en hop som Zwicky|Weigh a cluster like Zwicky|Vei hopen som Zwicky|Weigh the cluster like Zwicky|Kulehopen|The Bullet Cluster|Gravitasjonslinse|Gravitational lens|Bygg den kosmiske veven|Build the cosmic web|Skyggen i bakgrunnsstrålingen|The shadow in the background radiation|Maneter i hopen|Jellyfish in the cluster|Hvor varm er hopen|How hot is the cluster|Bundet eller ikke|Bound or not)/;
 const HISTORY =
