@@ -5286,6 +5286,31 @@ svg.cfa-fan {
   fill: #fde68a;
   font-size: 11px;
 }
+/* «Bundet eller ikke?»: the lump inside or outside the limit. */
+svg.bd-pic {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 6px auto;
+}
+.bd-pic .bd-limit {
+  fill: rgba(52, 211, 153, 0.06);
+  stroke: #34d399;
+  stroke-dasharray: 4 3;
+}
+.bd-pic .bd-lump {
+  fill: rgba(251, 191, 36, 0.35);
+  stroke: #fbbf24;
+}
+.bd-pic .bd-torn {
+  fill: rgba(248, 113, 113, 0.25);
+  stroke: #f87171;
+  stroke-dasharray: 2 4;
+}
+.bd-pic .bd-label {
+  fill: var(--text-3);
+  font-size: 10px;
+}
 /* A button that reads as a link inside running text. */
 button.linkish {
   background: none;
