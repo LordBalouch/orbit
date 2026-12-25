@@ -1144,6 +1144,8 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 
 ![Sagittarius A*: skyggen, ringen og banene til stjernene rundt, bøyd av hullet](public/img/screens/black-holes-sgr-a.jpg)
 
+- **Fanene:** panelet er delt i Se, Prøv selv, Historie og Fakta, som på nivåene.
+  `src/scripts/black-holes/groups.ts`.
 - **Sagittarius A\*:** et svart hull på 4,3 millioner solmasser, 27 000 lysår unna. De 39
   stjernene rundt det går i banene som er målt gjennom 25 år. S2 går rundt på 16 år, kommer
   121 AU fra hullet (tre ganger Plutos avstand fra sola) og når 2,6 % av lysfarten. Fly inn
