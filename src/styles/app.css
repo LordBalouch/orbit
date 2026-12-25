@@ -5610,6 +5610,35 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-slow {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-slow .st-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-slow .st-near {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.6;
+}
+.bh-slow .st-far {
+  fill: none;
+  stroke: #f87171;
+  stroke-width: 1.8;
+}
+.bh-slow .st-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.sn-key.st-key-near {
+  border-top-color: #7dd3fc;
+}
+.sn-key.st-key-far {
+  border-top-color: #f87171;
+}
 .bh-lyman {
   display: block;
   width: 100%;
