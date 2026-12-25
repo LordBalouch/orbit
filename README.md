@@ -1169,6 +1169,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 - **Fra mørk stjerne til bilde:** en tidslinje i 16 steg under Historie, fra Michells mørke stjerner
   (1783) og Schwarzschild (1916) via Cygnus X-1, Hawking, S2 og LIGO til bildene av M87* (2019) og
   Sgr A* (2022). `src/scripts/black-holes/story.ts`.
+- **Michells mørke stjerne:** under Historie. Gjør sola større med samme tetthet, slik John Michell
+  gjorde i 1783 (lyset slipper ikke ut fra 485 solradier, han sa 500), eller klem den sammen med samme
+  masse (fra 2,95 km, nøyaktig Schwarzschild-radien). En lysprikk skytes opp og faller tilbake, slik
+  Newton ville sagt. `src/scripts/black-holes/michell.ts`.
 - **Sgr A\* blusser:** en varm flekk går rundt hullet, som GRAVITY så i 2018 (rundt 45 minutter, rett
   utenfor den innerste stabile banen). Flekken lyser sterkere når den kommer mot oss, og lyskurven
   ved siden av følger den. Glidebryter for hvor langt ut, og knapper for nesten ovenfra og fra siden.
