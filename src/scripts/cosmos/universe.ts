@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { beyondHtml, beyondOut, curvatureOf, sliderOfCurvature } from "./beyond.ts";
 import { emptinessHtml } from "./emptiness.ts";
 import {
   darkAgeOf,
@@ -725,6 +726,15 @@ async function main() {
     const canvas = panel.querySelector<HTMLCanvasElement>("#dark-ages");
     if (canvas) paintDarkAges(canvas, gyr);
   }
+  // «Hvor stort er universet utenfor det vi ser?»
+  let curvature = 0.0031;
+  function setBeyond(k: number, slider: boolean) {
+    curvature = k;
+    const out = panel.querySelector("[data-beyond-out]");
+    if (out) out.innerHTML = beyondOut(k);
+    const input = panel.querySelector<HTMLInputElement>("input[data-beyond]");
+    if (slider && input) input.value = String(sliderOfCurvature(k));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -994,6 +1004,7 @@ async function main() {
       ${recipeTimeHtml(recipeGyr)}
       ${expandHtml(expandK)}
       ${emptinessHtml()}
+      ${beyondHtml(curvature)}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
@@ -1052,7 +1063,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "dark-ages")
+    } else if (action === "beyond")
+      setBeyond(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k), true);
+    else if (action === "dark-ages")
       setDarkAges(Number(target.closest<HTMLElement>("[data-t]")?.dataset.t), true);
     else if (action === "universe-story")
       setUniverseStory(Number(target.closest<HTMLElement | SVGElement>("[data-k]")?.dataset.k));
@@ -1092,6 +1105,7 @@ async function main() {
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-recipe-time]"))
       setRecipeTime(recipeTimeOf(Number(input.value)), false);
+    if (input.matches("input[data-beyond]")) setBeyond(curvatureOf(Number(input.value)), false);
     if (input.matches("input[data-dark-ages]")) setDarkAges(darkAgeOf(Number(input.value)), false);
     if (input.matches("input[data-inflation]")) setInflation(Number(input.value), false);
     if (input.matches("input[data-slow]")) setSlow(slowZOf(Number(input.value)), false);

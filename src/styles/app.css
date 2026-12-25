@@ -5610,6 +5610,22 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-beyond {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-beyond .by-all {
+  fill: rgba(167, 139, 250, 0.15);
+  stroke: #a78bfa;
+}
+.bh-beyond .by-seen {
+  fill: #fbbf24;
+}
+.bh-beyond .by-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+}
 .bh-empty {
   display: block;
   width: 100%;
