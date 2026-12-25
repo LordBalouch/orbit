@@ -1122,6 +1122,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og uten mørk energi bommer kurven tydelig. Ved z = 0,5 lyser en supernova 28 % svakere enn hvis
   utvidelsen bremset. Hentes med `node pipeline/cosmos.ts fetch pantheon` til
   `public/data/cosmos/supernovae.json`. `src/scripts/cosmos/supernovae.ts`.
+- **Inflasjonen og horisontproblemet:** da bakgrunnsstrålingen ble sendt ut, hadde lyset bare rukket
+  280 megaparsec, 1,2 grader på himmelen herfra, så himmelen består av rundt 31 000 flekker som aldri
+  hadde hatt kontakt. En glidebryter for hvor mange doblinger med e inflasjonen ga; ved rundt 60 var
+  alt vi ser én gang ett område. Tegningen er en illustrasjon. `src/scripts/cosmos/inflation.ts`.
 - **Standardlinjalen:** lydbølgene som frøs fast 380 000 år etter Big Bang, 147 megaparsec (480
   millioner lysår), målt som linjal av DESI ved fem rødforskyvninger (DESI 2024, første år, D_M/r_d).
   Prikkene er delt på Plancks spådom. En glidebryter for andelen stoff i et flatt univers; skalaen er
