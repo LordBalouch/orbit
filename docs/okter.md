@@ -30,7 +30,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   spinn etter fra `remnant()` i own-merger.ts; holder for alle 273, +26–68 %), 3 (#242 `weigh.ts`,
   Cygnus X-1, V404 Cygni, A0620-00), 5 (#243 `power.ts`), 6 (#244 `growth.ts`; et frø på 100
   solmasser med 10 % til lys rekker ikke J0313–1806, det er poenget), 7 (#245 `jets.ts`, #246 retting
-  av tallformat). Igjen: 8, 11, 17, 18, 15, 14, 16, 12, 13. **Fallgruve:** et Python-heredoc etterfulgt
+  av tallformat), 8 (#247 `eht.ts`, uv-spor fra stedene, bildet er ringen smurt ut etter lengste
+  grunnlinje, ikke ekte avbildning), 11 (#248 `flares.ts`, SMIL-animasjon), 17 (#249 `story.ts`,
+  Historie), 18 (#250 `michell.ts`, Historie). Igjen: 15, 14, 16, 12, 13. **Fallgruve:** et Python-heredoc etterfulgt
   av linjeskift og så `&&`-kjeden stopper ikke kjeden når Python feiler (linjeskift er `;`). Sett
   `&&` rett etter `EOF`-linja, eller kjør Python alene først.
 
