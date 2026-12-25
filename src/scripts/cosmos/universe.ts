@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { expandHtml, expandOut } from "./expand-here.ts";
 import { deepFieldHtml } from "./deep-field.ts";
 import { inflationHtml, inflationOut, paintInflation } from "./inflation.ts";
 import { sliderOfSlowZ, slowHtml, slowOut, slowZOf } from "./slow-time.ts";
@@ -695,6 +696,8 @@ async function main() {
     const canvas = panel.querySelector<HTMLCanvasElement>("#inflation");
     if (canvas) paintInflation(canvas, n);
   }
+  // «Hvor mye vokser rommet hos deg?»
+  let expandK = 0;
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -960,6 +963,7 @@ async function main() {
       ${olbersHtml(olbersLy)}
       ${hornHtml(hornRemoved, hornTurned)}
       ${recipeTimeHtml(recipeGyr)}
+      ${expandHtml(expandK)}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
@@ -1017,6 +1021,10 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
+    } else if (action === "expand") {
+      expandK = Number(target.closest<HTMLElement>("[data-k]")?.dataset.k);
+      const out = panel.querySelector("[data-expand-out]");
+      if (out) out.innerHTML = expandOut(expandK);
     } else if (action === "inflation")
       setInflation(Number(target.closest<HTMLElement>("[data-n]")?.dataset.n), true);
     else if (action === "slow")

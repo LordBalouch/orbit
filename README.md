@@ -1180,6 +1180,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   energi fra første sekund til 100 milliarder år fram. Lyset tynnes ut fortest, så stoffet, og mørk
   energi ikke i det hele tatt: lyset veide mest de første 51 000 årene, stoffet til for 3,6
   milliarder år siden, og mørk energi siden. Planck 2018. `src/scripts/cosmos/recipe-time.ts`.
+- **Hvor mye vokser rommet hos deg?** Rommet vokser med 1 del av 14,5 milliarder i året. Hvis det
+  fikk dra i alt, ville du blitt et atom bredere hvert år og Månen 2,7 cm lenger unna. Men det som
+  holdes sammen, deg, jorda, solsystemet, Melkeveien og Den lokale gruppen, holder seg like stort;
+  først til Virgohopen vinner rommet. `src/scripts/cosmos/expand-here.ts`.
 - **Støyen i hornantennen:** Penzias og Wilsons 6,7 K i 1965, del for del: lufta 2,3 K, antenna selv
   0,8 K, bakken bak 0,1 K og duene, som ikke forklarte noe. Igjen er 3,5 ± 1,0 K, like sterkt i alle
   retninger hele året: bakgrunnsstrålingen. Med Dicke i Princeton. Tallene er fra artikkelen deres
