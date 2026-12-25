@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { lymanHtml, lymanOut, lymanZOf, sliderOfLymanZ } from "./lyman.ts";
 import {
   NOW as RECIPE_NOW,
   recipeTimeHtml,
@@ -662,6 +663,15 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-recipe-time]");
     if (slider && input) input.value = String(sliderOfRecipeTime(gyr));
   }
+  // «Skogen foran kvasarene»
+  let lymanZ = 3;
+  function setLyman(z: number, slider: boolean) {
+    lymanZ = z;
+    const out = panel.querySelector("[data-lyman-out]");
+    if (out) out.innerHTML = lymanOut(z);
+    const input = panel.querySelector<HTMLInputElement>("input[data-lyman]");
+    if (slider && input) input.value = String(sliderOfLymanZ(z));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -918,6 +928,7 @@ async function main() {
       ${baoHtml(baoMatter)}
       ${supernovaHtml(snDark)}
       ${blackbodyHtml(bbKelvin)}
+      ${lymanHtml(lymanZ)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
@@ -979,7 +990,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "recipe-time")
+    } else if (action === "lyman")
+      setLyman(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
+    else if (action === "recipe-time")
       setRecipeTime(Number(target.closest<HTMLElement>("[data-t]")?.dataset.t), true);
     else if (action === "bao")
       setBao(Number(target.closest<HTMLElement>("[data-m]")?.dataset.m), true);
@@ -1003,6 +1016,7 @@ async function main() {
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-recipe-time]"))
       setRecipeTime(recipeTimeOf(Number(input.value)), false);
+    if (input.matches("input[data-lyman]")) setLyman(lymanZOf(Number(input.value)), false);
     if (input.matches("input[data-bao]")) setBao(Number(input.value) / 100, false);
     if (input.matches("input[data-bbn]")) setBbn(etaOf(Number(input.value)), false);
     if (input.matches("input[data-angular]")) setAngular(redshiftOf(Number(input.value)), false);

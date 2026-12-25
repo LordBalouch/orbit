@@ -5,6 +5,7 @@ describe("the groups on level 6", () => {
   it("sorts the parts by their headings", () => {
     expect(universeGroupOf("Landemerker")).toBe("see");
     expect(universeGroupOf("En perfekt svart kropp")).toBe("see");
+    expect(universeGroupOf("Skogen foran kvasarene")).toBe("see");
     expect(universeGroupOf("Supernovaene som avslørte akselerasjonen")).toBe("see");
     expect(universeGroupOf("Reis bakover i rødforskyvning")).toBe("try");
     expect(universeGroupOf("The future")).toBe("try");
