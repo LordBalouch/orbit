@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { limitOf, nakedEyeHtml, nakedEyeOut, sliderOfLimit } from "./naked-eye.ts";
 import { beyondHtml, beyondOut, curvatureOf, sliderOfCurvature } from "./beyond.ts";
 import { emptinessHtml } from "./emptiness.ts";
 import {
@@ -735,6 +736,15 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-beyond]");
     if (slider && input) input.value = String(sliderOfCurvature(k));
   }
+  // «Det fjerneste du kan se med øyet»
+  let skyLimit = 6;
+  function setNakedEye(m: number, slider: boolean) {
+    skyLimit = m;
+    const out = panel.querySelector("[data-naked-eye-out]");
+    if (out) out.innerHTML = nakedEyeOut(m);
+    const input = panel.querySelector<HTMLInputElement>("input[data-naked-eye]");
+    if (slider && input) input.value = String(sliderOfLimit(m));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -1005,6 +1015,7 @@ async function main() {
       ${expandHtml(expandK)}
       ${emptinessHtml()}
       ${beyondHtml(curvature)}
+      ${nakedEyeHtml(skyLimit)}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
@@ -1063,7 +1074,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "beyond")
+    } else if (action === "naked-eye")
+      setNakedEye(Number(target.closest<HTMLElement>("[data-m]")?.dataset.m), true);
+    else if (action === "beyond")
       setBeyond(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k), true);
     else if (action === "dark-ages")
       setDarkAges(Number(target.closest<HTMLElement>("[data-t]")?.dataset.t), true);
@@ -1105,6 +1118,7 @@ async function main() {
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-recipe-time]"))
       setRecipeTime(recipeTimeOf(Number(input.value)), false);
+    if (input.matches("input[data-naked-eye]")) setNakedEye(limitOf(Number(input.value)), false);
     if (input.matches("input[data-beyond]")) setBeyond(curvatureOf(Number(input.value)), false);
     if (input.matches("input[data-dark-ages]")) setDarkAges(darkAgeOf(Number(input.value)), false);
     if (input.matches("input[data-inflation]")) setInflation(Number(input.value), false);

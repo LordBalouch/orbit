@@ -1192,6 +1192,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   universet endelig. Planck med BAO måler krumningen til Ω_k = 0,0007 ± 0,0019, så et lukket univers må
   være minst 800 ganger så stort som det vi ser; er rommet flatt eller åpent, kan det være uendelig.
   En glidebryter for krumningen. `src/scripts/cosmos/beyond.ts`.
+- **Det fjerneste du kan se med øyet:** en glidebryter for hvor mørk himmelen er, fra byen til den
+  mørkeste fjellhimmelen. Fra byen ser du ingen andre galakser; fra landet Andromeda (2,5 millioner
+  år gammelt lys), under svært mørk himmel Triangelgalaksen, og for de skarpeste øynene Bodes galakse
+  (12 millioner år). Gammaglimtet GRB 080319B var synlig i et halvt minutt i 2008, lys som hadde reist
+  i 7,5 milliarder år. Tersklene er avrundet. `src/scripts/cosmos/naked-eye.ts`.
 - **Hvor tomt er universet?** Alt i universet smurt jevnt utover er massen av 5,1 protoner per
   kubikkmeter (den kritiske tettheten med Planck 2018), og det vanlige stoffet bare et kvart proton:
   ett i en kube på 1,6 meter. Mot vann, luft, det beste vakuumet på jorda, solvinden og gassen mellom
