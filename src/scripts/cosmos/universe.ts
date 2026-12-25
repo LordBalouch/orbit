@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { blackbodyHtml, blackbodyOut, kelvinOf, sliderOfKelvin } from "./blackbody.ts";
 import { type SupernovaFile, bestOf, supernovaHtml, supernovaOut } from "./supernovae.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
@@ -608,6 +609,15 @@ async function main() {
       setSupernovae(snDark, true);
     });
   }
+  // «En perfekt svart kropp»
+  let bbKelvin = 2.725;
+  function setBlackbody(kelvin: number, slider: boolean) {
+    bbKelvin = kelvin;
+    const out = panel.querySelector("[data-blackbody-out]");
+    if (out) out.innerHTML = blackbodyOut(kelvin);
+    const input = panel.querySelector<HTMLInputElement>("input[data-blackbody]");
+    if (slider && input) input.value = String(sliderOfKelvin(kelvin));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -861,6 +871,7 @@ async function main() {
       ${redshiftHtml(redshiftZ, redshiftPresets)}
       ${angularHtml(angularZ)}
       ${supernovaHtml(snDark)}
+      ${blackbodyHtml(bbKelvin)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
@@ -912,7 +923,9 @@ async function main() {
       const de = target.closest<HTMLElement>("[data-de]")?.dataset.de;
       if (supernovae || de !== "best")
         setSupernovae(de === "best" ? (supernovae?.best.darkEnergy ?? 0) : Number(de), true);
-    } else if (action === "angular")
+    } else if (action === "blackbody")
+      setBlackbody(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k), true);
+    else if (action === "angular")
       setAngular(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
     else if (action === "redshift")
       setRedshift(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
@@ -925,6 +938,7 @@ async function main() {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-supernovae]")) setSupernovae(Number(input.value) / 100, false);
+    if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-angular]")) setAngular(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
     if (input.matches("input[data-cp]")) {
