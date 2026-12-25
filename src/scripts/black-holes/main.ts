@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { flareHtml, flareOut, flareROf } from "./flares.ts";
 import { EHT_FIRST, ehtHtml, ehtOut, ehtUv, paintEht } from "./eht.ts";
 import { jetHtml, jetOut, jetSpeedOf, jetSpeedSlider, jetSvg } from "./jets.ts";
 import {
@@ -911,6 +912,8 @@ async function main() {
   let kerrA = 0.9;
   let remnantM = 40;
   let powerSpin = 0;
+  let flareR = 7.3;
+  let flareTilt = 30;
   const ehtOn = EHT_FIRST();
   let jetB = 0.99;
   let jetT = 14;
@@ -951,6 +954,7 @@ async function main() {
       ${fallHtml(fallM, fallAt)}
       ${squeezeHtml(squeezeKg)}
       ${compareHtml(compareMode)}
+      ${flareHtml(flareR, flareTilt)}
       ${orbitsHtml(orbitR, orbitF)}
       ${lightHtml(lightB)}
       ${kerrHtml(kerrA)}
@@ -965,6 +969,10 @@ async function main() {
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
     paintEhtNow();
+  }
+  function setFlare() {
+    const out = panel.querySelector("[data-flare-out]");
+    if (out) out.innerHTML = flareOut(flareR, flareTilt);
   }
   function paintEhtNow() {
     const canvas = panel.querySelector<HTMLCanvasElement>("canvas.eht-img");
@@ -1022,6 +1030,13 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    flare: (button) => {
+      flareTilt = Number(button.dataset.tilt);
+      setFlare();
+      elements('[data-act="flare"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(Number(b.dataset.tilt) === flareTilt)),
+      );
+    },
     eht: (button) => {
       const k = Number(button.dataset.k);
       ehtOn[k] = !ehtOn[k];
@@ -1112,6 +1127,10 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-flare]")) {
+      flareR = flareROf(Number(input.value));
+      setFlare();
     }
     if (input.matches("input[data-jet]")) {
       if (input.dataset.jet === "speed") jetB = jetSpeedOf(Number(input.value));
