@@ -1169,6 +1169,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 - **Fra mørk stjerne til bilde:** en tidslinje i 16 steg under Historie, fra Michells mørke stjerner
   (1783) og Schwarzschild (1916) via Cygnus X-1, Hawking, S2 og LIGO til bildene av M87* (2019) og
   Sgr A* (2022). `src/scripts/black-holes/story.ts`.
+- **Hvor mange finnes det?** Rundt 100 millioner i Melkeveien og 40 trillioner i det synlige universet
+  (Sicilia mfl. 2022), mot de kjente fra dataene på siden. En glidebryter for hvor mange Melkeveien har,
+  gir hvor nær det nærmeste trolig er: rundt 40 lysår, mens det nærmeste kjente er 1 560.
+  `src/scripts/black-holes/census.ts`.
 - **Hvis sola ble et svart hull:** bytt sola med et hull med samme masse (5,9 km på tvers). Planetene
   går videre i de samme banene, vi merker det først etter 8 min 20 s, jorda fryser, og hullet bøyer
   stjernelyset innenfor 41 buesekunder. `src/scripts/black-holes/sun-hole.ts`.

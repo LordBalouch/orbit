@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { censusHtml, censusOf, censusOut } from "./census.ts";
 import { sunHoleHtml, sunHoleOut } from "./sun-hole.ts";
 import { extremesHtml, extremesOut } from "./extremes.ts";
 import { type MichellWay, michellHtml, michellOut, michellROf, michellSlider } from "./michell.ts";
@@ -918,6 +919,7 @@ async function main() {
   let powerSpin = 0;
   let storyK = 0;
   let extremeK = 3;
+  let censusN = 1e8;
   let sunHole = true;
   let michellWay: MichellWay = "grow";
   let michellR = 500;
@@ -976,6 +978,7 @@ async function main() {
       ${tdeHtml(tdeM, tdeStar)}
       ${extremesHtml(extremeK)}
       ${sunHoleHtml(sunHole)}
+      ${censusHtml(meta, censusN)}
       ${holeStoryHtml(storyK)}
       ${michellHtml(michellWay, michellR)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
@@ -1175,6 +1178,11 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-census]")) {
+      censusN = censusOf(Number(input.value));
+      const out = panel.querySelector("[data-census-out]");
+      if (out) out.innerHTML = censusOut(censusN);
     }
     if (input.matches("input[data-michell]")) {
       michellR = michellROf(michellWay, Number(input.value));
