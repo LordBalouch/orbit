@@ -25,6 +25,7 @@ describe("the groups on level 6", () => {
     expect(universeGroupOf("Hva universet er laget av, gjennom tiden")).toBe("facts");
     expect(universeGroupOf("Hvor mye vokser rommet hos deg?")).toBe("facts");
     expect(universeGroupOf("Hvor tomt er universet?")).toBe("facts");
+    expect(universeGroupOf("Det fjerneste du kan se med øyet")).toBe("facts");
     expect(universeGroupOf("Hvor stort er universet utenfor det vi ser?")).toBe("facts");
   });
 });
