@@ -25,7 +25,10 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   for en kollisjon; det øvre gapet satt til 60–130 fordi dataene har 34 masser der mot 130 mellom 30
   og 40, så teksten sier «brått færre», ikke «tomt»). Nettlesersjekk: `earthcheck.py` i kladdemappa
   var borte, ny CDP-hjelper skrevet (websocket-client). fallow skriver «No issues» til stderr, så
-  sjekken er `npx fallow dead-code 2>&1 | grep -c "No issues"`.
+  sjekken er `npx fallow dead-code 2>&1 | grep -c "No issues"`. Så 4 (#240 `remnant.ts`, grov
+  enkeltstjernemodell, lite metall/som sola), 10 (#241 `area.ts`, i kollisjonspanelet; spinn før = 0,
+  spinn etter fra `remnant()` i own-merger.ts; holder for alle 273, +26–68 %), 3 (#242 `weigh.ts`,
+  Cygnus X-1, V404 Cygni, A0620-00). Igjen: 5, 6, 7, 8, 11, 17, 18, 15, 14, 16, 12, 13.
 
 - **Nyest (2026-12-24 ettermiddag): nivå 5 (hopene), 18 idéer.** «ideer til nivå 5», så «kjør i
   den rekkefølgen du mener er best». Idéene: 1 Perseus synger, 2 Gudsfingrene, 3 røntgen mot synlig
