@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-25 (svarte hull runde 2 i gang; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-25 (svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -32,7 +32,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   solmasser med 10 % til lys rekker ikke J0313–1806, det er poenget), 7 (#245 `jets.ts`, #246 retting
   av tallformat), 8 (#247 `eht.ts`, uv-spor fra stedene, bildet er ringen smurt ut etter lengste
   grunnlinje, ikke ekte avbildning), 11 (#248 `flares.ts`, SMIL-animasjon), 17 (#249 `story.ts`,
-  Historie), 18 (#250 `michell.ts`, Historie). Igjen: 15, 14, 16, 12, 13. **Fallgruve:** et Python-heredoc etterfulgt
+  Historie), 18 (#250 `michell.ts`, Historie), 15 (#251 `extremes.ts`, ni hull fra minst til
+  størst), 14 (#252 `sun-hole.ts`), 16 (#253 `census.ts`; «hørt i kollisjoner» = 2·BBH + NSBH =
+  553), 12 (#254 `pulsars.ts`, i kollisjonspanelet; **simulering**, støyen satt så det gir rundt
+  4 σ etter 15 år som NANOGrav), 13 (#255 `msigma.ts`, Se, 203 galakser fra van den Bosch 2016 med
+  Kormendy og Ho 2013 som linje). For 13 henter røret nå også kolonnen `logsigma` (SMBH-katalogen
+  på VizieR), og `galaxies.json` har feltet `logSigma`; dataene ble hentet på nytt 2026-12-25.
+  **Alle 18 er ferdige og merget.** Neste: vent på brukerens gjennomgang. Spill og quiz kommer
+  helt til slutt, mobil venter. **Fallgruve:** et Python-heredoc etterfulgt
   av linjeskift og så `&&`-kjeden stopper ikke kjeden når Python feiler (linjeskift er `;`). Sett
   `&&` rett etter `EOF`-linja, eller kjør Python alene først.
 
@@ -1404,12 +1411,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-23 sent | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 2: 16 idéer (PR #181–#197). Alle grener merget og pushet. |
 
 | 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
+| 2026-12-24 – 2026-12-25 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 5 runde 1 (PR #217–#235) og svarte hull runde 2: faner + alle 18 idéer (PR #236–#255, #246 er en rettelse). Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-25 (Mac mini, `~/kode/orbit`), svarte hull runde 2:** 18 idéer, «kjør i den
+  rekkefølgen du mener er best». Faner (#236) og alle 18 laget og merget (#237–#255). Røret for
+  svarte hull henter nå også σ (`logsigma`).
 
 - **2026-12-23 kveld (Mac mini, `~/kode/orbit`), nivå 4 runde 2:** 20 nye idéer, «kjør i egen
   rekkefølge. one go». 16 laget (#181–#197, #183 er en rettelse). Hoppet over 1, 7 og 19 (fantes),
