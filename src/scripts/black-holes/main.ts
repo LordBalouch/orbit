@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { EHT_FIRST, ehtHtml, ehtOut, ehtUv, paintEht } from "./eht.ts";
 import { jetHtml, jetOut, jetSpeedOf, jetSpeedSlider, jetSvg } from "./jets.ts";
 import {
   etaOf,
@@ -910,6 +911,7 @@ async function main() {
   let kerrA = 0.9;
   let remnantM = 40;
   let powerSpin = 0;
+  const ehtOn = EHT_FIRST();
   let jetB = 0.99;
   let jetT = 14;
   let growth = { seed: 100, lambda: 1, eta: 0.1 };
@@ -957,10 +959,16 @@ async function main() {
       ${powerHtml(powerSpin)}
       ${growthHtml(growth.seed, growth.lambda, growth.eta)}
       ${jetHtml(jetB, jetT)}
+      ${ehtHtml(ehtOn)}
       ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
+    paintEhtNow();
+  }
+  function paintEhtNow() {
+    const canvas = panel.querySelector<HTMLCanvasElement>("canvas.eht-img");
+    if (canvas) paintEht(canvas, ehtOn);
   }
   function setJet() {
     const out = panel.querySelector("[data-jet-out]");
@@ -1014,6 +1022,16 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    eht: (button) => {
+      const k = Number(button.dataset.k);
+      ehtOn[k] = !ehtOn[k];
+      button.setAttribute("aria-pressed", String(ehtOn[k]));
+      const uv = panel.querySelector("[data-eht-uv]");
+      if (uv) uv.innerHTML = ehtUv(ehtOn);
+      const out = panel.querySelector("[data-eht-out]");
+      if (out) out.innerHTML = ehtOut(ehtOn);
+      paintEhtNow();
+    },
     jet: (button) => {
       jetB = Number(button.dataset.beta);
       jetT = Number(button.dataset.theta);

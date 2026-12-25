@@ -5576,6 +5576,45 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.eht-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+.eht-row > div {
+  flex: 1 1 0;
+}
+.bh-uv {
+  display: block;
+  width: 100%;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-uv .uv-earth {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.35);
+  stroke-dasharray: 3 3;
+}
+.bh-uv .uv-axis {
+  stroke: rgba(148, 163, 184, 0.15);
+}
+.bh-uv .uv-track {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.2;
+}
+.bh-uv .uv-key {
+  fill: var(--text-3);
+  font-size: 8px;
+}
+.eht-img {
+  flex: 1 1 0;
+  width: 50%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  image-rendering: auto;
+}
 .bh-jet {
   display: block;
   width: 100%;
