@@ -5576,6 +5576,42 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-growth {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-growth .gr-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-growth .gr-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-growth .gr-tick.end {
+  text-anchor: end;
+}
+.bh-growth .gr-curve {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 2;
+}
+.bh-growth .gr-hole {
+  fill: #03060d;
+  stroke: #fb7185;
+  stroke-width: 1.5;
+}
+.bh-growth .gr-hole.yes {
+  fill: #fb7185;
+}
+.bh-growth .gr-name {
+  fill: var(--text-2);
+  font-size: 8px;
+}
+.bh-growth .gr-name.end {
+  text-anchor: end;
+}
 .bh-power {
   display: block;
   width: 100%;

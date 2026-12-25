@@ -15,6 +15,7 @@ describe("the groups on the black holes page", () => {
     expect(holeGroupOf("Fra stjerne til rest")).toBe("try");
     expect(holeGroupOf("Vei et svart hull")).toBe("try");
     expect(holeGroupOf("Kraftverket")).toBe("try");
+    expect(holeGroupOf("Hvordan rakk de å bli så store?")).toBe("try");
     expect(holeGroupOf("Wikipedia")).toBe("facts");
   });
 });
