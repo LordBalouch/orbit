@@ -1,0 +1,16 @@
+/* ORBIT, level 6: the parts of the panel in the same four groups as on the other levels (what to
+   look at, what to try, the history, and the facts), sorted by the start of the heading in
+   Norwegian and English; anything not named here is a fact. */
+
+const SEE = /^(Landemerker|Landmarks)/;
+const TRY =
+  /^(Reis bakover i rødforskyvning|Travel back in redshift|Grensen vi aldri når|The border we never reach|Framtida|The future|Lag ditt eget univers|Make your own universe|Flekkene i bakgrunnsstrålingen|The spots in the background radiation)/;
+const HISTORY = /^(Historien|The story|Hvorfor er natta mørk|Why is the night dark)/;
+
+/** The group of a part by its short name: see, try, history or facts. */
+export function universeGroupOf(name: string): string {
+  if (SEE.test(name)) return "see";
+  if (TRY.test(name)) return "try";
+  if (HISTORY.test(name)) return "history";
+  return "facts";
+}

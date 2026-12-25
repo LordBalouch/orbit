@@ -8,6 +8,9 @@ import { arrival, edges, setupNav, warpReady, warpTo } from "../shared/warp.ts";
 import { setupTour } from "../shared/tour.ts";
 import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
+import { universeGroupOf } from "./universe-groups.ts";
+import { groupTabs } from "../solar-system/groups.ts";
+import { setPartGroups } from "../shared/parts.ts";
 import { UniverseCharts } from "./charts.ts";
 import {
   PLANCK,
@@ -993,6 +996,7 @@ async function main() {
     escape: () => (state.selection ? select(null) : scene.flyTo([0, 0, 0], VIEW)),
   });
   setupPanels(() => charts);
+  setPartGroups({ tabs: groupTabs(), of: universeGroupOf });
   element("#about-g").textContent = fmt.format(galaxies.n);
   element("#about-h2").textContent = fmt.format(nC);
   element("#about-q").textContent = fmt.format(nQ);
