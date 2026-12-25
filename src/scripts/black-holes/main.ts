@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { MILESTONES, holeStoryHtml, holeStoryOut } from "./story.ts";
 import { flareHtml, flareOut, flareROf } from "./flares.ts";
 import { EHT_FIRST, ehtHtml, ehtOut, ehtUv, paintEht } from "./eht.ts";
 import { jetHtml, jetOut, jetSpeedOf, jetSpeedSlider, jetSvg } from "./jets.ts";
@@ -912,6 +913,7 @@ async function main() {
   let kerrA = 0.9;
   let remnantM = 40;
   let powerSpin = 0;
+  let storyK = 0;
   let flareR = 7.3;
   let flareTilt = 30;
   const ehtOn = EHT_FIRST();
@@ -965,10 +967,16 @@ async function main() {
       ${jetHtml(jetB, jetT)}
       ${ehtHtml(ehtOn)}
       ${tdeHtml(tdeM, tdeStar)}
+      ${holeStoryHtml(storyK)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
     paintEhtNow();
+  }
+  function setStory(k: number) {
+    storyK = k;
+    const out = panel.querySelector("[data-hole-story-out]");
+    if (out) out.innerHTML = holeStoryOut(k);
   }
   function setFlare() {
     const out = panel.querySelector("[data-flare-out]");
@@ -1030,6 +1038,9 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    "hole-story": (button) => setStory(Number(button.dataset.k)),
+    "hole-story-step": (button) =>
+      setStory(Math.max(0, Math.min(MILESTONES.length - 1, storyK + Number(button.dataset.step)))),
     flare: (button) => {
       flareTilt = Number(button.dataset.tilt);
       setFlare();

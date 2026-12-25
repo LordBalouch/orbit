@@ -1166,6 +1166,9 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   klinkekule), Hawking-temperaturen og hvor lenge det varer før det har strålt seg bort (deg: 3·10⁻¹¹
   sekunder; Sola: 2·10⁶⁷ år). Store hull er kaldere enn bakgrunnsstrålingen og vokser i stedet.
   `src/scripts/black-holes/squeeze.ts`.
+- **Fra mørk stjerne til bilde:** en tidslinje i 16 steg under Historie, fra Michells mørke stjerner
+  (1783) og Schwarzschild (1916) via Cygnus X-1, Hawking, S2 og LIGO til bildene av M87* (2019) og
+  Sgr A* (2022). `src/scripts/black-holes/story.ts`.
 - **Sgr A\* blusser:** en varm flekk går rundt hullet, som GRAVITY så i 2018 (rundt 45 minutter, rett
   utenfor den innerste stabile banen). Flekken lyser sterkere når den kommer mot oss, og lyskurven
   ved siden av følger den. Glidebryter for hvor langt ut, og knapper for nesten ovenfra og fra siden.
