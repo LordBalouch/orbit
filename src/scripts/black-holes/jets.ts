@@ -15,6 +15,9 @@ const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const fmt3 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 });
 
 const deg = Math.PI / 180;
+const fmtS = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 });
+/** Two digits below ten, whole numbers above. */
+const speedText = (v: number) => (v < 10 ? fmtS.format(v) : fmt0.format(v));
 
 /** How fast it seems to cross the sky, in units of the speed of light. */
 export const apparentSpeed = (beta: number, theta: number): number =>
@@ -67,7 +70,7 @@ function jetSvg(beta: number, theta: number): string {
     <text x="${(hx + 8).toFixed(1)}" y="${(hy + 22).toFixed(1)}" class="jt-key">${fmt0.format(theta)}°</text>
     <text x="243" y="12" class="jt-head">${tr("På himmelen", "On the sky")}</text>
     ${sky(48, 1, "jt-light", tr("lys på tvers", "light across"))}
-    ${sky(98, seen, "jt-blob", tr(`klumpen: ${fmt1.format(seen)} × lysfarten`, `the blob: ${fmt1.format(seen)} × light`))}</svg>`;
+    ${sky(98, seen, "jt-blob", tr(`klumpen: ${speedText(seen)} × lysfarten`, `the blob: ${speedText(seen)} × light`))}</svg>`;
 }
 
 /** The words under the picture. */
@@ -75,8 +78,8 @@ export function jetOut(beta: number, theta: number): string {
   const seen = apparentSpeed(beta, theta);
   const best = fastestSeen(beta);
   const head = tr(
-    `Klumpen går med ${fmt3.format(beta)} ganger lysfarten, ${fmt0.format(theta)}° fra siktlinja vår. Fra jorda ser den ut til å fare over himmelen med <b>${fmt1.format(seen)}</b> ganger lysfarten.`,
-    `The blob moves at ${fmt3.format(beta)} times the speed of light, ${fmt0.format(theta)}° from our line of sight. From Earth it seems to cross the sky at <b>${fmt1.format(seen)}</b> times the speed of light.`,
+    `Klumpen går med ${fmt3.format(beta)} ganger lysfarten, ${fmt0.format(theta)}° fra siktlinja vår. Fra jorda ser den ut til å fare over himmelen med <b>${speedText(seen)}</b> ganger lysfarten.`,
+    `The blob moves at ${fmt3.format(beta)} times the speed of light, ${fmt0.format(theta)}° from our line of sight. From Earth it seems to cross the sky at <b>${speedText(seen)}</b> times the speed of light.`,
   );
   const why =
     seen > 1
@@ -89,8 +92,8 @@ export function jetOut(beta: number, theta: number): string {
           "Seen from the side there is no short cut for the light, and the blob seems to move at the speed it has.",
         );
   return `<p>${head}</p><p class="muted">${why} ${tr(
-    `Med denne farten blir det mest ${fmt1.format(best.speed)} ganger lysfarten, når strålen peker ${fmt0.format(best.angle)}° fra oss.`,
-    `At this speed it gets at most ${fmt1.format(best.speed)} times the speed of light, when the jet points ${fmt0.format(best.angle)}° from us.`,
+    `Med denne farten blir det mest ${fmt1.format(best.speed)} ganger lysfarten, når strålen peker ${fmt0.format(best.angle)}° fra siktlinja.`,
+    `At this speed it gets at most ${fmt1.format(best.speed)} times the speed of light, when the jet points ${fmt0.format(best.angle)}° from our line of sight.`,
   )}</p>`;
 }
 
