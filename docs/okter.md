@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-25 (svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-25 kveld (nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -26,7 +26,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   `cosmos/bao.ts`, DESI 2024 DR1 D_M/r_d), 12 (#262 `cosmos/horn.ts`), 15 (#263
   `cosmos/recipe-time.ts`, Fakta), 5 (#264 `cosmos/lyman.ts`, tegnet spekter). **Fallgruve:** sjekkekjeden
   må ha `npm run -s lint >/dev/null 2>&1 &&` med; å telle advarsler fanger ikke lint-feil (#259 feilet i
-  CI på det). Igjen: 10, 9, 4, 11, 13, 14, 16, 17, 18, og 1. **Utsatt: 1** – en ærlig telling per volum krever lysstyrken til kvasarene
+  CI på det). Så 10 (#265 `cosmos/slow-time.ts`), 9 (#266 `cosmos/inflation.ts`, tegningen er en
+  illustrasjon, 60 doblinger dekker himmelen), 4 (#267 `cosmos/deep-field.ts`; ble «sandkorn», ikke
+  «riskorn», fordi 3,3′ på armlengde er 0,7 mm), 11 (#268 `cosmos/expand-here.ts`), 13 (#269
+  `cosmos/universe-story.ts`, 18 steg 1912–2024), 14 (#270 `cosmos/dark-ages.ts`, Plancks tanh-modell
+  z_re = 7,7), 16 (#271 `cosmos/emptiness.ts`), 17 (#272 `cosmos/beyond.ts`, Ω_k-grense 0,0031), 18
+  (#273 `cosmos/naked-eye.ts`). **Alle unntatt 1 er ferdige og merget.** **Utsatt: 1** – en ærlig telling per volum krever lysstyrken til kvasarene
   (bare de over en fast lysstyrke), men alle VizieR-speilene svarte 404/tomt 2026-12-25. Prøv igjen
   senere med en magnitudekolonne fra VII/289/dr16q; tellingen per volum uten den topper ved z ≈ 1,
   ikke 2, fordi SDSS ser svake kvasarer nært.
@@ -1434,12 +1439,17 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 
 | 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
 | 2026-12-24 – 2026-12-25 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 5 runde 1 (PR #217–#235) og svarte hull runde 2: faner + alle 18 idéer (PR #236–#255, #246 er en rettelse). Alle grener merget og pushet. |
+| 2026-12-25 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 6 runde 2: faner + 17 av 18 idéer (PR #256–#273). Idé 1 utsatt fordi VizieR var nede. Alle grener merget og pushet. |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2026-12-25 kveld (Mac mini, `~/kode/orbit`), nivå 6 runde 2:** 18 idéer, «kjør i den
+  rekkefølgen du mener er best». Faner (#256) og 17 idéer laget og merget (#257–#273). Nye data:
+  Pantheon+ (supernovaer) i røret for nivå 5–6. Idé 1 (kvasarene var flere før) venter på VizieR.
 
 - **2026-12-25 (Mac mini, `~/kode/orbit`), svarte hull runde 2:** 18 idéer, «kjør i den
   rekkefølgen du mener er best». Faner (#236) og alle 18 laget og merget (#237–#255). Røret for
