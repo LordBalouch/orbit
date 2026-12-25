@@ -11,6 +11,7 @@ describe("the groups on the black holes page", () => {
     expect(holeGroupOf("Make your own merger")).toBe("try");
     expect(holeGroupOf("Et hull som spinner")).toBe("try");
     expect(holeGroupOf("Shoot a ray of light")).toBe("try");
+    expect(holeGroupOf("Fra stjerne til rest")).toBe("try");
     expect(holeGroupOf("Wikipedia")).toBe("facts");
   });
 });
