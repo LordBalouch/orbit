@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { inflationHtml, inflationOut, paintInflation } from "./inflation.ts";
 import { sliderOfSlowZ, slowHtml, slowOut, slowZOf } from "./slow-time.ts";
 import { lymanHtml, lymanOut, lymanZOf, sliderOfLymanZ } from "./lyman.ts";
 import {
@@ -682,6 +683,17 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-slow]");
     if (slider && input) input.value = String(sliderOfSlowZ(z));
   }
+  // «Inflasjonen og horisontproblemet»
+  let efolds = 0;
+  function setInflation(n: number, slider: boolean) {
+    efolds = n;
+    const out = panel.querySelector("[data-inflation-out]");
+    if (out) out.innerHTML = inflationOut(n);
+    const input = panel.querySelector<HTMLInputElement>("input[data-inflation]");
+    if (slider && input) input.value = String(n);
+    const canvas = panel.querySelector<HTMLCanvasElement>("#inflation");
+    if (canvas) paintInflation(canvas, n);
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -936,6 +948,7 @@ async function main() {
       ${angularHtml(angularZ)}
       ${slowHtml(slowZ)}
       ${bbnHtml(bbnEta)}
+      ${inflationHtml(efolds)}
       ${baoHtml(baoMatter)}
       ${supernovaHtml(snDark)}
       ${blackbodyHtml(bbKelvin)}
@@ -948,6 +961,7 @@ async function main() {
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
+    setInflation(efolds, false);
     drawSupernovae();
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
@@ -1001,7 +1015,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "slow")
+    } else if (action === "inflation")
+      setInflation(Number(target.closest<HTMLElement>("[data-n]")?.dataset.n), true);
+    else if (action === "slow")
       setSlow(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
     else if (action === "lyman")
       setLyman(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
@@ -1029,6 +1045,7 @@ async function main() {
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-recipe-time]"))
       setRecipeTime(recipeTimeOf(Number(input.value)), false);
+    if (input.matches("input[data-inflation]")) setInflation(Number(input.value), false);
     if (input.matches("input[data-slow]")) setSlow(slowZOf(Number(input.value)), false);
     if (input.matches("input[data-lyman]")) setLyman(lymanZOf(Number(input.value)), false);
     if (input.matches("input[data-bao]")) setBao(Number(input.value) / 100, false);
