@@ -5610,6 +5610,71 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-supernovae {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-supernovae .sn-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-supernovae .sn-zero {
+  stroke: rgba(148, 163, 184, 0.6);
+  stroke-dasharray: 3 3;
+}
+.bh-supernovae .sn-dot {
+  fill: rgba(125, 211, 252, 0.35);
+}
+.bh-supernovae .sn-bin {
+  fill: #fbbf24;
+}
+.bh-supernovae .sn-bar {
+  stroke: #fbbf24;
+  stroke-width: 1.2;
+}
+.bh-supernovae .sn-model {
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 1.8;
+}
+.bh-supernovae .sn-braking {
+  fill: none;
+  stroke: #f87171;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+}
+.bh-supernovae .sn-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-supernovae .sn-tick.end {
+  text-anchor: end;
+}
+.bh-supernovae .sn-tick.start {
+  text-anchor: start;
+}
+.sn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.sn-legend > span {
+  white-space: nowrap;
+}
+.sn-key {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top: 2px solid #4ade80;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.sn-key.braking {
+  border-top: 2px dashed #f87171;
+}
 .bh-angular {
   display: block;
   width: 100%;

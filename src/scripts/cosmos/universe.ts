@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { type SupernovaFile, bestOf, supernovaHtml, supernovaOut } from "./supernovae.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { UniverseCharts } from "./charts.ts";
@@ -587,6 +588,26 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-angular]");
     if (slider && input) input.value = String(sliderOfRedshift(z));
   }
+  // «Supernovaene som avslørte akselerasjonen», loaded the first time the box is shown.
+  let snDark = 0;
+  let supernovae: { sn: SupernovaFile; best: { darkEnergy: number; chi2: number } } | null = null;
+  let snLoading = false;
+  function setSupernovae(darkEnergy: number, slider: boolean) {
+    snDark = darkEnergy;
+    const input = panel.querySelector<HTMLInputElement>("input[data-supernovae]");
+    if (slider && input) input.value = String(Math.round(darkEnergy * 100));
+    const out = panel.querySelector("[data-supernovae-out]");
+    if (out && supernovae) out.innerHTML = supernovaOut(supernovae.sn, supernovae.best, darkEnergy);
+  }
+  function drawSupernovae() {
+    if (supernovae) return setSupernovae(snDark, true);
+    if (snLoading) return;
+    snLoading = true;
+    void getJson<SupernovaFile>("cosmos/supernovae").then((sn) => {
+      supernovae = { sn, best: bestOf(sn) };
+      setSupernovae(snDark, true);
+    });
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -839,12 +860,14 @@ async function main() {
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
       ${redshiftHtml(redshiftZ, redshiftPresets)}
       ${angularHtml(angularZ)}
+      ${supernovaHtml(snDark)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
+    drawSupernovae();
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
   }
@@ -885,6 +908,10 @@ async function main() {
     else if (action === "horizon-off") {
       stopSignal();
       showHorizon(false);
+    } else if (action === "supernovae") {
+      const de = target.closest<HTMLElement>("[data-de]")?.dataset.de;
+      if (supernovae || de !== "best")
+        setSupernovae(de === "best" ? (supernovae?.best.darkEnergy ?? 0) : Number(de), true);
     } else if (action === "angular")
       setAngular(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
     else if (action === "redshift")
@@ -897,6 +924,7 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
+    if (input.matches("input[data-supernovae]")) setSupernovae(Number(input.value) / 100, false);
     if (input.matches("input[data-angular]")) setAngular(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
     if (input.matches("input[data-cp]")) {

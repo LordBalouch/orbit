@@ -1,7 +1,7 @@
 /* Level 5, the clusters, and level 6, the observable universe: download the sources and build
    the files the pages read.
 
-       node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q erass1]   # to data/raw/cosmos/
+       node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q erass1 pantheon]   # to data/raw/cosmos/
        node pipeline/cosmos.ts build                                # to public/data/cosmos/
 
    Sources, all open (VizieR, CDS):
@@ -17,6 +17,9 @@
    - eRASS1 (Bulbul et al. 2024, J/A+A/685/A106): 12 247 galaxy clusters and groups that
      eROSITA found in the first half-year of its X-ray survey, over the western half of the
      galactic sky. Only where they are on the sky and their redshift are kept, for a map.
+   - Pantheon+ (Scolnic et al. 2022, Brout et al. 2022; the data release on GitHub,
+     PantheonPlusSH0ES/DataRelease): the distances to 1 550 type Ia supernovae, the Hubble
+     diagram that shows the expansion speeding up. Only redshift, distance and its error are kept.
 
    Distances are comoving, with the Planck 2018 values (src/scripts/cosmos/cosmology.ts).
    Coordinates are galactic in megaparsecs, like level 4: x towards the centre of the Milky Way,
@@ -43,6 +46,7 @@ import { ensureDir, round, sizesIn, writeJson } from "./shared/files.ts";
 import { seededRandom, shuffle } from "./shared/random.ts";
 import { equatorialToGalactic, galacticXyz } from "./shared/sky.ts";
 import { numberOf, vizier, vizierRows, type VizierRow } from "./shared/vizier.ts";
+import { getBytes } from "./shared/http.ts";
 
 const RAW = `${RAW_DIR}cosmos/`;
 export const OUT = `${DATA_DIR}cosmos/`;
@@ -71,6 +75,10 @@ const QUERIES: Record<string, Record<string, string>> = {
     "-out.add": "_Glon,_Glat",
   },
 };
+
+/** Pantheon+ (Scolnic mfl. 2022, Brout mfl. 2022): distances to 1 550 type Ia supernovae. */
+const PANTHEON =
+  "https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/main/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES.dat";
 
 // ---------- helpers ----------
 
@@ -525,6 +533,40 @@ export function buildErass(rows: VizierRow[]): { l: number[]; b: number[]; z: nu
   return out;
 }
 
+// ---------- supernovae ----------
+
+/** The Hubble diagram from Pantheon+: redshift (zHD, corrected for our own motion and the
+    galaxies' own), distance modulus with the Cepheid zero point, and its error without the
+    shared systematics. Only the cosmology sample (z > 0.01, no calibrators), and each supernova
+    once, even when several surveys saw it. Sorted by redshift. */
+export function buildSupernovae(text: string): { z: number[]; mu: number[]; err: number[] } {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim());
+  const head = lines[0].trim().split(/\s+/);
+  const col = (name: string) => head.indexOf(name);
+  const [cid, z, mu, err, calibrator] = [
+    "CID",
+    "zHD",
+    "MU_SH0ES",
+    "MU_SH0ES_ERR_DIAG",
+    "IS_CALIBRATOR",
+  ].map(col);
+  const seen = new Set<string>();
+  const rows: [number, number, number][] = [];
+  for (const line of lines.slice(1)) {
+    const v = line.trim().split(/\s+/);
+    const zz = Number(v[z]);
+    if (seen.has(v[cid]) || v[calibrator] === "1" || !(zz > 0.01)) continue;
+    seen.add(v[cid]);
+    rows.push([zz, Number(v[mu]), Number(v[err])]);
+  }
+  rows.sort((a, b) => a[0] - b[0]);
+  return {
+    z: rows.map((r) => round(r[0], 5)),
+    mu: rows.map((r) => round(r[1], 3)),
+    err: rows.map((r) => round(r[2], 3)),
+  };
+}
+
 // ---------- build and fetch ----------
 
 const gly = (mpc: number) => ((mpc * MLY_PER_MPC) / 1000).toFixed(2);
@@ -569,6 +611,9 @@ function build(): void {
   const erass = buildErass(readRows("erass1.tsv"));
   writeJson(`${OUT}erass1.json`, erass);
   console.log(`  ${erass.l.length} eRASS1 clusters`);
+  const supernovae = buildSupernovae(readFileSync(`${RAW}pantheon.dat`, "utf8"));
+  writeJson(`${OUT}supernovae.json`, supernovae);
+  console.log(`  ${supernovae.z.length} Pantheon+ supernovae`);
 
   const named = [...new Set(superclusters.map((s) => s.name).filter(Boolean))].sort();
   const q = quasars.summary;
@@ -593,6 +638,10 @@ async function fetchRaw(only: string[] = []): Promise<void> {
     writeFileSync(`${RAW}${name}`, data);
     console.log(`  ${name}: ${vizierRows(new TextDecoder().decode(data)).length} rows`);
   }
+  if (!only.length || only.includes("pantheon")) {
+    console.log("Fetching pantheon.dat ...");
+    writeFileSync(`${RAW}pantheon.dat`, await getBytes(PANTHEON));
+  }
 }
 
 if (import.meta.main) {
@@ -601,7 +650,7 @@ if (import.meta.main) {
   else if (command === "build") build();
   else {
     console.error(
-      "Usage: node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q erass1] | build",
+      "Usage: node pipeline/cosmos.ts fetch [mcxc psz2 abell mscc dr16q erass1 pantheon] | build",
     );
     process.exitCode = 1;
   }

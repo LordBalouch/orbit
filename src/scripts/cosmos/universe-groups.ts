@@ -2,7 +2,8 @@
    look at, what to try, the history, and the facts), sorted by the start of the heading in
    Norwegian and English; anything not named here is a fact. */
 
-const SEE = /^(Landemerker|Landmarks)/;
+const SEE =
+  /^(Landemerker|Landmarks|Supernovaene som avslørte akselerasjonen|The supernovae that revealed the acceleration)/;
 const TRY =
   /^(Reis bakover i rødforskyvning|Travel back in redshift|Grensen vi aldri når|The border we never reach|Framtida|The future|Fjerne galakser ser større ut|Far galaxies look bigger|Lag ditt eget univers|Make your own universe|Flekkene i bakgrunnsstrålingen|The spots in the background radiation)/;
 const HISTORY = /^(Historien|The story|Hvorfor er natta mørk|Why is the night dark)/;

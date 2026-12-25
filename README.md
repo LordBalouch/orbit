@@ -1106,6 +1106,13 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kokepunktet for vann), hvilken bølgelengde grønt lys har fått, og hvor mye raskere enn lyset
   kilden fjerner seg nå. En gul ring i rommet er der kilden er nå, en blå der den var.
   `src/scripts/cosmos/redshift.ts`.
+- **Supernovaene som avslørte akselerasjonen:** Hubble-diagrammet for 1 466 type Ia-supernovaer
+  fra Pantheon+ (Scolnic mfl. 2022, Brout mfl. 2022), tegnet mot et tomt univers. En glidebryter for
+  andelen mørk energi i et flatt univers; kurven flyttes opp og ned til den passer best, så det er
+  formen som avgjør. Best passer 64,5 % (regnet bare med feilen til hver supernova, ikke de felles),
+  og uten mørk energi bommer kurven tydelig. Ved z = 0,5 lyser en supernova 28 % svakere enn hvis
+  utvidelsen bremset. Hentes med `node pipeline/cosmos.ts fetch pantheon` til
+  `public/data/cosmos/supernovae.json`. `src/scripts/cosmos/supernovae.ts`.
 - **Fjerne galakser ser større ut:** en galakse like stor som Melkeveien ser minst ut ved z ≈ 1,6
   (3,5 buesekunder). Lenger ut blir den større igjen, fordi vinkelen avgjøres av hvor langt unna den
   var da lyset dro: avstanden nå delt på 1 + z. Ved GN-z11 ser den dobbelt så stor ut, og da
@@ -1721,6 +1728,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Abell 1689 i røntgen og synlig lys (nivå 5) | [Chandras bildearkiv](https://chandra.harvard.edu/photo/2008/a1689/): røntgen NASA/CXC/MIT/E.-H. Peng mfl., synlig lys NASA/STScI (Hubble), lagret i `public/img/clusters/` | NASA, fritt med kreditering ([retningslinjer](https://chandra.harvard.edu/photo/image_use.html)) |
 | eROSITA-himmelen (nivå 5) | [eRASS1](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/A+A/685/A106), Bulbul mfl. 2024, eROSITA-DE DR1, via VizieR; kartet er tegnet fra katalogen | Kreditert her |
 | Kvasarene (nivå 6) | [SDSS DR16Q](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/289), Lyke mfl. 2020, via VizieR | Kreditert her |
+| Supernovaene (nivå 6) | [Pantheon+](https://github.com/PantheonPlusSH0ES/DataRelease), Scolnic mfl. 2022 og Brout mfl. 2022 (*ApJ* 938); bare rødforskyvning, avstand og feil er lagret | Kreditert her |
 | Bakgrunnsstrålingen (nivå 6) | [WMAP, 9 år](https://science.nasa.gov/mission/wmap/), NASA / WMAP Science Team, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WMAP_2012.png) | NASA, fritt (public domain) |
 | Landemerkene (nivå 6) | Carniani mfl. 2024, Bunker mfl. 2023, Wang mfl. 2021, Bañados mfl. 2018, Beckwith mfl. 2006 | Kreditert her |
 | Overflatene til planetene og Månen (nivå 2) | [Solar System Scope](https://www.solarsystemscope.com/textures/), bygd på NASA-data | CC BY 4.0 |
