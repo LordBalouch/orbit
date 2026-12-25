@@ -5610,6 +5610,35 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-angular {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-angular .an-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-angular .an-line {
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 1.6;
+}
+.bh-angular .an-min {
+  fill: #fbbf24;
+}
+.bh-angular .an-now {
+  fill: #fff;
+  stroke: #7dd3fc;
+  stroke-width: 1.5;
+}
+.bh-angular .an-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-angular .an-tick.end {
+  text-anchor: end;
+}
 .bh-pulsars {
   display: block;
   width: 100%;
