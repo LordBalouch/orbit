@@ -44,7 +44,7 @@ export const OUT = `${DATA_DIR}black-holes/`;
 
 const SMBH = {
   "-source": "J/ApJ/831/134/table2",
-  "-out": "Name,Dist,logBHMass,E_logBHMass,e_logBHMass,Meth",
+  "-out": "Name,Dist,logBHMass,E_logBHMass,e_logBHMass,logsigma,Meth",
   "-out.add": "_RA,_DE",
 };
 const QUERIES: Record<string, Record<string, string>> = {
@@ -300,6 +300,8 @@ export function galaxyHoles(...texts: string[]): GalaxyHole[] {
       seen.add(raw);
       const limit = lower !== null && Math.abs(lower - logMass) < 1e-6;
       const [name, wiki] = galaxyName(raw);
+      // The speed of the stars round the middle (σ), where the catalogue has it.
+      const logSigma = row.logsigma === undefined ? null : numberOf(row.logsigma);
       out.push({
         name,
         wiki,
@@ -307,6 +309,7 @@ export function galaxyHoles(...texts: string[]): GalaxyHole[] {
         logMass: round(limit ? logMass + (upper ?? 0) : logMass, 2),
         upperLimit: limit,
         method: row.Meth.trim(),
+        ...(logSigma === null ? {} : { logSigma: round(logSigma, 2) }),
         position: roundAll(galacticOfEquatorial(Number(row._RA), Number(row._DE), distance), 4),
       });
     }

@@ -63,14 +63,16 @@ test("the speed is vis-viva", () => {
 
 test("galaxy masses mark upper limits", () => {
   const text =
-    "Name\tDist\tlogBHMass\tE_logBHMass\te_logBHMass\tMeth\t_RA\t_DE\n\tMpc\t\t\t\t\tdeg\tdeg\n" +
-    "---\t---\t---\t---\t---\t---\t---\t---\n" +
-    "NGC4486\t16.7\t9.58\t0.10\t0.10\tgas\t187.70593\t+12.39112\n" +
-    "NGC0205\t0.7\t0.00\t4.34\t0.00\tstar\t010.09198\t+41.68530\n" +
-    "NGC0300\t2.2\t2.00\t3.00\t2.00\tstar\t013.72283\t-37.68439\n";
+    "Name\tDist\tlogBHMass\tE_logBHMass\te_logBHMass\tlogsigma\tMeth\t_RA\t_DE\n\tMpc\t\t\t\t\t\tdeg\tdeg\n" +
+    "---\t---\t---\t---\t---\t---\t---\t---\t---\n" +
+    "NGC4486\t16.7\t9.58\t0.10\t0.10\t2.47\tgas\t187.70593\t+12.39112\n" +
+    "NGC0205\t0.7\t0.00\t4.34\t0.00\t \tstar\t010.09198\t+41.68530\n" +
+    "NGC0300\t2.2\t2.00\t3.00\t2.00\t1.12\tstar\t013.72283\t-37.68439\n";
   const rows = Object.fromEntries(galaxyHoles(text).map((b) => [b.name, b]));
   expect(rows.M87.logMass).toBe(9.58);
   expect(rows.M87.upperLimit).toBe(false);
+  expect(rows.M87.logSigma).toBe(2.47);
+  expect(rows["NGC 205"].logSigma).toBeUndefined();
   expect([rows["NGC 205"].upperLimit, rows["NGC 205"].logMass]).toEqual([true, 4.34]);
   expect([rows["NGC 300"].upperLimit, rows["NGC 300"].logMass]).toEqual([true, 5]);
   expectClose(Math.hypot(...rows.M87.position) / 16.7, 1, 1e-3);

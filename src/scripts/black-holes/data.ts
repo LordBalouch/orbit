@@ -72,6 +72,8 @@ export interface GalaxyHole {
   upperLimit: boolean;
   /** How it was measured: star, stars, gas, maser, reverb, CO. */
   method: string;
+  /** log10 of the speed of the stars round the middle (σ), km/s, where known. */
+  logSigma?: number;
   /** Galactic Mpc. */
   position: Vector;
 }

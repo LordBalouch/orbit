@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { type SigmaPoint, msigmaHtml, msigmaOut, sigmaPoints } from "./msigma.ts";
 import { pulsarHtml, pulsarOut } from "./pulsars.ts";
 import { censusHtml, censusOf, censusOut } from "./census.ts";
 import { sunHoleHtml, sunHoleOut } from "./sun-hole.ts";
@@ -62,7 +63,7 @@ import { type GapView, gapsHtml, gapsOut, gapsSvg } from "./gaps.ts";
 import { aimOf, aimSlider, lightHtml, lightOut, lightSvg } from "./light.ts";
 import { kerrHtml, kerrOut, kerrSpinOf, kerrSvg } from "./kerr.ts";
 import { type ChartPick, HoleCharts, KIND_COLORS, KIND_NAMES, STAR_COLORS } from "./charts.ts";
-import type { CentreFile, HoleMeta, MergerColumns, SStar } from "./data.ts";
+import type { CentreFile, GalaxyHole, HoleMeta, MergerColumns, SStar } from "./data.ts";
 import {
   C_KMS,
   G_KM,
@@ -921,6 +922,8 @@ async function main() {
   let powerSpin = 0;
   let storyK = 0;
   let extremeK = 3;
+  let msigma: SigmaPoint[] | null = null;
+  let msigmaK = 0;
   let pulsarYears = 15;
   let pulsarSeed = 1;
   let censusN = 1e8;
@@ -970,6 +973,7 @@ async function main() {
       ${squeezeHtml(squeezeKg)}
       ${compareHtml(compareMode)}
       ${flareHtml(flareR, flareTilt)}
+      ${msigmaHtml()}
       ${orbitsHtml(orbitR, orbitF)}
       ${lightHtml(lightB)}
       ${kerrHtml(kerrA)}
@@ -989,6 +993,19 @@ async function main() {
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
     paintEhtNow();
+    drawMsigma();
+  }
+  /** Fills in «Hull og galakse vokser sammen», loading the galaxies the first time. */
+  function drawMsigma() {
+    const fill = () => {
+      const out = panel.querySelector("[data-msigma-out]");
+      if (out && msigma) out.innerHTML = msigmaOut(msigma, msigmaK);
+    };
+    if (msigma) return fill();
+    void getJson<GalaxyHole[]>("black-holes/galaxies").then((galaxies) => {
+      msigma = sigmaPoints(galaxies);
+      fill();
+    });
   }
   function setPulsars() {
     const out = panel.querySelector("[data-pulsars-out]");
@@ -1063,6 +1080,10 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    msigma: (button) => {
+      msigmaK = Number(button.dataset.k);
+      drawMsigma();
+    },
     "pulsars-new": () => {
       pulsarSeed += 1;
       setPulsars();
