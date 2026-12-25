@@ -1173,6 +1173,11 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   banelikningen for et hull som ikke spinner tegner banen ved siden av Newtons. Nær hullet dreier
   banen seg for hver runde (en rosett), innenfor den innerste stabile banen (3 Schwarzschild-radier)
   spiraler den inn, og med for lite fart faller den gjennom horisonten.
+- **Et hull som spinner:** dra i spinnet fra 0 til 0,998, eller velg GW150914, M87\* eller Cygnus
+  X-1. Horisonten krymper til halvparten, den innerste stabile banen flytter seg fra 3 Rs inn til
+  0,6 Rs for en stein som går med spinnet og ut til 4,5 Rs for en som går mot (begge går rundt i
+  bildet). Ergosfæren, der rommet drar alt med seg, vokser, opptil 32 % av massen blir til lys på
+  vei inn, og skyggen blir flat på siden som kommer mot deg. `src/scripts/black-holes/kerr.ts`.
 - **En stjerne blir revet i stykker:** dra i massen til hullet og velg stjerne. Tidevannsradien
   tegnes mot horisonten: Sgr A\* river sola i stykker langt utenfor, mens et hull over omtrent
   110 millioner solmasser sluker den hel uten et glimt. En rød kjempe rives i stykker av alle.

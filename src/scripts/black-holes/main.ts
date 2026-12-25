@@ -36,6 +36,7 @@ import {
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
+import { kerrHtml, kerrOut, kerrSpinOf, kerrSvg } from "./kerr.ts";
 import { type ChartPick, HoleCharts, KIND_COLORS, KIND_NAMES, STAR_COLORS } from "./charts.ts";
 import type { CentreFile, HoleMeta, MergerColumns, SStar } from "./data.ts";
 import {
@@ -888,6 +889,7 @@ async function main() {
   let tdeM = 4.3e6;
   let tdeStar = 1;
   let orbitF = 0.8;
+  let kerrA = 0.9;
   // «Gjør det om til et svart hull»: the mass, kept between visits.
   let squeezeKg = 5.97e24;
   function setSqueeze(kg: number, slider: boolean) {
@@ -919,10 +921,18 @@ async function main() {
       ${squeezeHtml(squeezeKg)}
       ${compareHtml(compareMode)}
       ${orbitsHtml(orbitR, orbitF)}
+      ${kerrHtml(kerrA)}
       ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
+  }
+  function setKerr(a: number, moveSlider: boolean) {
+    kerrA = a;
+    const out = panel.querySelector("[data-kerr-out]");
+    if (out) out.innerHTML = kerrSvg(a) + kerrOut(a);
+    const slider = panel.querySelector<HTMLInputElement>("input[data-kerr]");
+    if (slider && moveSlider) slider.value = String(Math.round((a / 0.998) * 1000));
   }
   function setDisk(on: boolean) {
     state.disk = on;
@@ -943,6 +953,7 @@ async function main() {
     "own-play": (button) => playSound(ownSound(Number(button.dataset.shift))),
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
+    kerr: (button) => setKerr(Number(button.dataset.a), true),
     "tde-star": (button) => {
       tdeStar = Number(button.dataset.k);
       const out = panel.querySelector("[data-tde-out]");
@@ -969,6 +980,7 @@ async function main() {
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
     }
+    if (input.matches("input[data-kerr]")) setKerr(kerrSpinOf(Number(input.value)), false);
     if (input.matches("input[data-orbit]")) {
       if (input.dataset.orbit === "start") orbitR = startOf(Number(input.value));
       else orbitF = speedOf(Number(input.value));

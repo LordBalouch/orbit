@@ -8,6 +8,7 @@ describe("the groups on the black holes page", () => {
     expect(holeGroupOf("Hør signalet")).toBe("see");
     expect(holeGroupOf("Kast noe inn")).toBe("try");
     expect(holeGroupOf("Make your own merger")).toBe("try");
+    expect(holeGroupOf("Et hull som spinner")).toBe("try");
     expect(holeGroupOf("Wikipedia")).toBe("facts");
   });
 });
