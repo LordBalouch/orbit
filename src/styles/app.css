@@ -5610,6 +5610,34 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-blackbody {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-blackbody .bb-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-blackbody .bb-curve {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 1.6;
+}
+.bh-blackbody .bb-dot {
+  fill: #fbbf24;
+}
+.bh-blackbody .bb-bar {
+  stroke: #fbbf24;
+  stroke-width: 1;
+}
+.bh-blackbody .bb-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-blackbody .bb-tick.start {
+  text-anchor: start;
+}
 .bh-supernovae {
   display: block;
   width: 100%;

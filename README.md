@@ -1106,6 +1106,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kokepunktet for vann), hvilken bølgelengde grønt lys har fått, og hvor mye raskere enn lyset
   kilden fjerner seg nå. En gul ring i rommet er der kilden er nå, en blå der den var.
   `src/scripts/cosmos/redshift.ts`.
+- **En perfekt svart kropp:** de 43 punktene COBE FIRAS målte i spekteret til bakgrunnsstrålingen
+  (Fixsen mfl. 1996, NASA LAMBDA), mot kurven for en svart kropp med temperaturen på glidebryter.
+  Ved 2,725 K ligger alle på kurven, ingen mer enn 2,5 standardavvik unna, og målefeilen er rundt 1
+  av 18 000 av toppen. Feilstolpene er tegnet 400 ganger større. Med Penzias og Wilsons 3,5 K.
+  `src/scripts/cosmos/blackbody.ts`.
 - **Supernovaene som avslørte akselerasjonen:** Hubble-diagrammet for 1 466 type Ia-supernovaer
   fra Pantheon+ (Scolnic mfl. 2022, Brout mfl. 2022), tegnet mot et tomt univers. En glidebryter for
   andelen mørk energi i et flatt univers; kurven flyttes opp og ned til den passer best, så det er
