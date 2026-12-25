@@ -5576,6 +5576,51 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-flare {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-flare .fl-orbit {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.3);
+  stroke-dasharray: 2 3;
+}
+.bh-flare .fl-shadow {
+  fill: #000;
+  stroke: #fb923c;
+}
+.bh-flare .fl-spot {
+  fill: #fde68a;
+}
+.bh-flare .fl-head {
+  fill: var(--text-2);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.bh-flare .fl-key {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.bh-flare .fl-key.mid {
+  text-anchor: middle;
+}
+.bh-flare .fl-key.end {
+  text-anchor: end;
+}
+.bh-flare .fl-axis {
+  stroke: rgba(148, 163, 184, 0.4);
+}
+.bh-flare .fl-curve {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 1.5;
+}
+.bh-flare .fl-now {
+  stroke: rgba(253, 230, 138, 0.5);
+}
 .eht-row {
   display: flex;
   gap: 8px;
