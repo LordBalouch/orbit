@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { deepFieldHtml } from "./deep-field.ts";
 import { inflationHtml, inflationOut, paintInflation } from "./inflation.ts";
 import { sliderOfSlowZ, slowHtml, slowOut, slowZOf } from "./slow-time.ts";
 import { lymanHtml, lymanOut, lymanZOf, sliderOfLymanZ } from "./lyman.ts";
@@ -953,6 +954,7 @@ async function main() {
       ${supernovaHtml(snDark)}
       ${blackbodyHtml(bbKelvin)}
       ${lymanHtml(lymanZ)}
+      ${deepFieldHtml()}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}

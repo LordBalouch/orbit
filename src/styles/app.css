@@ -5610,6 +5610,33 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-deep {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-deep .df-moon {
+  fill: rgba(226, 232, 240, 0.85);
+}
+.bh-deep .df-field {
+  fill: #0b1020;
+  stroke: #fbbf24;
+  stroke-width: 1;
+}
+.bh-deep .df-zoom {
+  stroke: rgba(251, 191, 36, 0.6);
+  stroke-dasharray: 3 3;
+}
+.bh-deep .df-box {
+  fill: #050814;
+  stroke: #fbbf24;
+  stroke-width: 1;
+}
+.bh-deep .df-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
 .bh-slow {
   display: block;
   width: 100%;
