@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { SYSTEMS, starOf, weighHtml, weighOut, weighStarSlider } from "./weigh.ts";
 import { birthOf, birthSlider, remnantHtml, remnantOut, remnantSvg } from "./remnant.ts";
 import { type GapView, gapsHtml, gapsOut, gapsSvg } from "./gaps.ts";
 import { aimOf, aimSlider, lightHtml, lightOut, lightSvg } from "./light.ts";
@@ -897,6 +898,9 @@ async function main() {
   let orbitF = 0.8;
   let kerrA = 0.9;
   let remnantM = 40;
+  let weighK = 0;
+  let weighTilt = SYSTEMS()[0].tilt;
+  let weighStar = SYSTEMS()[0].star;
   let remnantPoor = true;
   let gapView: GapView = "before";
   let lightB = 7;
@@ -934,10 +938,15 @@ async function main() {
       ${lightHtml(lightB)}
       ${kerrHtml(kerrA)}
       ${remnantHtml(remnantM, remnantPoor)}
+      ${weighHtml(weighK, weighTilt, weighStar)}
       ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
+  }
+  function setWeigh() {
+    const out = panel.querySelector("[data-weigh-out]");
+    if (out) out.innerHTML = weighOut(weighK, weighTilt, weighStar);
   }
   function setRemnant(m: number) {
     remnantM = m;
@@ -976,6 +985,20 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    weigh: (button) => {
+      weighK = Number(button.dataset.k);
+      const sys = SYSTEMS()[weighK];
+      weighTilt = sys.tilt;
+      weighStar = sys.star;
+      setWeigh();
+      const tilt = panel.querySelector<HTMLInputElement>('input[data-weigh="tilt"]');
+      if (tilt) tilt.value = String(Math.round(weighTilt));
+      const star = panel.querySelector<HTMLInputElement>('input[data-weigh="star"]');
+      if (star) star.value = String(weighStarSlider(weighStar));
+      elements('[data-act="weigh"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(Number(b.dataset.k) === weighK)),
+      );
+    },
     remnant: (button) => {
       setRemnant(Number(button.dataset.m));
       const slider = panel.querySelector<HTMLInputElement>("input[data-remnant]");
@@ -1027,6 +1050,11 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-weigh]")) {
+      if (input.dataset.weigh === "tilt") weighTilt = Number(input.value);
+      else weighStar = starOf(Number(input.value));
+      setWeigh();
     }
     if (input.matches("input[data-remnant]")) setRemnant(birthOf(Number(input.value)));
     if (input.matches("input[data-light]")) setLight(aimOf(Number(input.value)));
