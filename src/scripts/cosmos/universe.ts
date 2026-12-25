@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { UNIVERSE_STEPS, universeStoryHtml, universeStoryOut } from "./universe-story.ts";
 import { expandHtml, expandOut } from "./expand-here.ts";
 import { deepFieldHtml } from "./deep-field.ts";
 import { inflationHtml, inflationOut, paintInflation } from "./inflation.ts";
@@ -698,6 +699,13 @@ async function main() {
   }
   // «Hvor mye vokser rommet hos deg?»
   let expandK = 0;
+  // «Slik fant vi ut av universet»
+  let storyK = 0;
+  function setUniverseStory(k: number) {
+    storyK = Math.max(0, Math.min(UNIVERSE_STEPS - 1, k));
+    const out = panel.querySelector("[data-universe-story-out]");
+    if (out) out.innerHTML = universeStoryOut(storyK);
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -961,6 +969,7 @@ async function main() {
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
+      ${universeStoryHtml(storyK)}
       ${hornHtml(hornRemoved, hornTurned)}
       ${recipeTimeHtml(recipeGyr)}
       ${expandHtml(expandK)}
@@ -1021,7 +1030,11 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "expand") {
+    } else if (action === "universe-story")
+      setUniverseStory(Number(target.closest<HTMLElement | SVGElement>("[data-k]")?.dataset.k));
+    else if (action === "universe-story-step")
+      setUniverseStory(storyK + Number(target.closest<HTMLElement>("[data-step]")?.dataset.step));
+    else if (action === "expand") {
       expandK = Number(target.closest<HTMLElement>("[data-k]")?.dataset.k);
       const out = panel.querySelector("[data-expand-out]");
       if (out) out.innerHTML = expandOut(expandK);
