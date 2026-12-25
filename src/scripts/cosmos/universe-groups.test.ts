@@ -1,0 +1,14 @@
+import { describe, expect, it } from "vitest";
+import { universeGroupOf } from "./universe-groups.ts";
+
+describe("the groups on level 6", () => {
+  it("sorts the parts by their headings", () => {
+    expect(universeGroupOf("Landemerker")).toBe("see");
+    expect(universeGroupOf("Reis bakover i rødforskyvning")).toBe("try");
+    expect(universeGroupOf("The future")).toBe("try");
+    expect(universeGroupOf("Flekkene i bakgrunnsstrålingen")).toBe("try");
+    expect(universeGroupOf("Hvorfor er natta mørk?")).toBe("history");
+    expect(universeGroupOf("Historien")).toBe("history");
+    expect(universeGroupOf("Fakta")).toBe("facts");
+  });
+});
