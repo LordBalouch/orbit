@@ -1106,6 +1106,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kokepunktet for vann), hvilken bølgelengde grønt lys har fått, og hvor mye raskere enn lyset
   kilden fjerner seg nå. En gul ring i rommet er der kilden er nå, en blå der den var.
   `src/scripts/cosmos/redshift.ts`.
+- **Fjerne galakser ser større ut:** en galakse like stor som Melkeveien ser minst ut ved z ≈ 1,6
+  (3,5 buesekunder). Lenger ut blir den større igjen, fordi vinkelen avgjøres av hvor langt unna den
+  var da lyset dro: avstanden nå delt på 1 + z. Ved GN-z11 ser den dobbelt så stor ut, og da
+  bakgrunnsstrålingen ble sendt ut, var det synlige universet bare rundt 41 millioner lysår unna oss.
+  `src/scripts/cosmos/angular.ts`.
 - **Grensen vi aldri når:** lys vi sender i dag, når aldri lenger enn til galakser som nå er 16,6
   milliarder lysår unna (den kosmiske hendelseshorisonten, z ≈ 1,85), fordi mørk energi får
   rommet til å vokse stadig fortere. Tre kuler i rommet: der farten er lik lysfarten nå (14,5),

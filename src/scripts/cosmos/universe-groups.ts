@@ -4,7 +4,7 @@
 
 const SEE = /^(Landemerker|Landmarks)/;
 const TRY =
-  /^(Reis bakover i rødforskyvning|Travel back in redshift|Grensen vi aldri når|The border we never reach|Framtida|The future|Lag ditt eget univers|Make your own universe|Flekkene i bakgrunnsstrålingen|The spots in the background radiation)/;
+  /^(Reis bakover i rødforskyvning|Travel back in redshift|Grensen vi aldri når|The border we never reach|Framtida|The future|Fjerne galakser ser større ut|Far galaxies look bigger|Lag ditt eget univers|Make your own universe|Flekkene i bakgrunnsstrålingen|The spots in the background radiation)/;
 const HISTORY = /^(Historien|The story|Hvorfor er natta mørk|Why is the night dark)/;
 
 /** The group of a part by its short name: see, try, history or facts. */

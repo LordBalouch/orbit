@@ -9,6 +9,7 @@ import { setupTour } from "../shared/tour.ts";
 import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
+import { angularHtml, angularOut } from "./angular.ts";
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { UniverseCharts } from "./charts.ts";
@@ -577,6 +578,15 @@ async function main() {
     if (slider && input) input.value = String(sliderOfRedshift(z));
     drawRings(true);
   }
+  // «Fjerne galakser ser større ut»
+  let angularZ = 3;
+  function setAngular(z: number, slider: boolean) {
+    angularZ = z;
+    const out = panel.querySelector("[data-angular-out]");
+    if (out) out.innerHTML = angularOut(z);
+    const input = panel.querySelector<HTMLInputElement>("input[data-angular]");
+    if (slider && input) input.value = String(sliderOfRedshift(z));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -828,6 +838,7 @@ async function main() {
         ${deep ? pickButton("deep:0", deep.name, tr("retning", "direction")) : ""}
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
       ${redshiftHtml(redshiftZ, redshiftPresets)}
+      ${angularHtml(angularZ)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
@@ -874,7 +885,9 @@ async function main() {
     else if (action === "horizon-off") {
       stopSignal();
       showHorizon(false);
-    } else if (action === "redshift")
+    } else if (action === "angular")
+      setAngular(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
+    else if (action === "redshift")
       setRedshift(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
     else if (action === "ou-preset") {
       ownU = { ...presetOf(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k)) };
@@ -884,6 +897,7 @@ async function main() {
   panel.addEventListener("input", (e) => {
     const input = e.target as HTMLInputElement;
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
+    if (input.matches("input[data-angular]")) setAngular(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
     if (input.matches("input[data-cp]")) {
       const key = input.dataset.cp as keyof Recipe;
