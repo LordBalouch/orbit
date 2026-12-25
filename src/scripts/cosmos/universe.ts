@@ -10,6 +10,13 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import {
+  NOW as RECIPE_NOW,
+  recipeTimeHtml,
+  recipeTimeOf,
+  recipeTimeOut,
+  sliderOfRecipeTime,
+} from "./recipe-time.ts";
 import { HORN_SOURCES, hornHtml, hornOut } from "./horn.ts";
 import { baoHtml, baoOut } from "./bao.ts";
 import { bbnHtml, bbnOut, etaOf, sliderOfEta } from "./bbn.ts";
@@ -646,6 +653,15 @@ async function main() {
     const out = panel.querySelector("[data-horn-out]");
     if (out) out.innerHTML = hornOut(hornRemoved, hornTurned);
   }
+  // «Hva universet er laget av, gjennom tiden»
+  let recipeGyr = RECIPE_NOW;
+  function setRecipeTime(gyr: number, slider: boolean) {
+    recipeGyr = gyr;
+    const out = panel.querySelector("[data-recipe-time-out]");
+    if (out) out.innerHTML = recipeTimeOut(gyr);
+    const input = panel.querySelector<HTMLInputElement>("input[data-recipe-time]");
+    if (slider && input) input.value = String(sliderOfRecipeTime(gyr));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -906,6 +922,7 @@ async function main() {
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
       ${hornHtml(hornRemoved, hornTurned)}
+      ${recipeTimeHtml(recipeGyr)}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
@@ -962,7 +979,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "bao")
+    } else if (action === "recipe-time")
+      setRecipeTime(Number(target.closest<HTMLElement>("[data-t]")?.dataset.t), true);
+    else if (action === "bao")
       setBao(Number(target.closest<HTMLElement>("[data-m]")?.dataset.m), true);
     else if (action === "bbn")
       setBbn(Number(target.closest<HTMLElement>("[data-eta]")?.dataset.eta), true);
@@ -982,6 +1001,8 @@ async function main() {
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-supernovae]")) setSupernovae(Number(input.value) / 100, false);
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
+    if (input.matches("input[data-recipe-time]"))
+      setRecipeTime(recipeTimeOf(Number(input.value)), false);
     if (input.matches("input[data-bao]")) setBao(Number(input.value) / 100, false);
     if (input.matches("input[data-bbn]")) setBbn(etaOf(Number(input.value)), false);
     if (input.matches("input[data-angular]")) setAngular(redshiftOf(Number(input.value)), false);

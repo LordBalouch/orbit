@@ -16,5 +16,6 @@ describe("the groups on level 6", () => {
     expect(universeGroupOf("Historien")).toBe("history");
     expect(universeGroupOf("Støyen i hornantennen")).toBe("history");
     expect(universeGroupOf("Fakta")).toBe("facts");
+    expect(universeGroupOf("Hva universet er laget av, gjennom tiden")).toBe("facts");
   });
 });

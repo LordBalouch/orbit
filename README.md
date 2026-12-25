@@ -1159,6 +1159,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   dekket. Med Olbers (1823) og Poes svar (1848). `src/scripts/cosmos/olbers.ts`.
 - **Fanene:** panelet er delt i Se, Prøv selv, Historie og Fakta, som på de andre nivåene.
   `src/scripts/cosmos/universe-groups.ts`.
+- **Hva universet er laget av, gjennom tiden:** lys, nøytrinoer, vanlig stoff, mørk materie og mørk
+  energi fra første sekund til 100 milliarder år fram. Lyset tynnes ut fortest, så stoffet, og mørk
+  energi ikke i det hele tatt: lyset veide mest de første 51 000 årene, stoffet til for 3,6
+  milliarder år siden, og mørk energi siden. Planck 2018. `src/scripts/cosmos/recipe-time.ts`.
 - **Støyen i hornantennen:** Penzias og Wilsons 6,7 K i 1965, del for del: lufta 2,3 K, antenna selv
   0,8 K, bakken bak 0,1 K og duene, som ikke forklarte noe. Igjen er 3,5 ± 1,0 K, like sterkt i alle
   retninger hele året: bakgrunnsstrålingen. Med Dicke i Princeton. Tallene er fra artikkelen deres
