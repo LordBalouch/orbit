@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-24 (nivå 5 runde 1 ferdig, PR #217–#235; før det nivå 4 runde 3 ferdig, PR #198–#216; før det: nivå 4–6 og svarte hull, runde 1 helt ferdig, PR #126–#140; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-25 (svarte hull runde 2 i gang; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-25): svarte hull, runde 2, 18 idéer.** «ideer til vivå blackhole», så «kjør i
+  den rekkefølgen du mener er best». Idéene: 1 spinnende hull (Kerr: ISCO, ergosfære, skjev skygge),
+  2 skyt en lysstråle (fotonsfæren, hvorfor skyggen er 2,6 × horisonten), 3 vei hullet i Cygnus X-1
+  (massefunksjonen), 4 fra stjerne til rest (startmasse → hvit dverg/nøytronstjerne/hull/ingenting),
+  5 kraftverket (6–42 % av mc² mot 0,7 % for fusjon, Eddington), 6 hvordan rakk de første å bli
+  store (Eddington-vekst fra frø), 7 strålen som ser ut til å gå fortere enn lyset (M87, 6c), 8 et
+  teleskop like stort som jorda (EHT, uv-dekning), 9 massegapene i de 282 kollisjonene, 10 Hawkings
+  arealregel per kollisjon, 11 Sgr A* blusser (GRAVITY 2018, 45 min), 12 bakgrunnsbølgene fra
+  pulsarene (NANOGrav, Hellings–Downs), 13 M–σ (trenger σ fra katalog), 14 hvis sola ble et svart
+  hull, 15 de største og minste, 16 hvor mange finnes, 17 tidslinje Michell 1783 → EHT, 18 Michells
+  mørke stjerne. Rekkefølge: faner først, så 1, 2, 9, 4, 10, 3, 5, 6, 7, 8, 11, 17, 18, 15, 14, 16,
+  12, 13. Ferdig: (ingen ennå).
 
 - **Nyest (2026-12-24 ettermiddag): nivå 5 (hopene), 18 idéer.** «ideer til nivå 5», så «kjør i
   den rekkefølgen du mener er best». Idéene: 1 Perseus synger, 2 Gudsfingrene, 3 røntgen mot synlig
