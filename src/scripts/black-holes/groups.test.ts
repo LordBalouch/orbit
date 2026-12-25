@@ -8,6 +8,7 @@ describe("the groups on the black holes page", () => {
     expect(holeGroupOf("Hør signalet")).toBe("see");
     expect(holeGroupOf("Massegapene")).toBe("see");
     expect(holeGroupOf("Sgr A* blusser")).toBe("see");
+    expect(holeGroupOf("Hull og galakse vokser sammen")).toBe("see");
     expect(holeGroupOf("Bølgene fra pulsarene")).toBe("see");
     expect(holeGroupOf("The area law")).toBe("see");
     expect(holeGroupOf("Kast noe inn")).toBe("try");

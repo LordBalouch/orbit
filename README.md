@@ -1184,6 +1184,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   gjorde i 1783 (lyset slipper ikke ut fra 485 solradier, han sa 500), eller klem den sammen med samme
   masse (fra 2,95 km, nøyaktig Schwarzschild-radien). En lysprikk skytes opp og faller tilbake, slik
   Newton ville sagt. `src/scripts/black-holes/michell.ts`.
+- **Hull og galakse vokser sammen:** massen til hullet mot farten til stjernene rundt midten av
+  galaksen (σ) for 203 galakser fra van den Bosch (2016), med Kormendy og Ho (2013) som linje og
+  Melkeveien markert. Trykk på en galakse for å se hvor langt den ligger fra linja. σ er nå med i
+  `galaxies.json` (`logSigma`). `src/scripts/black-holes/msigma.ts`.
 - **Sgr A\* blusser:** en varm flekk går rundt hullet, som GRAVITY så i 2018 (rundt 45 minutter, rett
   utenfor den innerste stabile banen). Flekken lyser sterkere når den kommer mot oss, og lyskurven
   ved siden av følger den. Glidebryter for hvor langt ut, og knapper for nesten ovenfra og fra siden.

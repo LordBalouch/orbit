@@ -5576,6 +5576,40 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-msigma {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-msigma .ms-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-msigma .ms-line {
+  stroke: #fbbf24;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+}
+.bh-msigma .ms-dot {
+  fill: rgba(125, 211, 252, 0.55);
+  cursor: pointer;
+}
+.bh-msigma .ms-dot.ours {
+  fill: #fb923c;
+}
+.bh-msigma .ms-dot.on {
+  fill: #fff;
+}
+.bh-msigma .ms-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-msigma .ms-tick.end {
+  text-anchor: end;
+}
+.bh-msigma .ms-tick.start {
+  text-anchor: start;
+}
 .bh-pulsars {
   display: block;
   width: 100%;
