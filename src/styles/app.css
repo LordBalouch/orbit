@@ -5576,6 +5576,66 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-remnant {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-remnant .rm-gap {
+  fill: rgba(251, 146, 60, 0.12);
+}
+.bh-remnant .rm-alive {
+  fill: rgba(148, 163, 184, 0.1);
+}
+.bh-remnant .rm-none {
+  fill: rgba(251, 113, 133, 0.14);
+}
+.bh-remnant .rm-band-label {
+  fill: var(--text-3);
+  font-size: 8px;
+  text-anchor: middle;
+}
+.bh-remnant .rm-line,
+.bh-remnant .rm-other {
+  fill: none;
+  stroke-width: 2;
+}
+.bh-remnant .rm-other {
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.45;
+}
+.bh-remnant .dwarf {
+  stroke: #e2e8f0;
+}
+.bh-remnant .neutron {
+  stroke: #60a5fa;
+}
+.bh-remnant .hole,
+.bh-remnant .pulses {
+  stroke: #fbbf24;
+}
+.bh-remnant .rm-dot {
+  fill: #fff;
+}
+.bh-remnant .rm-now {
+  stroke: #fff;
+  stroke-dasharray: 2 2;
+}
+.bh-remnant .rm-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-remnant .rm-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-remnant .rm-tick.end {
+  text-anchor: end;
+}
+.bh-remnant .rm-tick.start {
+  text-anchor: start;
+}
 .gp-last {
   white-space: nowrap;
 }

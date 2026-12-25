@@ -1177,6 +1177,12 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
   enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
   kanten. `src/scripts/black-holes/light.ts`.
+- **Fra stjerne til rest:** dra i massen stjernen fødes med (0,5 til 300 solmasser), eller velg Sola,
+  Sirius A, Betelgeuse og andre. Kurven viser hva som blir igjen: en hvit dverg, en nøytronstjerne,
+  et svart hull, eller ingenting når stjernen sprenger seg selv (par-ustabil supernova, 130–260
+  solmasser). Med lite metall og som sola. Spranget fra nøytronstjerne til hull og hullet i kurven
+  fra 45 til 130 er de to massegapene. En grov modell for stjerner alene.
+  `src/scripts/black-holes/remnant.ts`.
 - **Et hull som spinner:** dra i spinnet fra 0 til 0,998, eller velg GW150914, M87\* eller Cygnus
   X-1. Horisonten krymper til halvparten, den innerste stabile banen flytter seg fra 3 Rs inn til
   0,6 Rs for en stein som går med spinnet og ut til 4,5 Rs for en som går mot (begge går rundt i
