@@ -5576,6 +5576,26 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-sunhole {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  margin: 6px auto;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-sunhole .sh-orbit {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.25);
+}
+.bh-sunhole .sh-sun {
+  fill: #fbbf24;
+}
+.bh-sunhole .sh-hole {
+  fill: #000;
+  stroke: #fb923c;
+  stroke-width: 1;
+}
 .bh-extremes {
   display: block;
   width: 100%;
