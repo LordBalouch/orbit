@@ -20,5 +20,6 @@ describe("the groups on the black holes page", () => {
     expect(holeGroupOf("Et teleskop like stort som jorda")).toBe("try");
     expect(holeGroupOf("Hvordan rakk de å bli så store?")).toBe("try");
     expect(holeGroupOf("Wikipedia")).toBe("facts");
+    expect(holeGroupOf("Fra mørk stjerne til bilde")).toBe("history");
   });
 });
