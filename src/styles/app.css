@@ -5576,6 +5576,48 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-weigh {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-weigh .wg-path {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.3);
+  stroke-dasharray: 2 2;
+}
+.bh-weigh .wg-star {
+  fill: #93c5fd;
+}
+.bh-weigh .wg-dark {
+  fill: #000;
+  stroke: #fb923c;
+  stroke-width: 1.5;
+}
+.bh-weigh .wg-middle {
+  fill: var(--text-3);
+}
+.bh-weigh .wg-axis {
+  stroke: rgba(148, 163, 184, 0.35);
+}
+.bh-weigh .wg-k {
+  stroke: rgba(148, 163, 184, 0.2);
+  stroke-dasharray: 3 3;
+}
+.bh-weigh .wg-curve {
+  fill: none;
+  stroke: #93c5fd;
+  stroke-width: 1.6;
+}
+.bh-weigh .wg-key {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.bh-weigh .wg-key.end {
+  text-anchor: end;
+}
 .bh-area {
   display: block;
   width: 100%;

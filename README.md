@@ -1177,6 +1177,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
   enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
   kanten. `src/scripts/black-holes/light.ts`.
+- **Vei et svart hull:** velg Cygnus X-1, V404 Cygni eller A0620-00. Perioden og farten til
+  følgestjernen gir massefunksjonen, det minste det mørke kan veie, og to glidebrytere for helningen og
+  følgestjernens masse gir resten: 21, 9 og 6,6 solmasser med de målte verdiene, alle tyngre enn en
+  nøytronstjerne. For V404 Cygni er massefunksjonen alene nok (6,1). `src/scripts/black-holes/weigh.ts`.
 - **Fra stjerne til rest:** dra i massen stjernen fødes med (0,5 til 300 solmasser), eller velg Sola,
   Sirius A, Betelgeuse og andre. Kurven viser hva som blir igjen: en hvit dverg, en nøytronstjerne,
   et svart hull, eller ingenting når stjernen sprenger seg selv (par-ustabil supernova, 130–260
