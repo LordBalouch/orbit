@@ -5610,6 +5610,27 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-recipe {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-recipe .rt-now {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.bh-recipe .rt-tick {
+  fill: var(--text-3);
+  font-size: 8.5px;
+  text-anchor: middle;
+}
+.rt-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
 .bh-horn {
   display: block;
   width: 100%;
