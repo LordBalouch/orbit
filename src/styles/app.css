@@ -5576,6 +5576,31 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-area {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-area .ar-before {
+  fill: #000;
+  stroke: #fb923c;
+  stroke-width: 1.5;
+}
+.bh-area .ar-after {
+  fill: #000;
+  stroke: #fbbf24;
+  stroke-width: 2;
+}
+.bh-area .ar-sign {
+  fill: var(--text-2);
+  font-size: 16px;
+  text-anchor: middle;
+}
+.bh-area .ar-key {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
 .bh-remnant {
   display: block;
   width: 100%;
