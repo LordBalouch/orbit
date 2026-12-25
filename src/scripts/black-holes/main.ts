@@ -37,6 +37,15 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import {
+  etaOf,
+  growthHtml,
+  growthOut,
+  growthValues,
+  lambdaOf,
+  seedOf,
+  seedSlider,
+} from "./growth.ts";
 import { powerHtml, powerOut, powerSpinOf } from "./power.ts";
 import { SYSTEMS, starOf, weighHtml, weighOut, weighStarSlider } from "./weigh.ts";
 import { birthOf, birthSlider, remnantHtml, remnantOut, remnantSvg } from "./remnant.ts";
@@ -900,6 +909,7 @@ async function main() {
   let kerrA = 0.9;
   let remnantM = 40;
   let powerSpin = 0;
+  let growth = { seed: 100, lambda: 1, eta: 0.1 };
   let weighK = 0;
   let weighTilt = SYSTEMS()[0].tilt;
   let weighStar = SYSTEMS()[0].star;
@@ -942,10 +952,18 @@ async function main() {
       ${remnantHtml(remnantM, remnantPoor)}
       ${weighHtml(weighK, weighTilt, weighStar)}
       ${powerHtml(powerSpin)}
+      ${growthHtml(growth.seed, growth.lambda, growth.eta)}
       ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
+  }
+  function setGrowth() {
+    const { seed, lambda, eta } = growth;
+    const out = panel.querySelector("[data-growth-out]");
+    if (out) out.innerHTML = growthOut(seed, lambda, eta);
+    const values = panel.querySelector("[data-growth-values]");
+    if (values) values.innerHTML = growthValues(seed, lambda, eta);
   }
   function setWeigh() {
     const out = panel.querySelector("[data-weigh-out]");
@@ -988,6 +1006,12 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    "growth-seed": (button) => {
+      growth.seed = Number(button.dataset.m);
+      const slider = panel.querySelector<HTMLInputElement>('input[data-growth="seed"]');
+      if (slider) slider.value = String(seedSlider(growth.seed));
+      setGrowth();
+    },
     weigh: (button) => {
       weighK = Number(button.dataset.k);
       const sys = SYSTEMS()[weighK];
@@ -1053,6 +1077,13 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-growth]")) {
+      const v = Number(input.value);
+      if (input.dataset.growth === "seed") growth.seed = seedOf(v);
+      else if (input.dataset.growth === "lambda") growth.lambda = lambdaOf(v);
+      else growth.eta = etaOf(v);
+      setGrowth();
     }
     if (input.matches("input[data-power]")) {
       powerSpin = powerSpinOf(Number(input.value));

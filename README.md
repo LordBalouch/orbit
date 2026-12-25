@@ -1177,6 +1177,11 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
   enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
   kanten. `src/scripts/black-holes/light.ts`.
+- **Hvordan rakk de å bli så store?** Et frø (100 solmasser fra en av de første stjernene, eller
+  100 000 fra en gassky som falt rett sammen) vokser ved Eddington-grensen fra 100 millioner år etter
+  Big Bang. Glidebrytere for frøet, hvor mye av tida det spiser for fullt, og hvor mye som blir lys.
+  Kurven holdes opp mot GN-z11, UHZ1, ULAS J1342+0928, J0313–1806 og J0100+2802: et lite frø rekker
+  det bare hvis det spiser hele tida og lyser lite. `src/scripts/black-holes/growth.ts`.
 - **Kraftverket:** energi per kilo for TNT, bensin, uran, fusjon som i sola, et svart hull (6–32 %
   etter spinnet) og antimaterie, på log-skala. Ett kilo inn i et hull gir like mye som Norges
   strømforbruk i 4–21 døgn. Eddington-grensen: Sgr A* kunne lyst som 140 milliarder soler, men lyser
