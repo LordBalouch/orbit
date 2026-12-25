@@ -5576,6 +5576,31 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-michell {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-michell .mi-star {
+  fill: #fbbf24;
+}
+.bh-michell .mi-star.dark {
+  fill: #1c1917;
+  stroke: #fb923c;
+}
+.bh-michell .mi-path {
+  stroke: rgba(253, 230, 138, 0.3);
+  stroke-dasharray: 2 3;
+}
+.bh-michell .mi-light {
+  fill: #fde68a;
+}
+.bh-michell .mi-key {
+  fill: var(--text-3);
+  font-size: 9px;
+}
 .bh-flare {
   display: block;
   width: 100%;

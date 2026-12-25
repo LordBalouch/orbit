@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { type MichellWay, michellHtml, michellOut, michellROf, michellSlider } from "./michell.ts";
 import { MILESTONES, holeStoryHtml, holeStoryOut } from "./story.ts";
 import { flareHtml, flareOut, flareROf } from "./flares.ts";
 import { EHT_FIRST, ehtHtml, ehtOut, ehtUv, paintEht } from "./eht.ts";
@@ -914,6 +915,8 @@ async function main() {
   let remnantM = 40;
   let powerSpin = 0;
   let storyK = 0;
+  let michellWay: MichellWay = "grow";
+  let michellR = 500;
   let flareR = 7.3;
   let flareTilt = 30;
   const ehtOn = EHT_FIRST();
@@ -968,10 +971,15 @@ async function main() {
       ${ehtHtml(ehtOn)}
       ${tdeHtml(tdeM, tdeStar)}
       ${holeStoryHtml(storyK)}
+      ${michellHtml(michellWay, michellR)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
     paintEhtNow();
+  }
+  function setMichell() {
+    const out = panel.querySelector("[data-michell-out]");
+    if (out) out.innerHTML = michellOut(michellWay, michellR);
   }
   function setStory(k: number) {
     storyK = k;
@@ -1038,6 +1046,16 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    michell: (button) => {
+      michellWay = button.dataset.way === "squeeze" ? "squeeze" : "grow";
+      michellR = michellWay === "grow" ? 500 : 2 / 695_700;
+      setMichell();
+      const slider = panel.querySelector<HTMLInputElement>("input[data-michell]");
+      if (slider) slider.value = String(michellSlider(michellWay, michellR));
+      elements('[data-act="michell"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.way === michellWay)),
+      );
+    },
     "hole-story": (button) => setStory(Number(button.dataset.k)),
     "hole-story-step": (button) =>
       setStory(Math.max(0, Math.min(MILESTONES.length - 1, storyK + Number(button.dataset.step)))),
@@ -1138,6 +1156,10 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-michell]")) {
+      michellR = michellROf(michellWay, Number(input.value));
+      setMichell();
     }
     if (input.matches("input[data-flare]")) {
       flareR = flareROf(Number(input.value));

@@ -21,5 +21,6 @@ describe("the groups on the black holes page", () => {
     expect(holeGroupOf("Hvordan rakk de å bli så store?")).toBe("try");
     expect(holeGroupOf("Wikipedia")).toBe("facts");
     expect(holeGroupOf("Fra mørk stjerne til bilde")).toBe("history");
+    expect(holeGroupOf("Michell's dark star")).toBe("history");
   });
 });
