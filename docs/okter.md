@@ -21,7 +21,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   **Ferdig:** faner (#256 `cosmos/universe-groups.ts`), 6 (#257 `cosmos/angular.ts`), 3 (#258
   `cosmos/supernovae.ts`; Pantheon+ fra GitHub-utgivelsen, `node pipeline/cosmos.ts fetch pantheon`,
   1 466 supernovaer i `supernovae.json`; repoet har ingen lisensfil, så bare tall fra artikkelen
-  lagres og krediteres). **Utsatt: 1** – en ærlig telling per volum krever lysstyrken til kvasarene
+  lagres og krediteres), 2 (#259 `cosmos/blackbody.ts`, FIRAS-tallene ligger i modulen), 7 (#260
+  `cosmos/bbn.ts`, Steigman 2012-tilnærminger, glidebryter bare η 3–10 der de holder), 8 (#261
+  `cosmos/bao.ts`, DESI 2024 DR1 D_M/r_d), 12 (#262 `cosmos/horn.ts`), 15 (#263
+  `cosmos/recipe-time.ts`, Fakta), 5 (#264 `cosmos/lyman.ts`, tegnet spekter). **Fallgruve:** sjekkekjeden
+  må ha `npm run -s lint >/dev/null 2>&1 &&` med; å telle advarsler fanger ikke lint-feil (#259 feilet i
+  CI på det). Igjen: 10, 9, 4, 11, 13, 14, 16, 17, 18, og 1. **Utsatt: 1** – en ærlig telling per volum krever lysstyrken til kvasarene
   (bare de over en fast lysstyrke), men alle VizieR-speilene svarte 404/tomt 2026-12-25. Prøv igjen
   senere med en magnitudekolonne fra VII/289/dr16q; tellingen per volum uten den topper ved z ≈ 1,
   ikke 2, fordi SDSS ser svake kvasarer nært.
