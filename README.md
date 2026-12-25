@@ -1180,6 +1180,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   energi fra første sekund til 100 milliarder år fram. Lyset tynnes ut fortest, så stoffet, og mørk
   energi ikke i det hele tatt: lyset veide mest de første 51 000 årene, stoffet til for 3,6
   milliarder år siden, og mørk energi siden. Planck 2018. `src/scripts/cosmos/recipe-time.ts`.
+- **Slik fant vi ut av universet:** tidslinje med 18 steg fra Sliphers rødforskyvninger i 1912 via
+  Lemaître, Hubble, Zwicky, Alpher og Gamow, Hoyles «Big Bang», Penzias og Wilson, Rubin, Guth, COBE,
+  supernovaene i 1998, WMAP, standardlinjalen og Planck til James Webb og DESI i 2024.
+  `src/scripts/cosmos/universe-story.ts`.
 - **Hvor mye vokser rommet hos deg?** Rommet vokser med 1 del av 14,5 milliarder i året. Hvis det
   fikk dra i alt, ville du blitt et atom bredere hvert år og Månen 2,7 cm lenger unna. Men det som
   holdes sammen, deg, jorda, solsystemet, Melkeveien og Den lokale gruppen, holder seg like stort;
