@@ -1110,6 +1110,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   sky av hydrogen på veien tar en bit ved Lyman-alfa, og bortenfor z ≈ 6 smelter skogen sammen til et
   svart trau (Gunn og Peterson 1965, sett i 2001). Spekteret er tegnet: snittet følger målingene
   (Faucher-Giguère mfl. 2008), duppene er tilfeldige rundt det. `src/scripts/cosmos/lyman.ts`.
+- **Et sandkorn på armlengdes avstand:** Hubble Ultra Deep Field (Beckwith mfl. 2006) er 3,3
+  bueminutter på hver side, rundt en tidel av bredden til fullmånen, og et sandkorn på 0,7 mm holdt på
+  armlengdes avstand dekker det. Likevel var det rundt 10 000 galakser der. Himmelen rommer 13,5
+  millioner slike felt, så rundt 140 milliarder galakser like dypt. Med Conselice mfl. 2016 (2
+  billioner med de svakeste) og New Horizons (Lauer mfl. 2021, færre). `src/scripts/cosmos/deep-field.ts`.
 - **En perfekt svart kropp:** de 43 punktene COBE FIRAS målte i spekteret til bakgrunnsstrålingen
   (Fixsen mfl. 1996, NASA LAMBDA), mot kurven for en svart kropp med temperaturen på glidebryter.
   Ved 2,725 K ligger alle på kurven, ingen mer enn 2,5 standardavvik unna, og målefeilen er rundt 1
