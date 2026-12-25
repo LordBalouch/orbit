@@ -1177,6 +1177,9 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
   enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
   kanten. `src/scripts/black-holes/light.ts`.
+- **Fortere enn lyset?** Glidebrytere for farten til en klump i strålen og vinkelen fra siktlinja,
+  med knapper for M87 (rundt 6 ganger lysfarten, som Hubble så), 3C 279 (rundt 20) og sett fra siden.
+  Til venstre geometrien, til høyre klumpen på himmelen mot en lysprikk. `src/scripts/black-holes/jets.ts`.
 - **Hvordan rakk de å bli så store?** Et frø (100 solmasser fra en av de første stjernene, eller
   100 000 fra en gassky som falt rett sammen) vokser ved Eddington-grensen fra 100 millioner år etter
   Big Bang. Glidebrytere for frøet, hvor mye av tida det spiser for fullt, og hvor mye som blir lys.

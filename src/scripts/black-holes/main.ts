@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { jetHtml, jetOut, jetSpeedOf, jetSpeedSlider, jetSvg } from "./jets.ts";
 import {
   etaOf,
   growthHtml,
@@ -909,6 +910,8 @@ async function main() {
   let kerrA = 0.9;
   let remnantM = 40;
   let powerSpin = 0;
+  let jetB = 0.99;
+  let jetT = 14;
   let growth = { seed: 100, lambda: 1, eta: 0.1 };
   let weighK = 0;
   let weighTilt = SYSTEMS()[0].tilt;
@@ -953,10 +956,15 @@ async function main() {
       ${weighHtml(weighK, weighTilt, weighStar)}
       ${powerHtml(powerSpin)}
       ${growthHtml(growth.seed, growth.lambda, growth.eta)}
+      ${jetHtml(jetB, jetT)}
       ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
+  }
+  function setJet() {
+    const out = panel.querySelector("[data-jet-out]");
+    if (out) out.innerHTML = jetSvg(jetB, jetT) + jetOut(jetB, jetT);
   }
   function setGrowth() {
     const { seed, lambda, eta } = growth;
@@ -1006,6 +1014,15 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    jet: (button) => {
+      jetB = Number(button.dataset.beta);
+      jetT = Number(button.dataset.theta);
+      setJet();
+      const speed = panel.querySelector<HTMLInputElement>('input[data-jet="speed"]');
+      if (speed) speed.value = String(jetSpeedSlider(jetB));
+      const angle = panel.querySelector<HTMLInputElement>('input[data-jet="angle"]');
+      if (angle) angle.value = String(Math.round(jetT));
+    },
     "growth-seed": (button) => {
       growth.seed = Number(button.dataset.m);
       const slider = panel.querySelector<HTMLInputElement>('input[data-growth="seed"]');
@@ -1077,6 +1094,11 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-jet]")) {
+      if (input.dataset.jet === "speed") jetB = jetSpeedOf(Number(input.value));
+      else jetT = Number(input.value);
+      setJet();
     }
     if (input.matches("input[data-growth]")) {
       const v = Number(input.value);
