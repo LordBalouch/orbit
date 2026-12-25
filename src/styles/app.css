@@ -5571,6 +5571,78 @@ svg.tuning-fork {
 .bh-orbits .ob-key.newton {
   fill: #94a3b8;
 }
+.bh-kerr {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-kerr .kr-head {
+  fill: var(--text-2);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.bh-kerr .kr-key {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.bh-kerr .kr-key.end {
+  text-anchor: end;
+}
+.kr-legend {
+  margin: 0 0 6px;
+  font-size: 11px;
+}
+.kr-legend .with {
+  color: #7dd3fc;
+}
+.kr-legend .against {
+  color: #f9a8d4;
+}
+.kr-legend .ergo {
+  color: #fb923c;
+}
+.bh-kerr .kr-ring {
+  fill: none;
+  stroke-width: 1;
+}
+.bh-kerr .kr-ring.with {
+  stroke: rgba(125, 211, 252, 0.6);
+}
+.bh-kerr .kr-ring.against {
+  stroke: rgba(249, 168, 212, 0.5);
+  stroke-dasharray: 4 3;
+}
+.bh-kerr .kr-with {
+  fill: #7dd3fc;
+}
+.bh-kerr .kr-against {
+  fill: #f9a8d4;
+}
+.bh-kerr .kr-ergo {
+  fill: rgba(251, 146, 60, 0.28);
+  stroke: rgba(251, 146, 60, 0.7);
+  stroke-width: 0.8;
+}
+.bh-kerr .kr-hole {
+  fill: #000;
+  stroke: #fb923c;
+  stroke-width: 0.8;
+}
+.bh-kerr .kr-still {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.6);
+  stroke-dasharray: 3 3;
+}
+.bh-kerr .kr-shadow {
+  fill: #000;
+  stroke: #fbbf24;
+  stroke-width: 1.4;
+}
+.bh-kerr .kr-axis {
+  stroke: rgba(148, 163, 184, 0.2);
+}
 .cmb-peaks {
   display: block;
   width: 100%;
