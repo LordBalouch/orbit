@@ -1188,6 +1188,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   Lemaître, Hubble, Zwicky, Alpher og Gamow, Hoyles «Big Bang», Penzias og Wilson, Rubin, Guth, COBE,
   supernovaene i 1998, WMAP, standardlinjalen og Planck til James Webb og DESI i 2024.
   `src/scripts/cosmos/universe-story.ts`.
+- **Hvor tomt er universet?** Alt i universet smurt jevnt utover er massen av 5,1 protoner per
+  kubikkmeter (den kritiske tettheten med Planck 2018), og det vanlige stoffet bare et kvart proton:
+  ett i en kube på 1,6 meter. Mot vann, luft, det beste vakuumet på jorda, solvinden og gassen mellom
+  stjernene og mellom galaksene. `src/scripts/cosmos/emptiness.ts`.
 - **Hvor mye vokser rommet hos deg?** Rommet vokser med 1 del av 14,5 milliarder i året. Hvis det
   fikk dra i alt, ville du blitt et atom bredere hvert år og Månen 2,7 cm lenger unna. Men det som
   holdes sammen, deg, jorda, solsystemet, Melkeveien og Den lokale gruppen, holder seg like stort;
