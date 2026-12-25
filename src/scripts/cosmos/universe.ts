@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { bbnHtml, bbnOut, etaOf, sliderOfEta } from "./bbn.ts";
 import { blackbodyHtml, blackbodyOut, kelvinOf, sliderOfKelvin } from "./blackbody.ts";
 import { type SupernovaFile, bestOf, supernovaHtml, supernovaOut } from "./supernovae.ts";
 import { groupTabs } from "../solar-system/groups.ts";
@@ -618,6 +619,15 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-blackbody]");
     if (slider && input) input.value = String(sliderOfKelvin(kelvin));
   }
+  // «De tre første minuttene»
+  let bbnEta = 3.5;
+  function setBbn(eta: number, slider: boolean) {
+    bbnEta = eta;
+    const out = panel.querySelector("[data-bbn-out]");
+    if (out) out.innerHTML = bbnOut(eta);
+    const input = panel.querySelector<HTMLInputElement>("input[data-bbn]");
+    if (slider && input) input.value = String(sliderOfEta(eta));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -870,6 +880,7 @@ async function main() {
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
       ${redshiftHtml(redshiftZ, redshiftPresets)}
       ${angularHtml(angularZ)}
+      ${bbnHtml(bbnEta)}
       ${supernovaHtml(snDark)}
       ${blackbodyHtml(bbKelvin)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
@@ -923,7 +934,9 @@ async function main() {
       const de = target.closest<HTMLElement>("[data-de]")?.dataset.de;
       if (supernovae || de !== "best")
         setSupernovae(de === "best" ? (supernovae?.best.darkEnergy ?? 0) : Number(de), true);
-    } else if (action === "blackbody")
+    } else if (action === "bbn")
+      setBbn(Number(target.closest<HTMLElement>("[data-eta]")?.dataset.eta), true);
+    else if (action === "blackbody")
       setBlackbody(Number(target.closest<HTMLElement>("[data-k]")?.dataset.k), true);
     else if (action === "angular")
       setAngular(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
@@ -939,6 +952,7 @@ async function main() {
     if (input.matches("input[data-redshift]")) setRedshift(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-supernovae]")) setSupernovae(Number(input.value) / 100, false);
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
+    if (input.matches("input[data-bbn]")) setBbn(etaOf(Number(input.value)), false);
     if (input.matches("input[data-angular]")) setAngular(redshiftOf(Number(input.value)), false);
     if (input.matches("input[data-olbers]")) setOlbers(reachOf(Number(input.value)), false);
     if (input.matches("input[data-cp]")) {

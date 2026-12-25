@@ -1118,6 +1118,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og uten mørk energi bommer kurven tydelig. Ved z = 0,5 lyser en supernova 28 % svakere enn hvis
   utvidelsen bremset. Hentes med `node pipeline/cosmos.ts fetch pantheon` til
   `public/data/cosmos/supernovae.json`. `src/scripts/cosmos/supernovae.ts`.
+- **De tre første minuttene:** hvor mye helium, deuterium og litium som ble laget i de første
+  minuttene, mot mengden vanlig stoff per foton (η), med tilnærmingene til Steigman (2012) og
+  målingene (Aver mfl. 2021, Cooke mfl. 2018, Sbordone mfl. 2010). Ved Plancks verdi passer helium og
+  deuterium, mens litium er tre ganger for mye: litiumproblemet. `src/scripts/cosmos/bbn.ts`.
 - **Fjerne galakser ser større ut:** en galakse like stor som Melkeveien ser minst ut ved z ≈ 1,6
   (3,5 buesekunder). Lenger ut blir den større igjen, fordi vinkelen avgjøres av hvor langt unna den
   var da lyset dro: avstanden nå delt på 1 + z. Ved GN-z11 ser den dobbelt så stor ut, og da
