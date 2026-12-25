@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { powerHtml, powerOut, powerSpinOf } from "./power.ts";
 import { SYSTEMS, starOf, weighHtml, weighOut, weighStarSlider } from "./weigh.ts";
 import { birthOf, birthSlider, remnantHtml, remnantOut, remnantSvg } from "./remnant.ts";
 import { type GapView, gapsHtml, gapsOut, gapsSvg } from "./gaps.ts";
@@ -898,6 +899,7 @@ async function main() {
   let orbitF = 0.8;
   let kerrA = 0.9;
   let remnantM = 40;
+  let powerSpin = 0;
   let weighK = 0;
   let weighTilt = SYSTEMS()[0].tilt;
   let weighStar = SYSTEMS()[0].star;
@@ -939,6 +941,7 @@ async function main() {
       ${kerrHtml(kerrA)}
       ${remnantHtml(remnantM, remnantPoor)}
       ${weighHtml(weighK, weighTilt, weighStar)}
+      ${powerHtml(powerSpin)}
       ${tdeHtml(tdeM, tdeStar)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
@@ -1050,6 +1053,11 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-power]")) {
+      powerSpin = powerSpinOf(Number(input.value));
+      const out = panel.querySelector("[data-power-out]");
+      if (out) out.innerHTML = powerOut(powerSpin);
     }
     if (input.matches("input[data-weigh]")) {
       if (input.dataset.weigh === "tilt") weighTilt = Number(input.value);
