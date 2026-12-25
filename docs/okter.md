@@ -9,6 +9,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-25 kveld): nivå 6 (universet), 18 idéer.** «ideas for nivå 6», så «kjør i den
+  rekkefølgen du mener er best». Idéene: 1 kvasarene var flere før, 2 bakgrunnsstrålingen er en
+  perfekt svart kropp (COBE FIRAS), 3 supernovaene og akselerasjonen (Pantheon+), 4 et riskorn på
+  armlengdes avstand (HUDF), 5 Lyman-alfa-skogen, 6 fjerne galakser ser større ut, 7 de tre første
+  minuttene (BBN), 8 standardlinjalen (BAO), 9 inflasjon og horisontproblemet, 10 tiden går saktere
+  der ute, 11 hvor mye vokser rommet hos deg, 12 støyen i hornantennen (Penzias og Wilson), 13
+  tidslinje, 14 den mørke tidsalderen og 21 cm, 15 hva universet er laget av gjennom tiden, 16 hvor
+  tomt er universet, 17 hvor stort er universet utenfor det vi ser, 18 det fjerneste du ser med
+  øyet. Rekkefølge: faner, 1, 6, 3, 2, 7, 8, 12, 15, 5, 10, 9, 4, 11, 13, 14, 16, 17, 18.
+  **Ferdig:** faner (#256 `cosmos/universe-groups.ts`), 6 (#257 `cosmos/angular.ts`), 3 (#258
+  `cosmos/supernovae.ts`; Pantheon+ fra GitHub-utgivelsen, `node pipeline/cosmos.ts fetch pantheon`,
+  1 466 supernovaer i `supernovae.json`; repoet har ingen lisensfil, så bare tall fra artikkelen
+  lagres og krediteres). **Utsatt: 1** – en ærlig telling per volum krever lysstyrken til kvasarene
+  (bare de over en fast lysstyrke), men alle VizieR-speilene svarte 404/tomt 2026-12-25. Prøv igjen
+  senere med en magnitudekolonne fra VII/289/dr16q; tellingen per volum uten den topper ved z ≈ 1,
+  ikke 2, fordi SDSS ser svake kvasarer nært.
+
 - **Nyest (2026-12-25): svarte hull, runde 2, 18 idéer.** «ideer til vivå blackhole», så «kjør i
   den rekkefølgen du mener er best». Idéene: 1 spinnende hull (Kerr: ISCO, ergosfære, skjev skygge),
   2 skyt en lysstråle (fotonsfæren, hvorfor skyggen er 2,6 × horisonten), 3 vei hullet i Cygnus X-1
