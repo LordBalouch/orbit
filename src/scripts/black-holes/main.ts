@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { extremesHtml, extremesOut } from "./extremes.ts";
 import { type MichellWay, michellHtml, michellOut, michellROf, michellSlider } from "./michell.ts";
 import { MILESTONES, holeStoryHtml, holeStoryOut } from "./story.ts";
 import { flareHtml, flareOut, flareROf } from "./flares.ts";
@@ -915,6 +916,7 @@ async function main() {
   let remnantM = 40;
   let powerSpin = 0;
   let storyK = 0;
+  let extremeK = 3;
   let michellWay: MichellWay = "grow";
   let michellR = 500;
   let flareR = 7.3;
@@ -970,6 +972,7 @@ async function main() {
       ${jetHtml(jetB, jetT)}
       ${ehtHtml(ehtOn)}
       ${tdeHtml(tdeM, tdeStar)}
+      ${extremesHtml(extremeK)}
       ${holeStoryHtml(storyK)}
       ${michellHtml(michellWay, michellR)}
       <div class="kicker spaced">${tr("Kommer nærmest", "Come closest")}</div>
@@ -1046,6 +1049,11 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    extreme: (button) => {
+      extremeK = Number(button.dataset.k);
+      const out = panel.querySelector("[data-extremes-out]");
+      if (out) out.innerHTML = extremesOut(extremeK);
+    },
     michell: (button) => {
       michellWay = button.dataset.way === "squeeze" ? "squeeze" : "grow";
       michellR = michellWay === "grow" ? 500 : 2 / 695_700;

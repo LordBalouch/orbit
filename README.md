@@ -1169,6 +1169,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 - **Fra mørk stjerne til bilde:** en tidslinje i 16 steg under Historie, fra Michells mørke stjerner
   (1783) og Schwarzschild (1916) via Cygnus X-1, Hawking, S2 og LIGO til bildene av M87* (2019) og
   Sgr A* (2022). `src/scripts/black-holes/story.ts`.
+- **De største og de minste:** ni hull på en log-skala, fra TON 618 og Holm 15A (rundt 40 milliarder
+  solmasser) via M87*, Sgr A*, GW231123, Gaia BH3 og Cygnus X-1 til GW230529 (3,6). Trykk på et hull
+  for å se hvor stor horisonten er: fra 21 km til 26 ganger Neptuns bane.
+  `src/scripts/black-holes/extremes.ts`.
 - **Michells mørke stjerne:** under Historie. Gjør sola større med samme tetthet, slik John Michell
   gjorde i 1783 (lyset slipper ikke ut fra 485 solradier, han sa 500), eller klem den sammen med samme
   masse (fra 2,95 km, nøyaktig Schwarzschild-radien). En lysprikk skytes opp og faller tilbake, slik

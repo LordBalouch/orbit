@@ -5576,6 +5576,39 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-extremes {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-extremes .ex-row {
+  cursor: pointer;
+}
+.bh-extremes .ex-name {
+  fill: var(--text-2);
+  font-size: 9px;
+  text-anchor: end;
+}
+.bh-extremes .ex-bar {
+  fill: rgba(148, 163, 184, 0.5);
+}
+.bh-extremes .ex-row:hover .ex-bar {
+  fill: rgba(251, 191, 36, 0.6);
+}
+.bh-extremes .ex-row.on .ex-bar {
+  fill: #fbbf24;
+}
+.bh-extremes .ex-row.on .ex-name {
+  fill: #fde68a;
+}
+.bh-extremes .ex-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-extremes .ex-tick.end {
+  text-anchor: end;
+}
 .bh-michell {
   display: block;
   width: 100%;
