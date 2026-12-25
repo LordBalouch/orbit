@@ -5576,6 +5576,30 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-power {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-power .pw-name {
+  fill: var(--text-2);
+  font-size: 9px;
+  text-anchor: end;
+}
+.bh-power .pw-bar {
+  fill: rgba(148, 163, 184, 0.55);
+}
+.bh-power .pw-bar.hole {
+  fill: #fbbf24;
+}
+.bh-power .pw-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-power .pw-tick.end {
+  text-anchor: end;
+}
 .bh-weigh {
   display: block;
   width: 100%;

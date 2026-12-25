@@ -1177,6 +1177,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
   enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
   kanten. `src/scripts/black-holes/light.ts`.
+- **Kraftverket:** energi per kilo for TNT, bensin, uran, fusjon som i sola, et svart hull (6–32 %
+  etter spinnet) og antimaterie, på log-skala. Ett kilo inn i et hull gir like mye som Norges
+  strømforbruk i 4–21 døgn. Eddington-grensen: Sgr A* kunne lyst som 140 milliarder soler, men lyser
+  som rundt 260. `src/scripts/black-holes/power.ts`.
 - **Vei et svart hull:** velg Cygnus X-1, V404 Cygni eller A0620-00. Perioden og farten til
   følgestjernen gir massefunksjonen, det minste det mørke kan veie, og to glidebrytere for helningen og
   følgestjernens masse gir resten: 21, 9 og 6,6 solmasser med de målte verdiene, alle tyngre enn en
