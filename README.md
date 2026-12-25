@@ -1249,6 +1249,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   øvre (60–130, der stjerner sprenger seg selv i stykker) er det brått færre. Hullene i gapene kan trykkes på, og
   kollisjonen du har valgt er merket. Tallene regnes fra dataene, så de følger den daglige
   hentingen. `src/scripts/black-holes/gaps.ts`.
+- **Bølgene fra pulsarene:** i panelet for en kollisjon. Hellings–Downs-kurven, fingeravtrykket til
+  de langsomme bølgene fra par av supermassive hull, i en simulering med 67 pulsarer: dra i årene med
+  målinger og se kurven komme fram av støyen (rundt 3–4 σ etter 15 år, som NANOGrav i 2023). Knapp
+  for nye pulsarer. `src/scripts/black-holes/pulsars.ts`.
 - **Lag din egen kollisjon:** to glidebrytere for massene (1 til 10 000 solmasser) i panelet for
   en kollisjon, med knapper for to nøytronstjerner, GW150914, GW190521 og et ulikt par. Hør
   kvitringen, se bølgeformen, hvor tungt det nye hullet blir og hvor fort det spinner, hvor mye

@@ -37,6 +37,7 @@ import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
 import { areaHtml } from "./area.ts";
+import { pulsarHtml, pulsarOut } from "./pulsars.ts";
 import { censusHtml, censusOf, censusOut } from "./census.ts";
 import { sunHoleHtml, sunHoleOut } from "./sun-hole.ts";
 import { extremesHtml, extremesOut } from "./extremes.ts";
@@ -856,6 +857,7 @@ async function main() {
         .join("")}</ul>
       ${areaHtml(E, k)}
       ${gapsHtml(E, gapView, k)}
+      ${pulsarHtml(pulsarYears, pulsarSeed)}
       <div id="wiki" class="wiki"></div>`;
     drawWave(k);
     paintWave("#own-wave", ownSound(1));
@@ -919,6 +921,8 @@ async function main() {
   let powerSpin = 0;
   let storyK = 0;
   let extremeK = 3;
+  let pulsarYears = 15;
+  let pulsarSeed = 1;
   let censusN = 1e8;
   let sunHole = true;
   let michellWay: MichellWay = "grow";
@@ -985,6 +989,10 @@ async function main() {
       <ul class="list">${closest.map((k) => `<li><button type="button" data-pick="${k}"><span>${escapeHtml(stars[k].name)}</span><small>${auText(stars[k].pericentre)} · ${fmt3.format(stars[k].period)} ${YEARS}</small></button></li>`).join("")}</ul>`;
     setFall(fallM, fallAt, false);
     paintEhtNow();
+  }
+  function setPulsars() {
+    const out = panel.querySelector("[data-pulsars-out]");
+    if (out) out.innerHTML = pulsarOut(pulsarYears, pulsarSeed);
   }
   function setMichell() {
     const out = panel.querySelector("[data-michell-out]");
@@ -1055,6 +1063,10 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    "pulsars-new": () => {
+      pulsarSeed += 1;
+      setPulsars();
+    },
     "sun-hole": (button) => {
       sunHole = button.dataset.hole === "true";
       const out = panel.querySelector("[data-sun-hole-out]");
@@ -1178,6 +1190,10 @@ async function main() {
       tdeM = holeOf(Number(input.value));
       const out = panel.querySelector("[data-tde-out]");
       if (out) out.innerHTML = tdeOut(tdeM, tdeStar);
+    }
+    if (input.matches("input[data-pulsars]")) {
+      pulsarYears = Number(input.value);
+      setPulsars();
     }
     if (input.matches("input[data-census]")) {
       censusN = censusOf(Number(input.value));
