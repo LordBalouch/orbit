@@ -1173,6 +1173,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   banelikningen for et hull som ikke spinner tegner banen ved siden av Newtons. Nær hullet dreier
   banen seg for hver runde (en rosett), innenfor den innerste stabile banen (3 Schwarzschild-radier)
   spiraler den inn, og med for lite fart faller den gjennom horisonten.
+- **Skyt en lysstråle:** sikt en stråle forbi hullet, med knapper for én og tre runder. Den bøyes
+  litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
+  enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
+  kanten. `src/scripts/black-holes/light.ts`.
 - **Et hull som spinner:** dra i spinnet fra 0 til 0,998, eller velg GW150914, M87\* eller Cygnus
   X-1. Horisonten krymper til halvparten, den innerste stabile banen flytter seg fra 3 Rs inn til
   0,6 Rs for en stein som går med spinnet og ut til 4,5 Rs for en som går mot (begge går rundt i

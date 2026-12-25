@@ -5571,6 +5571,46 @@ svg.tuning-fork {
 .bh-orbits .ob-key.newton {
   fill: #94a3b8;
 }
+.bh-light {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-light .lt-fan {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.28);
+  stroke-width: 0.7;
+}
+.bh-light .lt-fan.in {
+  stroke: rgba(251, 113, 133, 0.3);
+}
+.bh-light .lt-ray {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 1.6;
+}
+.bh-light .lt-edge {
+  stroke: rgba(251, 146, 60, 0.55);
+  stroke-dasharray: 3 3;
+}
+.bh-light .lt-photon {
+  fill: none;
+  stroke: rgba(251, 146, 60, 0.5);
+  stroke-dasharray: 2 2;
+}
+.bh-light .lt-hole {
+  fill: #000;
+  stroke: #fb923c;
+}
+.bh-light .lt-key {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.bh-light .lt-key.end {
+  text-anchor: end;
+}
 .bh-kerr {
   display: block;
   width: 100%;
