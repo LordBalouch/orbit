@@ -1191,6 +1191,11 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.
   GW150914 mistet 3,1 solmasser som bølger, like mye energi som sola stråler ut på 46 billioner
   år.
+- **Massegapene:** i panelet for en kollisjon er massene til alle hullene og nøytronstjernene tegnet
+  i et histogram, før kollisjonene eller etter. Det nedre gapet (2,5–5 solmasser) er nesten tomt, og i det
+  øvre (60–130, der stjerner sprenger seg selv i stykker) er det brått færre. Hullene i gapene kan trykkes på, og
+  kollisjonen du har valgt er merket. Tallene regnes fra dataene, så de følger den daglige
+  hentingen. `src/scripts/black-holes/gaps.ts`.
 - **Lag din egen kollisjon:** to glidebrytere for massene (1 til 10 000 solmasser) i panelet for
   en kollisjon, med knapper for to nøytronstjerner, GW150914, GW190521 og et ulikt par. Hør
   kvitringen, se bølgeformen, hvor tungt det nye hullet blir og hvor fort det spinner, hvor mye

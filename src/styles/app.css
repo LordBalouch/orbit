@@ -5571,6 +5571,42 @@ svg.tuning-fork {
 .bh-orbits .ob-key.newton {
   fill: #94a3b8;
 }
+.bh-gaps {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.gp-last {
+  white-space: nowrap;
+}
+.bh-gaps .gp-gap {
+  fill: rgba(251, 146, 60, 0.1);
+}
+.bh-gaps .gp-label {
+  fill: #fb923c;
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-gaps .gp-bar {
+  fill: #fbbf24;
+}
+.bh-gaps .gp-bar.ns {
+  fill: #60a5fa;
+}
+.bh-gaps .gp-pin {
+  fill: #fff;
+}
+.bh-gaps .gp-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-gaps .gp-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-gaps .gp-tick.end {
+  text-anchor: end;
+}
 .bh-light {
   display: block;
   width: 100%;
