@@ -1110,6 +1110,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   sky av hydrogen på veien tar en bit ved Lyman-alfa, og bortenfor z ≈ 6 smelter skogen sammen til et
   svart trau (Gunn og Peterson 1965, sett i 2001). Spekteret er tegnet: snittet følger målingene
   (Faucher-Giguère mfl. 2008), duppene er tilfeldige rundt det. `src/scripts/cosmos/lyman.ts`.
+- **Den mørke tidsalderen og de første stjernene:** spol fra bakgrunnsstrålingen til 1,2 milliarder
+  år: nøytral gass, de første stjernene, og bobler av ionisert gass som vokser til de fyller alt.
+  Andelen følger Plancks modell (halvveis ved z = 7,7); boblene er en illustrasjon. Med 21
+  cm-signalet (EDGES 2018 mot SARAS 3 2022). `src/scripts/cosmos/dark-ages.ts`.
 - **Et sandkorn på armlengdes avstand:** Hubble Ultra Deep Field (Beckwith mfl. 2006) er 3,3
   bueminutter på hver side, rundt en tidel av bredden til fullmånen, og et sandkorn på 0,7 mm holdt på
   armlengdes avstand dekker det. Likevel var det rundt 10 000 galakser der. Himmelen rommer 13,5

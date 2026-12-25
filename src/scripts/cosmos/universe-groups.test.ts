@@ -7,6 +7,7 @@ describe("the groups on level 6", () => {
     expect(universeGroupOf("En perfekt svart kropp")).toBe("see");
     expect(universeGroupOf("Skogen foran kvasarene")).toBe("see");
     expect(universeGroupOf("Et sandkorn på armlengdes avstand")).toBe("see");
+    expect(universeGroupOf("Den mørke tidsalderen og de første stjernene")).toBe("see");
     expect(universeGroupOf("Supernovaene som avslørte akselerasjonen")).toBe("see");
     expect(universeGroupOf("Reis bakover i rødforskyvning")).toBe("try");
     expect(universeGroupOf("The future")).toBe("try");
