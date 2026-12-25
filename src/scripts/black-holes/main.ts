@@ -36,6 +36,7 @@ import {
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
+import { areaHtml } from "./area.ts";
 import { birthOf, birthSlider, remnantHtml, remnantOut, remnantSvg } from "./remnant.ts";
 import { type GapView, gapsHtml, gapsOut, gapsSvg } from "./gaps.ts";
 import { aimOf, aimSlider, lightHtml, lightOut, lightSvg } from "./light.ts";
@@ -834,6 +835,7 @@ async function main() {
             `<li><button type="button" data-merger="${mergerIndex(n)}" aria-current="${mergerIndex(n) === k}"><span>${escapeHtml(n)}</span><small>${escapeHtml(why)}</small></button></li>`,
         )
         .join("")}</ul>
+      ${areaHtml(E, k)}
       ${gapsHtml(E, gapView, k)}
       <div id="wiki" class="wiki"></div>`;
     drawWave(k);

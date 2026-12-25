@@ -1197,6 +1197,10 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   Bølgene brer seg utover et rutenett, og du kan høre signalet slik det kom fram til jorda.
   GW150914 mistet 3,1 solmasser som bølger, like mye energi som sola stråler ut på 46 billioner
   år.
+- **Arealregelen:** i panelet for en kollisjon mellom to hull vises horisontene før og etter, med
+  areal (GW150914: to horisonter på til sammen 60 % av Norge blir én som er 56 % større). Hawkings
+  regel fra 1971 holder for alle kollisjonene: arealet vokser med 26 til 68 %. Spinnene før er satt
+  til null, den strengeste prøven. `src/scripts/black-holes/area.ts`.
 - **Massegapene:** i panelet for en kollisjon er massene til alle hullene og nøytronstjernene tegnet
   i et histogram, før kollisjonene eller etter. Det nedre gapet (2,5–5 solmasser) er nesten tomt, og i det
   øvre (60–130, der stjerner sprenger seg selv i stykker) er det brått færre. Hullene i gapene kan trykkes på, og
