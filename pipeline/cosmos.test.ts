@@ -1,6 +1,14 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { comoving } from "../src/scripts/cosmos/cosmology.ts";
-import { OUT, abellId, abellPart, buildErass, buildQuasars, famousX } from "./cosmos.ts";
+import {
+  OUT,
+  abellId,
+  abellPart,
+  buildErass,
+  buildQuasars,
+  buildSupernovae,
+  famousX,
+} from "./cosmos.ts";
 import { equatorialToGalactic } from "./shared/sky.ts";
 import { vizierRows } from "./shared/vizier.ts";
 
@@ -77,4 +85,16 @@ test("eRASS1 keeps where each cluster is and its redshift", () => {
     "0.5\t\t300\t40",
   ].join("\n");
   expect(buildErass(vizierRows(text))).toEqual({ l: [200, 300], b: [-30.1, 40], z: [0.123, 0.5] });
+});
+
+test("supernovae once each, without calibrators", () => {
+  const text = [
+    "CID IDSURVEY zHD MU_SH0ES MU_SH0ES_ERR_DIAG IS_CALIBRATOR",
+    "2011fe 51 0.00122 28.99 1.5 1",
+    "b 4 0.5 42.3 0.15 0",
+    "a 1 0.02 34.91234 0.2 0",
+    "a 5 0.02 34.95 0.21 0",
+    "c 1 0.009 33 0.3 0",
+  ].join("\n");
+  expect(buildSupernovae(text)).toEqual({ z: [0.02, 0.5], mu: [34.912, 42.3], err: [0.2, 0.15] });
 });

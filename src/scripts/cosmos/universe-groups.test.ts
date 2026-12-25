@@ -4,6 +4,7 @@ import { universeGroupOf } from "./universe-groups.ts";
 describe("the groups on level 6", () => {
   it("sorts the parts by their headings", () => {
     expect(universeGroupOf("Landemerker")).toBe("see");
+    expect(universeGroupOf("Supernovaene som avslørte akselerasjonen")).toBe("see");
     expect(universeGroupOf("Reis bakover i rødforskyvning")).toBe("try");
     expect(universeGroupOf("The future")).toBe("try");
     expect(universeGroupOf("Fjerne galakser ser større ut")).toBe("try");
