@@ -5576,6 +5576,46 @@ svg.tuning-fork {
   width: 100%;
   margin: 6px 0;
 }
+.bh-jet {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  background: #03060d;
+  border-radius: 8px;
+}
+.bh-jet .jt-head {
+  fill: var(--text-2);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.bh-jet .jt-key {
+  fill: var(--text-3);
+  font-size: 9px;
+}
+.bh-jet .jt-key.mid {
+  text-anchor: middle;
+}
+.bh-jet .jt-sight {
+  stroke: rgba(148, 163, 184, 0.35);
+  stroke-dasharray: 3 3;
+}
+.bh-jet .jt-jet {
+  stroke: rgba(125, 211, 252, 0.5);
+  stroke-width: 3;
+}
+.bh-jet .jt-hole {
+  fill: #000;
+  stroke: #fb923c;
+}
+.bh-jet .jt-blob {
+  fill: #7dd3fc;
+}
+.bh-jet .jt-light {
+  fill: #fde68a;
+}
+.bh-jet .jt-track {
+  stroke: rgba(148, 163, 184, 0.25);
+}
 .bh-growth {
   display: block;
   width: 100%;
