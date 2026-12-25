@@ -14,6 +14,7 @@ describe("the groups on level 6", () => {
     expect(universeGroupOf("Flekkene i bakgrunnsstrålingen")).toBe("try");
     expect(universeGroupOf("Hvorfor er natta mørk?")).toBe("history");
     expect(universeGroupOf("Historien")).toBe("history");
+    expect(universeGroupOf("Støyen i hornantennen")).toBe("history");
     expect(universeGroupOf("Fakta")).toBe("facts");
   });
 });

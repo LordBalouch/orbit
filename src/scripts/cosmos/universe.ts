@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { HORN_SOURCES, hornHtml, hornOut } from "./horn.ts";
 import { baoHtml, baoOut } from "./bao.ts";
 import { bbnHtml, bbnOut, etaOf, sliderOfEta } from "./bbn.ts";
 import { blackbodyHtml, blackbodyOut, kelvinOf, sliderOfKelvin } from "./blackbody.ts";
@@ -638,6 +639,13 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-bao]");
     if (slider && input) input.value = String(Math.round(matter * 100));
   }
+  // «Støyen i hornantennen»
+  let hornRemoved: boolean[] = Array.from({ length: HORN_SOURCES }, () => false);
+  let hornTurned = false;
+  function setHorn() {
+    const out = panel.querySelector("[data-horn-out]");
+    if (out) out.innerHTML = hornOut(hornRemoved, hornTurned);
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -897,6 +905,7 @@ async function main() {
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
+      ${hornHtml(hornRemoved, hornTurned)}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
@@ -945,6 +954,14 @@ async function main() {
       const de = target.closest<HTMLElement>("[data-de]")?.dataset.de;
       if (supernovae || de !== "best")
         setSupernovae(de === "best" ? (supernovae?.best.darkEnergy ?? 0) : Number(de), true);
+    } else if (action === "horn") {
+      const k = Number(target.closest<HTMLElement>("[data-k]")?.dataset.k);
+      hornRemoved = hornRemoved.map((r, i) => (i === k ? !r : r));
+      hornTurned = false;
+      setHorn();
+    } else if (action === "horn-turn") {
+      hornTurned = true;
+      setHorn();
     } else if (action === "bao")
       setBao(Number(target.closest<HTMLElement>("[data-m]")?.dataset.m), true);
     else if (action === "bbn")
