@@ -89,7 +89,7 @@ export const MOST_SIGMA = Math.max(
 
 /** The typical error of a point (the median), as a share of the peak brightness. */
 export const TYPICAL_ERROR =
-  [...FIRAS.map(([, , e]) => e)].sort((a, b) => a - b)[FIRAS.length >> 1] /
+  FIRAS.map(([, , e]) => e).sort((a, b) => a - b)[FIRAS.length >> 1] /
   1000 /
   Math.max(...FIRAS.map(([, b]) => b));
 
