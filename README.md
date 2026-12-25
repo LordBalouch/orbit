@@ -1106,6 +1106,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   kokepunktet for vann), hvilken bølgelengde grønt lys har fått, og hvor mye raskere enn lyset
   kilden fjerner seg nå. En gul ring i rommet er der kilden er nå, en blå der den var.
   `src/scripts/cosmos/redshift.ts`.
+- **Skogen foran kvasarene:** spekteret til en kvasar med en glidebryter for rødforskyvningen. Hver
+  sky av hydrogen på veien tar en bit ved Lyman-alfa, og bortenfor z ≈ 6 smelter skogen sammen til et
+  svart trau (Gunn og Peterson 1965, sett i 2001). Spekteret er tegnet: snittet følger målingene
+  (Faucher-Giguère mfl. 2008), duppene er tilfeldige rundt det. `src/scripts/cosmos/lyman.ts`.
 - **En perfekt svart kropp:** de 43 punktene COBE FIRAS målte i spekteret til bakgrunnsstrålingen
   (Fixsen mfl. 1996, NASA LAMBDA), mot kurven for en svart kropp med temperaturen på glidebryter.
   Ved 2,725 K ligger alle på kurven, ingen mer enn 2,5 standardavvik unna, og målefeilen er rundt 1

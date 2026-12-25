@@ -5610,6 +5610,30 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-lyman {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-lyman .ly-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-lyman .ly-flux {
+  fill: none;
+  stroke: #f472b6;
+  stroke-width: 1;
+}
+.bh-lyman .ly-forest {
+  fill: rgba(125, 211, 252, 0.08);
+}
+.bh-lyman .ly-visible {
+  fill: rgba(250, 204, 21, 0.5);
+}
+.bh-lyman .ly-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
 .bh-recipe {
   display: block;
   width: 100%;
