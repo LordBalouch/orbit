@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { sliderOfSlowZ, slowHtml, slowOut, slowZOf } from "./slow-time.ts";
 import { lymanHtml, lymanOut, lymanZOf, sliderOfLymanZ } from "./lyman.ts";
 import {
   NOW as RECIPE_NOW,
@@ -672,6 +673,15 @@ async function main() {
     const input = panel.querySelector<HTMLInputElement>("input[data-lyman]");
     if (slider && input) input.value = String(sliderOfLymanZ(z));
   }
+  // «Tiden går saktere der ute»
+  let slowZ = 1;
+  function setSlow(z: number, slider: boolean) {
+    slowZ = z;
+    const out = panel.querySelector("[data-slow-out]");
+    if (out) out.innerHTML = slowOut(z);
+    const input = panel.querySelector<HTMLInputElement>("input[data-slow]");
+    if (slider && input) input.value = String(sliderOfSlowZ(z));
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -924,6 +934,7 @@ async function main() {
         ${pickButton("cmb:0", CMB_NAME, mpcText(CMB_DISTANCE))}</ul>
       ${redshiftHtml(redshiftZ, redshiftPresets)}
       ${angularHtml(angularZ)}
+      ${slowHtml(slowZ)}
       ${bbnHtml(bbnEta)}
       ${baoHtml(baoMatter)}
       ${supernovaHtml(snDark)}
@@ -990,7 +1001,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "lyman")
+    } else if (action === "slow")
+      setSlow(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
+    else if (action === "lyman")
       setLyman(Number(target.closest<HTMLElement>("[data-z]")?.dataset.z), true);
     else if (action === "recipe-time")
       setRecipeTime(Number(target.closest<HTMLElement>("[data-t]")?.dataset.t), true);
@@ -1016,6 +1029,7 @@ async function main() {
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-recipe-time]"))
       setRecipeTime(recipeTimeOf(Number(input.value)), false);
+    if (input.matches("input[data-slow]")) setSlow(slowZOf(Number(input.value)), false);
     if (input.matches("input[data-lyman]")) setLyman(lymanZOf(Number(input.value)), false);
     if (input.matches("input[data-bao]")) setBao(Number(input.value) / 100, false);
     if (input.matches("input[data-bbn]")) setBbn(etaOf(Number(input.value)), false);

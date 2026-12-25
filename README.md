@@ -1136,6 +1136,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   var da lyset dro: avstanden nå delt på 1 + z. Ved GN-z11 ser den dobbelt så stor ut, og da
   bakgrunnsstrålingen ble sendt ut, var det synlige universet bare rundt 41 millioner lysår unna oss.
   `src/scripts/cosmos/angular.ts`.
+- **Tiden går saktere der ute:** lyskurven til en supernova nær og ved rødforskyvningen du velger.
+  Alt kommer strukket med 1 + z, også blinkene: målt med supernovaer (Goldhaber mfl. 2001, Blondin
+  mfl. 2008, DES 2024) og kvasarer (Lewis og Brewer 2023). Lyskurven er en enkel form.
+  `src/scripts/cosmos/slow-time.ts`.
 - **Grensen vi aldri når:** lys vi sender i dag, når aldri lenger enn til galakser som nå er 16,6
   milliarder lysår unna (den kosmiske hendelseshorisonten, z ≈ 1,85), fordi mørk energi får
   rommet til å vokse stadig fortere. Tre kuler i rommet: der farten er lik lysfarten nå (14,5),

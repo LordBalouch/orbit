@@ -11,6 +11,7 @@ describe("the groups on level 6", () => {
     expect(universeGroupOf("The future")).toBe("try");
     expect(universeGroupOf("Fjerne galakser ser større ut")).toBe("try");
     expect(universeGroupOf("De tre første minuttene")).toBe("try");
+    expect(universeGroupOf("Tiden går saktere der ute")).toBe("try");
     expect(universeGroupOf("Standardlinjalen")).toBe("try");
     expect(universeGroupOf("Flekkene i bakgrunnsstrålingen")).toBe("try");
     expect(universeGroupOf("Hvorfor er natta mørk?")).toBe("history");
