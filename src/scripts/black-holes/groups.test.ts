@@ -1,0 +1,13 @@
+import { describe, expect, it } from "vitest";
+import { holeGroupOf } from "./groups.ts";
+
+describe("the groups on the black holes page", () => {
+  it("sorts the parts by their headings", () => {
+    expect(holeGroupOf("Kommer nærmest")).toBe("see");
+    expect(holeGroupOf("M87* beside Sgr A*")).toBe("see");
+    expect(holeGroupOf("Hør signalet")).toBe("see");
+    expect(holeGroupOf("Kast noe inn")).toBe("try");
+    expect(holeGroupOf("Make your own merger")).toBe("try");
+    expect(holeGroupOf("Wikipedia")).toBe("facts");
+  });
+});

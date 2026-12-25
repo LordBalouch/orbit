@@ -33,6 +33,9 @@ import {
   story,
   writeHash,
 } from "../shared/explorer.ts";
+import { groupTabs } from "../solar-system/groups.ts";
+import { setPartGroups } from "../shared/parts.ts";
+import { holeGroupOf } from "./groups.ts";
 import { type ChartPick, HoleCharts, KIND_COLORS, KIND_NAMES, STAR_COLORS } from "./charts.ts";
 import type { CentreFile, HoleMeta, MergerColumns, SStar } from "./data.ts";
 import {
@@ -1218,6 +1221,7 @@ async function main() {
     }
   });
   setupPanels(() => charts);
+  setPartGroups({ tabs: groupTabs(), of: holeGroupOf });
   const counts: [string, number][] = [
     ["about-stars", nStars],
     ["about-events", nMergers],
