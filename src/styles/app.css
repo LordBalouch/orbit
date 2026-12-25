@@ -5610,6 +5610,38 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-bao {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-bao .ba-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+}
+.bh-bao .ba-zero {
+  stroke: rgba(148, 163, 184, 0.6);
+  stroke-dasharray: 3 3;
+}
+.bh-bao .ba-curve {
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 1.8;
+}
+.bh-bao .ba-dot {
+  fill: #fbbf24;
+}
+.bh-bao .ba-bar {
+  stroke: #fbbf24;
+  stroke-width: 1.2;
+}
+.bh-bao .ba-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
+.bh-bao .ba-tick.end {
+  text-anchor: end;
+}
 .bh-bbn {
   display: block;
   width: 100%;

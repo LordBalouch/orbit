@@ -1118,6 +1118,11 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   og uten mørk energi bommer kurven tydelig. Ved z = 0,5 lyser en supernova 28 % svakere enn hvis
   utvidelsen bremset. Hentes med `node pipeline/cosmos.ts fetch pantheon` til
   `public/data/cosmos/supernovae.json`. `src/scripts/cosmos/supernovae.ts`.
+- **Standardlinjalen:** lydbølgene som frøs fast 380 000 år etter Big Bang, 147 megaparsec (480
+  millioner lysår), målt som linjal av DESI ved fem rødforskyvninger (DESI 2024, første år, D_M/r_d).
+  Prikkene er delt på Plancks spådom. En glidebryter for andelen stoff i et flatt univers; skalaen er
+  fri, så formen avgjør. Best passer 27,5 % stoff, og et univers av bare stoff bommer med 7
+  standardavvik. Ved z = 0,5 er ringen 4,3 grader i radius. `src/scripts/cosmos/bao.ts`.
 - **De tre første minuttene:** hvor mye helium, deuterium og litium som ble laget i de første
   minuttene, mot mengden vanlig stoff per foton (η), med tilnærmingene til Steigman (2012) og
   målingene (Aver mfl. 2021, Cooke mfl. 2018, Sbordone mfl. 2010). Ved Plancks verdi passer helium og
