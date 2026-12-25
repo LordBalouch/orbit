@@ -10,6 +10,7 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import { emptinessHtml } from "./emptiness.ts";
 import {
   darkAgeOf,
   darkAgesHtml,
@@ -992,6 +993,7 @@ async function main() {
       ${hornHtml(hornRemoved, hornTurned)}
       ${recipeTimeHtml(recipeGyr)}
       ${expandHtml(expandK)}
+      ${emptinessHtml()}
       ${universeHtml(ownU)}
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);

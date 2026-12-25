@@ -5610,6 +5610,27 @@ svg.tuning-fork {
 .bh-msigma .ms-tick.start {
   text-anchor: start;
 }
+.bh-empty {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.bh-empty .em-name {
+  fill: var(--text-2);
+  font-size: 9.5px;
+  text-anchor: end;
+}
+.bh-empty .em-bar {
+  fill: #64748b;
+}
+.bh-empty .em-bar.ours {
+  fill: #fbbf24;
+}
+.bh-empty .em-tick {
+  fill: var(--text-3);
+  font-size: 9px;
+  text-anchor: middle;
+}
 .bh-deep {
   display: block;
   width: 100%;
