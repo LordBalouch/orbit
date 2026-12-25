@@ -1159,6 +1159,10 @@ Grafikken går på skjermkortet ditt (WebGL). Siden er statiske filer og trenger
   dekket. Med Olbers (1823) og Poes svar (1848). `src/scripts/cosmos/olbers.ts`.
 - **Fanene:** panelet er delt i Se, Prøv selv, Historie og Fakta, som på de andre nivåene.
   `src/scripts/cosmos/universe-groups.ts`.
+- **Støyen i hornantennen:** Penzias og Wilsons 6,7 K i 1965, del for del: lufta 2,3 K, antenna selv
+  0,8 K, bakken bak 0,1 K og duene, som ikke forklarte noe. Igjen er 3,5 ± 1,0 K, like sterkt i alle
+  retninger hele året: bakgrunnsstrålingen. Med Dicke i Princeton. Tallene er fra artikkelen deres
+  (*ApJ* 142, 419). `src/scripts/cosmos/horn.ts`.
 - **Lagene** (galakser, hoper, kvasarer, bakgrunnsstrålingen) slås av og på øverst til høyre.
 - **Grafene:** avstand og lysets reisetid mot rødforskyvning, hva vi ser og hvor langt ut,
   kvasarenes rødforskyvning og hvor på himmelen de er.
