@@ -1177,6 +1177,11 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
   litt langt ute, går rundt hullet nær fotonsfæren (1,5 Rs) og faller inn hvis den sikter nærmere
   enn 2,6 Rs. Derfor er skyggen 2,6 ganger så stor som horisonten. Glidebryteren er finest rundt
   kanten. `src/scripts/black-holes/light.ts`.
+- **Et teleskop like stort som jorda:** slå av og på teleskopene i Event Horizon Telescope (de fra
+  2017, pluss GLT og NOEMA som kom senere). Sporene i uv-planet regnes fra hvor teleskopene står og
+  hvordan M87 går over himmelen, og ringen til M87* smøres ut så mye som de lengste grunnlinjene
+  tillater: 25 × 37 µas med teleskopene fra 2017, mot 42 µas for ringen. Sydpolen ser aldri M87.
+  `src/scripts/black-holes/eht.ts`.
 - **Fortere enn lyset?** Glidebrytere for farten til en klump i strålen og vinkelen fra siktlinja,
   med knapper for M87 (rundt 6 ganger lysfarten, som Hubble så), 3C 279 (rundt 20) og sett fra siden.
   Til venstre geometrien, til høyre klumpen på himmelen mot en lysprikk. `src/scripts/black-holes/jets.ts`.
