@@ -10,6 +10,13 @@ import { EN, cite, tr } from "../shared/language.ts";
 import { CosmosScene } from "./scene.ts";
 import { universeGroupOf } from "./universe-groups.ts";
 import { angularHtml, angularOut } from "./angular.ts";
+import {
+  darkAgeOf,
+  darkAgesHtml,
+  darkAgesOut,
+  paintDarkAges,
+  sliderOfDarkAge,
+} from "./dark-ages.ts";
 import { UNIVERSE_STEPS, universeStoryHtml, universeStoryOut } from "./universe-story.ts";
 import { expandHtml, expandOut } from "./expand-here.ts";
 import { deepFieldHtml } from "./deep-field.ts";
@@ -706,6 +713,17 @@ async function main() {
     const out = panel.querySelector("[data-universe-story-out]");
     if (out) out.innerHTML = universeStoryOut(storyK);
   }
+  // «Den mørke tidsalderen og de første stjernene»
+  let darkGyr = 0.05;
+  function setDarkAges(gyr: number, slider: boolean) {
+    darkGyr = gyr;
+    const out = panel.querySelector("[data-dark-ages-out]");
+    if (out) out.innerHTML = darkAgesOut(gyr);
+    const input = panel.querySelector<HTMLInputElement>("input[data-dark-ages]");
+    if (slider && input) input.value = String(sliderOfDarkAge(gyr));
+    const canvas = panel.querySelector<HTMLCanvasElement>("#dark-ages");
+    if (canvas) paintDarkAges(canvas, gyr);
+  }
   // «Grensen vi aldri når»: three spheres, and a light signal sent today.
   let horizonMade = false;
   let signalGyr = 0;
@@ -966,6 +984,7 @@ async function main() {
       ${blackbodyHtml(bbKelvin)}
       ${lymanHtml(lymanZ)}
       ${deepFieldHtml()}
+      ${darkAgesHtml(darkGyr)}
       ${horizonHtml(quasarsBeyond, nQ, signalRaf !== 0)}
       ${futureHtml(futureGyr, inContact(galaxyDistances, futureGyr), galaxies.n, futureRaf !== 0)}
       ${olbersHtml(olbersLy)}
@@ -977,6 +996,7 @@ async function main() {
       ${peaksHtml(recipe)}`;
     setOlbers(olbersLy, false);
     setInflation(efolds, false);
+    setDarkAges(darkGyr, false);
     drawSupernovae();
     drawRings(redshiftRings);
     if (signalGyr > 0) setSignal(signalGyr);
@@ -1030,7 +1050,9 @@ async function main() {
     } else if (action === "horn-turn") {
       hornTurned = true;
       setHorn();
-    } else if (action === "universe-story")
+    } else if (action === "dark-ages")
+      setDarkAges(Number(target.closest<HTMLElement>("[data-t]")?.dataset.t), true);
+    else if (action === "universe-story")
       setUniverseStory(Number(target.closest<HTMLElement | SVGElement>("[data-k]")?.dataset.k));
     else if (action === "universe-story-step")
       setUniverseStory(storyK + Number(target.closest<HTMLElement>("[data-step]")?.dataset.step));
@@ -1068,6 +1090,7 @@ async function main() {
     if (input.matches("input[data-blackbody]")) setBlackbody(kelvinOf(Number(input.value)), false);
     if (input.matches("input[data-recipe-time]"))
       setRecipeTime(recipeTimeOf(Number(input.value)), false);
+    if (input.matches("input[data-dark-ages]")) setDarkAges(darkAgeOf(Number(input.value)), false);
     if (input.matches("input[data-inflation]")) setInflation(Number(input.value), false);
     if (input.matches("input[data-slow]")) setSlow(slowZOf(Number(input.value)), false);
     if (input.matches("input[data-lyman]")) setLyman(lymanZOf(Number(input.value)), false);
