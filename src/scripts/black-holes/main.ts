@@ -36,6 +36,7 @@ import {
 import { groupTabs } from "../solar-system/groups.ts";
 import { setPartGroups } from "../shared/parts.ts";
 import { holeGroupOf } from "./groups.ts";
+import { type GapView, gapsHtml, gapsOut, gapsSvg } from "./gaps.ts";
 import { aimOf, aimSlider, lightHtml, lightOut, lightSvg } from "./light.ts";
 import { kerrHtml, kerrOut, kerrSpinOf, kerrSvg } from "./kerr.ts";
 import { type ChartPick, HoleCharts, KIND_COLORS, KIND_NAMES, STAR_COLORS } from "./charts.ts";
@@ -832,6 +833,7 @@ async function main() {
             `<li><button type="button" data-merger="${mergerIndex(n)}" aria-current="${mergerIndex(n) === k}"><span>${escapeHtml(n)}</span><small>${escapeHtml(why)}</small></button></li>`,
         )
         .join("")}</ul>
+      ${gapsHtml(E, gapView, k)}
       <div id="wiki" class="wiki"></div>`;
     drawWave(k);
     paintWave("#own-wave", ownSound(1));
@@ -891,6 +893,7 @@ async function main() {
   let tdeStar = 1;
   let orbitF = 0.8;
   let kerrA = 0.9;
+  let gapView: GapView = "before";
   let lightB = 7;
   // «Gjør det om til et svart hull»: the mass, kept between visits.
   let squeezeKg = 5.97e24;
@@ -962,6 +965,15 @@ async function main() {
     "fall-mass": (button) => setFall(Number(button.dataset.m), fallAt, false),
     squeeze: (button) => setSqueeze(Number(button.dataset.kg), true),
     kerr: (button) => setKerr(Number(button.dataset.a), true),
+    gaps: (button) => {
+      gapView = button.dataset.view === "after" ? "after" : "before";
+      const out = panel.querySelector("[data-gaps-out]");
+      if (out)
+        out.innerHTML = gapsSvg(E, gapView, state.merger) + gapsOut(E, gapView, state.merger);
+      elements('[data-act="gaps"]').forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.view === gapView)),
+      );
+    },
     light: (button) => {
       setLight(Number(button.dataset.b));
       const slider = panel.querySelector<HTMLInputElement>("input[data-light]");

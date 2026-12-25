@@ -3,7 +3,7 @@
    Norwegian and English; anything not named here is a fact. */
 
 const SEE =
-  /^(Kommer nærmest|Come closest|M87\* ved siden av Sgr A\*|M87\* beside Sgr A\*|Hør signalet|Hear the signal|Kjente kollisjoner|Famous mergers)/;
+  /^(Kommer nærmest|Come closest|M87\* ved siden av Sgr A\*|M87\* beside Sgr A\*|Hør signalet|Hear the signal|Kjente kollisjoner|Famous mergers|Massegapene|The mass gaps)/;
 const TRY =
   /^(Kast noe inn|Throw something in|Gjør det om til et svart hull|Turn it into a black hole|Baner nær hullet|Orbits near the hole|En stjerne blir revet i stykker|A star torn apart|Lag din egen kollisjon|Make your own merger|Et hull som spinner|A spinning hole|Skyt en lysstråle|Shoot a ray of light)/;
 const HISTORY = /^(Historien|The story)/;
