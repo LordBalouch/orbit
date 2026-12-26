@@ -1383,6 +1383,14 @@ millioner av deg på rad»), i hvor lenge du ville gått for å komme tvers over
 dager, sola: 32 år, universet: mange ganger universets alder) og i tierpotensen den hører til.
 Høyden lagres bare i nettleseren din.
 
+**Mål i noe du kjenner (`compare.ts`):** under hver ting står den målt i en målestokk, for
+eksempel «109 × Jorda» eller «Jorda ÷ 3,7», og kortet sier det samme i en setning. Under «Mål i»
+på kortet velger du målestokken:
+- «Nærmeste kjente» (standard) bruker den som er nærmest i størrelse for hver ting;
+- eller deg, et proton, et hydrogenatom, et rødt blodlegeme, Jorda, sola eller Melkeveien.
+
+Ting med bare en grense eller et anslag (elektron, kvark, streng) får ingen sammenligning.
+
 **I 3D (three.js):** én verdensenhet er én piksel i planet gjennom rekka, så plass og størrelse
 kommer rett fra zoomen, uansett hvor mange tierpotenser det er mellom tingene (`scene.ts`).
 Modellene er i `models.ts`:

@@ -18,6 +18,13 @@ import {
 } from "./things.ts";
 import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 import { SizesScene } from "./scene.ts";
+import {
+  compareLabel,
+  compareSentence,
+  nearestStick,
+  yardsticks,
+  type Yardstick,
+} from "./compare.ts";
 
 const LEVEL = 8;
 const THINGS = layOut(EN);
@@ -43,6 +50,19 @@ const card = {
 const heightInput = element<HTMLInputElement>("#sz-height");
 let heightCm = savedHeight();
 heightInput.value = String(heightCm);
+const compareLine = element("#sz-cmp");
+const stickPicker = element<HTMLSelectElement>("#sz-stick");
+let sticks = yardsticks(THINGS, heightCm);
+/** The chosen yardstick's key, or «nearest» for the closest one to each thing. */
+let stickKey = "nearest";
+stickPicker.innerHTML = [
+  `<option value="nearest">${tr("Nærmeste kjente", "Nearest familiar")}</option>`,
+  ...sticks.map((s) => `<option value="${s.key}">${s.name}</option>`),
+].join("");
+const stickFor = (thing: Thing): Yardstick =>
+  stickKey === "nearest"
+    ? nearestStick(thing, sticks)
+    : (sticks.find((s) => s.key === stickKey) ?? sticks[0]);
 const widthLabel = element("#sz-width");
 
 const labels = element<HTMLCanvasElement>("#sz-labels");
@@ -82,17 +102,22 @@ function drawLabels(shown: Shown[], cy: number): void {
   const placed: { x: number; top: number; half: number }[] = [];
   for (const { thing, cx, r } of [...shown].sort((a, b) => b.r - a.r)) {
     const x = Math.max(90, Math.min(width - 90, cx));
-    const top = cy - Math.min(r, height * 0.4) - 14;
+    const top = cy - Math.min(r, height * 0.36) - 14;
+    const compared = compareLabel(thing, stickFor(thing));
+    ctx.font = SIZE_FONT;
+    const compareWidth = ctx.measureText(compared).width;
     ctx.font = NAME_FONT;
-    const half = Math.max(ctx.measureText(thing.name).width, 90) / 2 + 6;
-    if (placed.some((p) => Math.abs(x - p.x) < half + p.half && Math.abs(top - p.top) < 34))
+    const half = Math.max(ctx.measureText(thing.name).width, compareWidth, 90) / 2 + 6;
+    if (placed.some((p) => Math.abs(x - p.x) < half + p.half && Math.abs(top - p.top) < 48))
       continue;
     placed.push({ x, top, half });
     ctx.fillStyle = "#f0fbff";
-    ctx.fillText(thing.name, x, top - 14);
+    ctx.fillText(thing.name, x, top - 28);
     ctx.font = SIZE_FONT;
     ctx.fillStyle = "#9fb3c8";
-    ctx.fillText(sizeLabel(thing), x, top);
+    ctx.fillText(sizeLabel(thing), x, top - 14);
+    ctx.fillStyle = "#fcd34d";
+    ctx.fillText(compared, x, top);
   }
 }
 
@@ -166,6 +191,7 @@ function showCard(i: number): void {
           `${timesText(thing.size / before.size)} times the size of ${lowerArticle(before.name)}.`,
         );
   card.you.innerHTML = youLine(thing.size, heightCm);
+  compareLine.textContent = compareSentence(thing, stickFor(thing));
   const hash = new URLSearchParams(location.hash.slice(1));
   hash.delete("ting");
   hash.set("thing", thing.key);
@@ -264,7 +290,7 @@ element(".sz-bar").addEventListener("click", (e) => {
 });
 addEventListener("keydown", (e) => {
   const from = e.target as Element;
-  if (from.closest?.("input, textarea") && from !== slider) return;
+  if (from.closest?.("input, textarea, select") && from !== slider) return;
   if (e.key === "ArrowRight") goTo(nearest(target) + 1);
   else if (e.key === "ArrowLeft") goTo(nearest(target) - 1);
   else if (e.key === " ") {
@@ -277,6 +303,12 @@ heightInput.addEventListener("change", () => {
   heightInput.value = String(heightCm);
   saveHeight(heightCm);
   card.you.innerHTML = youLine(THINGS[focus].size, heightCm);
+  sticks = yardsticks(THINGS, heightCm);
+  compareLine.textContent = compareSentence(THINGS[focus], stickFor(THINGS[focus]));
+});
+stickPicker.addEventListener("change", () => {
+  stickKey = stickPicker.value;
+  compareLine.textContent = compareSentence(THINGS[focus], stickFor(THINGS[focus]));
 });
 const about = element("#about");
 element("#open-about").addEventListener("click", () => {
