@@ -33,6 +33,12 @@ export function saveHeight(cm: number): void {
 
 /** A count as words up to billions, then as a power of ten. */
 export function countText(n: number): string {
+  if (n < 0.01) {
+    const e = Math.floor(Math.log10(n));
+    const m = n / 10 ** e;
+    return m >= 9.95 ? `10<sup>${e + 1}</sup>` : `${fmt1.format(m)}·10<sup>${e}</sup>`;
+  }
+  if (n < 1) return new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 }).format(n);
   if (n < 100) return fmt1.format(n);
   if (n < 1e6) return fmt.format(n);
   if (n < 1e9) return tr(`${fmt1.format(n / 1e6)} millioner`, `${fmt1.format(n / 1e6)} million`);
@@ -57,6 +63,7 @@ export function inYou(size: number, cm: number): string {
 /** How long a walk across takes, at 5 km/h without stopping. */
 export function walkText(size: number): string {
   const s = size / WALK;
+  if (s < 1) return tr(`${countText(s)} sekunder`, `${countText(s)} seconds`);
   if (s < 90) return tr(`${fmt.format(s)} sekunder`, `${fmt.format(s)} seconds`);
   if (s < 90 * 60) return tr(`${fmt.format(s / 60)} minutter`, `${fmt.format(s / 60)} minutes`);
   if (s < 48 * 3600) return tr(`${fmt.format(s / 3600)} timer`, `${fmt.format(s / 3600)} hours`);

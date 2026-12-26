@@ -9,8 +9,10 @@ import {
   LEGACY_THING_KEYS,
   gridStep,
   layOut,
+  sizeLabel,
   sizeText,
   timesText,
+  unsure,
   zoomRange,
   type Thing,
 } from "./things.ts";
@@ -90,7 +92,7 @@ function drawLabels(shown: Shown[], cy: number): void {
     ctx.fillText(thing.name, x, top - 14);
     ctx.font = SIZE_FONT;
     ctx.fillStyle = "#9fb3c8";
-    ctx.fillText(sizeText(thing.size), x, top);
+    ctx.fillText(sizeLabel(thing), x, top);
   }
 }
 
@@ -120,7 +122,14 @@ function draw(zoom: number, time: number): void {
 }
 
 // ---------- state ----------
-let zoom = ZOOM.focusOn(1);
+/** Where the zoom and the journey start: at a person, or down at the Planck length. */
+type From = "person" | "planck";
+const PERSON = THINGS.findIndex((t) => t.key === "person");
+let start: From = "person";
+const startZoom = () => ZOOM.focusOn(start === "person" ? PERSON : 0);
+const fromButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-from]")];
+
+let zoom = startZoom();
 let target = zoom;
 let playing = false;
 let focus = -1;
@@ -143,14 +152,19 @@ function showCard(i: number): void {
   const before = THINGS[i - 1];
   card.kicker.textContent = KIND_LABELS[thing.kind];
   card.name.textContent = thing.name;
-  card.size.textContent = sizeText(thing.size);
+  card.size.textContent = sizeLabel(thing);
   card.text.textContent = thing.text;
-  card.relation.textContent = before
-    ? tr(
-        `${timesText(thing.size / before.size)} ganger så stor som ${lowerArticle(before.name)}.`,
-        `${timesText(thing.size / before.size)} times the size of ${lowerArticle(before.name)}.`,
-      )
-    : "";
+  card.relation.textContent = !before
+    ? ""
+    : unsure(thing) || unsure(before)
+      ? tr(
+          "Størrelsen her eller på den forrige er bare en grense eller et anslag, så å sammenligne dem sier lite.",
+          "The size here or of the one before is only a limit or a guess, so comparing them says little.",
+        )
+      : tr(
+          `${timesText(thing.size / before.size)} ganger så stor som ${lowerArticle(before.name)}.`,
+          `${timesText(thing.size / before.size)} times the size of ${lowerArticle(before.name)}.`,
+        );
   card.you.innerHTML = youLine(thing.size, heightCm);
   const hash = new URLSearchParams(location.hash.slice(1));
   hash.delete("ting");
@@ -162,7 +176,9 @@ function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (playing) {
-    target = Math.min(ZOOM.max, target + dt * ((ZOOM.max - ZOOM.min) / 70));
+    // About 70 seconds from a person, 110 from the Planck length.
+    const seconds = start === "person" ? 70 : 110;
+    target = Math.min(ZOOM.max, target + dt * ((ZOOM.max - startZoom()) / seconds));
     if (target >= ZOOM.max) setPlaying(false);
   }
   zoom += (target - zoom) * Math.min(1, dt * 6);
@@ -181,11 +197,23 @@ function goTo(i: number): void {
 
 function setPlaying(on: boolean): void {
   playing = on;
-  if (on && target >= ZOOM.max - 0.01) zoom = target = ZOOM.min;
+  if (on && target >= ZOOM.max - 0.01) zoom = target = startZoom();
   playButton.textContent = on
     ? "❚❚ Pause"
-    : tr("▶ Fra et menneske til universet", "▶ From a person to the universe");
+    : start === "person"
+      ? tr("▶ Fra et menneske til universet", "▶ From a person to the universe")
+      : tr("▶ Fra Plancklengden til universet", "▶ From the Planck length to the universe");
 }
+
+function setFrom(next: From, jump: boolean): void {
+  start = next;
+  for (const button of fromButtons)
+    button.setAttribute("aria-pressed", String(button.dataset.from === next));
+  setPlaying(false);
+  if (jump) target = startZoom();
+}
+for (const button of fromButtons)
+  button.addEventListener("click", () => setFrom(button.dataset.from as From, true));
 
 // ---------- input ----------
 canvas.addEventListener(
@@ -267,7 +295,8 @@ setupNav(LEVEL);
 const hash = new URLSearchParams(location.hash.slice(1));
 const wanted = hash.get("thing") ?? hash.get("ting") ?? "";
 const wantedIndex = THINGS.findIndex((t) => t.key === (LEGACY_THING_KEYS[wanted] ?? wanted));
-if (wantedIndex >= 0) zoom = target = ZOOM.focusOn(wantedIndex);
+if (wantedIndex >= 0 && wantedIndex < PERSON) setFrom("planck", false);
+zoom = target = wantedIndex >= 0 ? ZOOM.focusOn(wantedIndex) : startZoom();
 requestAnimationFrame(frame);
 warpReady();
 declare global {

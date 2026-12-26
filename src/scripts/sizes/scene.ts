@@ -10,7 +10,8 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { NOISE_GLSL } from "../shared/noise-glsl.ts";
-import { buildModel, LIGHT, PIXEL_RATIO, type Model } from "./models.ts";
+import { buildModel } from "./models.ts";
+import { LIGHT, PIXEL_RATIO, type Model } from "./model-kit.ts";
 import type { GridStep, Thing } from "./things.ts";
 
 const FOV = 24; // degrees: narrow, so the things look nearly as they would side by side

@@ -3,6 +3,7 @@ import {
   gridStep,
   horizonDiameter,
   layOut,
+  sizeLabel,
   sizeText,
   zoomRange,
 } from "./things.ts";
@@ -16,7 +17,7 @@ test("the things come smallest first, each clear of the one before", () => {
     expect(thing.size).toBeGreaterThanOrEqual(before.size);
     expect(thing.left).toBeGreaterThanOrEqual(before.left + before.size);
   });
-  expect(things[0].key).toBe("debris");
+  expect(things[0].key).toBe("planck");
   expect(things[things.length - 1].key).toBe("universe");
   expect(new Set(things.map((t) => t.key)).size).toBe(things.length);
 });
@@ -55,4 +56,20 @@ test("the graph paper's squares are round lengths, 24 px or more across", () => 
   expect(sizeText(gridStep(1500 / 1e7).metres).replace(/\s/g, " ")).toBe("1 000 km");
   expect(sizeText(gridStep(6e-8).metres)).toBe("1 million km");
   expect(sizeText(gridStep(1500 / 1e21).metres).replace(/\s/g, " ")).toBe("10 000 lysår");
+});
+
+const nb = (x: string) => x.replace(/\s/g, " ");
+const byKey = (key: string) => things.find((t) => t.key === key) as (typeof things)[number];
+
+test("the smallest sizes get units of their own, and limits a sign", () => {
+  expect(sizeText(1.616e-35)).toBe("1,6 · 10⁻³⁵ m");
+  expect(sizeText(1e-22)).toBe("10⁻²² m");
+  expect(sizeText(1.68e-15)).toBe("1,68 fm");
+  expect(sizeText(1.06e-10)).toBe("0,106 nm");
+  expect(sizeText(7.5e-6)).toBe("7,5 µm");
+  expect(sizeText(5e-3)).toBe("5 mm");
+  expect(nb(sizeText(1.6e-2))).toBe("1,6 cm");
+  expect(sizeLabel(byKey("electron"))).toBe("< 10⁻²² m");
+  expect(sizeLabel(byKey("string"))).toBe("~ 10⁻³⁴ m");
+  expect(sizeLabel(byKey("proton"))).toBe("1,68 fm");
 });

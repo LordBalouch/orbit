@@ -2357,6 +2357,13 @@ body[data-mode="whatif"] #chips {
 .cal-canvas {
   cursor: default;
 }
+.sz-from {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
 .sz-labels {
   pointer-events: none;
 }
