@@ -27,12 +27,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Navnelappene ligger på et eget 2D-lerret, `#sz-labels`.
   - Støy-GLSL er flyttet til `shared/noise-glsl.ts`.
 
-  **Neste:**
-  1. Fanen «kvante → universet»: små ting under rusbiten (proton, atom, DNA, virus, bakterie,
-     blodcelle, hårstrå, sandkorn, maur …) ned til Plancklengden 1,6e-35 m. `GRID_CELLS` går
-     alt ned til 1e-36 m. `sizeText` må få enheter under cm (µm, nm, fm, og 10^-n m).
-  2. Vent på brukerens inntrykk av 3D-en.
-  3. Mulig finpuss: nattlys og skyer på Jorda, Saturn-lignende ting.
+  **Ferdig #275 (samme dag):** Plancklengden. Brukeren valgte:
+  - én lang rekke med to faner, «Fra et menneske» og «Fra Plancklengden», som bare velger hvor
+    zoom og avspilling starter;
+  - strenger med, merket som hypotese;
+  - alle småtingene.
+
+  Det er 19 nye ting i `sizes/micro.ts`, og felles byggeklosser ligger i
+  `sizes/model-kit.ts`. Størrelser som bare er grenser eller anslag, får `<` eller `~` foran
+  (`UNSURE` og `sizeLabel` i `things.ts`), og kortet sammenligner dem ikke. `sizeText` har nå
+  mm, µm, nm, fm og 10⁻ⁿ m.
+
+  **Neste:** vent på brukerens inntrykk. Mulig finpuss: nattlys og skyer på Jorda, og
+  hemoglobin med mer struktur.
 
   Merk: hodeløs Chrome gir 8 fps både her og på nivå 2, så det er miljøet.
 - **Forrige (2026-12-25 kveld): nivå 6 (universet), 18 idéer.** «ideas for nivå 6», så «kjør i den
