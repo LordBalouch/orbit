@@ -42,11 +42,16 @@ import TopBar from "../components/TopBar.astro";
     <div class="sz-size mono" id="sz-size"></div>
     <p id="sz-text"></p>
     <p class="note" id="sz-rel"></p>
+    <p class="sz-cmp" id="sz-cmp"></p>
     <p class="note sz-you" id="sz-you"></p>
     <label class="sz-height">
       <span data-en="Your height">Høyden din</span>
       <input type="number" id="sz-height" min="40" max="260" step="1" inputmode="numeric" />
       cm
+    </label>
+    <label class="sz-height">
+      <span data-en="Measure in">Mål i</span>
+      <select id="sz-stick"></select>
     </label>
   </section>
 

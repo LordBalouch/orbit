@@ -704,7 +704,8 @@ const fmt = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 4 });
 const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const fmt2 = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 });
 const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-const superscript = (n: number) =>
+/** An integer in superscript digits, as in 10⁻³⁵. */
+export const superscript = (n: number) =>
   `${n < 0 ? "⁻" : ""}${[...String(Math.abs(n))].map((d) => SUPERSCRIPT[Number(d)]).join("")}`;
 
 /** «million» for one, «millioner» for more (in Norwegian). */
