@@ -1365,9 +1365,33 @@ millioner av deg på rad»), i hvor lenge du ville gått for å komme tvers over
 dager, sola: 32 år, universet: mange ganger universets alder) og i tierpotensen den hører til.
 Høyden lagres bare i nettleseren din.
 
+**I 3D (three.js):** én verdensenhet er én piksel i planet gjennom rekka, så plass og størrelse
+kommer rett fra zoomen, uansett hvor mange tierpotenser det er mellom tingene (`scene.ts`).
+Modellene er i `models.ts`:
+- **Planeter og måner** har fotograferte kart, og Ceres har kratere tegnet i en canvas.
+  Planetene har atmosfære i kanten der de har en.
+- **Steiner** er ujevne former med kratere, lik hver gang, og 67P og Arrokoth har to lober.
+- **Stjerner** koker (støy i en shader), med store celler på Betelgeuse.
+- **Nøytronstjernen** feier to stråler rundt seg.
+- **Svarte hull** har en glødende skive, og den bortre delen av skiven er bøyd over hullet.
+- **Galakser** er skyer av punkter i spiralarmer.
+- **Områdene** viser det de rommer: planetbanene, galaksene i Den lokale gruppen, trådene i
+  Laniakea, og det kosmiske nettet med Plancks kart over bakgrunnsstrålingen som hud.
+- **Mennesket, ISS og Starship** er bygd av enkle former.
+
+Dra for å snu tingene.
+
+**Rutenett å måle etter:** bak rekka ligger ruter med en rund lengde på tvers:
+- tierpotenser av meter opp til 100 milliarder meter,
+- så AU,
+- så lysår.
+
+Lengden står under glidebryteren («Hver rute: 10 000 km»). Hver tiende linje er sterkere, og de
+små rutene tones inn når de blir store nok (`gridStep` i `things.ts`).
+
 Svarte hull er tegnet med hendelseshorisonten regnet ut fra massen (4GM/c²). Størrelsene på
-kjempestjerner og galakser er usikre, og det står på siden. Tegningene er enkle former, ikke
-bilder. Alt ligger i `src/scripts/sizes/`, uten data fra jobben.
+kjempestjerner og galakser er usikre, og det står på siden. Alt ligger i `src/scripts/sizes/`,
+uten data fra jobben.
 
 ## Kalenderen
 

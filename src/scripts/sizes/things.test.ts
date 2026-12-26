@@ -1,4 +1,11 @@
-import { LEGACY_THING_KEYS, horizonDiameter, layOut, sizeText, zoomRange } from "./things.ts";
+import {
+  LEGACY_THING_KEYS,
+  gridStep,
+  horizonDiameter,
+  layOut,
+  sizeText,
+  zoomRange,
+} from "./things.ts";
 
 const things = layOut(false);
 const zoom = zoomRange(things);
@@ -35,4 +42,17 @@ test("sizes read well, and the horizons are right", () => {
   expect(sizeText(1.75)).toBe("1,75 m");
   expect(sizeText(6779000).replace(/\s/g, " ")).toBe("6 779 km");
   expect(sizeText(60 * 1.495978707e11)).toBe("60 AU");
+});
+
+test("the graph paper's squares are round lengths, 24 px or more across", () => {
+  for (let z = -1; z < 27; z += 0.05) {
+    const pxPerMetre = 1500 / 10 ** z;
+    const step = gridStep(pxPerMetre);
+    expect(step.minorPx).toBeGreaterThanOrEqual(24);
+    expect(step.minorPx).toBeLessThan(400);
+    expect(step.metres * pxPerMetre).toBeGreaterThanOrEqual(45);
+  }
+  expect(sizeText(gridStep(1500 / 1e7).metres).replace(/\s/g, " ")).toBe("1 000 km");
+  expect(sizeText(gridStep(6e-8).metres)).toBe("1 million km");
+  expect(sizeText(gridStep(1500 / 1e21).metres).replace(/\s/g, " ")).toBe("10 000 lysår");
 });

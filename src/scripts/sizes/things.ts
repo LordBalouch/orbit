@@ -490,6 +490,9 @@ export function zoomRange(things: readonly Thing[]): ZoomRange {
 const fmt = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 4 });
 const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
+/** «million» for one, «millioner» for more (in Norwegian). */
+const many = (x: number, word: string) => (fmt.format(x) === "1" ? word : `${word}er`);
+
 /** A length in metres, in the unit that suits it. */
 export function sizeText(m: number): string {
   if (m < 1) return `${fmt.format(m * 100)} cm`;
@@ -497,19 +500,50 @@ export function sizeText(m: number): string {
   if (m < 1e9) return `${fmt.format(m / 1000)} km`;
   if (m < 0.05 * LIGHT_YEAR) {
     if (m >= 1e12) return `${fmt.format(m / AU)} AU`;
-    return tr(`${fmt.format(m / 1e9)} millioner km`, `${fmt.format(m / 1e9)} million km`);
+    return tr(
+      `${fmt.format(m / 1e9)} ${many(m / 1e9, "million")} km`,
+      `${fmt.format(m / 1e9)} million km`,
+    );
   }
   const ly = m / LIGHT_YEAR;
   if (ly < 1e6) return tr(`${fmt.format(ly)} lysår`, `${fmt.format(ly)} light years`);
   if (ly < 1e9)
     return tr(
-      `${fmt.format(ly / 1e6)} millioner lysår`,
+      `${fmt.format(ly / 1e6)} ${many(ly / 1e6, "million")} lysår`,
       `${fmt.format(ly / 1e6)} million light years`,
     );
   return tr(
-    `${fmt.format(ly / 1e9)} milliarder lysår`,
+    `${fmt.format(ly / 1e9)} ${many(ly / 1e9, "milliard")} lysår`,
     `${fmt.format(ly / 1e9)} billion light years`,
   );
+}
+
+/** The graph paper behind the things: squares of a round length, at least 24 px across. Below
+    a metre and up to 100 billion metres the squares are powers of ten metres; then powers of
+    ten astronomical units, then of light years. Every tenth line is brighter. */
+const GRID_CELLS: readonly number[] = [
+  ...Array.from({ length: 48 }, (_, k) => 10 ** (k - 36)),
+  ...[1, 10, 100, 1000].map((k) => k * AU),
+  ...Array.from({ length: 12 }, (_, k) => 10 ** (k - 1) * LIGHT_YEAR),
+];
+
+export interface GridStep {
+  /** Px across a small square. */
+  minorPx: number;
+  /** How clearly the small squares show, 0 to 1: they fade in as they grow. */
+  minorAlpha: number;
+  /** Metres across the square to name: the small one once it shows well, or else the big one. */
+  metres: number;
+}
+
+export function gridStep(pxPerMetre: number): GridStep {
+  const minor = GRID_CELLS.find((m) => m * pxPerMetre >= 24) ?? GRID_CELLS[GRID_CELLS.length - 1];
+  const minorPx = minor * pxPerMetre;
+  return {
+    minorPx,
+    minorAlpha: Math.min(1, Math.max(0, (minorPx - 24) / 36)),
+    metres: minorPx >= 45 ? minor : minor * 10,
+  };
 }
 
 export const timesText = (x: number): string => (x < 10 ? fmt1.format(x) : fmt.format(x));
