@@ -7,6 +7,7 @@ import { EN, tr } from "../shared/language.ts";
 import {
   KIND_LABELS,
   LEGACY_THING_KEYS,
+  gridStep,
   layOut,
   sizeText,
   timesText,
@@ -14,6 +15,7 @@ import {
   type Thing,
 } from "./things.ts";
 import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
+import { SizesScene } from "./scene.ts";
 
 const LEVEL = 8;
 const THINGS = layOut(EN);
@@ -26,7 +28,6 @@ function element<T extends HTMLElement = HTMLElement>(selector: string): T {
   return found;
 }
 const canvas = element<HTMLCanvasElement>("#gl");
-const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
 const slider = element<HTMLInputElement>("#sz-zoom");
 const playButton = element("[data-sz=play]");
 const card = {
@@ -42,6 +43,11 @@ let heightCm = savedHeight();
 heightInput.value = String(heightCm);
 const widthLabel = element("#sz-width");
 
+const labels = element<HTMLCanvasElement>("#sz-labels");
+const ctx = labels.getContext("2d") as CanvasRenderingContext2D;
+const scene = new SizesScene(canvas, THINGS);
+const gridLabel = element("#sz-grid");
+
 let width = 0;
 let height = 0;
 let pixelRatio = 1;
@@ -49,175 +55,12 @@ function resize(): void {
   pixelRatio = Math.min(devicePixelRatio || 1, 2);
   width = innerWidth;
   height = innerHeight;
-  canvas.width = width * pixelRatio;
-  canvas.height = height * pixelRatio;
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
+  labels.width = width * pixelRatio;
+  labels.height = height * pixelRatio;
+  scene.resize(width, height, pixelRatio);
 }
-
-// ---------- colours ----------
-const rgb = (hex: string) => [1, 3, 5].map((q) => Number.parseInt(hex.slice(q, q + 2), 16));
-const withAlpha = (hex: string, alpha: number) => `rgba(${rgb(hex).join(",")},${alpha})`;
-const shade = (hex: string, factor: number) =>
-  `rgb(${rgb(hex)
-    .map((v) => Math.min(255, Math.round(v * factor)))
-    .join(",")})`;
-
-// ---------- shapes ----------
-function disc(x: number, y: number, r: number): void {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function roundedBox(x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.fill();
-}
-
-/** A lumpy outline for each rock, the same every frame. */
-const outlines = new Map<string, number[]>();
-function outlineOf(thing: Thing): number[] {
-  let outline = outlines.get(thing.key);
-  if (!outline) {
-    let s = [...thing.key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
-    const random = () => {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      return s / 4294967296;
-    };
-    outline = Array.from({ length: 18 }, () => 0.82 + random() * 0.18);
-    outlines.set(thing.key, outline);
-  }
-  return outline;
-}
-
-function litBall(thing: Thing, cx: number, cy: number, r: number): void {
-  const gradient = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
-  gradient.addColorStop(0, shade(thing.color, 1.35));
-  gradient.addColorStop(0.7, thing.color);
-  gradient.addColorStop(1, shade(thing.color, 0.35));
-  ctx.fillStyle = gradient;
-  disc(cx, cy, r);
-}
-
-function rock(thing: Thing, cx: number, cy: number, r: number): void {
-  const outline = outlineOf(thing);
-  const gradient = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
-  gradient.addColorStop(0, shade(thing.color, 1.3));
-  gradient.addColorStop(1, shade(thing.color, 0.4));
-  ctx.fillStyle = gradient;
-  ctx.beginPath();
-  outline.forEach((f, q) => {
-    const angle = (q / outline.length) * Math.PI * 2;
-    ctx.lineTo(cx + Math.cos(angle) * r * f, cy + Math.sin(angle) * r * f * 0.88);
-  });
-  ctx.closePath();
-  ctx.fill();
-}
-
-function star(thing: Thing, cx: number, cy: number, r: number): void {
-  const halo = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.8);
-  halo.addColorStop(0, withAlpha(thing.color, 0.55));
-  halo.addColorStop(1, withAlpha(thing.color, 0));
-  ctx.fillStyle = halo;
-  disc(cx, cy, r * 1.8);
-  const body = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-  body.addColorStop(0, "#ffffff");
-  body.addColorStop(0.6, shade(thing.color, 1.15));
-  body.addColorStop(1, thing.color);
-  ctx.fillStyle = body;
-  disc(cx, cy, r);
-}
-
-function blackHole(_: Thing, cx: number, cy: number, r: number): void {
-  const glow = ctx.createRadialGradient(cx, cy, r, cx, cy, r * 2.8);
-  glow.addColorStop(0, "rgba(253,186,116,0.9)");
-  glow.addColorStop(0.25, "rgba(251,146,60,0.45)");
-  glow.addColorStop(1, "rgba(251,146,60,0)");
-  ctx.fillStyle = glow;
-  disc(cx, cy, r * 2.8);
-  ctx.fillStyle = "#000";
-  disc(cx, cy, r);
-}
-
-function galaxy(thing: Thing, cx: number, cy: number, r: number): void {
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.35);
-  ctx.scale(1, 0.38);
-  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-  gradient.addColorStop(0, "rgba(255,250,240,0.95)");
-  gradient.addColorStop(0.12, withAlpha(thing.color, 0.75));
-  gradient.addColorStop(0.6, withAlpha(thing.color, 0.25));
-  gradient.addColorStop(1, withAlpha(thing.color, 0));
-  ctx.fillStyle = gradient;
-  disc(0, 0, r);
-}
-
-function region(thing: Thing, cx: number, cy: number, r: number): void {
-  ctx.strokeStyle = withAlpha(thing.color, 0.7);
-  ctx.fillStyle = withAlpha(thing.color, 0.04);
-  ctx.setLineDash([6, 6]);
-  ctx.lineWidth = 1.2;
-  disc(cx, cy, r);
-  ctx.stroke();
-}
-
-function person(thing: Thing, cx: number, cy: number, r: number): void {
-  const h = r * 2;
-  ctx.fillStyle = thing.color;
-  disc(cx, cy - h * 0.42, h * 0.08);
-  roundedBox(cx - h * 0.11, cy - h * 0.32, h * 0.22, h * 0.4, h * 0.06);
-  roundedBox(cx - h * 0.1, cy + h * 0.06, h * 0.08, h * 0.44, h * 0.03);
-  roundedBox(cx + h * 0.02, cy + h * 0.06, h * 0.08, h * 0.44, h * 0.03);
-}
-
-function spaceStation(_: Thing, cx: number, cy: number, r: number): void {
-  const s = r * 2;
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillRect(cx - s / 2, cy - s * 0.012, s, s * 0.024);
-  ctx.fillStyle = "#b45309";
-  for (const f of [-0.46, -0.32, 0.2, 0.34])
-    ctx.fillRect(cx + f * s, cy - s * 0.17, s * 0.12, s * 0.34);
-  ctx.fillStyle = "#e2e8f0";
-  ctx.fillRect(cx - s * 0.12, cy - s * 0.035, s * 0.24, s * 0.07);
-}
-
-function rocket(thing: Thing, cx: number, cy: number, r: number): void {
-  const h = r * 2;
-  const w = h / 13;
-  ctx.fillStyle = thing.color;
-  roundedBox(cx - w / 2, cy - h / 2 + w, w, h - w, w * 0.2);
-  ctx.beginPath();
-  ctx.moveTo(cx - w / 2, cy - h / 2 + w);
-  ctx.quadraticCurveTo(cx, cy - h / 2 - w * 0.4, cx + w / 2, cy - h / 2 + w);
-  ctx.fill();
-}
-
-const SHAPES: Record<Thing["kind"], (thing: Thing, cx: number, cy: number, r: number) => void> = {
-  planet: litBall,
-  rock,
-  star,
-  neutron: star,
-  bh: blackHole,
-  galaxy,
-  region,
-  human: person,
-  iss: spaceStation,
-  rocket,
-};
 
 // ---------- drawing ----------
-/** Background stars: decoration, fixed on the screen. */
-const STARS = Array.from({ length: 260 }, (_, k) => ({
-  x: ((k * 7919) % 1000) / 1000,
-  y: ((k * 104729) % 997) / 997,
-  alpha: 0.2 + ((k * 31) % 7) / 10,
-}));
 const ANCHOR = 56; // px from the left edge of the screen to the anchor
 const NAME_FONT = "600 13px Inter, system-ui, sans-serif";
 const SIZE_FONT = "11px JetBrains Mono, ui-monospace, monospace";
@@ -251,27 +94,26 @@ function drawLabels(shown: Shown[], cy: number): void {
   }
 }
 
-function draw(zoom: number): void {
+let shownGrid = 0;
+function draw(zoom: number, time: number): void {
   const pxPerMetre = (width - ANCHOR) / 10 ** zoom;
   const cy = height * 0.52;
-  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-  ctx.fillStyle = "#02040a";
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "#cbd5e1";
-  for (const s of STARS) {
-    ctx.globalAlpha = s.alpha * 0.5;
-    ctx.fillRect(s.x * width, s.y * height, 1, 1);
+  const grid = gridStep(pxPerMetre);
+  scene.render(time, { zoom, pxPerMetre, anchor: ANCHOR, rowY: cy, width, height, grid });
+  if (grid.metres !== shownGrid) {
+    shownGrid = grid.metres;
+    gridLabel.textContent = tr(
+      `Hver rute: ${sizeText(grid.metres)}`,
+      `Each square: ${sizeText(grid.metres)}`,
+    );
   }
-  ctx.globalAlpha = 1;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
   const labelled: Shown[] = [];
   for (const thing of THINGS) {
     const r = (thing.size / 2) * pxPerMetre;
     const cx = ANCHOR + (thing.left + thing.size / 2) * pxPerMetre;
-    if (r < 0.4 || cx - r > width + 40 || cx + r < -40) continue;
-    ctx.save();
-    SHAPES[thing.kind](thing, cx, cy, Math.max(r, 0.6));
-    ctx.restore();
-    if (r > 4) labelled.push({ thing, cx, cy, r });
+    if (r > 4 && cx - r < width + 40 && cx + r > -40) labelled.push({ thing, cx, cy, r });
   }
   drawLabels(labelled, cy);
   hits = labelled;
@@ -324,7 +166,7 @@ function frame(now: number): void {
     if (target >= ZOOM.max) setPlaying(false);
   }
   zoom += (target - zoom) * Math.min(1, dt * 6);
-  draw(zoom);
+  draw(zoom, now / 1000);
   slider.value = String(Math.round(((zoom - ZOOM.min) / (ZOOM.max - ZOOM.min)) * 1000));
   showCard(nearest(zoom));
   const screen = sizeText(10 ** zoom * (width / (width - ANCHOR)));
@@ -355,7 +197,28 @@ canvas.addEventListener(
   },
   { passive: false },
 );
+let dragFrom: { x: number; y: number } | null = null;
+let dragged = false;
+canvas.addEventListener("pointerdown", (e) => {
+  dragFrom = { x: e.clientX, y: e.clientY };
+  dragged = false;
+});
+addEventListener("pointermove", (e) => {
+  if (!dragFrom || !e.buttons) return;
+  const dx = e.clientX - dragFrom.x;
+  const dy = e.clientY - dragFrom.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  dragged = true;
+  canvas.classList.add("dragging");
+  scene.turn(dx, dy);
+  dragFrom = { x: e.clientX, y: e.clientY };
+});
+addEventListener("pointerup", () => {
+  dragFrom = null;
+  canvas.classList.remove("dragging");
+});
 canvas.addEventListener("click", (e) => {
+  if (dragged) return;
   const hit = hits
     .filter((q) => Math.hypot(e.clientX - q.cx, e.clientY - q.cy) <= Math.max(q.r, 8))
     .sort((a, b) => a.r - b.r)[0];

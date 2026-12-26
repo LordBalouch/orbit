@@ -17,6 +17,7 @@ import TopBar from "../components/TopBar.astro";
     aria-label="Ting i rommet i ekte størrelse, side om side. Rull for å zoome, eller bruk piltastene."
     data-en-aria-label="Things in space at true size, side by side. Scroll to zoom, or use the arrow keys."
   ></canvas>
+  <canvas id="sz-labels" class="sz-canvas sz-labels" aria-hidden="true"></canvas>
 
   <TopBar current="sizes" />
   <header class="hud hud-tl"></header>
@@ -65,12 +66,13 @@ import TopBar from "../components/TopBar.astro";
       ▶ Fra et menneske til universet
     </button>
     <span class="sz-width mono" id="sz-width"></span>
+    <span class="sz-grid mono" id="sz-grid"></span>
   </div>
 
   <footer class="hud hud-bl">
-    <span data-en="&lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt; smaller, bigger · &lt;kbd&gt;Click&lt;/kbd&gt; go to · &lt;kbd&gt;Space&lt;/kbd&gt; play">
+    <span data-en="&lt;kbd&gt;Scroll&lt;/kbd&gt; zoom · &lt;kbd&gt;←&lt;/kbd&gt; &lt;kbd&gt;→&lt;/kbd&gt; smaller, bigger · &lt;kbd&gt;Click&lt;/kbd&gt; go to · &lt;kbd&gt;Drag&lt;/kbd&gt; turn · &lt;kbd&gt;Space&lt;/kbd&gt; play">
       <kbd>Rull</kbd> zoom · <kbd>←</kbd> <kbd>→</kbd> mindre, større · <kbd>Klikk</kbd> gå til ·{" "}
-      <kbd>Mellomrom</kbd> spill av
+      <kbd>Dra</kbd> snu · <kbd>Mellomrom</kbd> spill av
     </span>
     <span
       class="muted"
@@ -94,11 +96,12 @@ import TopBar from "../components/TopBar.astro";
       <h2 id="about-h" data-en="Everything at true scale">
         Alt i ekte forhold
       </h2>
-      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 27 powers of ten, from a person to the observable universe. The drawings are simple shapes, not pictures.">
+      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 27 powers of ten, from a person to the observable universe. The planets and moons wear photographed maps; the rest are models, not pictures. The squares behind are a round length across, named under the slider.">
         Hver ting er tegnet i ekte størrelse i forhold til de andre: diameteren for runde ting,
         lengden eller spennvidden for romfartøy, høyden for et menneske. Zoomen dekker 27
-        tierpotenser, fra et menneske til det observerbare universet. Tegningene er enkle former,
-        ikke bilder.
+        tierpotenser, fra et menneske til det observerbare universet. Planetene og månene har
+        fotograferte kart; resten er modeller, ikke bilder. Rutene bak har en rund lengde på tvers,
+        som står under glidebryteren.
       </p>
       <h3 data-en="Good to know">Verdt å vite</h3>
       <ul>
@@ -113,9 +116,10 @@ import TopBar from "../components/TopBar.astro";
         <li data-en="&lt;b&gt;Galaxies&lt;/b&gt; fade out gradually. The sizes are the usual ones for the visible disc.">
           <b>Galakser</b> tynnes gradvis ut. Størrelsene er de vanlige for den synlige skiven.
         </li>
-        <li data-en="&lt;b&gt;Regions&lt;/b&gt; (the Earth’s orbit, the Solar System, the Local Group, Laniakea, the observable universe) are drawn as dashed circles.">
-          <b>Områder</b> (jordbanen, solsystemet, Den lokale gruppen, Laniakea, det observerbare
-          universet) er tegnet som stiplede sirkler.
+        <li data-en="&lt;b&gt;Regions&lt;/b&gt; are drawn with what they hold: the orbits of the planets, the galaxies of the Local Group, the threads of galaxies in Laniakea, and the cosmic web inside the observable universe, with the glow from the Big Bang (Planck’s map) as its skin.">
+          <b>Områder</b> er tegnet med det de rommer: planetbanene, galaksene i Den lokale gruppen,
+          trådene av galakser i Laniakea og det kosmiske nettet inne i det observerbare universet,
+          med gløden fra Big Bang (Plancks kart) som hud.
         </li>
       </ul>
     </div>

@@ -2357,6 +2357,19 @@ body[data-mode="whatif"] #chips {
 .cal-canvas {
   cursor: default;
 }
+.sz-labels {
+  pointer-events: none;
+}
+.sz-canvas.dragging {
+  cursor: grabbing;
+}
+.sz-bar .sz-grid {
+  position: absolute;
+  left: 0;
+  top: -22px;
+  font-size: 11px;
+  color: #8fb8e8;
+}
 .sz-bar .sz-width {
   position: absolute;
   right: 0;
