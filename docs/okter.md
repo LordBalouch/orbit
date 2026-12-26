@@ -9,7 +9,33 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-25 kveld): nivå 6 (universet), 18 idéer.** «ideas for nivå 6», så «kjør i den
+- **Nyest (2026-12-26, MacBook, `~/kode/orbit`): Størrelser i ekte 3D.** Brukeren: «nå nivå
+  "sizes" vi må gjøre det extremt mye bedre visuelt». Svar på spørsmål om retning:
+  - Ekte 3D i three.js.
+  - Noe i bakgrunnen eller på skjermen å forholde seg til.
+  - Eventuelt en fane som zoomer fra kvanteskala (strengteori, Plancklengden) til det
+    observerbare universet.
+
+  **Ferdig #274:**
+  - `sizes/scene.ts`: én verdensenhet er én piksel i planet gjennom rekka. Med det slipper vi
+    presisjonsproblemer over 27 tierpotenser. Kamera med fov 24, bloom, stjernehimmel og et
+    rutenett bak.
+  - `sizes/models.ts`: modellene per sort ting.
+  - `gridStep` i `things.ts` (rutene er m, så AU, så lysår), med teksten «Hver rute: …» under
+    glidebryteren.
+  - Dra snur tingene.
+  - Navnelappene ligger på et eget 2D-lerret, `#sz-labels`.
+  - Støy-GLSL er flyttet til `shared/noise-glsl.ts`.
+
+  **Neste:**
+  1. Fanen «kvante → universet»: små ting under rusbiten (proton, atom, DNA, virus, bakterie,
+     blodcelle, hårstrå, sandkorn, maur …) ned til Plancklengden 1,6e-35 m. `GRID_CELLS` går
+     alt ned til 1e-36 m. `sizeText` må få enheter under cm (µm, nm, fm, og 10^-n m).
+  2. Vent på brukerens inntrykk av 3D-en.
+  3. Mulig finpuss: nattlys og skyer på Jorda, Saturn-lignende ting.
+
+  Merk: hodeløs Chrome gir 8 fps både her og på nivå 2, så det er miljøet.
+- **Forrige (2026-12-25 kveld): nivå 6 (universet), 18 idéer.** «ideas for nivå 6», så «kjør i den
   rekkefølgen du mener er best». Idéene: 1 kvasarene var flere før, 2 bakgrunnsstrålingen er en
   perfekt svart kropp (COBE FIRAS), 3 supernovaene og akselerasjonen (Pantheon+), 4 et riskorn på
   armlengdes avstand (HUDF), 5 Lyman-alfa-skogen, 6 fjerne galakser ser større ut, 7 de tre første
