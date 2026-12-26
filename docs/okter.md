@@ -38,6 +38,12 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   (`UNSURE` og `sizeLabel` i `things.ts`), og kortet sammenligner dem ikke. `sizeText` har nå
   mm, µm, nm, fm og 10⁻ⁿ m.
 
+  **Ferdig #276:** brukeren ba om «A x person» eller «X ganger større enn Jorda, sola osv.».
+  - Hver navnelapp har nå en tredje linje, «109 × Jorda» eller «Jorda ÷ 3,7».
+  - Kortet sier det i en setning.
+  - «Mål i» på kortet velger målestokken. Standard er «Nærmeste kjente», ellers deg, proton,
+    hydrogenatom, rødt blodlegeme, Jorda, sola eller Melkeveien. Koden er i `sizes/compare.ts`.
+
   **Neste:** vent på brukerens inntrykk. Mulig finpuss: nattlys og skyer på Jorda, og
   hemoglobin med mer struktur.
 
