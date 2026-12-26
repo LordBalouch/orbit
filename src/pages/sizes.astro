@@ -6,8 +6,8 @@ import TopBar from "../components/TopBar.astro";
 <Layout
   title="ORBIT · størrelser: fra et menneske til det observerbare universet, side om side"
   titleEn="ORBIT · sizes: from a person to the observable universe, side by side"
-  description="Alt i ekte forhold, side om side: et menneske, ISS, asteroider, måner, planeter, sola, kjempestjerner, svarte hull, galakser og hele det observerbare universet. 27 tierpotenser i én zoom."
-  descriptionEn="Everything at true scale, side by side: a person, the ISS, asteroids, moons, planets, the Sun, giant stars, black holes, galaxies and the whole observable universe. 27 powers of ten in one zoom."
+  description="Alt i ekte forhold, side om side: et menneske, ISS, asteroider, måner, planeter, sola, kjempestjerner, svarte hull, galakser og hele det observerbare universet, og ned til atomer, kvarker og Plancklengden. 62 tierpotenser i én zoom."
+  descriptionEn="Everything at true scale, side by side: a person, the ISS, asteroids, moons, planets, the Sun, giant stars, black holes, galaxies and the whole observable universe, and down to atoms, quarks and the Planck length. 62 powers of ten in one zoom."
   bodyAttrs={{ class: "level-sizes" }}
   warp
 >
@@ -26,6 +26,15 @@ import TopBar from "../components/TopBar.astro";
     <div class="tools"></div>
   </div>
   <div class="hud corner"></div>
+
+  <div class="seg sz-from" role="group" aria-label="Start" data-en-aria-label="Start">
+    <button type="button" data-from="person" aria-pressed="true" data-en="From a person">
+      Fra et menneske
+    </button>
+    <button type="button" data-from="planck" aria-pressed="false" data-en="From the Planck length">
+      Fra Plancklengden
+    </button>
+  </div>
 
   <section class="panel sz-card" aria-live="polite">
     <div class="kicker" id="sz-kicker"></div>
@@ -96,15 +105,21 @@ import TopBar from "../components/TopBar.astro";
       <h2 id="about-h" data-en="Everything at true scale">
         Alt i ekte forhold
       </h2>
-      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 27 powers of ten, from a person to the observable universe. The planets and moons wear photographed maps; the rest are models, not pictures. The squares behind are a round length across, named under the slider.">
+      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 62 powers of ten, from the Planck length to the observable universe: start from a person, or from the Planck length. The planets and moons wear photographed maps; the rest are models, not pictures. The squares behind are a round length across, named under the slider.">
         Hver ting er tegnet i ekte størrelse i forhold til de andre: diameteren for runde ting,
-        lengden eller spennvidden for romfartøy, høyden for et menneske. Zoomen dekker 27
-        tierpotenser, fra et menneske til det observerbare universet. Planetene og månene har
-        fotograferte kart; resten er modeller, ikke bilder. Rutene bak har en rund lengde på tvers,
-        som står under glidebryteren.
+        lengden eller spennvidden for romfartøy, høyden for et menneske. Zoomen dekker 62
+        tierpotenser, fra Plancklengden til det observerbare universet: start fra et menneske, eller
+        fra Plancklengden. Planetene og månene har fotograferte kart; resten er modeller, ikke
+        bilder. Rutene bak har en rund lengde på tvers, som står under glidebryteren.
       </p>
       <h3 data-en="Good to know">Verdt å vite</h3>
       <ul>
+        <li data-en="&lt;b&gt;The smallest things&lt;/b&gt; are partly ideas. Nobody has measured the size of an electron or a quark: they look like points, and the page draws the upper limits (&lt; 10⁻²² m and &lt; 10⁻¹⁹ m). Strings are a hypothesis from string theory, and their size a guess. The Planck length is where our physics stops making sense, and the foam is a picture of an idea.">
+          <b>De minste tingene</b> er delvis ideer. Ingen har målt størrelsen på et elektron eller
+          en kvark: de ser ut som punkter, og siden tegner de øvre grensene (&lt; 10⁻²² m og &lt;
+          10⁻¹⁹ m). Strenger er en hypotese fra strengteorien, og størrelsen er et anslag.
+          Plancklengden er der fysikken vår slutter å gi mening, og skummet er et bilde på en idé.
+        </li>
         <li data-en="&lt;b&gt;Black holes&lt;/b&gt; are drawn with the event horizon, worked out from the measured mass: the diameter is 4GM/c². The shadow the Event Horizon Telescope sees is about 2.6 times larger.">
           <b>Svarte hull</b> er tegnet med hendelseshorisonten, regnet ut fra den målte massen:
           diameteren er 4GM/c². Skyggen Event Horizon Telescope ser, er omtrent 2,6 ganger større.

@@ -1353,11 +1353,29 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 
 ## Størrelser
 
-`sizes.html`, egen fane i menyen: 36 ting side om side i ekte forhold, fra en rusbit på
-10 cm og et menneske, via ISS, asteroider, måner, planeter, sola og kjempestjerner, til svarte
-hull, galakser og det observerbare universet. Det er 27 tierpotenser i én zoom. Rull, bruk
-piltastene, klikk en ting, eller trykk «Fra et menneske til universet» for hele reisen på drøyt
-et minutt. Kortet viser størrelsen, en setning og hvor mange ganger større tingen er enn den
+`sizes.html`, egen fane i menyen: 55 ting side om side i ekte forhold. Det er 62 tierpotenser
+i én zoom, fra Plancklengden til det observerbare universet.
+
+- **Det store:** fra en rusbit på 10 cm og et menneske, via ISS, asteroider, måner, planeter,
+  sola og kjempestjerner, til svarte hull og galakser.
+- **Det lille (`micro.ts`):**
+  - kvanteskala: Plancklengden som et boblende skum, og en vibrerende streng merket som
+    hypotese;
+  - partikler: elektron og kvark tegnet med de øvre grensene, et proton med tre kvarker og
+    gluoner, og en gullkjerne med 79 protoner og 118 nøytroner;
+  - hydrogenatomet som elektronsky;
+  - molekyler: vann, C₆₀, DNA og hemoglobin;
+  - liv: koronavirus, E. coli med flageller, og et rødt blodlegeme med formen fra Evans og
+    Fung;
+  - smått, men synlig: hårstrå, sandkorn, loppe, maur og sukkerbit.
+
+To faner velger hvor zoomen og reisen starter: «Fra et menneske» eller «Fra Plancklengden».
+Rekka er den samme, så du kan zoome sømløst over alt. Rull, bruk piltastene, klikk en ting,
+eller trykk avspillingsknappen for hele reisen (rundt 70 sekunder fra mennesket, 110 fra
+Plancklengden).
+
+Størrelser som bare er en grense eller et anslag, får `<` eller `~` foran. Kortet
+sammenligner dem ikke med den forrige tingen. Kortet viser størrelsen, en setning og hvor mange ganger større tingen er enn den
 forrige. Lenke: `sizes.html#thing=betelgeuse`.
 
 **Deg som målestokk:** skriv inn høyden din nederst på kortet, så måles hver ting i deg («7,3

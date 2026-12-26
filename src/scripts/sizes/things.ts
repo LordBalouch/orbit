@@ -1,5 +1,5 @@
-/* ORBIT, theme: sizes. Things in space side by side at true scale, from a person to the
-   observable universe: 27 powers of ten in one zoom.
+/* ORBIT, theme: sizes. Things side by side at true scale, from the Planck length to the
+   observable universe: 62 powers of ten in one zoom.
 
    The layout: the things stand in a row, smallest first, each with its left edge about 1.5 of
    its own sizes from the left edge of the screen (or further, to keep clear of the one before).
@@ -19,6 +19,12 @@ export const horizonDiameter = (solarMasses: number): number =>
   (4 * 6.6743e-11 * solarMasses * SUN_MASS) / 299792458 ** 2;
 
 type ThingKind =
+  | "quantum"
+  | "particle"
+  | "atom"
+  | "molecule"
+  | "life"
+  | "small"
   | "rock"
   | "human"
   | "iss"
@@ -46,6 +52,196 @@ export interface Thing {
 type Row = readonly [string, ThingKind, number, string, string, string, string, string];
 
 const ROWS: readonly Row[] = [
+  [
+    "planck",
+    "quantum",
+    1.616e-35,
+    "Plancklengden",
+    "The Planck length",
+    "#a78bfa",
+    "Den minste lengden fysikken vår gir mening til. Her bryter både kvantemekanikken og relativitetsteorien sammen, og rommet selv er kanskje et boblende skum.",
+    "The smallest length our physics makes sense of. Here both quantum mechanics and relativity break down, and space itself is perhaps a bubbling foam.",
+  ],
+  [
+    "string",
+    "quantum",
+    1e-34,
+    "En streng (hypotese)",
+    "A string (hypothesis)",
+    "#fbbf24",
+    "Strengteorien sier at alle partikler er bittesmå vibrerende strenger, noen få plancklengder lange, og at måten de svinger på avgjør hvilken partikkel de er. Ingen har sett en; størrelsen er et anslag.",
+    "String theory says every particle is a tiny vibrating string, a few Planck lengths long, and that the way it vibrates decides which particle it is. Nobody has seen one; the size is a guess.",
+  ],
+  [
+    "electron",
+    "particle",
+    1e-22,
+    "Et elektron",
+    "An electron",
+    "#60a5fa",
+    "Så vidt vi vet et punkt uten utstrekning. Målingene sier bare at det er mindre enn rundt 10⁻²² m, og det er det som er tegnet.",
+    "As far as we know a point with no size at all. The measurements only say it is smaller than about 10⁻²² m, and that is what is drawn.",
+  ],
+  [
+    "quark",
+    "particle",
+    1e-19,
+    "En kvark",
+    "A quark",
+    "#f87171",
+    "Protoner og nøytroner er laget av tre kvarker hver. Også kvarkene ser ut som punkter: LHC sier at de er mindre enn rundt 10⁻¹⁹ m.",
+    "Protons and neutrons are made of three quarks each. Quarks too look like points: the LHC says they are smaller than about 10⁻¹⁹ m.",
+  ],
+  [
+    "proton",
+    "particle",
+    1.68e-15,
+    "Et proton",
+    "A proton",
+    "#fb7185",
+    "Kjernen i hydrogenatomet: tre kvarker holdt sammen av gluoner. Nesten all massen kommer fra energien i bindingen, ikke fra kvarkene selv.",
+    "The nucleus of a hydrogen atom: three quarks held together by gluons. Almost all its mass comes from the energy of the binding, not from the quarks themselves.",
+  ],
+  [
+    "gold-nucleus",
+    "particle",
+    1.4e-14,
+    "Kjernen i et gullatom",
+    "The nucleus of a gold atom",
+    "#fbbf24",
+    "79 protoner og 118 nøytroner, pakket tettere enn noe annet på jorda. Atomet rundt er 20 000 ganger større.",
+    "79 protons and 118 neutrons, packed tighter than anything else on Earth. The atom round it is 20,000 times bigger.",
+  ],
+  [
+    "hydrogen",
+    "atom",
+    1.06e-10,
+    "Et hydrogenatom",
+    "A hydrogen atom",
+    "#93c5fd",
+    "Ett proton og ett elektron. Elektronet er ingen kule i bane, men en sky av sannsynlighet. Kjernen er 60 000 ganger mindre enn atomet.",
+    "One proton and one electron. The electron is no ball in orbit but a cloud of probability. The nucleus is 60,000 times smaller than the atom.",
+  ],
+  [
+    "water",
+    "molecule",
+    2.75e-10,
+    "Et vannmolekyl",
+    "A water molecule",
+    "#38bdf8",
+    "Ett oksygenatom og to hydrogenatomer i 104,5 graders vinkel. Et glass vann har rundt 8 · 10²⁴ av dem.",
+    "One oxygen atom and two hydrogen atoms at an angle of 104.5 degrees. A glass of water holds about 8 · 10²⁴ of them.",
+  ],
+  [
+    "buckyball",
+    "molecule",
+    1e-9,
+    "Et fotballmolekyl (C₆₀)",
+    "A buckyball (C₆₀)",
+    "#94a3b8",
+    "60 karbonatomer formet som en fotball. Oppdaget i 1985, og i 2010 funnet i en stjernetåke i rommet.",
+    "60 carbon atoms shaped like a football. Discovered in 1985, and in 2010 found in a nebula out in space.",
+  ],
+  [
+    "dna",
+    "molecule",
+    2e-9,
+    "DNA",
+    "DNA",
+    "#60a5fa",
+    "Arvestoffet: to tråder snodd rundt hverandre, 2 nm tykt. Strukket ut er DNA-et i én av cellene dine rundt 2 meter langt.",
+    "The stuff of heredity: two strands twisted round each other, 2 nm thick. Stretched out, the DNA in one of your cells is about 2 metres long.",
+  ],
+  [
+    "hemoglobin",
+    "molecule",
+    5.5e-9,
+    "Hemoglobin",
+    "Haemoglobin",
+    "#ef4444",
+    "Proteinet som frakter oksygen i blodet: fire deler, hver med et jernatom som binder ett oksygenmolekyl. Hvert rødt blodlegeme har rundt 270 millioner av dem.",
+    "The protein that carries oxygen in the blood: four parts, each with an iron atom that binds one oxygen molecule. Each red blood cell holds about 270 million.",
+  ],
+  [
+    "virus",
+    "life",
+    1e-7,
+    "Et koronavirus",
+    "A coronavirus",
+    "#cbd5e1",
+    "SARS-CoV-2, med piggene det fester seg til cellene med. Sju hundre side om side er like brede som et hårstrå.",
+    "SARS-CoV-2, with the spikes it holds on to cells with. Seven hundred side by side are as wide as a hair.",
+  ],
+  [
+    "bacterium",
+    "life",
+    2e-6,
+    "En bakterie (E. coli)",
+    "A bacterium (E. coli)",
+    "#86efac",
+    "En vanlig tarmbakterie. Den svømmer med halene sine (flageller), og deler seg hvert 20. minutt når den har det godt.",
+    "A common gut bacterium. It swims with its tails (flagella), and divides every 20 minutes when life is good.",
+  ],
+  [
+    "red-blood-cell",
+    "life",
+    7.5e-6,
+    "Et rødt blodlegeme",
+    "A red blood cell",
+    "#dc2626",
+    "Formet som en smultring uten hull, så det kan klemme seg gjennom de tynneste blodårene. Du har rundt 25 billioner av dem.",
+    "Shaped like a doughnut without the hole, so it can squeeze through the thinnest blood vessels. You have about 25 trillion of them.",
+  ],
+  [
+    "hair",
+    "small",
+    7e-5,
+    "Et hårstrå",
+    "A hair",
+    "#7c4a2d",
+    "Et vanlig hårstrå er rundt 0,07 mm tykt (størrelsen her er tykkelsen). Det er omtrent det minste øyet ditt kan se.",
+    "A usual hair is about 0.07 mm thick (the size here is the thickness). That is about the smallest your eye can see.",
+  ],
+  [
+    "sand",
+    "small",
+    5e-4,
+    "Et sandkorn",
+    "A grain of sand",
+    "#d6b47a",
+    "Et middels sandkorn, mest kvarts. Det er trolig flere stjerner i det observerbare universet enn sandkorn på alle strendene på jorda.",
+    "A medium grain of sand, mostly quartz. There are probably more stars in the observable universe than grains of sand on all the Earth's beaches.",
+  ],
+  [
+    "flea",
+    "small",
+    2.5e-3,
+    "En loppe",
+    "A flea",
+    "#7c2d12",
+    "Hopper rundt hundre ganger sin egen kroppslengde.",
+    "Jumps about a hundred times its own body length.",
+  ],
+  [
+    "ant",
+    "small",
+    5e-3,
+    "En maur",
+    "An ant",
+    "#3f2a1d",
+    "En vanlig maur, rundt 5 mm. Den kan bære mange ganger sin egen vekt.",
+    "A common ant, about 5 mm. It can carry many times its own weight.",
+  ],
+  [
+    "sugar-cube",
+    "small",
+    1.6e-2,
+    "En sukkerbit",
+    "A sugar cube",
+    "#f8fafc",
+    "1,6 cm på hver kant. Rusbiten på 10 cm, som er det minste som spores i bane rundt jorda, er seks ganger så stor.",
+    "1.6 cm along each edge. The 10 cm piece of debris, the smallest thing tracked in orbit round the Earth, is six times bigger.",
+  ],
   [
     "debris",
     "rock",
@@ -408,6 +604,16 @@ const ROWS: readonly Row[] = [
   ],
 ];
 
+/** Sizes known only as an upper limit (`<`) or as a guess (`~`). */
+const UNSURE: Readonly<Record<string, string>> = { electron: "<", quark: "<", string: "~" };
+
+/** Whether a size is only a limit or a guess, so comparing it says little. */
+export const unsure = (thing: Thing): boolean => thing.key in UNSURE;
+
+/** The size as shown, with < or ~ in front where it is a limit or a guess. */
+export const sizeLabel = (thing: Thing): string =>
+  `${UNSURE[thing.key] ? `${UNSURE[thing.key]} ` : ""}${sizeText(thing.size)}`;
+
 /** Keys from before the site was in English, still found in old links. */
 export const LEGACY_THING_KEYS: Readonly<Record<string, string>> = {
   rusk: "debris",
@@ -431,6 +637,12 @@ export const LEGACY_THING_KEYS: Readonly<Record<string, string>> = {
 };
 
 export const KIND_LABELS: Record<ThingKind, string> = {
+  quantum: tr("Kvanteskala", "Quantum scale"),
+  particle: tr("Partikkel", "Particle"),
+  atom: tr("Atom", "Atom"),
+  molecule: tr("Molekyl", "Molecule"),
+  life: tr("Liv", "Life"),
+  small: tr("Lite, men synlig", "Small but visible"),
   rock: tr("Stein og is", "Rock and ice"),
   human: tr("Målestokk", "Yardstick"),
   iss: tr("Romfart", "Spaceflight"),
@@ -472,12 +684,13 @@ interface ZoomRange {
   focusOn: (i: number) => number;
 }
 
-/** From three people across to the whole row. A thing is in focus with its right edge at four
+/** From the smallest thing in focus to the whole row. A thing is in focus with its right edge at four
     fifths of the width, so it fills about a third of it, or more of it when the thing before has
     pushed it to the right. */
 export function zoomRange(things: readonly Thing[]): ZoomRange {
   const last = things[things.length - 1];
-  const min = Math.log10(things[1].size * 3);
+  const first = things[0];
+  const min = Math.log10((first.left + first.size) / 0.8);
   const max = Math.log10(last.left + last.size * 1.08);
   const focusOn = (i: number) => {
     const thing = things[i];
@@ -489,12 +702,25 @@ export function zoomRange(things: readonly Thing[]): ZoomRange {
 
 const fmt = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 4 });
 const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const fmt2 = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 2 });
+const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const superscript = (n: number) =>
+  `${n < 0 ? "⁻" : ""}${[...String(Math.abs(n))].map((d) => SUPERSCRIPT[Number(d)]).join("")}`;
 
 /** «million» for one, «millioner» for more (in Norwegian). */
 const many = (x: number, word: string) => (fmt.format(x) === "1" ? word : `${word}er`);
 
 /** A length in metres, in the unit that suits it. */
 export function sizeText(m: number): string {
+  if (m < 1e-16) {
+    const e = Math.floor(Math.log10(m) + 1e-9);
+    const mantissa = fmt2.format(m / 10 ** e);
+    return `${mantissa === "1" ? "" : `${mantissa} · `}10${superscript(e)} m`;
+  }
+  if (m < 1e-11) return `${fmt.format(m * 1e15)} fm`;
+  if (m < 1e-6) return `${fmt.format(m * 1e9)} nm`;
+  if (m < 1e-3) return `${fmt.format(m * 1e6)} µm`;
+  if (m < 1e-2) return `${fmt.format(m * 1e3)} mm`;
   if (m < 1) return `${fmt.format(m * 100)} cm`;
   if (m < 1e4) return `${fmt.format(m)} m`;
   if (m < 1e9) return `${fmt.format(m / 1000)} km`;
