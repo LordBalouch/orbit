@@ -20,6 +20,7 @@ import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 import { SizesScene } from "./scene.ts";
 import { howText, lightLine } from "./measure.ts";
 import { lengthsHtml } from "./lengths.ts";
+import { canOverlay, setupOverNorway } from "./over-norway.ts";
 import {
   compareLabel,
   compareSentence,
@@ -55,6 +56,7 @@ const heightInput = element<HTMLInputElement>("#sz-height");
 let heightCm = savedHeight();
 heightInput.value = String(heightCm);
 const compareLine = element("#sz-cmp");
+const overButton = element("#sz-over-open");
 const stickPicker = element<HTMLSelectElement>("#sz-stick");
 let sticks = yardsticks(THINGS, heightCm);
 /** The chosen yardstick's key, or «nearest» for the closest one to each thing. */
@@ -191,6 +193,7 @@ function showCard(i: number): void {
           `${timesText(thing.size / before.size)} times the size of ${lowerArticle(before.name)}.`,
         );
   card.how.innerHTML = howText(thing.key);
+  overButton.hidden = !canOverlay(thing);
   card.light.innerHTML = lightLine(thing.key, thing.size);
   card.you.innerHTML = youLine(thing.size, heightCm);
   compareLine.textContent = compareSentence(thing, stickFor(thing));
@@ -300,6 +303,8 @@ stickPicker.addEventListener("change", () => {
   stickKey = stickPicker.value;
   compareLine.textContent = compareSentence(THINGS[focus], stickFor(THINGS[focus]));
 });
+const openOver = setupOverNorway();
+overButton.addEventListener("click", () => openOver(THINGS[focus]));
 const lengths = element("#lengths");
 element("#lengths-body").innerHTML = lengthsHtml();
 lengths.addEventListener("click", (e) => {

@@ -7899,3 +7899,14 @@ table.travel.day-list td:last-child {
 .sz-units .mono {
   white-space: nowrap;
 }
+.sz-over canvas {
+  display: block;
+  margin: 10px auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  cursor: crosshair;
+}
+.sz-over #over-text {
+  color: var(--text);
+  margin: 4px 0;
+}

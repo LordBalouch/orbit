@@ -35,6 +35,9 @@ import TopBar from "../components/TopBar.astro";
     <p class="note" id="sz-rel"></p>
     <p class="sz-cmp" id="sz-cmp"></p>
     <p class="note sz-how" id="sz-how"></p>
+    <button type="button" class="btn small" id="sz-over-open" hidden data-en="Lay it over Norway">
+      Legg over Norge
+    </button>
     <p class="note" id="sz-light"></p>
     <p class="note sz-you" id="sz-you"></p>
     <label class="sz-height">
@@ -94,6 +97,36 @@ import TopBar from "../components/TopBar.astro";
       </button>
     </span>
   </footer>
+
+  <div id="over" class="overlay" hidden>
+    <div class="dialog about sz-over" role="dialog" aria-labelledby="over-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <div class="kicker" data-en="Lay it over Norway">
+        Legg over Norge
+      </div>
+      <h2 id="over-h"></h2>
+      <label class="sz-height">
+        <span data-en="Middle on">Midt på</span>
+        <select id="over-place"></select>
+      </label>
+      <canvas
+        id="over-map"
+        role="img"
+        aria-label="Kart med tingen tegnet som en sirkel"
+        data-en-aria-label="Map with the thing drawn as a circle"
+      ></canvas>
+      <p id="over-text" aria-live="polite"></p>
+      <p
+        class="note"
+        data-en="Click the map to move it. The map keeps distances from the middle true, so the circle is right on the ground even for things as big as the Earth."
+      >
+        Klikk på kartet for å flytte den. Kartet holder avstandene fra midten riktige, så sirkelen
+        stemmer på bakken, også for ting så store som Jorda.
+      </p>
+    </div>
+  </div>
 
   <div id="lengths" class="overlay" hidden>
     <div class="dialog about" role="dialog" aria-labelledby="lengths-h">
