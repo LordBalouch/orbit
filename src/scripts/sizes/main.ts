@@ -18,6 +18,7 @@ import {
 } from "./things.ts";
 import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 import { SizesScene } from "./scene.ts";
+import { howText, lightLine } from "./measure.ts";
 import {
   compareLabel,
   compareSentence,
@@ -46,6 +47,8 @@ const card = {
   text: element("#sz-text"),
   relation: element("#sz-rel"),
   you: element("#sz-you"),
+  how: element("#sz-how"),
+  light: element("#sz-light"),
 };
 const heightInput = element<HTMLInputElement>("#sz-height");
 let heightCm = savedHeight();
@@ -186,6 +189,8 @@ function showCard(i: number): void {
           `${timesText(thing.size / before.size)} ganger så stor som ${lowerArticle(before.name)}.`,
           `${timesText(thing.size / before.size)} times the size of ${lowerArticle(before.name)}.`,
         );
+  card.how.innerHTML = howText(thing.key);
+  card.light.innerHTML = lightLine(thing.key, thing.size);
   card.you.innerHTML = youLine(thing.size, heightCm);
   compareLine.textContent = compareSentence(thing, stickFor(thing));
   const hash = new URLSearchParams(location.hash.slice(1));

@@ -7799,3 +7799,7 @@ table.travel.day-list td:last-child {
   stroke: rgba(148, 163, 184, 0.35);
   stroke-dasharray: 3 3;
 }
+.sz-how b {
+  color: #7dd3fc;
+  font-weight: 600;
+}
