@@ -26,6 +26,10 @@
   --text-3: #6f849c;
   --accent: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.12);
+  /* Buttons: a clear edge and a little fill, so they read as something to press. */
+  --btn-bg: rgba(18, 38, 64, 0.88);
+  --btn-line: rgba(125, 211, 252, 0.42);
+  --btn-text: #eef6ff;
   --warn: #fbbf24;
   --hot: #fb7185;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -436,20 +440,20 @@ body.still .loading {
 /* segmented controls and buttons */
 .seg {
   display: inline-flex;
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
   border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border: 1px solid var(--btn-line);
+  background: rgba(8, 18, 34, 0.88);
   backdrop-filter: blur(10px);
 }
 .seg button {
   border: 0;
   background: transparent;
-  color: var(--text-2);
+  color: #d3e2f1;
   font-family: var(--mono);
-  font-size: 11.5px;
-  padding: 6px 10px;
+  font-size: 12px;
+  padding: 6px 11px;
   border-radius: 6px;
   cursor: pointer;
   letter-spacing: 0.04em;
@@ -457,6 +461,16 @@ body.still .loading {
 .seg button:hover {
   color: var(--text);
   background: rgba(255, 255, 255, 0.05);
+}
+/* The small switches inside panels and bars (not the views in the top bar). */
+.seg:not(.big) button {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.14);
+}
+.seg:not(.big) button:hover {
+  color: #fff;
+  background: rgba(34, 211, 238, 0.2);
+  box-shadow: inset 0 0 0 1px var(--btn-line);
 }
 .seg button[aria-pressed="true"] {
   color: #03121a;
@@ -474,22 +488,46 @@ body.still .loading {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border: 1px solid var(--btn-line);
+  background: var(--btn-bg);
   backdrop-filter: blur(10px);
-  color: var(--text);
+  color: var(--btn-text);
   font-size: 12.5px;
+  font-weight: 500;
   padding: 7px 12px;
   border-radius: 8px;
   cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .btn:hover {
-  border-color: var(--line-strong);
+  color: #fff;
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.16);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+}
+.btn:active,
+.chip:active,
+.seg button:active {
+  transform: translateY(1px);
+}
+.btn[aria-pressed="true"] {
+  color: #fff;
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.24);
 }
 .btn.primary {
-  border-color: var(--line-strong);
-  background: var(--accent-soft);
-  color: #c8f6ff;
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.24);
+  color: #e9fcff;
+  font-weight: 600;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+}
+.btn.primary:hover {
+  background: rgba(34, 211, 238, 0.34);
 }
 .btn[aria-pressed="true"].primary {
   background: var(--accent);
@@ -497,7 +535,18 @@ body.still .loading {
   box-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
 }
 .btn.ghost {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.06);
+}
+.btn.ghost:hover {
+  background: rgba(34, 211, 238, 0.16);
+}
+.btn:focus-visible,
+.chip:focus-visible,
+.seg button:focus-visible,
+.lg:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .btn kbd {
   padding: 0 4px;
@@ -509,6 +558,13 @@ body.still .loading {
   cursor: pointer;
   padding: 0;
   font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(34, 211, 238, 0.45);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  color: #7ff0ff;
+  text-decoration-color: var(--accent);
 }
 .tools {
   display: flex;
@@ -537,7 +593,7 @@ body.still .loading {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid transparent;
+  border: 1px solid rgba(125, 211, 252, 0.2);
   background: var(--panel);
   backdrop-filter: blur(10px);
   border-radius: 7px;
@@ -561,7 +617,8 @@ body.still .loading {
   color: var(--text-2);
 }
 .lg:hover {
-  border-color: var(--line);
+  border-color: var(--btn-line);
+  background: rgba(34, 211, 238, 0.12);
 }
 .lg[aria-pressed="false"] {
   opacity: 0.38;
@@ -769,18 +826,24 @@ body.collide #toggle-bh {
   gap: 4px;
 }
 .chip {
-  border: 1px solid var(--line-strong);
-  background: var(--accent-soft);
-  color: #c8f6ff;
+  border: 1px solid var(--accent);
+  background: rgba(34, 211, 238, 0.18);
+  color: #e0faff;
   border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 11.5px;
+  padding: 3px 10px;
+  font-size: 12px;
   cursor: pointer;
 }
+.chip:hover {
+  background: rgba(34, 211, 238, 0.3);
+}
 .chip.ghost {
-  background: transparent;
-  color: var(--text-2);
-  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--btn-text);
+  border-color: var(--btn-line);
+}
+.chip.ghost:hover {
+  background: rgba(34, 211, 238, 0.16);
 }
 
 /* dossier */
@@ -1886,8 +1949,8 @@ body.sky .edge {
   font-size: 12.5px;
 }
 .btn.small {
-  font-size: 10.5px;
-  padding: 2px 7px;
+  font-size: 11px;
+  padding: 3px 8px;
 }
 .level-space .seg.big button,
 .level-earth .seg.big button {

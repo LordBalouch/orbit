@@ -43,6 +43,12 @@ De store handlingene i en visning («▶ Spill av året», «Vis dagens jord», 
 «Fly inn til hullet» …) står i dokken over klokka. Panelet eier dem fortsatt: knappene er merket
 `data-dock`, og dokken viser kopier som trykker på dem (`src/scripts/shared/dock-actions.ts`).
 
+Knappene skal synes. Vanlige knapper (`.btn`), brytere (`.seg`), brikker (`.chip`) og
+forklaringer man kan klikke (`.lg`) har en tydelig kant og litt fyll, og de lyser opp når musa
+er over dem. Knapper som er slått på (`aria-pressed`), og hovedknappene (`.btn.primary`) er
+farget. Lenkeknapper (`.link`) er understreket, og alt får en fokusring for tastaturet.
+Fargene står i `--btn-bg`, `--btn-line` og `--btn-text`. Nivåene og fanene øverst har egen stil.
+
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 
 Alt regnes ut på din maskin, også posisjonene til alle objektene mange ganger i sekundet.
