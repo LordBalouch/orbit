@@ -43,5 +43,11 @@ const {
   </head>
   <body {...bodyAttrs}>
     <slot />
+    <script>
+      import { setupDialogs } from "../scripts/shared/dialogs.ts";
+      import { setupNames } from "../scripts/shared/names.ts";
+      setupDialogs();
+      setupNames();
+    </script>
   </body>
 </html>

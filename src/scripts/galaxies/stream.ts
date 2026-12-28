@@ -163,7 +163,7 @@ export function streamHtml(s: Stream, playing: boolean): string {
       "The Sagittarius dwarf goes round over the poles of the Milky Way. Each time it comes close, the Milky Way tears stars off it, which spread into two long streams in front of it and behind it. Here you see the Milky Way from the side.",
     )}</p>
     <canvas class="web-sim stream-sim" width="300" height="300"></canvas>
-    <div class="row"><button type="button" class="btn" data-act="stream-play">${playing ? "❚❚" : "▶"}</button><button type="button" class="btn ghost" data-act="stream-reset">${tr("Start på nytt", "Start again")}</button></div>
+    <div class="row"><button type="button" class="btn" data-act="stream-play" aria-label="${playing ? tr("Pause", "Pause") : tr("Spill av", "Play")}">${playing ? "❚❚" : "▶"}</button><button type="button" class="btn ghost" data-act="stream-reset">${tr("Start på nytt", "Start again")}</button></div>
     <div data-stream-out>${streamOut(s)}</div>
     <p class="note">${tr(
       "Strømmen til Sagittarius ble funnet i 2003 i himmelkartene fra 2MASS og SDSS, og går hele veien rundt himmelen. Gaia har siden funnet titalls strømmer til, fra dverggalakser og kulehoper som er revet i stykker. Formen på strømmene viser hvordan den mørke materien rundt Melkeveien ligger.",

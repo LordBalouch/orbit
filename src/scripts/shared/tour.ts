@@ -52,7 +52,7 @@ function tourCard(): HTMLElement {
   const el = document.createElement("div");
   el.className = "tour";
   el.innerHTML = `<div class="kicker"><span class="t-n"></span></div><p></p><i class="t-bar"><s></s></i>
-    <div class="row"><button type="button" class="btn" data-t="pause">❚❚</button><button type="button" class="btn" data-t="next">${tr("Neste", "Next")} ›</button><button type="button" class="btn ghost" data-t="stop">${tr("Avslutt", "Stop")} <kbd>Esc</kbd></button></div>`;
+    <div class="row"><button type="button" class="btn" data-t="pause" aria-label="${tr("Pause", "Pause")}">❚❚</button><button type="button" class="btn" data-t="next">${tr("Neste", "Next")} ›</button><button type="button" class="btn ghost" data-t="stop">${tr("Avslutt", "Stop")} <kbd>Esc</kbd></button></div>`;
   document.body.append(el);
   el.addEventListener("click", (event) => {
     const what = (event.target as Element).closest<HTMLElement>("[data-t]")?.dataset.t;
@@ -169,7 +169,10 @@ function togglePause(): void {
     clearTimeout(timer);
   }
   const pause = card?.querySelector('[data-t="pause"]');
-  if (pause) pause.textContent = r.paused ? "▶" : "❚❚";
+  if (pause) {
+    pause.textContent = r.paused ? "▶" : "❚❚";
+    pause.setAttribute("aria-label", r.paused ? tr("Fortsett", "Resume") : tr("Pause", "Pause"));
+  }
 }
 
 function next(): void {

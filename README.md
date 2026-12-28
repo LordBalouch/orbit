@@ -49,6 +49,22 @@ er over dem. Knapper som er slått på (`aria-pressed`), og hovedknappene (`.btn
 farget. Lenkeknapper (`.link`) er understreket, og alt får en fokusring for tastaturet.
 Fargene står i `--btn-bg`, `--btn-line` og `--btn-text`. Nivåene og fanene øverst har egen stil.
 
+**Tilgjengelighet (WCAG 2.1 AA) for knappene:**
+
+- **Kontrast:** tekst har minst 4,5:1, også over lys scene, og kanter og påslått-ring har minst
+  3:1.
+- **Påslått:** vises med ring og fyll, ikke bare med farge. Skjulte grupper i forklaringene er
+  overstreket, men lesbare.
+- **Fokus:** alt som kan få fokus, viser en ring (`:focus-visible`).
+- **Dialogene** (`shared/dialogs.ts`) er modale. Fokus går inn når de åpnes, Tab holdes inne, Esc
+  lukker «Om …», og fokus går tilbake til knappen som åpnet.
+- **Navn:** knapper med bare symboler (▶▶, ❚❚, ‹, ×) får `title` som navn for skjermlesere
+  (`shared/names.ts`), også etter bytte av språk.
+- **Ikke-klikkbare forklaringer** ser ikke ut som knapper.
+
+Sjekket med axe-core 4.14 (wcag2a/2aa/21a/21aa) på alle sider og visninger, med en egen
+kontrastberegning over mørk og lys bakgrunn og en tastaturtest.
+
 ![Kloden med alle aktive satellitter, og analysepanelet til høyre](public/img/screens/active.jpg)
 
 Alt regnes ut på din maskin, også posisjonene til alle objektene mange ganger i sekundet.

@@ -134,7 +134,7 @@ export function clusterHistoryHtml(k: number): string {
   return `<div class="kicker spaced">${tr("Hopenes historie", "The story of the clusters")}</div>
     <div data-cluster-history-out>${historyOut(k)}</div>
     <div class="row">
-      <button type="button" class="btn ghost" data-act="cluster-history-step" data-step="-1">◀</button>
-      <button type="button" class="btn ghost" data-act="cluster-history-step" data-step="1">▶</button>
+      <button type="button" class="btn ghost" data-act="cluster-history-step" data-step="-1" aria-label="${tr("Forrige", "Previous")}">◀</button>
+      <button type="button" class="btn ghost" data-act="cluster-history-step" data-step="1" aria-label="${tr("Neste", "Next")}">▶</button>
     </div>`;
 }

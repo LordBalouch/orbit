@@ -3138,7 +3138,7 @@ async function main() {
             next: "De neste passeringene innenfor 19 ganger månens avstand, uansett størrelse. Mange er bare noen meter og ble funnet nylig.",
           };
       panel.innerHTML = `<div class="kicker">${tr("Nær jorda", "Near Earth")} · NASA JPL</div><h2>${tr("Asteroider og kometer som kommer nær", "Asteroids and comets that come close")}</h2>
-        <div class="seg tabs" role="tablist">${NEAR_LISTS.map(([key, name]) => `<button type="button" data-tab="${key}" aria-pressed="${key === tab}">${name}</button>`).join("")}</div>
+        <div class="seg tabs" role="group">${NEAR_LISTS.map(([key, name]) => `<button type="button" data-tab="${key}" aria-pressed="${key === tab}">${name}</button>`).join("")}</div>
         <p class="muted">${intro[tab]}</p>
         <ul class="list">${near.lists[tab].map(row).join("")}</ul>
         <p class="note">${tr("Oppdatert", "Updated")} ${dateNo(Date.parse(near.fetched))}. ${tr("Klikk for å låse kameraet på den, og «Fly hit» for å komme nær.", "Click to lock the camera on it, and «Fly here» to come close.")}</p>

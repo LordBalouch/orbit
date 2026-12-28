@@ -1352,7 +1352,10 @@ async function main() {
     clearTimeout(localTimer);
     localTimer = 0;
     const play = panel.querySelector('[data-act="local-play"]');
-    if (play) play.textContent = on ? "❚❚" : "▶";
+    if (play) {
+      play.textContent = on ? "❚❚" : "▶";
+      play.setAttribute("aria-label", on ? tr("Pause", "Pause") : tr("Spill av", "Play"));
+    }
     if (!on) return;
     goLocal(localK + 1 >= STOPS.length ? 0 : localK + 1);
     if (localK < STOPS.length - 1)
@@ -1445,7 +1448,13 @@ async function main() {
     const out = panel.querySelector("[data-stream-out]");
     if (out && (!streamPlaying || streamFrame % 6 === 0)) out.innerHTML = streamOut(stream);
     const play = panel.querySelector('[data-act="stream-play"]');
-    if (play) play.textContent = streamPlaying ? "❚❚" : "▶";
+    if (play) {
+      play.textContent = streamPlaying ? "❚❚" : "▶";
+      play.setAttribute(
+        "aria-label",
+        streamPlaying ? tr("Pause", "Pause") : tr("Spill av", "Play"),
+      );
+    }
     if (streamPlaying) requestAnimationFrame(streamTick);
   }
   function playStream(on: boolean) {
