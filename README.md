@@ -1429,6 +1429,14 @@ Det har gjerne litt historie med, som Eratosthenes' pinne, Rutherfords gullfolie
 «Foto 51». Kortet sier også hvor lenge lyset bruker på tvers: Plancktiden for Plancklengden, 42
 millisekunder for Jorda, 93 milliarder år for det observerbare universet.
 
+**Legg over Norge (`over-norway.ts`, `over-map.ts`):** knappen på kortet åpner et kart for ting
+fra 5 km til sola. Tingen tegnes som en sirkel midt på Oslo, Bergen, Trondheim, Bodø eller
+Tromsø, eller der du klikker.
+- **Kartet** har kyster og grenser fra nivå 1 (`data/earth/lines.json`, hentes først da) og
+  er asimutal ekvidistant. Sirkelen er derfor riktig på bakken også for Jorda.
+- **En setning** sier hvor langt kanten rekker, for eksempel «forbi Stockholm» for Ceres og
+  «forbi New York» for Jorda.
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.
