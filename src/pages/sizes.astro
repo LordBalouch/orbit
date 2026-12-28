@@ -51,6 +51,9 @@ import TopBar from "../components/TopBar.astro";
       <span data-en="Measure in">Mål i</span>
       <select id="sz-stick"></select>
     </label>
+    <button type="button" class="link sz-own-link" id="sz-own-open" data-en="+ Add your own thing">
+      + Legg til din egen ting
+    </button>
   </section>
 
   <div class="hud sz-bar">
@@ -109,6 +112,43 @@ import TopBar from "../components/TopBar.astro";
       </button>
     </span>
   </footer>
+
+  <div id="own" class="overlay" hidden>
+    <div class="dialog about" role="dialog" aria-labelledby="own-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <div class="kicker" data-en="Your own thing">
+        Din egen ting
+      </div>
+      <h2 id="own-h" data-en="Put something of yours in the row">
+        Legg noe av ditt i rekka
+      </h2>
+      <p data-en="Your house, your boat, the way to school: it takes its place in the row, drawn as a ring of its size. It is kept in this browser only.">
+        Huset ditt, båten din, veien til skolen: den får sin plass i rekka, tegnet som en ring i sin
+        størrelse. Den lagres bare i nettleseren din.
+      </p>
+      <form id="own-form" class="sz-own-form">
+        <label>
+          <span data-en="Name">Navn</span>
+          <input type="text" id="own-name" maxlength="40" autocomplete="off" required />
+        </label>
+        <label>
+          <span data-en="Size across">Størrelse på tvers</span>
+          <input type="text" id="own-size" inputmode="decimal" required />
+        </label>
+        <label>
+          <span data-en="Unit">Enhet</span>
+          <select id="own-unit"></select>
+        </label>
+        <button type="submit" class="btn primary" data-en="Add">
+          Legg til
+        </button>
+      </form>
+      <p id="own-message" class="note warn" role="alert"></p>
+      <div id="own-list"></div>
+    </div>
+  </div>
 
   <div id="scale" class="overlay" hidden>
     <div class="dialog about" role="dialog" aria-labelledby="scale-h">

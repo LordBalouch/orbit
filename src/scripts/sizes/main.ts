@@ -24,6 +24,7 @@ import { canOverlay, setupOverNorway } from "./over-norway.ts";
 import { setupMassChart } from "./mass-chart.ts";
 import { emptyText, volumeText } from "./volume.ts";
 import { setupScale } from "./scale.ts";
+import { loadOwn, setupOwn } from "./own.ts";
 import {
   compareLabel,
   compareSentence,
@@ -33,7 +34,7 @@ import {
 } from "./compare.ts";
 
 const LEVEL = 8;
-const THINGS = layOut(EN);
+const THINGS = layOut(EN, loadOwn());
 const ZOOM = zoomRange(THINGS);
 const clampZoom = (z: number) => Math.max(ZOOM.min, Math.min(ZOOM.max, z));
 
@@ -342,6 +343,8 @@ stickPicker.addEventListener("change", () => {
 const openOver = setupOverNorway();
 const openMass = setupMassChart(THINGS, goTo);
 const openScale = setupScale(THINGS, goTo);
+const openOwn = setupOwn();
+element("#sz-own-open").addEventListener("click", openOwn);
 overButton.addEventListener("click", () => openOver(THINGS[focus]));
 const lengths = element("#lengths");
 element("#lengths-body").innerHTML = lengthsHtml();
