@@ -22,6 +22,7 @@ import { howText, lightLine } from "./measure.ts";
 import { lengthsHtml } from "./lengths.ts";
 import { canOverlay, setupOverNorway } from "./over-norway.ts";
 import { setupMassChart } from "./mass-chart.ts";
+import { emptyText, volumeText } from "./volume.ts";
 import {
   compareLabel,
   compareSentence,
@@ -52,6 +53,8 @@ const card = {
   you: element("#sz-you"),
   how: element("#sz-how"),
   light: element("#sz-light"),
+  volume: element("#sz-volume"),
+  empty: element("#sz-empty"),
 };
 const heightInput = element<HTMLInputElement>("#sz-height");
 let heightCm = savedHeight();
@@ -196,6 +199,10 @@ function showCard(i: number): void {
   card.how.innerHTML = howText(thing.key);
   overButton.hidden = !canOverlay(thing);
   card.light.innerHTML = lightLine(thing.key, thing.size);
+  card.volume.textContent = volumeText(thing, THINGS);
+  card.volume.hidden = !card.volume.textContent;
+  card.empty.textContent = emptyText(thing);
+  card.empty.hidden = !card.empty.textContent;
   card.you.innerHTML = youLine(thing.size, heightCm);
   compareLine.textContent = compareSentence(thing, stickFor(thing));
   const hash = new URLSearchParams(location.hash.slice(1));

@@ -1455,6 +1455,19 @@ hver ting som har en egen masse, etter størrelse og masse.
 Usikre masser er rundet og merket i koden. Galaksene er regnet med mørk materie, og universet
 med vanlig og mørk materie.
 
+**Volum og tomrom (`volume.ts`):** kortet har to linjer til.
+- **Volum:** hvor mange av den nærmeste runde målestokken (proton, hydrogenatom, Jorda, sola)
+  som får plass inni, for eksempel «plass til 1,3 millioner jorder inni».
+- **Tomrom:** for vanlig stoff hvor stort det ville vært uten tomrommet i atomene, klemt til
+  tettheten i en atomkjerne. Jorda ville vært 367 m, og sola 25 km, som en nøytronstjerne.
+
+  Noen ting har egne fakta:
+  - atomet som en fotballbane med et sandkorn i midten;
+  - hele menneskeheten i en sukkerbit;
+  - en teskje nøytronstjerne;
+  - sola som sandkorn med Jorda, Neptun og nærmeste stjerne;
+  - ett atom per fire kubikkmeter i universet.
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.
