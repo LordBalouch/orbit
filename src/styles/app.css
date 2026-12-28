@@ -7803,3 +7803,16 @@ table.travel.day-list td:last-child {
   color: #7dd3fc;
   font-weight: 600;
 }
+.sz-units {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.sz-units td {
+  padding: 3px 10px 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sz-units .mono {
+  white-space: nowrap;
+}

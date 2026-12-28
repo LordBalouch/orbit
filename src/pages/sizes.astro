@@ -72,6 +72,9 @@ import TopBar from "../components/TopBar.astro";
     >
       ▶ Fra Plancklengden til universet
     </button>
+    <button type="button" class="btn" data-sz="lengths" data-en="About lengths">
+      Om lengder
+    </button>
     <span class="sz-width mono" id="sz-width"></span>
     <span class="sz-grid mono" id="sz-grid"></span>
   </div>
@@ -91,6 +94,21 @@ import TopBar from "../components/TopBar.astro";
       </button>
     </span>
   </footer>
+
+  <div id="lengths" class="overlay" hidden>
+    <div class="dialog about" role="dialog" aria-labelledby="lengths-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <div class="kicker" data-en="About lengths">
+        Om lengder
+      </div>
+      <h2 id="lengths-h" data-en="From the Planck length to the edge">
+        Fra Plancklengden til kanten
+      </h2>
+      <div id="lengths-body"></div>
+    </div>
+  </div>
 
   <div id="about" class="overlay" hidden>
     <div class="dialog about" role="dialog" aria-labelledby="about-h">
