@@ -148,6 +148,36 @@ const HOW: Readonly<Record<string, readonly [Method, string, string]>> = {
     "Målebånd. Du er rundt en centimeter høyere om morgenen enn om kvelden.",
     "A tape measure. You are about a centimetre taller in the morning than in the evening.",
   ],
+  whale: [
+    "ruler",
+    "Målebånd på hvaler tatt i land under hvalfangsten. I dag måles de fra droner som flyr over dem.",
+    "Tape measures on whales landed in the whaling days. Today they are measured from drones flying over them.",
+  ],
+  pitch: [
+    "ruler",
+    "Oppmålt etter reglene: i landskamper skal banen være 100–110 m lang og 64–75 m bred.",
+    "Laid out by the rules: for internationals the pitch must be 100–110 m long and 64–75 m wide.",
+  ],
+  eiffel: [
+    "ruler",
+    "Gustave Eiffels tegninger, og i dag laser. Tårnet er rundt 15 cm høyere om sommeren, når jernet utvider seg i varmen.",
+    "Gustave Eiffel's drawings, and lasers today. The tower is about 15 cm taller in summer, when the iron expands in the heat.",
+  ],
+  galdhopiggen: [
+    "geodesy",
+    "Kartverket måler med GPS på toppen. Nabotoppen Glittertind var lenge høyere med isen sin, men isen har smeltet.",
+    "The mapping authority measures with GPS on the top. Neighbouring Glittertind was long higher with its ice cap, but the ice has melted.",
+  ],
+  everest: [
+    "geodesy",
+    "GPS på toppen og radar gjennom snøen, målt sammen av Kina og Nepal i 2020.",
+    "GPS on the summit and radar through the snow, measured jointly by China and Nepal in 2020.",
+  ],
+  norway: [
+    "geodesy",
+    "Regnet ut fra omrisset av landet: den lengste rette linjen over fastlandet.",
+    "Worked out from the outline of the country: the longest straight line across the mainland.",
+  ],
   chelyabinsk: [
     "reckoning",
     "Regnet bakover fra videoer fra bilkameraer og fra infralyden eksplosjonen sendte rundt Jorda.",
