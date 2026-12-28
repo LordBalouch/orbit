@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#285; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -114,8 +114,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **#285 `sizes/volume.ts`:** linjer på kortet for volum (nærmeste runde målestokk) og
     tomrom (klemt til kjernetetthet, `squeezedSize`), med egne fakta for noen ting.
 
-  **Neste:** 6, trinnet på stigen (en levende linje ved glidebryteren). Så 7 (egen skala), 8
-  (egen ting), 9 (tid) og 10 (lyd).
+  - **#286:** målestigen er en stripe under glidebryteren (`LADDER` og `rungAt` i
+    `lengths.ts`).
+  - **#287 `sizes/scale.ts`:** «Din skala», for eksempel «La sola være en fotball». `sizeText`
+    har fått `rough` med to gjeldende siffer.
+  - **#288 `sizes/own.ts`:** egne ting i localStorage `orbit-own-things` (opptil 8), tegnet som
+    en ring. `layOut(english, own)`. Global regel `[hidden] { display: none !important }`,
+    fordi `.btn` overstyrte `hidden`.
+  - **#289:** lyset over skjermen står ved bredden, og `sizeNote` (klokke i pentatonisk skala
+    per ting i fokus) ligger i `shared/sound.ts`.
+
+  **Runden er ferdig.** Neste: vent på brukerens inntrykk. Mulig finpuss:
+  - hvalen kan få en bedre form;
+  - navnelappene i massediagrammet overlapper noe i solklyngen.
 
   Eldre idéer:
   - en levende linje som viser hvilket trinn på stigen som når dit du er;
