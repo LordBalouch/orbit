@@ -19,6 +19,7 @@ import {
 import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 import { SizesScene } from "./scene.ts";
 import { howText, lightLine } from "./measure.ts";
+import { lengthsHtml } from "./lengths.ts";
 import {
   compareLabel,
   compareSentence,
@@ -274,6 +275,7 @@ element(".sz-bar").addEventListener("click", (e) => {
   const button = (e.target as Element).closest<HTMLElement>("[data-sz]");
   if (!button) return;
   if (button.dataset.sz === "play") setPlaying(!playing);
+  else if (button.dataset.sz === "lengths") lengths.hidden = false;
   else goTo(nearest(target) + (button.dataset.sz === "next" ? 1 : -1));
 });
 addEventListener("keydown", (e) => {
@@ -297,6 +299,18 @@ heightInput.addEventListener("change", () => {
 stickPicker.addEventListener("change", () => {
   stickKey = stickPicker.value;
   compareLine.textContent = compareSentence(THINGS[focus], stickFor(THINGS[focus]));
+});
+const lengths = element("#lengths");
+element("#lengths-body").innerHTML = lengthsHtml();
+lengths.addEventListener("click", (e) => {
+  const from = e.target as Element;
+  const unit = from.closest<HTMLElement>("[data-metres]");
+  if (unit) {
+    // Zoom so the screen spans about five of it.
+    setPlaying(false);
+    target = Math.max(ZOOM.min, Math.min(ZOOM.max, Math.log10(Number(unit.dataset.metres) * 5)));
+  }
+  if (unit || from === lengths || from.closest("[data-close]")) lengths.hidden = true;
 });
 const about = element("#about");
 element("#open-about").addEventListener("click", () => {

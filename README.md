@@ -1400,6 +1400,16 @@ Det har gjerne litt historie med, som Eratosthenes' pinne, Rutherfords gullfolie
 «Foto 51». Kortet sier også hvor lenge lyset bruker på tvers: Plancktiden for Plancklengden, 42
 millisekunder for Jorda, 93 milliarder år for det observerbare universet.
 
+**Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
+- **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
+- **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.
+- **Stigen ned:** øyet, lysmikroskopet, elektronmikroskop og røntgen, akseleratorer, og til slutt
+  bare teori.
+- **Stigen opp (avstandsstigen):** radar og laser, parallakse, Cepheider, type Ia-supernovaer og
+  rødforskyvning.
+
+Klikk en enhet eller et trinn, så zoomer rekka dit.
+
 **I 3D (three.js):** én verdensenhet er én piksel i planet gjennom rekka, så plass og størrelse
 kommer rett fra zoomen, uansett hvor mange tierpotenser det er mellom tingene (`scene.ts`).
 Modellene er i `models.ts`:
