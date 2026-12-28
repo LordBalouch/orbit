@@ -4,7 +4,7 @@ import TopBar from "../components/TopBar.astro";
 ---
 
 <Layout
-  title="ORBIT · størrelser: fra et menneske til det observerbare universet, side om side"
+  title="ORBIT · størrelser: fra Plancklengden til det observerbare universet, side om side"
   titleEn="ORBIT · sizes: from a person to the observable universe, side by side"
   description="Alt i ekte forhold, side om side: et menneske, ISS, asteroider, måner, planeter, sola, kjempestjerner, svarte hull, galakser og hele det observerbare universet, og ned til atomer, kvarker og Plancklengden. 62 tierpotenser i én zoom."
   descriptionEn="Everything at true scale, side by side: a person, the ISS, asteroids, moons, planets, the Sun, giant stars, black holes, galaxies and the whole observable universe, and down to atoms, quarks and the Planck length. 62 powers of ten in one zoom."
@@ -26,15 +26,6 @@ import TopBar from "../components/TopBar.astro";
     <div class="tools"></div>
   </div>
   <div class="hud corner"></div>
-
-  <div class="seg sz-from" role="group" aria-label="Start" data-en-aria-label="Start">
-    <button type="button" data-from="person" aria-pressed="true" data-en="From a person">
-      Fra et menneske
-    </button>
-    <button type="button" data-from="planck" aria-pressed="false" data-en="From the Planck length">
-      Fra Plancklengden
-    </button>
-  </div>
 
   <section class="panel sz-card" aria-live="polite">
     <div class="kicker" id="sz-kicker"></div>
@@ -75,9 +66,9 @@ import TopBar from "../components/TopBar.astro";
       type="button"
       class="btn primary"
       data-sz="play"
-      data-en="▶ From a person to the universe"
+      data-en="▶ From the Planck length to the universe"
     >
-      ▶ Fra et menneske til universet
+      ▶ Fra Plancklengden til universet
     </button>
     <span class="sz-width mono" id="sz-width"></span>
     <span class="sz-grid mono" id="sz-grid"></span>
@@ -110,12 +101,12 @@ import TopBar from "../components/TopBar.astro";
       <h2 id="about-h" data-en="Everything at true scale">
         Alt i ekte forhold
       </h2>
-      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 62 powers of ten, from the Planck length to the observable universe: start from a person, or from the Planck length. The planets and moons wear photographed maps; the rest are models, not pictures. The squares behind are a round length across, named under the slider.">
+      <p data-en="Each thing is drawn at its true size relative to the others: the diameter of round things, the length or span of spacecraft, the height of a person. The zoom covers 62 powers of ten, from the Planck length to the observable universe. The planets and moons wear photographed maps; the rest are models, not pictures. The squares behind are a round length across, named under the slider.">
         Hver ting er tegnet i ekte størrelse i forhold til de andre: diameteren for runde ting,
         lengden eller spennvidden for romfartøy, høyden for et menneske. Zoomen dekker 62
-        tierpotenser, fra Plancklengden til det observerbare universet: start fra et menneske, eller
-        fra Plancklengden. Planetene og månene har fotograferte kart; resten er modeller, ikke
-        bilder. Rutene bak har en rund lengde på tvers, som står under glidebryteren.
+        tierpotenser, fra Plancklengden til det observerbare universet. Planetene og månene har
+        fotograferte kart; resten er modeller, ikke bilder. Rutene bak har en rund lengde på tvers,
+        som står under glidebryteren.
       </p>
       <h3 data-en="Good to know">Verdt å vite</h3>
       <ul>

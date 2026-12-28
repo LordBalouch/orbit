@@ -1369,10 +1369,9 @@ i én zoom, fra Plancklengden til det observerbare universet.
     Fung;
   - smått, men synlig: hårstrå, sandkorn, loppe, maur og sukkerbit.
 
-To faner velger hvor zoomen og reisen starter: «Fra et menneske» eller «Fra Plancklengden».
-Rekka er den samme, så du kan zoome sømløst over alt. Rull, bruk piltastene, klikk en ting,
-eller trykk avspillingsknappen for hele reisen (rundt 70 sekunder fra mennesket, 110 fra
-Plancklengden).
+Siden starter ved Plancklengden, og alt ligger i én rekke, så du kan zoome sømløst over alt.
+Rull, bruk piltastene, klikk en ting, eller trykk avspillingsknappen for hele reisen (rundt 110
+sekunder).
 
 Størrelser som bare er en grense eller et anslag, får `<` eller `~` foran. Kortet
 sammenligner dem ikke med den forrige tingen. Kortet viser størrelsen, en setning og hvor mange ganger større tingen er enn den
