@@ -355,6 +355,20 @@ export function chime(): void {
   bell(root * 16, 0.04, 0.12);
 }
 
+/** The major pentatonic scale, as ratios over its root. */
+const PENTATONIC = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
+
+/** A bell for a thing coming into view on the sizes page, at `position` 0 (the smallest) to 1
+    (the largest) along the row: high for the small, five octaves down for the large, always on
+    the pentatonic scale, so the journey plays as a tune. */
+export function sizeNote(position: number): void {
+  if (!running()) return;
+  const total = PENTATONIC.length * 5;
+  const k = Math.round((1 - Math.max(0, Math.min(1, position))) * (total - 1));
+  const octave = Math.floor(k / PENTATONIC.length);
+  bell(110 * 2 ** octave * PENTATONIC[k % PENTATONIC.length], 0.035);
+}
+
 /** Duck the drone for some seconds, so another sound (the chirp of a merger) is heard clearly. */
 export function duck(seconds: number): void {
   if (!on || !audio || !drone) return;

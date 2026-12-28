@@ -71,6 +71,7 @@ import TopBar from "../components/TopBar.astro";
         data-en-aria-label="Zoom"
       />
       <div class="sz-ladder" id="sz-ladder" aria-hidden="true"></div>
+      <span class="sz-rung" id="sz-rung"></span>
     </div>
     <button type="button" class="btn" data-sz="next" title="Større (→)" data-en-title="Bigger (→)">
       ›
@@ -94,7 +95,6 @@ import TopBar from "../components/TopBar.astro";
     </button>
     <span class="sz-width mono" id="sz-width"></span>
     <span class="sz-grid mono" id="sz-grid"></span>
-    <span class="sz-rung" id="sz-rung" aria-live="off"></span>
   </div>
 
   <footer class="hud hud-bl">

@@ -7970,11 +7970,12 @@ table.travel.day-list td:last-child {
 .sz-ladder i.on {
   background: var(--accent);
 }
+/* Under the ladder, to the left, clear of the labels above the bar. */
 .sz-bar .sz-rung {
   position: absolute;
-  left: 50%;
-  top: -22px;
-  transform: translateX(-50%);
+  left: 8px;
+  top: 100%;
+  margin-top: 3px;
   font-size: 11.5px;
   color: #7dd3fc;
   white-space: nowrap;

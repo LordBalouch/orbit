@@ -1485,6 +1485,13 @@ fra en nanometer til universet.
 - Den lagres bare i nettleseren, og du kan ha opptil åtte.
 - Navnet renses for `<>&"`.
 
+**Tid og lyd:**
+- **Tid:** over glidebryteren står hvor lenge lyset bruker over skjermen, fra 10⁻⁴³ sekunder ved
+  Plancklengden til milliarder av år.
+- **Lyd:** når lyden er på, slår en klokke for hver ting som kommer i fokus. Den er høy for det
+  minste og fem oktaver dypere for det største, alltid i en pentatonisk skala, så reisen fra
+  Plancklengden spilles som en melodi (`sizeNote` i `shared/sound.ts`).
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.
