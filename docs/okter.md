@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-25 kveld (nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-28 (størrelser #277–#279; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -44,8 +44,25 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - «Mål i» på kortet velger målestokken. Standard er «Nærmeste kjente», ellers deg, proton,
     hydrogenatom, rødt blodlegeme, Jorda, sola eller Melkeveien. Koden er i `sizes/compare.ts`.
 
-  **Neste:** vent på brukerens inntrykk. Mulig finpuss: nattlys og skyer på Jorda, og
-  hemoglobin med mer struktur.
+  **Ferdig 2026-12-28 (samme Mac og mappe):** brukeren: «drop the "from a person" … add some
+  extra info about length … how we calculate distances … more cool stuff».
+  - **#277:** fanene er borte. Siden starter alltid ved Plancklengden, og ▶ spiller hele reisen
+    på rundt 110 s.
+  - **#278 `sizes/measure.ts`:** kortet sier hvordan størrelsen er funnet for hver av de 55
+    tingene, med metoden i fet skrift og én setning. `HOW` har en rad per nøkkel, og en test
+    krever at alle har en. Kortet viser også hvor lenge lyset bruker på tvers (`lightText`), med
+    Plancktiden for Plancklengden.
+  - **#279 `sizes/lengths.ts`:** knappen «Om lengder» i linja nederst åpner en dialog:
+    - meterens historie, 1793–1983;
+    - 14 enheter fra Plancklengden til gigaparsek;
+    - stigen ned: øyet, lysmikroskop, elektronmikroskop og røntgen, akseleratorer, bare teori;
+    - avstandsstigen opp: radar, parallakse, Cepheider, Ia-supernovaer, rødforskyvning.
+
+    Klikk en enhet eller et trinn, så zoomer rekka til fem av den på skjermen.
+
+  **Neste:** vent på brukerens inntrykk. Mulige idéer:
+  - en levende linje som viser hvilket trinn på stigen som når dit du er;
+  - finpuss: nattlys og skyer på Jorda, og hemoglobin med mer struktur.
 
   Merk: hodeløs Chrome gir 8 fps både her og på nivå 2, så det er miljøet.
 - **Forrige (2026-12-25 kveld): nivå 6 (universet), 18 idéer.** «ideas for nivå 6», så «kjør i den
