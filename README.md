@@ -1390,6 +1390,16 @@ på kortet velger du målestokken:
 
 Ting med bare en grense eller et anslag (elektron, kvark, streng) får ingen sammenligning.
 
+**Slik vet vi det (`measure.ts`):** kortet sier hvordan størrelsen er funnet, for hver ting:
+- linjal, lysmikroskop, elektronmikroskop, røntgenkrystallografi;
+- spredning, partikkelkollisjoner, spektrallinjer;
+- radar, romsonder, satellittgeodesi, vinkel og avstand, interferometri;
+- standardlys, galaksestrømmer og kosmologi.
+
+Det har gjerne litt historie med, som Eratosthenes' pinne, Rutherfords gullfolie og Franklins
+«Foto 51». Kortet sier også hvor lenge lyset bruker på tvers: Plancktiden for Plancklengden, 42
+millisekunder for Jorda, 93 milliarder år for det observerbare universet.
+
 **I 3D (three.js):** én verdensenhet er én piksel i planet gjennom rekka, så plass og størrelse
 kommer rett fra zoomen, uansett hvor mange tierpotenser det er mellom tingene (`scene.ts`).
 Modellene er i `models.ts`:
