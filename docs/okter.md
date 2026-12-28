@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#285; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -108,7 +108,14 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **#283 `sizes/over-norway.ts` og `over-map.ts`:** kart med asimutal ekvidistant projeksjon,
     sentrert på en by eller der man klikker. Data er `data/earth/lines.json`.
 
-  **Neste:** 3, størrelse mot masse.
+  - **#284 `sizes/mass.ts` og `mass-chart.ts`:** diagram over størrelse mot masse, med linjen
+    for svarte hull og kvantegrensen. Fargene `#f43f5e`/`#8b5cf6` er validert med
+    dataviz-validatoren på mørk bakgrunn. Har hover, klikk og tabell.
+  - **#285 `sizes/volume.ts`:** linjer på kortet for volum (nærmeste runde målestokk) og
+    tomrom (klemt til kjernetetthet, `squeezedSize`), med egne fakta for noen ting.
+
+  **Neste:** 6, trinnet på stigen (en levende linje ved glidebryteren). Så 7 (egen skala), 8
+  (egen ting), 9 (tid) og 10 (lyd).
 
   Eldre idéer:
   - en levende linje som viser hvilket trinn på stigen som når dit du er;
