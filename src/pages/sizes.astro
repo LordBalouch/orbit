@@ -57,15 +57,18 @@ import TopBar from "../components/TopBar.astro";
     <button type="button" class="btn" data-sz="prev" title="Mindre (←)" data-en-title="Smaller (←)">
       ‹
     </button>
-    <input
-      type="range"
-      id="sz-zoom"
-      min="0"
-      max="1000"
-      step="1"
-      aria-label="Zoom"
-      data-en-aria-label="Zoom"
-    />
+    <div class="sz-track">
+      <input
+        type="range"
+        id="sz-zoom"
+        min="0"
+        max="1000"
+        step="1"
+        aria-label="Zoom"
+        data-en-aria-label="Zoom"
+      />
+      <div class="sz-ladder" id="sz-ladder" aria-hidden="true"></div>
+    </div>
     <button type="button" class="btn" data-sz="next" title="Større (→)" data-en-title="Bigger (→)">
       ›
     </button>
@@ -85,6 +88,7 @@ import TopBar from "../components/TopBar.astro";
     </button>
     <span class="sz-width mono" id="sz-width"></span>
     <span class="sz-grid mono" id="sz-grid"></span>
+    <span class="sz-rung" id="sz-rung" aria-live="off"></span>
   </div>
 
   <footer class="hud hud-bl">
