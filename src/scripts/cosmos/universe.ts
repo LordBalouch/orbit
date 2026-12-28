@@ -362,7 +362,7 @@ async function main() {
         k === QUASAR_STOPS.length - 1
           ? `${tr("Kvasar, z over", "Quasar, z above")} ${z}`
           : `${QUASAR}, z ${z}–${QUASAR_STOPS[k + 1][0]}`;
-      return `<span class="lg" aria-pressed="true"><i style="background:${color}"></i>${decimalComma(text)}</span>`;
+      return `<span class="lg"><i style="background:${color}"></i>${decimalComma(text)}</span>`;
     }).join("");
     apply();
   }

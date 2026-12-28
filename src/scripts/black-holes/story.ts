@@ -123,8 +123,8 @@ export function holeStoryHtml(k: number): string {
   return `<div class="kicker spaced">${tr("Fra mørk stjerne til bilde", "From dark star to picture")}</div>
     <div data-hole-story-out>${holeStoryOut(k)}</div>
     <div class="row">
-      <button type="button" class="btn ghost" data-act="hole-story-step" data-step="-1">◀</button>
-      <button type="button" class="btn ghost" data-act="hole-story-step" data-step="1">▶</button>
+      <button type="button" class="btn ghost" data-act="hole-story-step" data-step="-1" aria-label="${tr("Forrige", "Previous")}">◀</button>
+      <button type="button" class="btn ghost" data-act="hole-story-step" data-step="1" aria-label="${tr("Neste", "Next")}">▶</button>
     </div>
     <p class="note">${tr("Trykk på prikkene eller pilene. Linja er presset sammen før 1900.", "Tap the dots or the arrows. The line is squeezed before 1900.")}</p>`;
 }

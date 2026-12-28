@@ -132,8 +132,8 @@ export function universeStoryHtml(k: number): string {
   return `<div class="kicker spaced">${tr("Slik fant vi ut av universet", "How we worked out the universe")}</div>
     <div data-universe-story-out>${universeStoryOut(k)}</div>
     <div class="row">
-      <button type="button" class="btn ghost" data-act="universe-story-step" data-step="-1">◀</button>
-      <button type="button" class="btn ghost" data-act="universe-story-step" data-step="1">▶</button>
+      <button type="button" class="btn ghost" data-act="universe-story-step" data-step="-1" aria-label="${tr("Forrige", "Previous")}">◀</button>
+      <button type="button" class="btn ghost" data-act="universe-story-step" data-step="1" aria-label="${tr("Neste", "Next")}">▶</button>
     </div>
     <p class="note">${tr("Trykk på prikkene eller pilene.", "Tap the dots or the arrows.")}</p>`;
 }

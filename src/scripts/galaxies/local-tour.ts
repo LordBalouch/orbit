@@ -116,7 +116,7 @@ export function localHtml(k: number, playing: boolean): string {
       "From the Milky Way out to the companions, over to Andromeda and Triangulum, past the loners at the edge and out to see the whole group.",
     )}</p>
     <div class="row life-presets">
-      <button type="button" class="btn" data-act="local-play">${playing ? "❚❚" : "▶"}</button>
+      <button type="button" class="btn" data-act="local-play" aria-label="${playing ? tr("Pause", "Pause") : tr("Spill av", "Play")}">${playing ? "❚❚" : "▶"}</button>
       <button type="button" class="btn ghost" data-act="local-step" data-step="-1">${tr("Forrige", "Previous")}</button>
       <button type="button" class="btn ghost" data-act="local-step" data-step="1">${tr("Neste", "Next")}</button>
     </div>
