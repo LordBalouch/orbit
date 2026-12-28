@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-28 (størrelser #277–#279; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -59,6 +59,16 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     - avstandsstigen opp: radar, parallakse, Cepheider, Ia-supernovaer, rødforskyvning.
 
     Klikk en enhet eller et trinn, så zoomer rekka til fem av den på skjermen.
+
+  **Ferdig #280 (2026-12-28, samme Mac og mappe): tydeligere knapper over hele siden.**
+  Brukeren ville ha knappene «her og der» mer synlige, men ikke nivåene eller kategoriene.
+  - I `app.css` har `.btn`, `.btn.ghost`, `.btn.small`, `.btn.primary`, `.seg:not(.big)`,
+    `.chip`, `.lg` og `.link` fått kant, fyll, hover-glød, fokusring og farge for
+    `aria-pressed`. Variablene er `--btn-bg`, `--btn-line` og `--btn-text`.
+  - Urørt: `.viewrow .seg.big` (nivå- og temafaner) og `.partrow .part-group`
+    (Se/Prøv selv/Historie/Fakta).
+  - Ikke gjort ennå: klikkbare listerader (for eksempel «Hvem kommer nær sola?») og «+» på
+    sammenfoldede deler. Gjør dem tydeligere hvis brukeren vil.
 
   **Neste:** vent på brukerens inntrykk. Mulige idéer:
   - en levende linje som viser hvilket trinn på stigen som når dit du er;
