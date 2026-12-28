@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -69,6 +69,24 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     (Se/Prøv selv/Historie/Fakta).
   - Ikke gjort ennå: klikkbare listerader (for eksempel «Hvem kommer nær sola?») og «+» på
     sammenfoldede deler. Gjør dem tydeligere hvis brukeren vil.
+
+  **Ferdig #281 (2026-12-28): knappene er tilgjengelige etter WCAG 2.1 AA.** Brukeren: «make
+  sure all buttons are wcag2.1 and accessable».
+  - `:focus-visible`-ring på alt.
+  - `--btn-line` er 0,58 (3:1).
+  - Påslått-ring; skjulte `.lg` er overstreket, ikke på 0,38 opasitet.
+  - `min-height` 24 px.
+  - `shared/dialogs.ts` (`setupDialogs`): modale dialoger, fokus inn og tilbake, Tab holdes
+    inne, Esc for `.about`.
+  - `shared/names.ts` (`setupNames`): symbolknapper får `title` som `aria-label`.
+  - Begge kalles fra `Layout.astro`.
+
+  **Sjekk på nytt:** hent axe-core med `npm pack axe-core` til scratchpad (ikke i prosjektet),
+  og kjør den mot `astro preview` via CDP med taggene wcag2a/2aa/21a/21aa.
+  - axe kan ikke regne kontrast over WebGL-lerretet («incomplete»). Regn den selv over mørk og
+    grå bakgrunn.
+  - Status: 0 brudd på alle 11 sider og alle visninger, og tastaturtesten er grønn.
+  - Ikke dekket: å velge ting i 3D-scenene med tastatur. Søk (⌘K) og listene er alternativet.
 
   **Neste:** vent på brukerens inntrykk. Mulige idéer:
   - en levende linje som viser hvilket trinn på stigen som når dit du er;
