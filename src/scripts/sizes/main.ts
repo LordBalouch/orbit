@@ -147,12 +147,8 @@ function draw(zoom: number, time: number): void {
 }
 
 // ---------- state ----------
-/** Where the zoom and the journey start: at a person, or down at the Planck length. */
-type From = "person" | "planck";
-const PERSON = THINGS.findIndex((t) => t.key === "person");
-let start: From = "person";
-const startZoom = () => ZOOM.focusOn(start === "person" ? PERSON : 0);
-const fromButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-from]")];
+/** The zoom and the journey start down at the Planck length. */
+const startZoom = () => ZOOM.focusOn(0);
 
 let zoom = startZoom();
 let target = zoom;
@@ -202,9 +198,8 @@ function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (playing) {
-    // About 70 seconds from a person, 110 from the Planck length.
-    const seconds = start === "person" ? 70 : 110;
-    target = Math.min(ZOOM.max, target + dt * ((ZOOM.max - startZoom()) / seconds));
+    // About 110 seconds from the Planck length to the whole universe.
+    target = Math.min(ZOOM.max, target + dt * ((ZOOM.max - startZoom()) / 110));
     if (target >= ZOOM.max) setPlaying(false);
   }
   zoom += (target - zoom) * Math.min(1, dt * 6);
@@ -226,20 +221,8 @@ function setPlaying(on: boolean): void {
   if (on && target >= ZOOM.max - 0.01) zoom = target = startZoom();
   playButton.textContent = on
     ? "❚❚ Pause"
-    : start === "person"
-      ? tr("▶ Fra et menneske til universet", "▶ From a person to the universe")
-      : tr("▶ Fra Plancklengden til universet", "▶ From the Planck length to the universe");
+    : tr("▶ Fra Plancklengden til universet", "▶ From the Planck length to the universe");
 }
-
-function setFrom(next: From, jump: boolean): void {
-  start = next;
-  for (const button of fromButtons)
-    button.setAttribute("aria-pressed", String(button.dataset.from === next));
-  setPlaying(false);
-  if (jump) target = startZoom();
-}
-for (const button of fromButtons)
-  button.addEventListener("click", () => setFrom(button.dataset.from as From, true));
 
 // ---------- input ----------
 canvas.addEventListener(
@@ -327,7 +310,6 @@ setupNav(LEVEL);
 const hash = new URLSearchParams(location.hash.slice(1));
 const wanted = hash.get("thing") ?? hash.get("ting") ?? "";
 const wantedIndex = THINGS.findIndex((t) => t.key === (LEGACY_THING_KEYS[wanted] ?? wanted));
-if (wantedIndex >= 0 && wantedIndex < PERSON) setFrom("planck", false);
 zoom = target = wantedIndex >= 0 ? ZOOM.focusOn(wantedIndex) : startZoom();
 requestAnimationFrame(frame);
 warpReady();
