@@ -7910,3 +7910,33 @@ table.travel.day-list td:last-child {
   color: var(--text);
   margin: 4px 0;
 }
+.sz-mass {
+  width: min(820px, 94vw);
+}
+.sz-mass-plot {
+  position: relative;
+}
+.sz-mass canvas {
+  display: block;
+  margin: 8px auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.sz-tip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(6, 18, 31, 0.95);
+  border: 1px solid var(--btn-line);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+}
+.sz-mass summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin-top: 6px;
+}

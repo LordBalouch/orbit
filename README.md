@@ -1437,6 +1437,24 @@ Tromsø, eller der du klikker.
 - **En setning** sier hvor langt kanten rekker, for eksempel «forbi Stockholm» for Ceres og
   «forbi New York» for Jorda.
 
+**Størrelse og masse (`mass.ts`, `mass-chart.ts`):** knappen nederst åpner et diagram med
+hver ting som har en egen masse, etter størrelse og masse.
+- **Linjene:**
+  - linjen for svarte hull (4GM/c² = størrelsen): over den er noe så lite og tungt et svart
+    hull;
+  - kvantegrensen (ħ/Mc = størrelsen): under den er noe så lett at kvantefysikken gjør det
+    uskarpt;
+  - en stiplet linje for tettheten til vann.
+
+  De to første møtes ved Plancklengden.
+- **Bruk:** hold musa over en prikk for tallene, eller klikk for å gå dit. Tallene står også i
+  en tabell.
+- **Setningen** sier hvor stor tingen ville vært som svart hull. Jorda ville for eksempel vært
+  1,8 cm på tvers.
+
+Usikre masser er rundet og merket i koden. Galaksene er regnet med mørk materie, og universet
+med vanlig og mørk materie.
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.

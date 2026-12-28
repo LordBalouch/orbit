@@ -21,6 +21,7 @@ import { SizesScene } from "./scene.ts";
 import { howText, lightLine } from "./measure.ts";
 import { lengthsHtml } from "./lengths.ts";
 import { canOverlay, setupOverNorway } from "./over-norway.ts";
+import { setupMassChart } from "./mass-chart.ts";
 import {
   compareLabel,
   compareSentence,
@@ -279,6 +280,7 @@ element(".sz-bar").addEventListener("click", (e) => {
   if (!button) return;
   if (button.dataset.sz === "play") setPlaying(!playing);
   else if (button.dataset.sz === "lengths") lengths.hidden = false;
+  else if (button.dataset.sz === "mass") openMass(Math.max(0, focus));
   else goTo(nearest(target) + (button.dataset.sz === "next" ? 1 : -1));
 });
 addEventListener("keydown", (e) => {
@@ -304,6 +306,7 @@ stickPicker.addEventListener("change", () => {
   compareLine.textContent = compareSentence(THINGS[focus], stickFor(THINGS[focus]));
 });
 const openOver = setupOverNorway();
+const openMass = setupMassChart(THINGS, goTo);
 overButton.addEventListener("click", () => openOver(THINGS[focus]));
 const lengths = element("#lengths");
 element("#lengths-body").innerHTML = lengthsHtml();
