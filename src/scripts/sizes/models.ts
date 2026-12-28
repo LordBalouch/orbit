@@ -24,6 +24,7 @@ import {
   type RockShape,
 } from "./model-kit.ts";
 import { MICRO } from "./micro.ts";
+import { EARTHLY } from "./earthly.ts";
 import type { Thing } from "./things.ts";
 
 // ---------- planets and moons ----------
@@ -681,7 +682,7 @@ function rocket(): Model {
 }
 
 export function buildModel(thing: Thing): Model {
-  const micro = MICRO[thing.key];
+  const micro = MICRO[thing.key] ?? EARTHLY[thing.key];
   if (micro) return micro(thing);
   switch (thing.kind) {
     case "planet":

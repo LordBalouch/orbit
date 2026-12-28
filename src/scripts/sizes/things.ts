@@ -27,6 +27,7 @@ type ThingKind =
   | "small"
   | "rock"
   | "human"
+  | "earthly"
   | "iss"
   | "rocket"
   | "neutron"
@@ -261,6 +262,66 @@ const ROWS: readonly Row[] = [
     "#e2ecf7",
     "Målestokken for resten.",
     "The yardstick for the rest.",
+  ],
+  [
+    "whale",
+    "earthly",
+    30,
+    "En blåhval",
+    "A blue whale",
+    "#5d7d9c",
+    "Opptil 30 m lang: det største dyret som noen gang har levd, større enn noen dinosaur. Hjertet er på størrelse med en liten bil.",
+    "Up to 30 m long: the largest animal that has ever lived, bigger than any dinosaur. Its heart is the size of a small car.",
+  ],
+  [
+    "pitch",
+    "earthly",
+    105,
+    "En fotballbane",
+    "A football pitch",
+    "#46963f",
+    "105 × 68 m, som på Ullevaal. Romstasjonen ISS er omtrent like stor.",
+    "105 × 68 m, as at Ullevaal. The space station ISS is about as big.",
+  ],
+  [
+    "eiffel",
+    "earthly",
+    330,
+    "Eiffeltårnet",
+    "The Eiffel Tower",
+    "#8a6a4c",
+    "330 m med antennene. Bygget til verdensutstillingen i 1889, samme år som meteren fikk sin stang av platina i Paris.",
+    "330 m with its antennas. Built for the World's Fair of 1889, the same year the metre got its platinum bar in Paris.",
+  ],
+  [
+    "galdhopiggen",
+    "earthly",
+    2469,
+    "Galdhøpiggen",
+    "Galdhøpiggen",
+    "#6b6660",
+    "Norges høyeste fjell, 2 469 m over havet, i Jotunheimen.",
+    "Norway's highest mountain, 2,469 m above the sea, in Jotunheimen.",
+  ],
+  [
+    "everest",
+    "earthly",
+    8849,
+    "Mount Everest",
+    "Mount Everest",
+    "#7a6a5c",
+    "Verdens høyeste fjell over havet, 8 849 m. Fly går omtrent så høyt.",
+    "The world's highest mountain above the sea, 8,849 m. Airliners fly about this high.",
+  ],
+  [
+    "norway",
+    "earthly",
+    1.778e6,
+    "Norge",
+    "Norway",
+    "#4d7a54",
+    "Fastlands-Norge er 1 778 km i luftlinje fra Lista til Vardø. Langs kysten, med fjorder og øyer, er det over 100 000 km.",
+    "Mainland Norway is 1,778 km in a straight line from Lista to Vardø. Along the coast, with fjords and islands, it is over 100,000 km.",
   ],
   [
     "chelyabinsk",
@@ -645,6 +706,7 @@ export const KIND_LABELS: Record<ThingKind, string> = {
   small: tr("Lite, men synlig", "Small but visible"),
   rock: tr("Stein og is", "Rock and ice"),
   human: tr("Målestokk", "Yardstick"),
+  earthly: tr("På jorda", "On Earth"),
   iss: tr("Romfart", "Spaceflight"),
   rocket: tr("Romfart", "Spaceflight"),
   neutron: tr("Stjernerest", "Stellar remnant"),

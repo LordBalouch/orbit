@@ -1375,11 +1375,18 @@ Sola på nivå 2 har kokende overflate og korona, og kometer nær sola får hale
 
 ## Størrelser
 
-`sizes.html`, egen fane i menyen: 55 ting side om side i ekte forhold. Det er 62 tierpotenser
+`sizes.html`, egen fane i menyen: 61 ting side om side i ekte forhold. Det er 62 tierpotenser
 i én zoom, fra Plancklengden til det observerbare universet.
 
 - **Det store:** fra en rusbit på 10 cm og et menneske, via ISS, asteroider, måner, planeter,
   sola og kjempestjerner, til svarte hull og galakser.
+- **På jorda (`earthly.ts`):** ting å holde det store opp mot:
+  - en blåhval;
+  - en fotballbane, med linjer og mål;
+  - Eiffeltårnet, et gitter med buen mellom beina;
+  - Galdhøpiggen og Mount Everest, med snøgrense;
+  - Fastlands-Norge, med omrisset fra nivå 1 forenklet i `norway.ts`. Lengden er 1 778 km, den
+    lengste rette linjen over fastlandet, fra Lista til Vardø.
 - **Det lille (`micro.ts`):**
   - kvanteskala: Plancklengden som et boblende skum, og en vibrerende streng merket som
     hypotese;
