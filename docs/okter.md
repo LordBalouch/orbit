@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -88,7 +88,29 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - Status: 0 brudd på alle 11 sider og alle visninger, og tastaturtesten er grønn.
   - Ikke dekket: å velge ting i 3D-scenene med tastatur. Søk (⌘K) og listene er alternativet.
 
-  **Neste:** vent på brukerens inntrykk. Mulige idéer:
+  **Runde «flere idéer for størrelser» (2026-12-28).** Brukeren: «kjør i den rekkefølgen du
+  mener er best». Rekkefølgen:
+  1. ting på jorda
+  2. legg over Norge
+  3. størrelse mot masse
+  4. hva får plass i (volum)
+  5. hvor tomt
+  6. trinnet på stigen
+  7. egen skala
+  8. egen ting
+  9. tid i tierpotenser
+  10. lyd
+
+  **Ferdig:**
+  - **#282 `sizes/earthly.ts`:** blåhval, fotballbane, Eiffeltårnet, Galdhøpiggen, Everest og
+    Norge. Norge er 1 778 km, den lengste linjen over fastlandet, regnet ut fra omrisset i
+    `sizes/norway.ts`.
+  - **#283 `sizes/over-norway.ts` og `over-map.ts`:** kart med asimutal ekvidistant projeksjon,
+    sentrert på en by eller der man klikker. Data er `data/earth/lines.json`.
+
+  **Neste:** 3, størrelse mot masse.
+
+  Eldre idéer:
   - en levende linje som viser hvilket trinn på stigen som når dit du er;
   - finpuss: nattlys og skyer på Jorda, og hemoglobin med mer struktur.
 
