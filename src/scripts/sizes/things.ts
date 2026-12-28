@@ -773,37 +773,38 @@ export const superscript = (n: number) =>
 /** «million» for one, «millioner» for more (in Norwegian). */
 const many = (x: number, word: string) => (fmt.format(x) === "1" ? word : `${word}er`);
 
-/** A length in metres, in the unit that suits it. */
-export function sizeText(m: number): string {
+/** A length in metres, in the unit that suits it, to four digits, or two when `rough`. */
+export function sizeText(m: number, rough = false): string {
+  const f = rough ? fmt2 : fmt;
   if (m < 1e-16) {
     const e = Math.floor(Math.log10(m) + 1e-9);
     const mantissa = fmt2.format(m / 10 ** e);
     return `${mantissa === "1" ? "" : `${mantissa} · `}10${superscript(e)} m`;
   }
-  if (m < 1e-11) return `${fmt.format(m * 1e15)} fm`;
-  if (m < 1e-6) return `${fmt.format(m * 1e9)} nm`;
-  if (m < 1e-3) return `${fmt.format(m * 1e6)} µm`;
-  if (m < 1e-2) return `${fmt.format(m * 1e3)} mm`;
-  if (m < 1) return `${fmt.format(m * 100)} cm`;
-  if (m < 1e4) return `${fmt.format(m)} m`;
-  if (m < 1e9) return `${fmt.format(m / 1000)} km`;
+  if (m < 1e-11) return `${f.format(m * 1e15)} fm`;
+  if (m < 1e-6) return `${f.format(m * 1e9)} nm`;
+  if (m < 1e-3) return `${f.format(m * 1e6)} µm`;
+  if (m < 1e-2) return `${f.format(m * 1e3)} mm`;
+  if (m < 1) return `${f.format(m * 100)} cm`;
+  if (m < 1e4) return `${f.format(m)} m`;
+  if (m < 1e9) return `${f.format(m / 1000)} km`;
   if (m < 0.05 * LIGHT_YEAR) {
-    if (m >= 1e12) return `${fmt.format(m / AU)} AU`;
+    if (m >= 1e12) return `${f.format(m / AU)} AU`;
     return tr(
-      `${fmt.format(m / 1e9)} ${many(m / 1e9, "million")} km`,
-      `${fmt.format(m / 1e9)} million km`,
+      `${f.format(m / 1e9)} ${many(m / 1e9, "million")} km`,
+      `${f.format(m / 1e9)} million km`,
     );
   }
   const ly = m / LIGHT_YEAR;
-  if (ly < 1e6) return tr(`${fmt.format(ly)} lysår`, `${fmt.format(ly)} light years`);
+  if (ly < 1e6) return tr(`${f.format(ly)} lysår`, `${f.format(ly)} light years`);
   if (ly < 1e9)
     return tr(
-      `${fmt.format(ly / 1e6)} ${many(ly / 1e6, "million")} lysår`,
-      `${fmt.format(ly / 1e6)} million light years`,
+      `${f.format(ly / 1e6)} ${many(ly / 1e6, "million")} lysår`,
+      `${f.format(ly / 1e6)} million light years`,
     );
   return tr(
-    `${fmt.format(ly / 1e9)} ${many(ly / 1e9, "milliard")} lysår`,
-    `${fmt.format(ly / 1e9)} billion light years`,
+    `${f.format(ly / 1e9)} ${many(ly / 1e9, "milliard")} lysår`,
+    `${f.format(ly / 1e9)} billion light years`,
   );
 }
 

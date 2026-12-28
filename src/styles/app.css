@@ -7975,3 +7975,11 @@ table.travel.day-list td:last-child {
   color: #7dd3fc;
   white-space: nowrap;
 }
+.sz-scale-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sz-units tr.on td {
+  background: rgba(34, 211, 238, 0.12);
+}
