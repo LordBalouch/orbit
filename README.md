@@ -1473,6 +1473,12 @@ bare teori via akseleratorer, mikroskop, linjal, radar, parallakse, Cepheider og
 rødforskyvning (`LADDER` i `lengths.ts`). Trinnet du er på, lyser, og navnet står over
 glidebryteren.
 
+**Din skala (`scale.ts`):** velg en ting og et hverdagsobjekt, for eksempel «La sola være en
+fotball». En tabell viser da alle tingene i den skalaen og hvilket hverdagsobjekt de ligner:
+- Jorda blir 2 mm, som et knappenålshode;
+- Jupiter blir 2,2 cm, som en klinkekule;
+- Betelgeuse blir 170 m, som en fotballbane.
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.

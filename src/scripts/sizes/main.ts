@@ -23,6 +23,7 @@ import { LADDER, lengthsHtml, rungAt } from "./lengths.ts";
 import { canOverlay, setupOverNorway } from "./over-norway.ts";
 import { setupMassChart } from "./mass-chart.ts";
 import { emptyText, volumeText } from "./volume.ts";
+import { setupScale } from "./scale.ts";
 import {
   compareLabel,
   compareSentence,
@@ -313,6 +314,7 @@ element(".sz-bar").addEventListener("click", (e) => {
   if (button.dataset.sz === "play") setPlaying(!playing);
   else if (button.dataset.sz === "lengths") lengths.hidden = false;
   else if (button.dataset.sz === "mass") openMass(Math.max(0, focus));
+  else if (button.dataset.sz === "scale") openScale();
   else goTo(nearest(target) + (button.dataset.sz === "next" ? 1 : -1));
 });
 addEventListener("keydown", (e) => {
@@ -339,6 +341,7 @@ stickPicker.addEventListener("change", () => {
 });
 const openOver = setupOverNorway();
 const openMass = setupMassChart(THINGS, goTo);
+const openScale = setupScale(THINGS, goTo);
 overButton.addEventListener("click", () => openOver(THINGS[focus]));
 const lengths = element("#lengths");
 element("#lengths-body").innerHTML = lengthsHtml();
