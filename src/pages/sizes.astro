@@ -78,6 +78,9 @@ import TopBar from "../components/TopBar.astro";
     <button type="button" class="btn" data-sz="lengths" data-en="About lengths">
       Om lengder
     </button>
+    <button type="button" class="btn" data-sz="mass" data-en="Size and mass">
+      Størrelse og masse
+    </button>
     <span class="sz-width mono" id="sz-width"></span>
     <span class="sz-grid mono" id="sz-grid"></span>
   </div>
@@ -97,6 +100,39 @@ import TopBar from "../components/TopBar.astro";
       </button>
     </span>
   </footer>
+
+  <div id="mass" class="overlay" hidden>
+    <div class="dialog about sz-mass" role="dialog" aria-labelledby="mass-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <div class="kicker" data-en="Size and mass">
+        Størrelse og masse
+      </div>
+      <h2 id="mass-h" data-en="Everything lies between two lines">
+        Alt ligger mellom to linjer
+      </h2>
+      <p data-en="Each dot is a thing in the row, by its size and its mass. Above the red line a thing that small and heavy would be a black hole. Below the purple line it is so light that quantum physics blurs it bigger than its size. The lines meet at the Planck length.">
+        Hver prikk er en ting i rekka, etter størrelse og masse. Over den røde linjen ville noe så
+        lite og tungt vært et svart hull. Under den lilla er det så lett at kvantefysikken gjør det
+        uskarpere enn størrelsen. Linjene møtes ved Plancklengden.
+      </p>
+      <div class="sz-mass-plot">
+        <canvas
+          id="mass-chart"
+          role="img"
+          aria-label="Diagram over størrelse mot masse; tallene står i tabellen under"
+          data-en-aria-label="Chart of size against mass; the numbers are in the table below"
+        ></canvas>
+        <div id="mass-tip" class="sz-tip" hidden></div>
+      </div>
+      <p id="mass-text" aria-live="polite"></p>
+      <details>
+        <summary data-en="Show as a table">Vis som tabell</summary>
+        <div id="mass-table"></div>
+      </details>
+    </div>
+  </div>
 
   <div id="over" class="overlay" hidden>
     <div class="dialog about sz-over" role="dialog" aria-labelledby="over-h">
