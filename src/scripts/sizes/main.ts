@@ -18,7 +18,8 @@ import {
 } from "./things.ts";
 import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 import { SizesScene } from "./scene.ts";
-import { howText, lightLine } from "./measure.ts";
+import { howText, lightLine, lightText } from "./measure.ts";
+import { sizeNote } from "../shared/sound.ts";
 import { LADDER, lengthsHtml, rungAt } from "./lengths.ts";
 import { canOverlay, setupOverNorway } from "./over-norway.ts";
 import { setupMassChart } from "./mass-chart.ts";
@@ -180,6 +181,12 @@ const lowerArticle = (s: string) => s.replace(/^(En|Den|Det|A|The) /, (m) => m.t
 
 function showCard(i: number): void {
   if (i === focus) return;
+  // A bell as each thing comes into view, when the sound is on; not too many when dragging.
+  const now = performance.now();
+  if (focus >= 0 && now - lastNote > 140) {
+    lastNote = now;
+    sizeNote(i / (THINGS.length - 1));
+  }
   focus = i;
   const thing = THINGS[i];
   const before = THINGS[i - 1];
@@ -237,6 +244,9 @@ function showRung(z: number): void {
   );
 }
 
+let shownWidth = "";
+let lastNote = 0;
+
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -250,8 +260,13 @@ function frame(now: number): void {
   slider.value = String(Math.round(((zoom - ZOOM.min) / (ZOOM.max - ZOOM.min)) * 1000));
   showCard(nearest(zoom));
   showRung(zoom);
-  const screen = sizeText(10 ** zoom * (width / (width - ANCHOR)));
-  widthLabel.textContent = tr(`Skjermen er ${screen} bred`, `The screen is ${screen} wide`);
+  const across = 10 ** zoom * (width / (width - ANCHOR));
+  const screen = sizeText(across);
+  const widthText = tr(
+    `Skjermen er ${screen} bred · lyset bruker ${lightText(across)}`,
+    `The screen is ${screen} wide · light takes ${lightText(across)}`,
+  );
+  if (widthText !== shownWidth) widthLabel.innerHTML = shownWidth = widthText;
   requestAnimationFrame(frame);
 }
 
