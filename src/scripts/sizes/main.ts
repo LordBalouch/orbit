@@ -19,7 +19,7 @@ import {
 import { heightOf, saveHeight, savedHeight, youLine } from "./you.ts";
 import { SizesScene } from "./scene.ts";
 import { howText, lightLine } from "./measure.ts";
-import { lengthsHtml } from "./lengths.ts";
+import { LADDER, lengthsHtml, rungAt } from "./lengths.ts";
 import { canOverlay, setupOverNorway } from "./over-norway.ts";
 import { setupMassChart } from "./mass-chart.ts";
 import { emptyText, volumeText } from "./volume.ts";
@@ -211,6 +211,30 @@ function showCard(i: number): void {
   history.replaceState(null, "", `#${hash}`);
 }
 
+// ---------- the ladder under the slider ----------
+const ladder = element("#sz-ladder");
+const rungLabel = element("#sz-rung");
+/** Where a size sits along the slider, 0 to 1: a thing that size fills about a third of the screen. */
+const along = (metres: number) =>
+  Math.max(0, Math.min(1, (Math.log10(metres * 3) - ZOOM.min) / (ZOOM.max - ZOOM.min)));
+ladder.innerHTML = LADDER.map(
+  ([from, to]) =>
+    `<i style="left:${(along(from) * 100).toFixed(2)}%;width:${((along(to) - along(from)) * 100).toFixed(2)}%"></i>`,
+).join("");
+const rungMarks = [...ladder.children];
+let rungShown = -1;
+function showRung(z: number): void {
+  const rung = rungAt(10 ** z / 3);
+  if (rung === rungShown) return;
+  rungShown = rung;
+  rungMarks.forEach((mark, i) => mark.classList.toggle("on", i === rung));
+  const [, , no, en] = LADDER[rung];
+  rungLabel.textContent = tr(
+    `Målestigen: ${no.toLowerCase()}`,
+    `Measuring ladder: ${en.toLowerCase()}`,
+  );
+}
+
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -223,6 +247,7 @@ function frame(now: number): void {
   draw(zoom, now / 1000);
   slider.value = String(Math.round(((zoom - ZOOM.min) / (ZOOM.max - ZOOM.min)) * 1000));
   showCard(nearest(zoom));
+  showRung(zoom);
   const screen = sizeText(10 ** zoom * (width / (width - ANCHOR)));
   widthLabel.textContent = tr(`Skjermen er ${screen} bred`, `The screen is ${screen} wide`);
   requestAnimationFrame(frame);

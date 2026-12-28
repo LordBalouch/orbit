@@ -191,3 +191,24 @@ export function lengthsHtml(): string {
       "Click a unit or a rung to zoom there.",
     )}</p>`;
 }
+
+/** The whole ladder along the zoom, smallest first: from and to in metres, the name in
+    Norwegian and English. Each range is what the method measures best. */
+export const LADDER: readonly (readonly [number, number, string, string])[] = [
+  [1e-36, 1e-19, "Bare teori", "Only theory"],
+  [1e-19, 5e-11, "Partikkelakseleratorer", "Particle accelerators"],
+  [5e-11, 2e-7, "Elektronmikroskop og røntgen", "Electron microscopes and X-rays"],
+  [2e-7, 1e-4, "Lysmikroskop", "Light microscopes"],
+  [1e-4, 1e7, "Linjal, målebånd og satellitter", "Rulers, tapes and satellites"],
+  [1e7, 1e13, "Radar og laser", "Radar and lasers"],
+  [1e13, 1e20, "Parallakse", "Parallax"],
+  [1e20, 1e24, "Cepheider", "Cepheids"],
+  [1e24, 1e26, "Type Ia-supernovaer", "Type Ia supernovae"],
+  [1e26, 1e28, "Rødforskyvning", "Redshift"],
+];
+
+/** The rung that measures a size, by its index in the ladder. */
+export const rungAt = (metres: number): number => {
+  const i = LADDER.findIndex(([, to]) => metres < to);
+  return i < 0 ? LADDER.length - 1 : i;
+};

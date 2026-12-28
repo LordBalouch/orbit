@@ -1468,6 +1468,11 @@ med vanlig og mørk materie.
   - sola som sandkorn med Jorda, Neptun og nærmeste stjerne;
   - ett atom per fire kubikkmeter i universet.
 
+**Målestigen under glidebryteren:** en stripe viser hvilken metode som når hvilke skalaer, fra
+bare teori via akseleratorer, mikroskop, linjal, radar, parallakse, Cepheider og supernovaer til
+rødforskyvning (`LADDER` i `lengths.ts`). Trinnet du er på, lyser, og navnet står over
+glidebryteren.
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.

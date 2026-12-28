@@ -7940,3 +7940,38 @@ table.travel.day-list td:last-child {
   color: var(--accent);
   margin-top: 6px;
 }
+.sz-track {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.sz-track input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+/* The ladder of methods along the slider: one stretch per method, the one you are at lit. */
+.sz-ladder {
+  position: relative;
+  height: 5px;
+  margin: 2px 8px 0;
+}
+.sz-ladder i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: 2px solid #06121f;
+  background: rgba(148, 163, 184, 0.35);
+}
+.sz-ladder i.on {
+  background: var(--accent);
+}
+.sz-bar .sz-rung {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
