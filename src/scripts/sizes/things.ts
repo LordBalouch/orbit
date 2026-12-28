@@ -28,6 +28,7 @@ type ThingKind =
   | "rock"
   | "human"
   | "earthly"
+  | "own"
   | "iss"
   | "rocket"
   | "neutron"
@@ -707,6 +708,7 @@ export const KIND_LABELS: Record<ThingKind, string> = {
   rock: tr("Stein og is", "Rock and ice"),
   human: tr("Målestokk", "Yardstick"),
   earthly: tr("På jorda", "On Earth"),
+  own: tr("Din ting", "Your thing"),
   iss: tr("Romfart", "Spaceflight"),
   rocket: tr("Romfart", "Spaceflight"),
   neutron: tr("Stjernerest", "Stellar remnant"),
@@ -720,9 +722,12 @@ export const KIND_LABELS: Record<ThingKind, string> = {
 const OWN_SIZES_FROM_ANCHOR = 1.5;
 const GAP = 1.12; // the next thing starts no closer than this many of this thing's sizes
 
-/** The things, smallest first, placed in a row. */
-export function layOut(english: boolean): Thing[] {
-  const things = ROWS.map(([key, kind, size, nameNo, nameEn, color, textNo, textEn]) => ({
+/** The things, smallest first, placed in a row, with your own things (name and size) among them. */
+export function layOut(
+  english: boolean,
+  own: readonly { name: string; size: number }[] = [],
+): Thing[] {
+  const things: Thing[] = ROWS.map(([key, kind, size, nameNo, nameEn, color, textNo, textEn]) => ({
     key,
     kind,
     size,
@@ -730,7 +735,21 @@ export function layOut(english: boolean): Thing[] {
     color,
     text: english ? textEn : textNo,
     left: 0,
-  })).sort((a, b) => a.size - b.size);
+  }));
+  own.forEach(({ name, size }, i) =>
+    things.push({
+      key: `own-${i}`,
+      kind: "own",
+      size,
+      name,
+      color: "#fbbf24",
+      text: english
+        ? "Your own thing, drawn as a ring of its size. It is kept in this browser only."
+        : "Din egen ting, tegnet som en ring i sin størrelse. Den er lagret bare i nettleseren din.",
+      left: 0,
+    }),
+  );
+  things.sort((a, b) => a.size - b.size);
   let edge = 0;
   for (const thing of things) {
     thing.left = Math.max(OWN_SIZES_FROM_ANCHOR * thing.size, edge);

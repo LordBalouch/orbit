@@ -595,6 +595,26 @@ function person(): Model {
   };
 }
 
+/** Your own thing: a ring of its size and a faint disc, since its shape is not known. */
+function ownRing(thing: Thing): Model {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.97, 1, 128),
+    new THREE.MeshBasicMaterial({ color: thing.color, side: THREE.DoubleSide }),
+  );
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.97, 128),
+    new THREE.MeshBasicMaterial({
+      color: thing.color,
+      transparent: true,
+      opacity: 0.05,
+      side: THREE.DoubleSide,
+    }),
+  );
+  const group = new THREE.Group();
+  group.add(disc, ring);
+  return { group };
+}
+
 /** The International Space Station, 109 m across: the truss, eight pairs of solar wings,
     radiators and the modules. */
 function spaceStation(): Model {
@@ -704,6 +724,8 @@ export function buildModel(thing: Thing): Model {
       return person();
     case "iss":
       return spaceStation();
+    case "own":
+      return ownRing(thing);
     default:
       return rocket();
   }

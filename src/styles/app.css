@@ -44,6 +44,10 @@
 * {
   box-sizing: border-box;
 }
+/* Hidden means hidden, even for elements whose class sets a display (as .btn does). */
+[hidden] {
+  display: none !important;
+}
 html,
 body {
   margin: 0;
@@ -7982,4 +7986,37 @@ table.travel.day-list td:last-child {
 }
 .sz-units tr.on td {
   background: rgba(34, 211, 238, 0.12);
+}
+.sz-own-link {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.sz-own-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.sz-own-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.sz-own-form input,
+.sz-own-form select {
+  font: inherit;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--btn-line);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+#own-name {
+  width: 200px;
+}
+#own-size {
+  width: 90px;
 }

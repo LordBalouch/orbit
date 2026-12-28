@@ -1479,6 +1479,12 @@ fotball». En tabell viser da alle tingene i den skalaen og hvilket hverdagsobje
 - Jupiter blir 2,2 cm, som en klinkekule;
 - Betelgeuse blir 170 m, som en fotballbane.
 
+**Din egen ting (`own.ts`):** «+ Legg til din egen ting» på kortet tar et navn og en størrelse
+fra en nanometer til universet.
+- Tingen får sin plass i rekka, tegnet som en ring i sin størrelse.
+- Den lagres bare i nettleseren, og du kan ha opptil åtte.
+- Navnet renses for `<>&"`.
+
 **Om lengder (`lengths.ts`):** knappen «Om lengder» åpner en side om lengder:
 - **Meteren:** hvordan den er definert, fra jordmeridianen i 1793 til lyset i 1983.
 - **Enhetene:** fra Plancklengden via fermi, ångström, mil, AU, lysår og parsek til gigaparsek.

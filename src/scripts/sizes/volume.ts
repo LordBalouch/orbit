@@ -41,7 +41,7 @@ const NOT_ROUND = new Set([
   "earth-orbit",
   "solar-system",
 ]);
-const FLAT_KINDS = new Set(["human", "iss", "rocket", "earthly", "galaxy"]);
+const FLAT_KINDS = new Set(["human", "iss", "rocket", "earthly", "galaxy", "own"]);
 
 const isRound = (thing: Thing) => !NOT_ROUND.has(thing.key) && !FLAT_KINDS.has(thing.kind);
 
