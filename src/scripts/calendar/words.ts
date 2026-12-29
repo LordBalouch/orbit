@@ -1,0 +1,123 @@
+/* ORBIT, theme: the cosmic calendar. The words and numbers both views use: the kinds of event,
+   the months, how long ago, and dates and times in the calendar. */
+
+import { EN, LOCALE, tr } from "../shared/language.ts";
+import {
+  calendarDate,
+  secondsBeforeMidnight,
+  type CalendarDate,
+  type EventKind,
+} from "./timeline.ts";
+
+export const KINDS: Record<EventKind, { label: string; color: string }> = {
+  cosmos: { label: tr("Universet", "The universe"), color: "#c4b5fd" },
+  earth: { label: tr("Jorda", "The Earth"), color: "#22d3ee" },
+  life: { label: tr("Livet", "Life"), color: "#4ade80" },
+  human: { label: tr("Menneskene", "People"), color: "#fbbf24" },
+};
+export const MONTHS = EN
+  ? [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ]
+  : [
+      "januar",
+      "februar",
+      "mars",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "desember",
+    ];
+export const SHORT_MONTHS = MONTHS.map((m) => m.slice(0, 3));
+
+export const sig = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
+const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+export const fmt2 = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+export const twoDigits = (n: number) => String(n).padStart(2, "0");
+
+export function agoText(years: number): string {
+  if (years >= 1e9)
+    return tr(
+      `for ${sig.format(years / 1e9)} milliarder år siden`,
+      `${sig.format(years / 1e9)} billion years ago`,
+    );
+  if (years >= 1e6)
+    return tr(
+      `for ${sig.format(years / 1e6)} millioner år siden`,
+      `${sig.format(years / 1e6)} million years ago`,
+    );
+  const n = sig.format(Math.round(years));
+  return tr(`for ${n} år siden`, `${n} years ago`);
+}
+
+export function shortAgo(years: number): string {
+  if (years >= 1e9)
+    return tr(`${sig.format(years / 1e9)} mrd. år`, `${sig.format(years / 1e9)} bn yr`);
+  if (years >= 1e6)
+    return tr(`${sig.format(years / 1e6)} mill. år`, `${sig.format(years / 1e6)}M yr`);
+  if (years >= 1e4)
+    return tr(`${sig.format(years / 1e3)} 000 år`, `${sig.format(years / 1e3)}k yr`);
+  const n = sig.format(Math.round(years));
+  return tr(`${n} år`, `${n} yr`);
+}
+
+export const dayText = (date: CalendarDate, months = MONTHS) =>
+  EN ? `${date.day} ${months[date.month]}` : `${date.day}. ${months[date.month]}`;
+
+/** The time of day, as precise as it needs to be this close to midnight. */
+function clockText(time: number, before: number): string {
+  const h = Math.floor(time / 3600);
+  const m = Math.floor((time % 3600) / 60);
+  const s = time % 60;
+  if (before > 3600) return `${twoDigits(h)}:${twoDigits(m)}`;
+  if (before > 60) return `${twoDigits(h)}:${twoDigits(m)}:${twoDigits(Math.floor(s))}`;
+  return `${twoDigits(h)}:${twoDigits(m)}:${fmt2.format(Math.min(59.99, Math.floor(s * 100 + 1e-6) / 100)).padStart(5, "0")}`;
+}
+
+export function whenText(age: number): string {
+  const date = calendarDate(age);
+  const before = secondsBeforeMidnight(age);
+  if (before > 2 * 86400) return dayText(date);
+  const clock = clockText(date.time, before);
+  return tr(`${dayText(date)} kl. ${clock}`, `${dayText(date)}, ${clock}`);
+}
+
+/** How long before midnight, in calendar time. */
+export function beforeText(age: number): string {
+  const s = secondsBeforeMidnight(age);
+  if (s >= 2 * 86400)
+    return tr(
+      `${fmt1.format(s / 86400)} dager før midnatt nyttårsaften`,
+      `${fmt1.format(s / 86400)} days before midnight on New Year's Eve`,
+    );
+  if (s >= 2 * 3600)
+    return tr(
+      `${fmt1.format(s / 3600)} timer før midnatt`,
+      `${fmt1.format(s / 3600)} hours before midnight`,
+    );
+  if (s >= 120)
+    return tr(
+      `${fmt1.format(s / 60)} minutter før midnatt`,
+      `${fmt1.format(s / 60)} minutes before midnight`,
+    );
+  return tr(`${fmt2.format(s)} sekunder før midnatt`, `${fmt2.format(s)} seconds before midnight`);
+}

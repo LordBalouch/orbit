@@ -1549,8 +1549,22 @@ millioner år, ett sekund 437 år. Sola og planetene kommer 2. september, astero
 desember kl. 06, og skriften kommer 12 sekunder før midnatt. Månelandingen er 0,13 sekunder
 før.
 
-I dag står til høyre, og du ruller for å zoome inn mot det, fra hele året til de siste hundre
-årene. Linja har kalendertid over og ekte år under. 30 hendelser fra universet, jorda, livet og
+**Kalenderen** (fanen som åpner først, `grid.ts` og `sheets.ts`) er en kalender på veggen. Året
+er tolv månedsark med dagruter, og dager med hendelser er fargelagt. En rute åpner arket under:
+- en måned med dager;
+- en dag med 24 timer;
+- en time med 60 minutter;
+- et minutt med 60 sekunder;
+- et sekund med ti tideler;
+- en tidel med ti hundredeler, der hver rute er 4,4 år.
+
+Hver rute viser hvor lenge siden den var. Stien øverst og Esc går opp igjen, og ← → hopper
+mellom hendelsene. «▶ Mot midnatt» går selv ned gjennom den siste ruta på hvert ark, fra året
+til det siste hundredels sekundet. En hendelse åpner arket der den står klar av midnatt, for
+eksempel asteroiden i timene 30. desember og månelandingen blant hundredelene.
+
+**Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
+det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under. 30 hendelser fra universet, jorda, livet og
 menneskene; kortet viser datoen i kalenderen, hvor lenge siden det var, og hvor lenge før
 midnatt. Historiske hendelser er gitt med årstall, så de glir mot midnatt etter hvert som årene
 går. Lenke: `calendar.html#event=asteroid`. Hendelsene og regningen ligger i
