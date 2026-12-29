@@ -6,7 +6,8 @@
    years the screen spans; an event is in focus when it is a third of the way in from the left. */
 
 import { arrival, setupNav, warpReady } from "../shared/warp.ts";
-import { EN, LOCALE, tr } from "../shared/language.ts";
+import { setupGrid } from "./grid.ts";
+import { EN, tr } from "../shared/language.ts";
 import {
   AGE_OF_UNIVERSE,
   LEGACY_EVENT_KEYS,
@@ -15,50 +16,22 @@ import {
   YEAR_SECONDS,
   calendarDate,
   calendarEvents,
-  secondsBeforeMidnight,
-  type CalendarDate,
-  type EventKind,
 } from "./timeline.ts";
+import {
+  KINDS,
+  SHORT_MONTHS,
+  agoText,
+  beforeText,
+  dayText,
+  sig,
+  fmt2,
+  shortAgo,
+  twoDigits,
+  whenText,
+} from "./words.ts";
 
 const LEVEL = 9;
 const EVENTS = calendarEvents(EN);
-const KINDS: Record<EventKind, { label: string; color: string }> = {
-  cosmos: { label: tr("Universet", "The universe"), color: "#c4b5fd" },
-  earth: { label: tr("Jorda", "The Earth"), color: "#22d3ee" },
-  life: { label: tr("Livet", "Life"), color: "#4ade80" },
-  human: { label: tr("Menneskene", "People"), color: "#fbbf24" },
-};
-const MONTHS = EN
-  ? [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ]
-  : [
-      "januar",
-      "februar",
-      "mars",
-      "april",
-      "mai",
-      "juni",
-      "juli",
-      "august",
-      "september",
-      "oktober",
-      "november",
-      "desember",
-    ];
-const SHORT_MONTHS = MONTHS.map((m) => m.slice(0, 3));
-
 // ---------- the zoom ----------
 const FOCUS = 2 / 3; // an event in focus is this far from the right edge, as a share of the span
 const ZOOM_MAX = Math.log10(AGE_OF_UNIVERSE * 1.05);
@@ -66,92 +39,18 @@ const ZOOM_MIN = Math.log10(90);
 const clampZoom = (z: number) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
 const zoomOf = (i: number) => clampZoom(Math.log10(EVENTS[i].age / FOCUS));
 
-// ---------- formatting ----------
-const fmt = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
-const fmt1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
-const fmt2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const twoDigits = (n: number) => String(n).padStart(2, "0");
-
-function agoText(years: number): string {
-  if (years >= 1e9)
-    return tr(
-      `for ${fmt.format(years / 1e9)} milliarder år siden`,
-      `${fmt.format(years / 1e9)} billion years ago`,
-    );
-  if (years >= 1e6)
-    return tr(
-      `for ${fmt.format(years / 1e6)} millioner år siden`,
-      `${fmt.format(years / 1e6)} million years ago`,
-    );
-  const n = fmt.format(Math.round(years));
-  return tr(`for ${n} år siden`, `${n} years ago`);
-}
-
-function shortAgo(years: number): string {
-  if (years >= 1e9)
-    return tr(`${fmt.format(years / 1e9)} mrd. år`, `${fmt.format(years / 1e9)} bn yr`);
-  if (years >= 1e6)
-    return tr(`${fmt.format(years / 1e6)} mill. år`, `${fmt.format(years / 1e6)}M yr`);
-  if (years >= 1e4)
-    return tr(`${fmt.format(years / 1e3)} 000 år`, `${fmt.format(years / 1e3)}k yr`);
-  const n = fmt.format(Math.round(years));
-  return tr(`${n} år`, `${n} yr`);
-}
-
-const dayText = (date: CalendarDate, months = MONTHS) =>
-  EN ? `${date.day} ${months[date.month]}` : `${date.day}. ${months[date.month]}`;
-
-/** The time of day, as precise as it needs to be this close to midnight. */
-function clockText(time: number, before: number): string {
-  const h = Math.floor(time / 3600);
-  const m = Math.floor((time % 3600) / 60);
-  const s = time % 60;
-  if (before > 3600) return `${twoDigits(h)}:${twoDigits(m)}`;
-  if (before > 60) return `${twoDigits(h)}:${twoDigits(m)}:${twoDigits(Math.floor(s))}`;
-  return `${twoDigits(h)}:${twoDigits(m)}:${fmt2.format(Math.min(59.99, s)).padStart(5, "0")}`;
-}
-
-function whenText(age: number): string {
-  const date = calendarDate(age);
-  const before = secondsBeforeMidnight(age);
-  if (before > 2 * 86400) return dayText(date);
-  const clock = clockText(date.time, before);
-  return tr(`${dayText(date)} kl. ${clock}`, `${dayText(date)}, ${clock}`);
-}
-
-/** How long before midnight, in calendar time. */
-function beforeText(age: number): string {
-  const s = secondsBeforeMidnight(age);
-  if (s >= 2 * 86400)
-    return tr(
-      `${fmt1.format(s / 86400)} dager før midnatt nyttårsaften`,
-      `${fmt1.format(s / 86400)} days before midnight on New Year's Eve`,
-    );
-  if (s >= 2 * 3600)
-    return tr(
-      `${fmt1.format(s / 3600)} timer før midnatt`,
-      `${fmt1.format(s / 3600)} hours before midnight`,
-    );
-  if (s >= 120)
-    return tr(
-      `${fmt1.format(s / 60)} minutter før midnatt`,
-      `${fmt1.format(s / 60)} minutes before midnight`,
-    );
-  return tr(`${fmt2.format(s)} sekunder før midnatt`, `${fmt2.format(s)} seconds before midnight`);
-}
-
 /** How much the line spans, in years and in calendar time. */
 function spanText(zoom: number): string {
   const years = 10 ** zoom;
   const s = years / YEARS_PER_SECOND;
   const calendar =
     s >= 2 * 86400
-      ? tr(`${fmt.format(s / 86400)} dager`, `${fmt.format(s / 86400)} days`)
+      ? tr(`${sig.format(s / 86400)} dager`, `${sig.format(s / 86400)} days`)
       : s >= 7200
-        ? tr(`${fmt.format(s / 3600)} timer`, `${fmt.format(s / 3600)} hours`)
+        ? tr(`${sig.format(s / 3600)} timer`, `${sig.format(s / 3600)} hours`)
         : s >= 120
-          ? tr(`${fmt.format(s / 60)} minutter`, `${fmt.format(s / 60)} minutes`)
-          : tr(`${fmt.format(s)} sekunder`, `${fmt.format(s)} seconds`);
+          ? tr(`${sig.format(s / 60)} minutter`, `${sig.format(s / 60)} minutes`)
+          : tr(`${sig.format(s)} sekunder`, `${sig.format(s)} seconds`);
   return tr(
     `Linja viser ${shortAgo(years).replace(" år", "")} år, ${calendar} i kalenderen`,
     `The line shows ${shortAgo(years)}, ${calendar} in the calendar`,
@@ -421,6 +320,7 @@ function nearest(z: number): number {
 function showCard(index: number): void {
   focus = index;
   if (index === shownCard) return;
+  grid.mark(index);
   shownCard = index;
   const event = EVENTS[index];
   card.kicker.textContent = KINDS[event.kind].label;
@@ -444,6 +344,12 @@ function frame(now: number): void {
   if (playing) {
     target = Math.max(ZOOM_MIN, target - dt * ((ZOOM_MAX - ZOOM_MIN) / 60));
     if (target <= ZOOM_MIN) setPlaying(false);
+  }
+  if (view === "grid") {
+    if (dirty) drawBackground();
+    dirty = false;
+    requestAnimationFrame(frame);
+    return;
   }
   zoom += (target - zoom) * Math.min(1, dt * 6);
   draw(zoom);
@@ -484,6 +390,7 @@ canvas.addEventListener(
   { passive: false },
 );
 canvas.addEventListener("click", (e) => {
+  if (view === "grid") return;
   const hit = hits.find(
     (q) => Math.abs(e.clientX - q.x) <= q.w / 2 && Math.abs(e.clientY - q.y) <= q.h / 2,
   );
@@ -503,6 +410,17 @@ element(".cal-bar").addEventListener("click", (e) => {
 addEventListener("keydown", (e) => {
   const from = e.target as Element;
   if (from.closest?.("input, textarea") && from !== slider) return;
+  if (view === "grid") {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const next = Math.max(
+        0,
+        Math.min(EVENTS.length - 1, focus + (e.key === "ArrowRight" ? 1 : -1)),
+      );
+      grid.showEvent(next);
+      showCard(next);
+    } else if (e.key === "Escape" && !document.querySelector(".overlay:not([hidden])")) grid.up();
+    return;
+  }
   if (e.key === "ArrowRight") goTo(focus + 1);
   else if (e.key === "ArrowLeft") goTo(focus - 1);
   else if (e.key === " ") {
@@ -518,7 +436,36 @@ about.addEventListener("click", (e) => {
   const from = e.target as Element;
   if (from === about || from.closest("[data-close]")) about.hidden = true;
 });
-addEventListener("resize", resize);
+addEventListener("resize", () => {
+  resize();
+  dirty = true;
+});
+
+// ---------- the two views: the calendar on the wall, and the line ----------
+type View = "grid" | "line";
+let view: View = "grid";
+let dirty = true;
+const gridRoot = element("#cal-grid");
+const grid = setupGrid(gridRoot, EVENTS, (index) => showCard(index));
+const modes = [...document.querySelectorAll<HTMLElement>("#mode [data-mode]")];
+function setView(next: View): void {
+  view = next;
+  dirty = true;
+  hits = [];
+  setPlaying(false);
+  document.body.classList.toggle("cal-grid-view", view === "grid");
+  gridRoot.hidden = view !== "grid";
+  for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === view));
+  if (view === "line") {
+    pinned = focus;
+    target = zoomOf(focus);
+  } else grid.showEvent(focus);
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (view === "line") hash.set("view", "line");
+  else hash.delete("view");
+  history.replaceState(null, "", `#${hash}`);
+}
+for (const b of modes) b.addEventListener("click", () => setView(b.dataset.mode as View));
 
 // ---------- start ----------
 resize();
@@ -531,6 +478,9 @@ if (wantedIndex >= 0) {
   pinned = wantedIndex;
   zoom = target = zoomOf(wantedIndex);
 }
+showCard(Math.max(0, wantedIndex));
+setView(hash.get("view") === "line" ? "line" : "grid");
+if (view === "grid" && wantedIndex < 0) grid.up();
 requestAnimationFrame(frame);
 warpReady();
 declare global {

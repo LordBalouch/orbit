@@ -8064,3 +8064,239 @@ table.travel.day-list td:last-child {
 #own-size {
   width: 90px;
 }
+
+/* The cosmic calendar as sheets: the year, a month, a day, and on down towards midnight. */
+.cal-grid {
+  position: fixed;
+  left: 380px;
+  right: 24px;
+  top: calc(var(--bar) + 22px);
+  bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.cal-grid-view .cal-bar,
+.cal-grid-view .hud-bl > span:first-child {
+  display: none;
+}
+.cal-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.cal-trail {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.cal-trail .link {
+  font: inherit;
+  font-weight: 500;
+}
+.cal-unit {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.cal-acts {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.cal-sheet {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.cal-in {
+  animation: cal-in 0.45s ease-out;
+}
+@keyframes cal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-in {
+    animation: none;
+  }
+}
+/* The year: twelve small months. */
+.cal-year {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  height: 100%;
+}
+.cal-mini,
+.cal-cell {
+  position: relative;
+  border: 1px solid var(--btn-line);
+  border-radius: 8px;
+  background: rgba(10, 26, 44, 0.72);
+  padding: 8px 10px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.cal-mini:hover,
+.cal-cell:hover,
+.cal-next {
+  border-color: var(--accent);
+  background: rgba(14, 40, 66, 0.85);
+}
+.cal-next {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.cal-open {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+/* The whole square opens it; the events inside sit above. */
+.cal-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.cal-open:focus-visible {
+  outline: none;
+}
+.cal-open:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cal-mini .cal-open {
+  font-size: 14px;
+}
+.cal-age {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-top: 6px;
+}
+.cal-days i,
+.cal-days b {
+  display: block;
+  height: 17px;
+  border-radius: 3px;
+  background: rgba(159, 179, 200, 0.1);
+  font: 9.5px/17px var(--mono, ui-monospace, monospace);
+  font-style: normal;
+  text-align: center;
+  color: rgba(159, 179, 200, 0.6);
+}
+.cal-days b {
+  background: none;
+}
+.cal-days i.ev {
+  background: var(--kind);
+  color: #06121f;
+  font-weight: 700;
+}
+.cal-count {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-2);
+  min-height: 1em;
+}
+/* A month, a day, an hour …: a grid of squares. */
+.cal-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(58px, 1fr);
+  gap: 6px;
+  min-height: 100%;
+}
+.cal-cells .cal-wd {
+  align-self: end;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+  padding-left: 4px;
+}
+.cal-cells[data-level="month"] {
+  grid-template-rows: 18px;
+}
+.cal-cell {
+  padding: 6px 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cal-cell.has {
+  background: rgba(14, 36, 58, 0.9);
+}
+.cal-label,
+.cal-cell .cal-open {
+  align-self: flex-start;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cal-evs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-ev {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--kind);
+  padding: 1px 0 1px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cal-ev:hover,
+.cal-ev.on {
+  color: #fff;
+  background: rgba(125, 211, 252, 0.12);
+}
+.cal-ev.on {
+  font-weight: 600;
+}
+.cal-more {
+  font-size: 11px;
+  color: var(--text-2);
+}
+@media (max-width: 900px) {
+  .cal-grid {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    height: 60vh;
+  }
+  .cal-year {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    height: auto;
+  }
+}

@@ -18,7 +18,16 @@ import TopBar from "../components/TopBar.astro";
     data-en-aria-label="The history of the universe as one year, with today on the right. Scroll to zoom in towards today, or use the arrow keys."
   ></canvas>
 
-  <TopBar current="calendar" />
+  <TopBar current="calendar">
+    <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
+      <button type="button" data-mode="grid" aria-pressed="true" data-en="The calendar">
+        Kalenderen
+      </button>
+      <button type="button" data-mode="line" aria-pressed="false" data-en="The timeline">
+        Tidslinjen
+      </button>
+    </div>
+  </TopBar>
   <header class="hud hud-tl"></header>
 
   <div class="hud hud-tr">
@@ -34,6 +43,13 @@ import TopBar from "../components/TopBar.astro";
     <p id="cal-text"></p>
     <p class="note" id="cal-rel"></p>
   </section>
+
+  <section
+    id="cal-grid"
+    class="cal-grid"
+    aria-label="Kalenderen, ark for ark"
+    data-en-aria-label="The calendar, sheet by sheet"
+  ></section>
 
   <div class="hud sz-bar cal-bar">
     <button
