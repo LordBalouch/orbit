@@ -7,6 +7,7 @@
 
 import { arrival, setupNav, warpReady } from "../shared/warp.ts";
 import { setupGrid } from "./grid.ts";
+import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
   AGE_OF_UNIVERSE,
@@ -411,6 +412,7 @@ addEventListener("keydown", (e) => {
   const from = e.target as Element;
   if (from.closest?.("input, textarea") && from !== slider) return;
   if (view === "grid") {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Escape") stopTelling();
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       const next = Math.max(
         0,
@@ -446,9 +448,40 @@ type View = "grid" | "line";
 let view: View = "grid";
 let dirty = true;
 const gridRoot = element("#cal-grid");
-const grid = setupGrid(gridRoot, EVENTS, (index) => showCard(index));
+// The story: every event in turn, on its sheet, staying as long as its text needs.
+let telling = 0;
+function tellFrom(index: number): void {
+  if (index >= EVENTS.length) {
+    stopTelling();
+    return;
+  }
+  grid.showEvent(index);
+  showCard(index);
+  sizeNote(index / (EVENTS.length - 1));
+  const stay = Math.min(7000, 2600 + EVENTS[index].text.length * 30);
+  telling = window.setTimeout(() => tellFrom(index + 1), stay);
+}
+function stopTelling(): void {
+  if (!telling) return;
+  clearTimeout(telling);
+  telling = 0;
+  grid.showEvent(focus);
+}
+const grid = setupGrid(gridRoot, EVENTS, {
+  pick: (index) => showCard(index),
+  tell: () => {
+    if (telling) stopTelling();
+    else {
+      telling = -1; // told from now on, also while the first sheet is drawn
+      tellFrom(focus >= EVENTS.length - 1 ? 0 : focus);
+    }
+  },
+  telling: () => telling !== 0,
+  interrupt: stopTelling,
+});
 const modes = [...document.querySelectorAll<HTMLElement>("#mode [data-mode]")];
 function setView(next: View): void {
+  stopTelling();
   view = next;
   dirty = true;
   hits = [];

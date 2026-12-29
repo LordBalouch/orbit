@@ -1563,6 +1563,14 @@ mellom hendelsene. «▶ Mot midnatt» går selv ned gjennom den siste ruta på 
 til det siste hundredels sekundet. En hendelse åpner arket der den står klar av midnatt, for
 eksempel asteroiden i timene 30. desember og månelandingen blant hundredelene.
 
+- **Tidsepokene** (`eras.ts`) ligger som et fargebånd over hvert ark og som farge i rutene.
+  Båndene er tida før jorda, eonene, eraene og til slutt Paleogen, Neogen, Pleistocen og Holocen.
+  Grensene er fra ICS 2024. Årsarket viser at to tredjedeler av året er før jorda. I det siste
+  minuttet går Pleistocen over i Holocen.
+- **▶ Fortell** går gjennom alle hendelsene i rekkefølge, fra den som er valgt. Hver hendelse
+  vises på sitt ark, med kortet og en klokke når lyden er på. Hver hendelse står i 3–7 sekunder,
+  etter hvor lang teksten er. Alle andre klikk og piltaster stopper fortellingen.
+
 **Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
 det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under.
 

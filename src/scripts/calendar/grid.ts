@@ -17,6 +17,7 @@ import {
   sheetUnder,
   type Sheet,
 } from "./sheets.ts";
+import { eraAt, erasIn } from "./eras.ts";
 import { KINDS, MONTHS, dayText, sig, shortAgo, twoDigits } from "./words.ts";
 import type { EventKind } from "./timeline.ts";
 
@@ -32,6 +33,23 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const IN_CELL = 2;
 /** How long each step of «Towards midnight» stays. */
 const STEP_MS = 1500;
+
+/** A colour as rgba, for tints (no color-mix in Chrome 90). */
+function tint(hex: string, alpha: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/** The eras across the sheet, as a strip; one era alone gets its line too. */
+function eraStrip(from: number, to: number): string {
+  const parts = erasIn(from, to);
+  return `<div class="cal-eras">${parts
+    .map(({ era, start, end }) => {
+      const label = parts.length === 1 ? `<b>${era.name}</b> · ${era.text}` : `<b>${era.name}</b>`;
+      return `<span style="left:${(start * 100).toFixed(3)}%;width:${((end - start) * 100).toFixed(3)}%;background:${tint(era.color, 0.3)};border-color:${era.color}" title="${escapeHtml(`${era.name}: ${era.text}`)}">${label}</span>`;
+    })
+    .join("")}</div>`;
+}
 
 /** The time of day of a calendar moment: hh:mm, hh:mm:ss or hh:mm:ss,d. */
 function clock(at: number, digits: "min" | "sec" | "tenth"): string {
@@ -140,10 +158,20 @@ interface Grid {
   up: () => boolean;
 }
 
+interface GridHooks {
+  /** Show an event on the card. */
+  pick: (index: number) => void;
+  /** Start or stop telling the story, and whether it is being told. */
+  tell: () => void;
+  telling: () => boolean;
+  /** Anything else clicked: the story stops. */
+  interrupt: () => void;
+}
+
 export function setupGrid(
   root: HTMLElement,
   events: readonly GridEvent[],
-  pick: (index: number) => void,
+  { pick, tell, telling, interrupt }: GridHooks,
 ): Grid {
   const moments = events.map((e) => momentOf(e.age));
   let path: Sheet[] = [YEAR_SHEET];
@@ -173,7 +201,10 @@ export function setupGrid(
     const days = Array.from({ length: sheet.count }, (_, d) => {
       const list = eventsIn(sheet, d);
       const color = list.length ? KINDS[events[list[list.length - 1]].kind].color : "";
-      return `<i${color ? ` class="ev" style="--kind:${color}"` : ""}>${d + 1}</i>`;
+      const era = tint(eraAt(cellSpan(sheet, d)[0]).color, 0.22);
+      return color
+        ? `<i class="ev" style="--kind:${color}">${d + 1}</i>`
+        : `<i style="background:${era}">${d + 1}</i>`;
     });
     const blanks = Array.from({ length: sheet.lead }, () => "<b></b>");
     const [from] = cellSpan(YEAR_SHEET, month);
@@ -195,7 +226,8 @@ export function setupGrid(
     const open = opens
       ? `<button type="button" class="cal-open" data-cell="${index}" aria-label="${tr("Åpne", "Open")} ${escapeHtml(cellName(sheet, index))}">${label}</button>`
       : `<span class="cal-label">${label}</span>`;
-    return `<div class="cal-cell${list.length ? " has" : ""}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${eventList(list)}</div>`;
+    const era = eraAt(from).color;
+    return `<div class="cal-cell${list.length ? " has" : ""}" style="box-shadow:inset 0 3px 0 ${era};background-color:${tint(era, list.length ? 0.14 : 0.06)}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${eventList(list)}</div>`;
   }
 
   function render(fromAbove: boolean): void {
@@ -224,9 +256,11 @@ export function setupGrid(
         <span class="cal-unit">${unitText(sheet)}</span>
         <span class="cal-acts">
           <button type="button" class="btn small" data-act="up"${path.length > 1 ? "" : " disabled"}>${tr("↑ Opp", "↑ Up")}</button>
+          <button type="button" class="btn small" data-act="tell">${telling() ? tr("❚❚ Stopp fortellingen", "❚❚ Stop the story") : tr("▶ Fortell", "▶ Tell the story")}</button>
           <button type="button" class="btn small primary" data-act="midnight">${walking ? tr("❚❚ Stopp", "❚❚ Stop") : tr("▶ Mot midnatt", "▶ Towards midnight")}</button>
         </span>
       </div>
+      ${eraStrip(cellSpan(sheet, 0)[0], cellSpan(sheet, sheet.count - 1)[1])}
       <div class="cal-sheet${fromAbove ? " cal-in" : ""}">${body}</div>`;
     // The card follows: the event in focus if it is on this sheet, else the latest one here.
     const [from, to] = [cellSpan(sheet, 0)[0], cellSpan(sheet, sheet.count - 1)[1]];
@@ -269,6 +303,13 @@ export function setupGrid(
     const open = from.closest<HTMLElement>("[data-cell]");
     const crumb = from.closest<HTMLElement>("[data-depth]");
     const act = from.closest<HTMLElement>("[data-act]")?.dataset.act;
+    if (act === "tell") {
+      stopWalking();
+      tell();
+      render(false);
+      return;
+    }
+    if (ev || open || crumb || act) interrupt();
     if (act === "midnight") {
       if (walking) stopWalking();
       else {
