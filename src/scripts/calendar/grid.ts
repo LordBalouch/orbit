@@ -7,7 +7,9 @@ import { tr } from "../shared/language.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { YEARS_PER_SECOND } from "./timeline.ts";
 import {
+  NEXT_YEAR_SHEET,
   YEAR_SHEET,
+  todayCell,
   cellSpan,
   dayOf,
   momentOf,
@@ -69,11 +71,14 @@ const dateOf = (at: number) => {
   return dayText({ month, day: day, time: 0 });
 };
 
+/** How long ago a calendar moment is, in years. */
+const yearsAt = (at: number) => shortAgo((momentOf(0) - at) * YEARS_PER_SECOND);
+
 /** The name of a sheet, for the trail at the top. */
 function sheetName(sheet: Sheet): string {
   switch (sheet.level) {
     case "year":
-      return tr("Året", "The year");
+      return sheet.start ? tr("Neste år", "Next year") : tr("Året", "The year");
     case "month":
       return capital(MONTHS[dayOf(sheet.start).month]);
     case "day":
@@ -156,6 +161,10 @@ interface Grid {
   mark: (index: number) => void;
   /** Go up one sheet; false at the top. */
   up: () => boolean;
+  /** Open the sheets down to an age. */
+  showAge: (age: number) => void;
+  /** Mark when you were born, or nothing. */
+  setYou: (age: number | null) => void;
 }
 
 interface GridHooks {
@@ -179,6 +188,8 @@ export function setupGrid(
   let walking = 0;
   /** Not until setup is done: the card is not ready for the first sheet. */
   let started = false;
+  /** When you were born, as a calendar moment, if we know. */
+  let youAt: number | null = null;
 
   /** The events in a cell, oldest first. */
   const eventsIn = (sheet: Sheet, index: number): number[] => {
@@ -196,8 +207,8 @@ export function setupGrid(
     return `<div class="cal-evs">${more ? `<span class="cal-more">${tr(`+ ${more} tidligere`, `+ ${more} earlier`)}</span>` : ""}${shown.map(eventButton).join("")}</div>`;
   }
 
-  function miniMonth(month: number): string {
-    const sheet = monthSheet(month);
+  function miniMonth(year: Sheet, month: number): string {
+    const sheet = monthSheet(month, year.start);
     const days = Array.from({ length: sheet.count }, (_, d) => {
       const list = eventsIn(sheet, d);
       const color = list.length ? KINDS[events[list[list.length - 1]].kind].color : "";
@@ -207,8 +218,8 @@ export function setupGrid(
         : `<i style="background:${era}">${d + 1}</i>`;
     });
     const blanks = Array.from({ length: sheet.lead }, () => "<b></b>");
-    const [from] = cellSpan(YEAR_SHEET, month);
-    const count = eventsIn(YEAR_SHEET, month).length;
+    const [from] = cellSpan(year, month);
+    const count = eventsIn(year, month).length;
     return `<div class="cal-mini">
       <button type="button" class="cal-open" data-cell="${month}">${capital(MONTHS[month])}</button>
       <span class="cal-age mono">${shortAgo((momentOf(0) - from) * YEARS_PER_SECOND)}</span>
@@ -223,11 +234,16 @@ export function setupGrid(
     const opens = sheetUnder(sheet, index) !== null;
     const label = cellLabel(sheet, index);
     const age = (momentOf(0) - from) * YEARS_PER_SECOND;
+    const [, to] = cellSpan(sheet, index);
+    const you =
+      youAt !== null && youAt >= from && youAt < to
+        ? `<span class="cal-you">★ ${tr("Du blir født", "You are born")}</span>`
+        : "";
     const open = opens
       ? `<button type="button" class="cal-open" data-cell="${index}" aria-label="${tr("Åpne", "Open")} ${escapeHtml(cellName(sheet, index))}">${label}</button>`
       : `<span class="cal-label">${label}</span>`;
     const era = eraAt(from).color;
-    return `<div class="cal-cell${list.length ? " has" : ""}" style="box-shadow:inset 0 3px 0 ${era};background-color:${tint(era, list.length ? 0.14 : 0.06)}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${eventList(list)}</div>`;
+    return `<div class="cal-cell${list.length ? " has" : ""}" style="box-shadow:inset 0 3px 0 ${era};background-color:${tint(era, list.length ? 0.14 : 0.06)}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${you}${eventList(list)}</div>`;
   }
 
   function render(fromAbove: boolean): void {
@@ -241,7 +257,7 @@ export function setupGrid(
       .join(' <span class="muted" aria-hidden="true">›</span> ');
     let body: string;
     if (sheet.level === "year") {
-      body = `<div class="cal-year">${MONTHS.map((_, m) => miniMonth(m)).join("")}</div>`;
+      body = `<div class="cal-year">${MONTHS.map((_, m) => miniMonth(sheet, m)).join("")}</div>`;
     } else {
       const head =
         sheet.level === "month"
@@ -260,12 +276,38 @@ export function setupGrid(
           <button type="button" class="btn small primary" data-act="midnight">${walking ? tr("❚❚ Stopp", "❚❚ Stop") : tr("▶ Mot midnatt", "▶ Towards midnight")}</button>
         </span>
       </div>
+      ${sheet.level === "year" ? yearBar(sheet) : ""}
       ${eraStrip(cellSpan(sheet, 0)[0], cellSpan(sheet, sheet.count - 1)[1])}
       <div class="cal-sheet${fromAbove ? " cal-in" : ""}">${body}</div>`;
     // The card follows: the event in focus if it is on this sheet, else the latest one here.
     const [from, to] = [cellSpan(sheet, 0)[0], cellSpan(sheet, sheet.count - 1)[1]];
     const here = moments.flatMap((at, i) => (at >= from && at < to ? [i] : []));
     if (started && here.length && !here.includes(focus)) pick(here[here.length - 1]);
+  }
+
+  /** On the year: the way to the other year, and what today's date is in the calendar. */
+  function yearBar(sheet: Sheet): string {
+    if (sheet.start)
+      return `<div class="cal-yearbar"><button type="button" class="link" data-act="this-year">${tr("← Dette året", "← This year")}</button>
+        <span>${tr("Neste år er det som kommer, fra midnatt. De siste stjernene slukner først om rundt 100 billioner år: 7 000 kalenderår fram.", "Next year is what is to come, from midnight. The last stars go out only in about 100 trillion years: 7,000 calendar years ahead.")}</span></div>`;
+    const { month, day } = todayCell();
+    const today = sheetUnder(YEAR_SHEET, month);
+    const [from, to] = today ? cellSpan(today, day - 1) : [0, 0];
+    const names = moments.flatMap((at, i) => (at >= from && at < to ? [events[i].name] : []));
+    const date = dateOf(from);
+    const era = eraAt(from);
+    const inEra =
+      era === eraAt(0)
+        ? tr("før jorda fantes", "before the Earth existed")
+        : tr(`i ${era.name}`, `in the ${era.name}`);
+    return `<div class="cal-yearbar">
+        <span>${tr(
+          `I dag er det ${date}. I den kosmiske kalenderen er det dagen for ${yearsAt(from)} til ${yearsAt(to)} siden, ${inEra}`,
+          `Today is ${date}. In the cosmic calendar that is the day from ${yearsAt(from)} to ${yearsAt(to)} ago, ${inEra}`,
+        )}${names.length ? `: ${escapeHtml(names.join(", "))}.` : "."}</span>
+        <button type="button" class="link" data-act="today">${tr("Vis dagen", "Show the day")}</button>
+        <button type="button" class="link" data-act="next-year">${tr("Neste år →", "Next year →")}</button>
+      </div>`;
   }
 
   function go(next: Sheet[], fromAbove = false): void {
@@ -332,6 +374,14 @@ export function setupGrid(
       if (under) go([...path, under], true);
     } else if (crumb) go(path.slice(0, Number(crumb.dataset.depth) + 1));
     else if (act === "up" && path.length > 1) go(path.slice(0, -1));
+    else if (act === "next-year") go([NEXT_YEAR_SHEET], true);
+    else if (act === "this-year") go([YEAR_SHEET], true);
+    else if (act === "today") {
+      const { month, day } = todayCell();
+      const days = monthSheet(month);
+      const hours = sheetUnder(days, day - 1);
+      if (hours) go([YEAR_SHEET, days, hours], true);
+    }
   });
 
   go(path);
@@ -351,6 +401,13 @@ export function setupGrid(
       focus = index;
       for (const b of root.querySelectorAll<HTMLElement>("[data-ev]"))
         b.classList.toggle("on", Number(b.dataset.ev) === index);
+    },
+    showAge(age) {
+      go(pathTo(age), true);
+    },
+    setYou(age) {
+      youAt = age === null ? null : momentOf(age);
+      render(false);
     },
     up() {
       stopWalking();

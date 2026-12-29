@@ -8326,3 +8326,21 @@ table.travel.day-list td:last-child {
 .cal-eras span + span {
   border-left: 1px solid rgba(2, 4, 10, 0.8);
 }
+.cal-yearbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cal-yearbar span {
+  flex: 1 1 420px;
+}
+.cal-you {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fde68a;
+}

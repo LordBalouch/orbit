@@ -42,6 +42,20 @@ import TopBar from "../components/TopBar.astro";
     <div class="cal-ago mono" id="cal-ago"></div>
     <p id="cal-text"></p>
     <p class="note" id="cal-rel"></p>
+    <label class="sz-height">
+      <span data-en="The year you were born">Året du ble født</span>
+      <input type="number" id="cal-born" min="1900" step="1" inputmode="numeric" />
+    </label>
+    <p class="note" id="cal-you"></p>
+    <button
+      type="button"
+      class="btn small"
+      id="cal-you-show"
+      hidden
+      data-en="Show it in the calendar"
+    >
+      Vis i kalenderen
+    </button>
   </section>
 
   <section

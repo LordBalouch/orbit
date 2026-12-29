@@ -33,10 +33,13 @@ export const YEAR_SHEET: Sheet = {
   columns: 4,
   lead: 0,
 };
+/** The year after midnight: what is to come. */
+export const NEXT_YEAR_SHEET: Sheet = { ...YEAR_SHEET, start: YEAR_SECONDS };
 
 /** The month (0 to 11) and the day of the month (from 1) of a calendar moment. */
 export function dayOf(at: number): { month: number; day: number } {
-  const dayOfYear = Math.floor(at / DAY + 1e-9);
+  const inYear = at >= YEAR_SECONDS ? at - YEAR_SECONDS : at;
+  const dayOfYear = Math.floor(inYear / DAY + 1e-9);
   let month = 11;
   while (month > 0 && MONTH_STARTS[month] > dayOfYear * DAY) month--;
   return { month, day: dayOfYear - MONTH_STARTS[month] / DAY + 1 };
@@ -45,16 +48,23 @@ export function dayOf(at: number): { month: number; day: number } {
 /** The weekday of a day of the year, 0 for Monday, with 1 January a Monday. */
 const weekday = (dayOfYear: number): number => dayOfYear % 7;
 
-export function monthSheet(month: number): Sheet {
+/** A month of this year, or of the next with base at the year's end. */
+export function monthSheet(month: number, base = 0): Sheet {
   const start = MONTH_STARTS[month];
   return {
     level: "month",
-    start,
+    start: base + start,
     cell: DAY,
     count: MONTH_DAYS[month],
     columns: 7,
-    lead: weekday(start / DAY),
+    lead: weekday(start / DAY + (base ? 365 : 0)),
   };
+}
+
+/** Today's date as a day in the calendar (29 February counts as the 28th). */
+export function todayCell(date = new Date()): { month: number; day: number } {
+  const month = date.getMonth();
+  return { month, day: Math.min(date.getDate(), MONTH_DAYS[month]) };
 }
 
 /** What each level opens to: its level, cell length, cells and columns. */
@@ -68,7 +78,7 @@ const UNDER: Partial<Record<Level, readonly [Level, number, number, number]>> = 
 
 /** The sheet under a cell, or null at the bottom. */
 export function sheetUnder(sheet: Sheet, index: number): Sheet | null {
-  if (sheet.level === "year") return monthSheet(index);
+  if (sheet.level === "year") return monthSheet(index, sheet.start);
   const under = UNDER[sheet.level];
   if (!under) return null;
   const [level, cell, count, columns] = under;
@@ -78,7 +88,10 @@ export function sheetUnder(sheet: Sheet, index: number): Sheet | null {
 /** Where a cell starts and ends, in calendar seconds. */
 export function cellSpan(sheet: Sheet, index: number): readonly [number, number] {
   if (sheet.level === "year")
-    return [MONTH_STARTS[index], index === 11 ? YEAR_SECONDS : MONTH_STARTS[index + 1]];
+    return [
+      sheet.start + MONTH_STARTS[index],
+      sheet.start + (index === 11 ? YEAR_SECONDS : MONTH_STARTS[index + 1]),
+    ];
   return [sheet.start + index * sheet.cell, sheet.start + (index + 1) * sheet.cell];
 }
 
@@ -98,8 +111,8 @@ export const momentOf = (age: number): number => YEAR_SECONDS - secondsBeforeMid
     while a cell is still long next to how close to midnight the event is. */
 export function pathTo(age: number): Sheet[] {
   const at = momentOf(age);
-  const before = secondsBeforeMidnight(age);
-  const path = [YEAR_SHEET];
+  const before = Math.abs(secondsBeforeMidnight(age));
+  const path = [age < 0 ? NEXT_YEAR_SHEET : YEAR_SHEET];
   for (;;) {
     const sheet = path[path.length - 1];
     const index = cellAt(sheet, at);

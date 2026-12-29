@@ -17,12 +17,13 @@ import {
   YEAR_SECONDS,
   calendarDate,
   calendarEvents,
+  futureEvents,
 } from "./timeline.ts";
 import {
   KINDS,
   SHORT_MONTHS,
   agoText,
-  beforeText,
+  relationText,
   dayText,
   sig,
   fmt2,
@@ -32,7 +33,10 @@ import {
 } from "./words.ts";
 
 const LEVEL = 9;
-const EVENTS = calendarEvents(EN);
+/** What has happened, on the line and in the calendar, and what is to come, in the calendar's
+    next year only. */
+const PAST = calendarEvents(EN);
+const EVENTS = [...PAST, ...futureEvents(EN)];
 // ---------- the zoom ----------
 const FOCUS = 2 / 3; // an event in focus is this far from the right edge, as a share of the span
 const ZOOM_MAX = Math.log10(AGE_OF_UNIVERSE * 1.05);
@@ -312,7 +316,7 @@ let shownCard = -1;
 
 function nearest(z: number): number {
   let best = 0;
-  EVENTS.forEach((_, i) => {
+  PAST.forEach((_, i) => {
     if (Math.abs(zoomOf(i) - z) <= Math.abs(zoomOf(best) - z)) best = i;
   });
   return best;
@@ -329,10 +333,7 @@ function showCard(index: number): void {
   card.when.textContent = whenText(event.age);
   card.ago.textContent = agoText(event.age);
   card.text.textContent = event.text;
-  card.relation.textContent = tr(
-    `Hvis universets historie var ett år, skjedde dette ${beforeText(event.age)}.`,
-    `If the history of the universe were one year, this happened ${beforeText(event.age)}.`,
-  );
+  card.relation.textContent = relationText(event.age);
   const hash = new URLSearchParams(location.hash.slice(1));
   hash.delete("hendelse");
   hash.set("event", event.key);
@@ -362,7 +363,7 @@ function frame(now: number): void {
 
 function goTo(index: number): void {
   setPlaying(false);
-  pinned = Math.max(0, Math.min(EVENTS.length - 1, index));
+  pinned = Math.max(0, Math.min(PAST.length - 1, index));
   target = zoomOf(pinned);
 }
 
@@ -490,8 +491,8 @@ function setView(next: View): void {
   gridRoot.hidden = view !== "grid";
   for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === view));
   if (view === "line") {
-    pinned = focus;
-    target = zoomOf(focus);
+    pinned = Math.min(focus, PAST.length - 1);
+    target = zoomOf(pinned);
   } else grid.showEvent(focus);
   const hash = new URLSearchParams(location.hash.slice(1));
   if (view === "line") hash.set("view", "line");
@@ -499,6 +500,46 @@ function setView(next: View): void {
   history.replaceState(null, "", `#${hash}`);
 }
 for (const b of modes) b.addEventListener("click", () => setView(b.dataset.mode as View));
+
+// ---------- your life in the calendar ----------
+const BORN_KEY = "orbit-born";
+const bornInput = element<HTMLInputElement>("#cal-born");
+const youLine = element("#cal-you");
+const youShow = element("#cal-you-show");
+bornInput.max = String(new Date().getFullYear());
+bornInput.value = localStorage.getItem(BORN_KEY) ?? "";
+/** Your age in years, from the middle of the year you were born, or null. */
+function yourAge(): number | null {
+  const year = Math.round(Number(bornInput.value));
+  if (!bornInput.value || year < 1900 || year > new Date().getFullYear()) return null;
+  return Math.max(0.5, (Date.now() - Date.UTC(year, 6, 1)) / (365.25 * 864e5));
+}
+function showYou(): void {
+  const age = yourAge();
+  youShow.hidden = age === null;
+  grid.setYou(age);
+  if (age === null) {
+    youLine.textContent = "";
+    return;
+  }
+  const years = Math.floor(age);
+  const seconds = fmt2.format(age / YEARS_PER_SECOND);
+  youLine.textContent = tr(
+    `Livet ditt, ${years} år, er de siste ${seconds} sekundene: fra ${whenText(age)}.`,
+    `Your life, ${years} years, is the last ${seconds} seconds: from ${whenText(age)}.`,
+  );
+}
+bornInput.addEventListener("change", () => {
+  if (yourAge() === null) localStorage.removeItem(BORN_KEY);
+  else localStorage.setItem(BORN_KEY, String(Math.round(Number(bornInput.value))));
+  showYou();
+});
+youShow.addEventListener("click", () => {
+  const age = yourAge();
+  if (age === null) return;
+  if (view !== "grid") setView("grid");
+  grid.showAge(age);
+});
 
 // ---------- start ----------
 resize();
@@ -512,6 +553,7 @@ if (wantedIndex >= 0) {
   zoom = target = zoomOf(wantedIndex);
 }
 showCard(Math.max(0, wantedIndex));
+showYou();
 setView(hash.get("view") === "line" ? "line" : "grid");
 if (view === "grid" && wantedIndex < 0) grid.up();
 requestAnimationFrame(frame);

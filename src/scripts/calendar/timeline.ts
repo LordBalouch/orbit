@@ -11,7 +11,7 @@ export const YEAR_SECONDS = 365 * 86400; // a calendar year in seconds (not a le
 export const YEARS_PER_SECOND = AGE_OF_UNIVERSE / YEAR_SECONDS; // about 437
 export const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
-export type EventKind = "cosmos" | "earth" | "life" | "human";
+export type EventKind = "cosmos" | "earth" | "life" | "human" | "future";
 
 interface CalendarEvent {
   key: string;
@@ -712,6 +712,86 @@ export function calendarEvents(english = false, now = currentYear()): CalendarEv
     key,
     kind,
     age: typeof when === "number" ? when : now - when.year,
+    name: english ? nameEn : nameNo,
+    text: english ? textEn : textNo,
+  })).sort((a, b) => b.age - a.age);
+}
+
+/** What is to come, as the calendar's next year: years from now (negative ages), names and texts
+    in Norwegian and English. The far future is uncertain; the texts say how much. */
+const FUTURE: readonly (readonly [string, number, string, string, string, string])[] = [
+  [
+    "betelgeuse",
+    -1e5,
+    "Betelgeuse eksploderer",
+    "Betelgeuse explodes",
+    "Den røde kjempen i Orion blir en supernova en gang de neste 100 000 årene, kanskje i morgen. Her står den på det seneste.",
+    "The red giant in Orion becomes a supernova some time in the next 100,000 years, perhaps tomorrow. Here it stands at the latest.",
+  ],
+  [
+    "phobos",
+    -4e7,
+    "Fobos går i stykker",
+    "Phobos breaks up",
+    "Mars-månen synker innover og blir revet i stykker om 30 til 50 millioner år, kanskje til en ring.",
+    "The moon of Mars sinks inwards and is torn apart in 30 to 50 million years, perhaps into a ring.",
+  ],
+  [
+    "next-pangaea",
+    -2.5e8,
+    "Et nytt superkontinent",
+    "A new supercontinent",
+    "Kontinentene samles igjen om 200 til 300 millioner år. Hvordan det ser ut, er det flere modeller for.",
+    "The continents gather again in 200 to 300 million years. There are several models of what it will look like.",
+  ],
+  [
+    "last-eclipse",
+    -6e8,
+    "Den siste totale solformørkelsen",
+    "The last total solar eclipse",
+    "Månen fjerner seg 3,8 cm i året. Om rundt 600 millioner år er den for liten på himmelen til å dekke hele sola.",
+    "The Moon moves 3.8 cm further away each year. In about 600 million years it is too small in the sky to cover the whole Sun.",
+  ],
+  [
+    "oceans",
+    -1e9,
+    "Havene begynner å forsvinne",
+    "The oceans begin to go",
+    "Sola lyser stadig sterkere. Om rundt en milliard år er det så varmt at havene fordamper. Tidspunktet er usikkert.",
+    "The Sun keeps getting brighter. In about a billion years it is so hot that the oceans boil away. The date is uncertain.",
+  ],
+  [
+    "andromeda",
+    -4.5e9,
+    "Andromeda og Melkeveien",
+    "Andromeda and the Milky Way",
+    "De to galaksene kan smelte sammen omtrent nå, men de nyeste målingene gir bare rundt 50 % sjanse innen ti milliarder år.",
+    "The two galaxies may merge about now, but the latest measurements give only about a 50 % chance within ten billion years.",
+  ],
+  [
+    "red-giant",
+    -5e9,
+    "Sola blir en rød kjempe",
+    "The Sun becomes a red giant",
+    "Hydrogenet i kjernen tar slutt, og sola sveller. Om rundt 7,6 milliarder år er den størst, og kanskje sluker den jorda.",
+    "The hydrogen in the core runs out, and the Sun swells. In about 7.6 billion years it is largest, and it may swallow the Earth.",
+  ],
+  [
+    "white-dwarf",
+    -8e9,
+    "Sola blir en hvit dverg",
+    "The Sun becomes a white dwarf",
+    "Sola kaster av seg de ytre lagene. Igjen blir en glødende kjerne på størrelse med jorda, som kjøles ned i milliarder av år.",
+    "The Sun sheds its outer layers. Left behind is a glowing core the size of the Earth, cooling for billions of years.",
+  ],
+];
+
+/** The next year: what is to come, soonest first. */
+export function futureEvents(english = false): CalendarEvent[] {
+  return FUTURE.map(([key, age, nameNo, nameEn, textNo, textEn]) => ({
+    key,
+    kind: "future" as const,
+    age,
     name: english ? nameEn : nameNo,
     text: english ? textEn : textNo,
   })).sort((a, b) => b.age - a.age);

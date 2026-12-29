@@ -3,6 +3,7 @@
 
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import {
+  AGE_OF_UNIVERSE,
   calendarDate,
   secondsBeforeMidnight,
   type CalendarDate,
@@ -14,6 +15,7 @@ export const KINDS: Record<EventKind, { label: string; color: string }> = {
   earth: { label: tr("Jorda", "The Earth"), color: "#22d3ee" },
   life: { label: tr("Livet", "Life"), color: "#4ade80" },
   human: { label: tr("Menneskene", "People"), color: "#fbbf24" },
+  future: { label: tr("Framtida", "The future"), color: "#f472b6" },
 };
 export const MONTHS = EN
   ? [
@@ -55,6 +57,12 @@ export const fmt2 = new Intl.NumberFormat(LOCALE, {
 export const twoDigits = (n: number) => String(n).padStart(2, "0");
 
 export function agoText(years: number): string {
+  if (years < 0) {
+    const ahead = agoText(-years);
+    return EN
+      ? `in ${ahead.replace(" ago", "")}`
+      : `om ${ahead.replace(/^for /, "").replace(" siden", "")}`;
+  }
   if (years >= 1e9)
     return tr(
       `for ${sig.format(years / 1e9)} milliarder år siden`,
@@ -70,6 +78,7 @@ export function agoText(years: number): string {
 }
 
 export function shortAgo(years: number): string {
+  if (years < 0) return tr(`om ${shortAgo(-years)}`, `in ${shortAgo(-years)}`);
   if (years >= 1e9)
     return tr(`${sig.format(years / 1e9)} mrd. år`, `${sig.format(years / 1e9)} bn yr`);
   if (years >= 1e6)
@@ -94,6 +103,17 @@ function clockText(time: number, before: number): string {
 }
 
 export function whenText(age: number): string {
+  if (age < 0) {
+    // In the next year: the same date as an age that far after the Big Bang.
+    const next = calendarDate(AGE_OF_UNIVERSE + age);
+    const after = -secondsBeforeMidnight(age);
+    const day = tr(`${dayText(next)} neste år`, `${dayText(next)} next year`);
+    if (after > 2 * 86400) return day;
+    return tr(
+      `${day} kl. ${clockText(next.time, after)}`,
+      `${day}, ${clockText(next.time, after)}`,
+    );
+  }
   const date = calendarDate(age);
   const before = secondsBeforeMidnight(age);
   if (before > 2 * 86400) return dayText(date);
@@ -101,8 +121,40 @@ export function whenText(age: number): string {
   return tr(`${dayText(date)} kl. ${clock}`, `${dayText(date)}, ${clock}`);
 }
 
+/** The line under an event: when it would be if the history of the universe were one year. */
+export function relationText(age: number): string {
+  return age < 0
+    ? tr(
+        `Hvis universets historie var ett år, skjer dette ${afterText(-age)}.`,
+        `If the history of the universe were one year, this happens ${afterText(-age)}.`,
+      )
+    : tr(
+        `Hvis universets historie var ett år, skjedde dette ${beforeText(age)}.`,
+        `If the history of the universe were one year, this happened ${beforeText(age)}.`,
+      );
+}
+
+/** How long after midnight, in the next year, for years from now. */
+function afterText(years: number): string {
+  const s = secondsBeforeMidnight(years);
+  if (s >= 2 * 86400)
+    return tr(
+      `${fmt1.format(s / 86400)} dager ut i neste år`,
+      `${fmt1.format(s / 86400)} days into next year`,
+    );
+  if (s >= 2 * 3600)
+    return tr(
+      `${fmt1.format(s / 3600)} timer etter midnatt`,
+      `${fmt1.format(s / 3600)} hours after midnight`,
+    );
+  return tr(
+    `${fmt1.format(s / 60)} minutter etter midnatt`,
+    `${fmt1.format(s / 60)} minutes after midnight`,
+  );
+}
+
 /** How long before midnight, in calendar time. */
-export function beforeText(age: number): string {
+function beforeText(age: number): string {
   const s = secondsBeforeMidnight(age);
   if (s >= 2 * 86400)
     return tr(
