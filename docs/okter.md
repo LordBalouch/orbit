@@ -9,6 +9,26 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-29, MacBook, `~/kode/orbit`): mer om hver ting på Størrelser (#290).**
+  Brukeren: «på hver bildet vi ser under nivå size, på vi greie å trykke på og få litt generell
+  info på høyre skjerm i eget vindu».
+  - Klikk på en ting, eller «Mer om den →» på kortet, åpner `#sz-info` til høyre.
+  - `sizes/info.ts`: `INFO[key]` har Wikipedia-titler (norsk, tom hvis den mangler, og engelsk)
+    og 3–4 håndskrevne fakta per ting. `factsHtml(key)` lager listen, og etikettene er felles.
+  - `sizes/info-panel.ts`: `setupInfo()` returnerer `open`, `follow`, `isOpen` og `covers`.
+    Wikipedia hentes med `story()` fra `shared/explorer.ts` 350 ms etter valget, med `about = /./`.
+    Panelet følger fokus, lukkes med ✕ eller Esc (ikke når en dialog er åpen), og fokus går
+    tilbake til knappen.
+  - `main.ts`: `inset` glir mot panelets bredde (bare over 900 px). `pxPerMetre`, merkelappene
+    og skjermbredde-teksten regner med `width - inset`, så raden glir til venstre for panelet.
+    Pekeren er en hånd over tingene (`.over-thing`).
+  - Wikipedia gir 429 til skript med generisk User-Agent. Titlene ble sjekket med
+    `action=query` i bolker på 20.
+  - Norske titler som ikke finnes, går rett til engelsk: Chelyabinsk, Bennu, Phobos, TON 618,
+    LMC, Laniakea, Jordbanen og Plancklengden. Mars og Neptun peker til «(planet)».
+  - Neste: vente på brukerens inntrykk. Småpuss som står igjen: hvalformen, og navnelapper i
+    massediagrammet der sola ligger.
+
 - **Nyest (2026-12-26, MacBook, `~/kode/orbit`): Størrelser i ekte 3D.** Brukeren: «nå nivå
   "sizes" vi må gjøre det extremt mye bedre visuelt». Svar på spørsmål om retning:
   - Ekte 3D i three.js.
