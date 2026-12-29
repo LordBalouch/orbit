@@ -105,7 +105,7 @@ export function pathTo(age: number): Sheet[] {
     const index = cellAt(sheet, at);
     if (index < 0) break;
     const [from, to] = cellSpan(sheet, index);
-    if (to - from <= before / 30) break;
+    if (to - from <= before / 5) break;
     const under = sheetUnder(sheet, index);
     if (!under) break;
     path.push(under);

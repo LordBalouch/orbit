@@ -43,5 +43,7 @@ describe("calendar sheets", () => {
     expect(asteroid[2].start).toBe(363 * 86400);
     // The Moon landing, 0.13 seconds before: the hundredths.
     expect(pathTo(57).pop()?.level).toBe("tenth");
+    // Newton, 0.78 seconds before: the tenths of the last second.
+    expect(pathTo(339).pop()?.level).toBe("second");
   });
 });
