@@ -57,3 +57,12 @@ test("every page has the menu, and the menu has the calendar", () => {
   const menu = readFileSync(new URL("../shared/pages.ts", import.meta.url), "utf8");
   expect(menu).toContain('href: "calendar.html"');
 });
+
+test("every event has its own key, and the year is well filled", () => {
+  const events = calendarEvents(false, 2026);
+  expect(new Set(events.map((e) => e.key)).size).toBe(events.length);
+  expect(events.length).toBeGreaterThan(60);
+  // Something to find in December's last day, hour and minute.
+  const lastMinute = events.filter((e) => e.age / YEARS_PER_SECOND < 60);
+  expect(lastMinute.length).toBeGreaterThan(15);
+});
