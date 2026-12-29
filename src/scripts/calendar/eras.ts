@@ -97,6 +97,14 @@ const ERAS: readonly (readonly [number, string, string, string, string, string])
     "Tida etter siste istid: jordbruk, byer og all skrevet historie.",
     "The time since the last ice age: farming, cities and all written history.",
   ],
+  [
+    0,
+    "Framtida",
+    "The future",
+    "#f472b6",
+    "Det som kommer. Jo lenger fram, jo mer usikkert.",
+    "What is to come. The further ahead, the less certain.",
+  ],
 ];
 
 const ERA_LIST: readonly Era[] = ERAS.map(([from, no, en, color, textNo, textEn]) => ({

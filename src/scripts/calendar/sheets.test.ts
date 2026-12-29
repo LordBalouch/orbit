@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { YEAR_SECONDS } from "./timeline.ts";
 import {
   YEAR_SHEET,
+  dayOf,
+  todayCell,
   cellAt,
   cellSpan,
   monthSheet,
@@ -45,5 +47,21 @@ describe("calendar sheets", () => {
     expect(pathTo(57).pop()?.level).toBe("tenth");
     // Newton, 0.78 seconds before: the tenths of the last second.
     expect(pathTo(339).pop()?.level).toBe("second");
+  });
+});
+
+describe("the next year", () => {
+  it("puts what is to come after midnight, on its own weekdays", () => {
+    const sun = pathTo(-5e9);
+    expect(sun[0].start).toBe(YEAR_SECONDS);
+    expect(sun.map((s) => s.level)).toEqual(["year", "month"]);
+    // 5 billion years is 132 days: 12 May next year.
+    expect(dayOf(sun[1].start)).toEqual({ month: 4, day: 1 });
+    expect(monthSheet(0, YEAR_SECONDS).lead).toBe(1); // next 1 January is a Tuesday
+  });
+
+  it("knows today's date in the calendar", () => {
+    expect(todayCell(new Date(2028, 1, 29))).toEqual({ month: 1, day: 28 });
+    expect(todayCell(new Date(2026, 11, 29))).toEqual({ month: 11, day: 29 });
   });
 });

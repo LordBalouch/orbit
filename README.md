@@ -1570,6 +1570,16 @@ eksempel asteroiden i timene 30. desember og månelandingen blant hundredelene.
 - **▶ Fortell** går gjennom alle hendelsene i rekkefølge, fra den som er valgt. Hver hendelse
   vises på sitt ark, med kortet og en klokke når lyden er på. Hver hendelse står i 3–7 sekunder,
   etter hvor lang teksten er. Alle andre klikk og piltaster stopper fortellingen.
+- **Neste år** (lenken på årsarket): det som kommer, som et eget år fra midnatt
+  (`futureEvents` i `timeline.ts`). Der står Betelgeuse som supernova (senest 00:03 1. januar),
+  Fobos, et nytt superkontinent, den siste totale solformørkelsen, havene, Andromeda, sola som rød
+  kjempe 13. mai og som hvit dverg 31. juli. Tidslinjen viser bare det som har skjedd.
+- **I dag i kalenderen:** årsarket sier hvilken dag i den kosmiske kalenderen dagens dato er, for
+  eksempel at 29. desember er 113 til 75 millioner år siden, i Mesozoikum. «Vis dagen» åpner
+  timene den dagen.
+- **Livet ditt:** skriv inn året du ble født på kortet, så står det hvor mange av de siste
+  sekundene livet ditt er, og «★ Du blir født» står i ruta blant hundredelene. Året lagres bare i
+  nettleseren (`orbit-born`).
 
 **Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
 det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under.

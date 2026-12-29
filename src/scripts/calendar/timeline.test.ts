@@ -5,6 +5,7 @@ import {
   YEAR_SECONDS,
   calendarDate,
   calendarEvents,
+  futureEvents,
   secondsBeforeMidnight,
 } from "./timeline.ts";
 
@@ -65,4 +66,13 @@ test("every event has its own key, and the year is well filled", () => {
   // Something to find in December's last day, hour and minute.
   const lastMinute = events.filter((e) => e.age / YEARS_PER_SECOND < 60);
   expect(lastMinute.length).toBeGreaterThan(15);
+});
+
+test("the next year: what is to come, soonest first", () => {
+  const future = futureEvents(false);
+  expect(future.every((e) => e.age < 0 && e.kind === "future")).toBe(true);
+  const ages = future.map((e) => e.age);
+  expect(ages).toEqual(future.map((e) => e.age).sort((a, b) => b - a));
+  const keys = new Set([...calendarEvents(false), ...future].map((e) => `${e.kind}:${e.key}`));
+  expect(keys.size).toBe(calendarEvents(false).length + future.length);
 });
