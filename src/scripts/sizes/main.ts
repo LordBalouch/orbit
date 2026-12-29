@@ -26,6 +26,7 @@ import { setupMassChart } from "./mass-chart.ts";
 import { emptyText, volumeText } from "./volume.ts";
 import { setupScale } from "./scale.ts";
 import { loadOwn, setupOwn } from "./own.ts";
+import { setupInfo } from "./info-panel.ts";
 import {
   compareLabel,
   compareSentence,
@@ -37,6 +38,7 @@ import {
 const LEVEL = 8;
 const THINGS = layOut(EN, loadOwn());
 const ZOOM = zoomRange(THINGS);
+const info = setupInfo();
 const clampZoom = (z: number) => Math.max(ZOOM.min, Math.min(ZOOM.max, z));
 
 function element<T extends HTMLElement = HTMLElement>(selector: string): T {
@@ -114,7 +116,7 @@ function drawLabels(shown: Shown[], cy: number): void {
   ctx.textAlign = "center";
   const placed: { x: number; top: number; half: number }[] = [];
   for (const { thing, cx, r } of [...shown].sort((a, b) => b.r - a.r)) {
-    const x = Math.max(90, Math.min(width - 90, cx));
+    const x = Math.max(90, Math.min(width - inset - 90, cx));
     const top = cy - Math.min(r, height * 0.36) - 14;
     const compared = compareLabel(thing, stickFor(thing));
     ctx.font = SIZE_FONT;
@@ -136,7 +138,7 @@ function drawLabels(shown: Shown[], cy: number): void {
 
 let shownGrid = 0;
 function draw(zoom: number, time: number): void {
-  const pxPerMetre = (width - ANCHOR) / 10 ** zoom;
+  const pxPerMetre = (width - ANCHOR - inset) / 10 ** zoom;
   const cy = height * 0.52;
   const grid = gridStep(pxPerMetre);
   scene.render(time, { zoom, pxPerMetre, anchor: ANCHOR, rowY: cy, width, height, grid });
@@ -189,6 +191,7 @@ function showCard(i: number): void {
   }
   focus = i;
   const thing = THINGS[i];
+  info.follow(thing);
   const before = THINGS[i - 1];
   card.kicker.textContent = KIND_LABELS[thing.kind];
   card.name.textContent = thing.name;
@@ -246,6 +249,8 @@ function showRung(z: number): void {
 
 let shownWidth = "";
 let lastNote = 0;
+/** Pixels on the right the info panel takes; the row of things eases out of its way. */
+let inset = 0;
 
 function frame(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
@@ -256,11 +261,16 @@ function frame(now: number): void {
     if (target >= ZOOM.max) setPlaying(false);
   }
   zoom += (target - zoom) * Math.min(1, dt * 6);
+  const wantInset = width > 900 ? info.covers() : 0;
+  inset =
+    Math.abs(wantInset - inset) < 0.5
+      ? wantInset
+      : inset + (wantInset - inset) * Math.min(1, dt * 6);
   draw(zoom, now / 1000);
   slider.value = String(Math.round(((zoom - ZOOM.min) / (ZOOM.max - ZOOM.min)) * 1000));
   showCard(nearest(zoom));
   showRung(zoom);
-  const across = 10 ** zoom * (width / (width - ANCHOR));
+  const across = 10 ** zoom * ((width - inset) / (width - ANCHOR - inset));
   const screen = sizeText(across);
   const widthText = tr(
     `Skjermen er ${screen} bred · lyset bruker ${lightText(across)}`,
@@ -318,7 +328,15 @@ canvas.addEventListener("click", (e) => {
   const hit = hits
     .filter((q) => Math.hypot(e.clientX - q.cx, e.clientY - q.cy) <= Math.max(q.r, 8))
     .sort((a, b) => a.r - b.r)[0];
-  if (hit) goTo(THINGS.indexOf(hit.thing));
+  if (!hit) return;
+  goTo(THINGS.indexOf(hit.thing));
+  info.open(hit.thing);
+});
+// A pointer over a thing shows that it can be clicked.
+canvas.addEventListener("pointermove", (e) => {
+  if (e.buttons) return;
+  const over = hits.some((q) => Math.hypot(e.clientX - q.cx, e.clientY - q.cy) <= Math.max(q.r, 8));
+  canvas.classList.toggle("over-thing", over);
 });
 slider.addEventListener("input", () => {
   setPlaying(false);
@@ -359,6 +377,7 @@ const openOver = setupOverNorway();
 const openMass = setupMassChart(THINGS, goTo);
 const openScale = setupScale(THINGS, goTo);
 const openOwn = setupOwn();
+element("#sz-info-open").addEventListener("click", () => info.open(THINGS[focus]));
 element("#sz-own-open").addEventListener("click", openOwn);
 overButton.addEventListener("click", () => openOver(THINGS[focus]));
 const lengths = element("#lengths");

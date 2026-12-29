@@ -32,6 +32,9 @@ import TopBar from "../components/TopBar.astro";
     <h2 id="sz-name"></h2>
     <div class="sz-size mono" id="sz-size"></div>
     <p id="sz-text"></p>
+    <button type="button" class="btn small" id="sz-info-open" data-en="More about it →">
+      Mer om den →
+    </button>
     <p class="note" id="sz-rel"></p>
     <p class="sz-cmp" id="sz-cmp"></p>
     <p class="note sz-how" id="sz-how"></p>
@@ -55,6 +58,26 @@ import TopBar from "../components/TopBar.astro";
       + Legg til din egen ting
     </button>
   </section>
+
+  <aside id="sz-info" class="panel sz-info" tabindex="-1" aria-labelledby="sz-info-name" hidden>
+    <div class="sz-info-top">
+      <div class="kicker" id="sz-info-kicker"></div>
+      <button
+        type="button"
+        class="btn small ghost"
+        id="sz-info-close"
+        aria-label="Lukk"
+        data-en-aria-label="Close"
+        title="Lukk (Esc)"
+        data-en-title="Close (Esc)"
+      >
+        ✕
+      </button>
+    </div>
+    <h2 id="sz-info-name"></h2>
+    <div id="sz-info-facts"></div>
+    <div id="wiki" class="wiki"></div>
+  </aside>
 
   <div class="hud sz-bar">
     <button type="button" class="btn" data-sz="prev" title="Mindre (←)" data-en-title="Smaller (←)">
