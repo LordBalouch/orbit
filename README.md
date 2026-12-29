@@ -1485,6 +1485,16 @@ fra en nanometer til universet.
 - Den lagres bare i nettleseren, og du kan ha opptil åtte.
 - Navnet renses for `<>&"`.
 
+**Mer om en ting (`info.ts`, `info-panel.ts`):** klikk på en ting, eller «Mer om den →» på
+kortet, så åpnes et panel til høyre.
+- Panelet viser tre eller fire fakta utover størrelsen, for eksempel masse, alder, når den ble
+  oppdaget og noe overraskende. Faktaene er skrevet for hånd på norsk og engelsk.
+- Under faktaene kommer bilde og sammendrag fra Wikipedia: norsk artikkel først, ellers engelsk.
+  Teksten hentes i nettleseren litt etter at tingen er valgt, så rask rulling ikke gir mange
+  forespørsler.
+- Panelet følger tingen i fokus til det lukkes med ✕ eller Esc. Raden glir til venstre så tingen
+  ikke havner bak panelet.
+
 **Tid og lyd:**
 - **Tid:** over glidebryteren står hvor lenge lyset bruker over skjermen, fra 10⁻⁴³ sekunder ved
   Plancklengden til milliarder av år.

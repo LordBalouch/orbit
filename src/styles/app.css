@@ -2399,6 +2399,46 @@ body[data-mode="whatif"] #chips {
   margin: 6px 0;
   line-height: 1.45;
 }
+/* More about a thing, on the right; the row of things makes room for it. */
+.sz-info {
+  position: fixed;
+  right: 16px;
+  top: 150px;
+  width: 330px;
+  max-height: calc(100vh - 150px - 110px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 14px 18px 16px;
+  scrollbar-width: thin;
+}
+.sz-info:focus {
+  outline: none;
+}
+.sz-info:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.sz-info-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sz-info h2 {
+  margin: 2px 0 8px;
+  font-size: 20px;
+}
+.sz-info .wiki {
+  margin-top: 10px;
+}
+.sz-info .wiki p {
+  line-height: 1.45;
+}
+.sz-info .facts dd {
+  line-height: 1.4;
+}
+#sz-info-open {
+  margin: 2px 0 6px;
+}
 .birth {
   display: flex;
   align-items: center;
@@ -2454,6 +2494,9 @@ body[data-mode="whatif"] #chips {
 }
 .sz-labels {
   pointer-events: none;
+}
+.sz-canvas.over-thing {
+  cursor: pointer;
 }
 .sz-canvas.dragging {
   cursor: grabbing;
