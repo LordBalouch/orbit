@@ -246,7 +246,7 @@ export function setupGrid(
     return `<div class="cal-cell${list.length ? " has" : ""}" style="box-shadow:inset 0 3px 0 ${era};background-color:${tint(era, list.length ? 0.14 : 0.06)}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${you}${eventList(list)}</div>`;
   }
 
-  function render(fromAbove: boolean): void {
+  function render(fromAbove: boolean, follow = true): void {
     const sheet = path[path.length - 1];
     const trail = path
       .map((s, i) =>
@@ -282,7 +282,7 @@ export function setupGrid(
     // The card follows: the event in focus if it is on this sheet, else the latest one here.
     const [from, to] = [cellSpan(sheet, 0)[0], cellSpan(sheet, sheet.count - 1)[1]];
     const here = moments.flatMap((at, i) => (at >= from && at < to ? [i] : []));
-    if (started && here.length && !here.includes(focus)) pick(here[here.length - 1]);
+    if (follow && started && here.length && !here.includes(focus)) pick(here[here.length - 1]);
   }
 
   /** On the year: the way to the other year, and what today's date is in the calendar. */
@@ -407,7 +407,8 @@ export function setupGrid(
     },
     setYou(age) {
       youAt = age === null ? null : momentOf(age);
-      render(false);
+      // Only the star moves; the card stays.
+      render(false, false);
     },
     up() {
       stopWalking();
