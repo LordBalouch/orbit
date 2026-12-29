@@ -21,7 +21,18 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     stedet for `fmt`, fordi fallow klaget på duplikat). Fanene `#mode` er «Kalenderen» og
     «Tidslinjen» (`#view=line`). 1. januar er en mandag.
   - **#292:** 41 nye hendelser, 71 i alt. Kildene står i README-tabellen.
-  - Neste: 3, 7, 5, 6, 8.
+  - **#293:** `calendar/eras.ts` legger tidsepokene (ICS 2024) som et bånd over arket og som farge
+    i rutene. Fargene regnes ut i JS, ikke med `color-mix`. «▶ Fortell» går gjennom alle
+    hendelsene (`tellFrom` i `main.ts`, `sizeNote` som klokke).
+  - **#294:**
+    - `futureEvents` (negative aldre) er neste år, med `NEXT_YEAR_SHEET`, `monthSheet(m, base)` og
+      epoken «Framtida». Tidslinjen bruker bare `PAST`.
+    - Årsarket har en linje om hva dagens dato er i den kosmiske kalenderen (`todayCell`).
+    - Fødselsåret på kortet (`orbit-born`) gir «★ Du blir født» blant hundredelene.
+  - **#295, en feil fra #294:** `#event=`-lenker endte på James Webb. `showYou()` tegnet arket
+    før `setView`. Nå kjører `showYou()` etter `setView`, og `setYou` flytter ikke kortet.
+  - Ferdig: 1–8. Ideene 9 (andre skalaer) og 10 (3D-gulv) tar vi bare hvis brukeren vil.
+  - Neste: vente på brukerens inntrykk.
 
 - **Nyest (2026-12-29, MacBook, `~/kode/orbit`): mer om hver ting på Størrelser (#290).**
   Brukeren: «på hver bildet vi ser under nivå size, på vi greie å trykke på og få litt generell
