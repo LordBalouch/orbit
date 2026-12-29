@@ -549,12 +549,13 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const wanted = hash.get("event") ?? hash.get("hendelse") ?? "";
 const wantedIndex = EVENTS.findIndex((e) => e.key === (LEGACY_EVENT_KEYS[wanted] ?? wanted));
 if (wantedIndex >= 0) {
-  pinned = wantedIndex;
-  zoom = target = zoomOf(wantedIndex);
+  // The line has only what has happened; the future is in the calendar's next year.
+  pinned = Math.min(wantedIndex, PAST.length - 1);
+  zoom = target = zoomOf(pinned);
 }
 showCard(Math.max(0, wantedIndex));
-showYou();
 setView(hash.get("view") === "line" ? "line" : "grid");
+showYou();
 if (view === "grid" && wantedIndex < 0) grid.up();
 requestAnimationFrame(frame);
 warpReady();
