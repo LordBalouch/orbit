@@ -9,6 +9,20 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-29, MacBook, `~/kode/orbit`): kalenderen som i Cosmos.** Brukeren: «vil ha en
+  calender som i cosmos serien», så «kjør i den rekkefølgen du mener er best». Planen var 1+2
+  (ark for ark), 4 (flere hendelser), 3 (tidsepoker som fargebånd), 7 (fortellermodus), 5 (neste
+  år), 6 (i dag i kalenderen), 8 (livet ditt). 9 (andre skalaer) og 10 (3D) bare hvis brukeren
+  vil.
+  - **#291:** `calendar/sheets.ts` (ark: år, måned, dag, time, minutt, sekund og tidel;
+    `pathTo(age)` stopper når en rute er kortere enn 1/5 av tiden til midnatt) og
+    `calendar/grid.ts` (`setupGrid` med `showEvent`, `mark` og `up`; «Mot midnatt» går gjennom
+    den siste ruta på hvert ark). Formateringen er flyttet til `calendar/words.ts` (`sig` i
+    stedet for `fmt`, fordi fallow klaget på duplikat). Fanene `#mode` er «Kalenderen» og
+    «Tidslinjen» (`#view=line`). 1. januar er en mandag.
+  - **#292:** 41 nye hendelser, 71 i alt. Kildene står i README-tabellen.
+  - Neste: 3, 7, 5, 6, 8.
+
 - **Nyest (2026-12-29, MacBook, `~/kode/orbit`): mer om hver ting på Størrelser (#290).**
   Brukeren: «på hver bildet vi ser under nivå size, på vi greie å trykke på og få litt generell
   info på høyre skjerm i eget vindu».
