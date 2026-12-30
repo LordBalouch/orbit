@@ -419,6 +419,10 @@ addEventListener("keydown", (e) => {
   const from = e.target as Element;
   if (from.closest?.("input, textarea") && from !== slider) return;
   if (view === "floor") {
+    if (floor?.walkingSelf()) {
+      if (e.key === "Escape" && !document.querySelector(".overlay:not([hidden])")) floor.overview();
+      return;
+    }
     if (e.key === "ArrowRight" || e.key === "ArrowLeft")
       showCard(Math.max(0, Math.min(PAST.length - 1, focus + (e.key === "ArrowRight" ? 1 : -1))));
     else if (e.key === "Escape" && !document.querySelector(".overlay:not([hidden])"))
