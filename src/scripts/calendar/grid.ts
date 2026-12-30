@@ -8,6 +8,7 @@ import { escapeHtml } from "../shared/explorer.ts";
 import { YEARS_PER_SECOND, YEAR_SECONDS } from "./timeline.ts";
 import { monthPicture } from "./month-art.ts";
 import { iconSvg } from "./icons.ts";
+import { downloadPoster } from "./poster.ts";
 import {
   NEXT_YEAR_SHEET,
   YEAR_SHEET,
@@ -344,6 +345,7 @@ export function setupGrid(
           `Today is ${date}. In the cosmic calendar that is the day from ${yearsAt(from)} to ${yearsAt(to)} ago, ${inEra}`,
         )}${names.length ? `: ${escapeHtml(names.join(", "))}.` : "."}</span>
         <button type="button" class="link" data-act="today">${tr("Vis dagen", "Show the day")}</button>
+        <button type="button" class="link" data-act="poster">${tr("⤓ Last ned plakaten", "⤓ Download the poster")}</button>
         <button type="button" class="link" data-act="next-year">${tr("Neste år →", "Next year →")}</button>
       </div>`;
   }
@@ -415,7 +417,19 @@ export function setupGrid(
     else if (act === "next-year") go([NEXT_YEAR_SHEET], true);
     else if (act === "this-year") go([YEAR_SHEET], true);
     else if (act === "eve") eve();
-    else if (act === "today") {
+    else if (act === "poster") {
+      const button = from.closest<HTMLButtonElement>("[data-act]");
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      button.textContent = tr("Maler plakaten …", "Painting the poster …");
+      // A moment first, so the text shows before the painting holds the page up.
+      setTimeout(() => {
+        void downloadPoster(events).then(() => {
+          button.disabled = false;
+          button.textContent = tr("⤓ Last ned plakaten", "⤓ Download the poster");
+        });
+      }, 50);
+    } else if (act === "today") {
       const { month, day } = todayCell();
       const days = monthSheet(month);
       const hours = sheetUnder(days, day - 1);
