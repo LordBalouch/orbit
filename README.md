@@ -1558,6 +1558,16 @@ er tolv månedsark med dagruter, og dager med hendelser er fargelagt. En rute å
 - et sekund med ti tideler;
 - en tidel med ti hundredeler, der hver rute er 4,4 år.
 
+Kalenderen ser ut som en plakat: hver måned i år har sitt eget maleri av hvordan universet så ut
+da (`month-art.ts`). Januar er glorien fra Big Bang, våren og sommeren de første stjernene og
+galaksene, Melkeveien, et svart hull og kometer. August er skya sola blir til av, september den
+unge sola i støvskiva og den glødende jorda, oktober jorda under oransje dis med månen nær. I
+november er landet bart og brunt, og i desember kommer først is, så blått hav, grønt land og
+skyer. Alt er tegnet med kode, med støy (value noise) for land og skyer, og ingen bilder lastes.
+Over maleriet ligger tynne linjer, store månedsnavn og den siste hendelsen hver dag skrevet i
+ruta. Et navn flyter videre inn i tomme dager samme uke. Arkene under en måned ligger på
+månedens maleri, så alle timene og sekundene 31. desember ligger på jorda.
+
 Hver rute viser hvor lenge siden den var. Stien øverst og Esc går opp igjen, og ← → hopper
 mellom hendelsene. «▶ Mot midnatt» går selv ned gjennom den siste ruta på hvert ark, fra året
 til det siste hundredels sekundet. En hendelse åpner arket der den står klar av midnatt, for

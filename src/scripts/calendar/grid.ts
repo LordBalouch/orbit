@@ -5,7 +5,8 @@
 
 import { tr } from "../shared/language.ts";
 import { escapeHtml } from "../shared/explorer.ts";
-import { YEARS_PER_SECOND } from "./timeline.ts";
+import { YEARS_PER_SECOND, YEAR_SECONDS } from "./timeline.ts";
+import { monthPicture } from "./month-art.ts";
 import {
   NEXT_YEAR_SHEET,
   YEAR_SHEET,
@@ -191,6 +192,21 @@ export function setupGrid(
   /** When you were born, as a calendar moment, if we know. */
   let youAt: number | null = null;
 
+  /** A month's painting, as a CSS value: small for the year, large for a sheet of its own. Each
+      is painted once and kept on the root. */
+  const pictured = new Set<string>();
+  function art(month: number, large: boolean): string {
+    const name = `--art-${large ? "l" : "s"}${month}`;
+    if (!pictured.has(name)) {
+      const [w, h] = large ? [1280, 760] : [640, 380];
+      root.style.setProperty(name, `url(${monthPicture(month, w, h)})`);
+      pictured.add(name);
+    }
+    // A veil over the painting, so the writing on it can be read.
+    const veil = large ? 0.42 : 0.22;
+    return `background-image:linear-gradient(rgba(2,6,14,${veil}),rgba(2,6,14,${veil})),var(${name})`;
+  }
+
   /** The events in a cell, oldest first. */
   const eventsIn = (sheet: Sheet, index: number): number[] => {
     const [from, to] = cellSpan(sheet, index);
@@ -209,18 +225,28 @@ export function setupGrid(
 
   function miniMonth(year: Sheet, month: number): string {
     const sheet = monthSheet(month, year.start);
-    const days = Array.from({ length: sheet.count }, (_, d) => {
-      const list = eventsIn(sheet, d);
-      const color = list.length ? KINDS[events[list[list.length - 1]].kind].color : "";
-      const era = tint(eraAt(cellSpan(sheet, d)[0]).color, 0.22);
-      return color
-        ? `<i class="ev" style="--kind:${color}">${d + 1}</i>`
-        : `<i style="background:${era}">${d + 1}</i>`;
+    // This year is painted, with the latest event of each day written in; the next is not.
+    const painted = !year.start;
+    const lists = Array.from({ length: sheet.count }, (_, d) => eventsIn(sheet, d));
+    /** How many days a name may run across: its own and the empty ones after it that week. */
+    const room = (d: number) => {
+      let n = 1;
+      while ((sheet.lead + d + n) % 7 && d + n < sheet.count && !lists[d + n].length && n < 4) n++;
+      return n;
+    };
+    const days = lists.map((list, d) => {
+      if (!list.length) {
+        const era = tint(eraAt(cellSpan(sheet, d)[0]).color, 0.22);
+        return painted ? `<i><em>${d + 1}</em></i>` : `<i style="background:${era}">${d + 1}</i>`;
+      }
+      const last = events[list[list.length - 1]];
+      const more = list.length > 1 ? ` <small>+${list.length - 1}</small>` : "";
+      return `<i class="ev" style="--kind:${KINDS[last.kind].color};--room:${room(d)}"><em>${d + 1}</em><span>${escapeHtml(last.name)}${more}</span></i>`;
     });
     const blanks = Array.from({ length: sheet.lead }, () => "<b></b>");
     const [from] = cellSpan(year, month);
     const count = eventsIn(year, month).length;
-    return `<div class="cal-mini">
+    return `<div class="cal-mini${painted ? " art" : ""}"${painted ? ` style="${art(month, false)}"` : ""}>
       <button type="button" class="cal-open" data-cell="${month}">${capital(MONTHS[month])}</button>
       <span class="cal-age mono">${shortAgo((momentOf(0) - from) * YEARS_PER_SECOND)}</span>
       <div class="cal-days" aria-hidden="true">${[...blanks, ...days].join("")}</div>
@@ -228,7 +254,7 @@ export function setupGrid(
     </div>`;
   }
 
-  function cell(sheet: Sheet, index: number): string {
+  function cell(sheet: Sheet, index: number, painted: boolean): string {
     const [from] = cellSpan(sheet, index);
     const list = eventsIn(sheet, index);
     const opens = sheetUnder(sheet, index) !== null;
@@ -243,7 +269,8 @@ export function setupGrid(
       ? `<button type="button" class="cal-open" data-cell="${index}" aria-label="${tr("Åpne", "Open")} ${escapeHtml(cellName(sheet, index))}">${label}</button>`
       : `<span class="cal-label">${label}</span>`;
     const era = eraAt(from).color;
-    return `<div class="cal-cell${list.length ? " has" : ""}" style="box-shadow:inset 0 3px 0 ${era};background-color:${tint(era, list.length ? 0.14 : 0.06)}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${you}${eventList(list)}</div>`;
+    const style = `box-shadow:inset 0 3px 0 ${era}${painted ? "" : `;background-color:${tint(era, list.length ? 0.14 : 0.06)}`}`;
+    return `<div class="cal-cell${list.length ? " has" : ""}" style="${style}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${you}${eventList(list)}</div>`;
   }
 
   function render(fromAbove: boolean, follow = true): void {
@@ -264,8 +291,11 @@ export function setupGrid(
           ? WEEKDAYS.map((d) => `<span class="cal-wd">${d}</span>`).join("")
           : "";
       const blanks = Array.from({ length: sheet.lead }, () => `<span class="cal-blank"></span>`);
-      const cells = Array.from({ length: sheet.count }, (_, i) => cell(sheet, i));
-      body = `<div class="cal-cells" data-level="${sheet.level}" style="--cols:${sheet.columns}">${head}${[...blanks, ...cells].join("")}</div>`;
+      // Sheets of this year lie on the painting of their month.
+      const painted = sheet.start < YEAR_SECONDS;
+      const cells = Array.from({ length: sheet.count }, (_, i) => cell(sheet, i, painted));
+      const picture = painted ? `;${art(dayOf(sheet.start).month, true)}` : "";
+      body = `<div class="cal-cells${painted ? " art" : ""}" data-level="${sheet.level}" style="--cols:${sheet.columns}${picture}">${head}${[...blanks, ...cells].join("")}</div>`;
     }
     root.innerHTML = `<div class="cal-top">
         <nav class="cal-trail" aria-label="${tr("Hvor i kalenderen", "Where in the calendar")}">${trail}</nav>
