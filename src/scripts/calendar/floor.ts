@@ -7,24 +7,19 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { tr } from "../shared/language.ts";
-import { YEARS_PER_SECOND, YEAR_SECONDS, calendarDate, type EventKind } from "./timeline.ts";
-import { momentOf, todayCell } from "./sheets.ts";
+import { calendarDate, type EventKind } from "./timeline.ts";
+import { momentOf } from "./sheets.ts";
 import { eraAt } from "./eras.ts";
 import { KINDS, MONTHS, dayText, shortAgo, sig } from "./words.ts";
 import { escapeHtml } from "../shared/explorer.ts";
-import { paintMonth } from "./month-art.ts";
-import { iconPath } from "./icons.ts";
+import { MARGIN, ageOfDay, eventsByDay, paintPoster } from "./poster.ts";
 import {
   FLOOR_DEPTH,
   FLOOR_WIDTH,
-  HEADER,
-  MONTH_WIDTH,
   dayAt,
   dayOfMoment,
   dayPlace,
-  firstDay,
   floorMetres,
-  monthCorner,
   monthMiddle,
   monthOfDay,
 } from "./floor-layout.ts";
@@ -50,141 +45,8 @@ export interface Floor {
   overview: () => void;
 }
 
-const DAY = 86400;
-const MARGIN = 0.6; // metres of dark floor around the months
 const PX = 112; // texture pixels per metre
 const PERSON = 1.8;
-const SANS = "Inter, system-ui, sans-serif";
-
-/** The age in years of the middle of a day of the year. */
-const ageOfDay = (day: number) => (YEAR_SECONDS - (day + 0.5) * DAY) * YEARS_PER_SECOND;
-
-/** Cut a text to a width, with an ellipsis. */
-function fit(g: CanvasRenderingContext2D, text: string, width: number): string {
-  if (g.measureText(text).width <= width) return text;
-  let cut = text;
-  while (cut.length > 1 && g.measureText(`${cut}…`).width > width) cut = cut.slice(0, -1);
-  return `${cut}…`;
-}
-
-/** Metres on the floor as pixels in its texture. */
-const m = (metres: number) => metres * PX;
-
-/** The poster, as a texture: the paintings, lines, names, and events written in the days. */
-function paintFloor(
-  canvas: HTMLCanvasElement,
-  byDay: ReadonlyMap<number, number[]>,
-  events: readonly FloorEvent[],
-): void {
-  const g = canvas.getContext("2d");
-  if (!g) return;
-  const left = -FLOOR_WIDTH / 2 - MARGIN;
-  const top = -FLOOR_DEPTH / 2 - MARGIN;
-  const x = (metres: number) => m(metres - left);
-  const z = (metres: number) => m(metres - top);
-  g.fillStyle = "#03060c";
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  const today = todayCell();
-  const todayDay = firstDay(today.month) + today.day - 1;
-  for (let month = 0; month < 12; month++) {
-    const c = monthCorner(month);
-    const [mx, mz, mw, md] = [x(c.x), z(c.z), m(MONTH_WIDTH), m(HEADER + 6)];
-    paintMonth(g, month, mx, mz, mw, md);
-    g.fillStyle = "rgba(2,6,14,0.3)";
-    g.fillRect(mx, mz, mw, md);
-    g.shadowColor = "rgba(0,0,0,0.9)";
-    g.shadowBlur = m(0.05);
-    g.fillStyle = "#fff";
-    g.textBaseline = "alphabetic";
-    g.font = `300 ${m(0.8)}px ${SANS}`;
-    g.fillText(MONTHS[month].toUpperCase(), mx + m(0.2), mz + m(0.92));
-    g.font = `${m(0.2)}px JetBrains Mono, ui-monospace, monospace`;
-    g.textAlign = "right";
-    g.fillStyle = "rgba(255,255,255,0.8)";
-    g.fillText(shortAgo(ageOfDay(firstDay(month))), mx + mw - m(0.15), mz + m(0.4));
-    g.textAlign = "left";
-    // The lines between the days.
-    g.shadowBlur = 0;
-    g.strokeStyle = "rgba(255,255,255,0.3)";
-    g.lineWidth = 2;
-    g.beginPath();
-    for (let k = 0; k <= 7; k++) {
-      g.moveTo(mx + m(k), mz + m(HEADER));
-      g.lineTo(mx + m(k), mz + md);
-    }
-    for (let k = 0; k <= 6; k++) {
-      g.moveTo(mx, mz + m(HEADER + k));
-      g.lineTo(mx + mw, mz + m(HEADER + k));
-    }
-    g.stroke();
-    g.shadowBlur = m(0.05);
-    const days = month === 11 ? 31 : firstDay(month + 1) - firstDay(month);
-    for (let d = 0; d < days; d++) {
-      const day = firstDay(month) + d;
-      const p = dayPlace(day);
-      const [dx, dz] = [x(p.x - 0.5), z(p.z - 0.5)];
-      const list = byDay.get(day) ?? [];
-      if (list.length) {
-        g.shadowBlur = 0;
-        g.fillStyle = "rgba(0,0,0,0.3)";
-        g.fillRect(dx + 1, dz + 1, m(1) - 2, m(1) - 2);
-        g.shadowBlur = m(0.05);
-      }
-      g.fillStyle = "rgba(255,255,255,0.9)";
-      g.font = `italic 300 ${m(0.22)}px ${SANS}`;
-      g.fillText(String(d + 1), dx + m(0.06), dz + m(0.24));
-      if (day === todayDay) {
-        g.strokeStyle = "#7dd3fc";
-        g.lineWidth = m(0.04);
-        g.strokeRect(dx + m(0.03), dz + m(0.03), m(0.94), m(0.94));
-        g.fillStyle = "#7dd3fc";
-        g.font = `600 ${m(0.13)}px ${SANS}`;
-        g.textAlign = "right";
-        g.fillText(tr("I DAG", "TODAY"), dx + m(0.92), dz + m(0.22));
-        g.textAlign = "left";
-      }
-      // The latest three events, the name running on into empty days of the week.
-      let room = 1;
-      while (
-        dayPlace(day + room).z === p.z &&
-        room < 4 &&
-        d + room < days &&
-        !byDay.has(day + room)
-      )
-        room++;
-      // The latest event's picture in the top right corner.
-      const path = list.length ? iconPath(events[list[list.length - 1]].key) : "";
-      if (path) {
-        g.save();
-        g.translate(dx + m(0.6), dz + m(0.06));
-        g.scale(m(0.33) / 24, m(0.33) / 24);
-        g.strokeStyle = "rgba(255,255,255,0.9)";
-        g.lineWidth = 1.6;
-        g.lineCap = "round";
-        g.lineJoin = "round";
-        g.stroke(new Path2D(path));
-        g.restore();
-      }
-      const shown = list.slice(-3);
-      const more = list.length - shown.length;
-      let line = dz + m(0.44);
-      g.font = `600 ${m(0.13)}px ${SANS}`;
-      if (more) {
-        g.fillStyle = "rgba(255,255,255,0.75)";
-        g.fillText(tr(`+ ${more} tidligere`, `+ ${more} earlier`), dx + m(0.1), line);
-        line += m(0.17);
-      }
-      for (const i of shown) {
-        g.fillStyle = KINDS[events[i].kind].color;
-        g.fillRect(dx + m(0.06), line - m(0.12), m(0.025), m(0.15));
-        g.fillStyle = "#fff";
-        g.fillText(fit(g, events[i].name, m(room - 0.18)), dx + m(0.11), line);
-        line += m(0.17);
-      }
-    }
-    g.shadowBlur = 0;
-  }
-}
 
 /** A plain figure of a person, 1.8 m tall, facing +x. */
 function person(): THREE.Group {
@@ -248,11 +110,7 @@ export function setupFloor(
   { pick }: FloorHooks,
 ): Floor {
   // ---- the events by day ----
-  const byDay = new Map<number, number[]>();
-  events.forEach((e, i) => {
-    const day = dayOfMoment(momentOf(e.age));
-    byDay.set(day, [...(byDay.get(day) ?? []), i]);
-  });
+  const byDay = eventsByDay(events);
   const dayOfEvent = events.map((e) => dayOfMoment(momentOf(e.age)));
 
   // ---- the scene ----
@@ -276,7 +134,8 @@ export function setupFloor(
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const paint = () => {
-    paintFloor(paper, byDay, events);
+    const g = paper.getContext("2d");
+    if (g) paintPoster(g, PX, 0, events);
     texture.needsUpdate = true;
   };
   paint();
