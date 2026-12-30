@@ -1621,6 +1621,19 @@ skjedd og det som kommer, med bilde, tekst, dato i kalenderen, hvor lenge siden 
 søkes i (navn og tekst, uten hensyn til aksenter), og et navn går til hendelsen i visningen som er
 åpen. Tabellen er laget for å lese og for skjermlesere.
 
+**Hvem sitt år** (knappene Universet, Jorda, Dyrene og Menneskene, `#scale=`): den samme
+kalenderen for en annen historie (`SCALES` i `timeline.ts`).
+- **Universet**, 13,8 milliarder år fra Big Bang, er den kosmiske kalenderen.
+- **Jorda**, 4,57 milliarder år fra sola og planetene: en dag er 12,5 millioner år.
+- **Dyrene**, 539 millioner år fra den kambriske eksplosjonen.
+- **Menneskene**, 2,8 millioner år fra slekten Homo: en måned er 233 000 år, ilden kommer i
+  august og jordbruket 31. desember.
+
+Hendelser eldre enn starten faller ut, og bare det som kommer innen ett år, er med i neste år. Alt
+regnes ut fra `SPAN` når siden lastes, så et nytt valg laster siden på nytt. Månedene får maleriet
+for samme tid i universets år, så jordas år begynner med det unge solsystemet, og menneskenes år er
+jorda hele året.
+
 **Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
 det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under.
 

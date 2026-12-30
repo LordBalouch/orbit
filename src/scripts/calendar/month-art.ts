@@ -4,6 +4,8 @@
    the Earth: orange with haze in October, bare brown land in November, and in December ice, then
    blue oceans and green land under clouds. All drawn here, with no pictures to load. */
 
+import { AGE_OF_UNIVERSE, MONTH_DAYS, SPAN } from "./timeline.ts";
+
 type G = CanvasRenderingContext2D;
 type Random = () => number;
 
@@ -16,6 +18,8 @@ function seeded(seed: number): Random {
 }
 /** Roughly normal, mostly between -1 and 1. */
 const spread = (r: Random) => (r() + r() + r() - 1.5) / 1.5;
+/** A seed for noise, from the month's random numbers. */
+const seedOf = (r: Random) => Math.floor(r() * 1e6);
 const rgba = (rgb: string, a: number) => `rgba(${rgb},${a})`;
 
 function glow(g: G, x: number, y: number, radius: number, rgb: string, alpha: number): void {
@@ -514,27 +518,38 @@ const PAINTERS: readonly ((g: G, r: Random, w: number, h: number) => void)[] = [
     glow(g, w * 0.5, h + radius * 0.75, radius * 1.15, "255,140,60", 0.55);
     planet(g, w * 0.5, h + radius * 0.72, radius, "255,170,90", "#5a2810", () => {
       g.globalAlpha = 0.7;
-      earth(g, w, h, 41, [70, 40, 30], [110, 60, 30], [150, 90, 50], 0.55);
+      earth(g, w, h, seedOf(r), [70, 40, 30], [110, 60, 30], [150, 90, 50], 0.55);
       g.globalAlpha = 1;
     });
     planet(g, w * 0.2, h * 0.28, h * 0.12, "235,230,220", "#3a3632");
   },
   // November: bare land of rock with no life yet, and oceans around it.
   (g, r, w, h) => {
-    earth(g, w, h, 11, [10, 50, 70], [120, 80, 50], [170, 120, 80], 0.44);
-    clouds(g, w, h, 12, 0.28);
+    earth(g, w, h, seedOf(r), [10, 50, 70], [120, 80, 50], [170, 120, 80], 0.44);
+    clouds(g, w, h, seedOf(r), 0.28);
   },
   // December: ice at first, then blue oceans, green land and clouds.
   (g, r, w, h) => {
-    earth(g, w, h, 23, [8, 50, 95], [50, 110, 45], [140, 125, 80], 0.52);
+    earth(g, w, h, seedOf(r), [8, 50, 95], [50, 110, 45], [140, 125, 80], 0.52);
     const ice = g.createLinearGradient(0, 0, w * 0.4, 0);
     ice.addColorStop(0, "rgba(235,245,255,0.95)");
     ice.addColorStop(1, "rgba(235,245,255,0)");
     g.fillStyle = ice;
     g.fillRect(0, 0, w * 0.4, h);
-    clouds(g, w, h, 24, 0.38);
+    clouds(g, w, h, seedOf(r), 0.38);
   },
 ];
+
+/** The painting for a month of this calendar: the one for the same time in the universe's year,
+    so a calendar of the Earth starts with the young Solar System and one of the humans is all
+    Earth. Months sharing a painting are drawn with different seeds. */
+function painterFor(month: number): number {
+  const age = SPAN * (1 - (month + 0.5) / 12);
+  const day = (1 - age / AGE_OF_UNIVERSE) * 365;
+  let painter = 0;
+  for (let m = 0, start = 0; m < 12; start += MONTH_DAYS[m++]) if (day >= start) painter = m;
+  return painter;
+}
 
 /** Paint a month's picture into a w by h area at (x, y). */
 export function paintMonth(g: G, month: number, x: number, y: number, w: number, h: number): void {
@@ -543,7 +558,7 @@ export function paintMonth(g: G, month: number, x: number, y: number, w: number,
   g.rect(x, y, w, h);
   g.clip();
   g.translate(x, y);
-  PAINTERS[month](g, seeded(month * 7919 + 17), w, h);
+  PAINTERS[painterFor(month)](g, seeded(month * 7919 + 17), w, h);
   g.restore();
 }
 

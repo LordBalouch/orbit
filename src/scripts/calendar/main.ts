@@ -13,8 +13,10 @@ import { setupList } from "./list.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
-  AGE_OF_UNIVERSE,
   LEGACY_EVENT_KEYS,
+  SCALE,
+  SCALES,
+  SPAN,
   MONTH_DAYS,
   YEARS_PER_SECOND,
   YEAR_SECONDS,
@@ -42,7 +44,7 @@ const PAST = calendarEvents(EN);
 const EVENTS = [...PAST, ...futureEvents(EN)];
 // ---------- the zoom ----------
 const FOCUS = 2 / 3; // an event in focus is this far from the right edge, as a share of the span
-const ZOOM_MAX = Math.log10(AGE_OF_UNIVERSE * 1.05);
+const ZOOM_MAX = Math.log10(SPAN * 1.05);
 const ZOOM_MIN = Math.log10(90);
 const clampZoom = (z: number) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
 const zoomOf = (i: number) => clampZoom(Math.log10(EVENTS[i].age / FOCUS));
@@ -563,6 +565,22 @@ const list = setupList(element("#cal-list"), EVENTS, (index) => {
   }
 });
 element("#open-list").addEventListener("click", () => list.open());
+
+// ---------- whose year: the universe's, the Earth's, the animals' or the humans' ----------
+// Everything is worked out from the span as the page loads, so a new one loads the page again.
+for (const b of document.querySelectorAll<HTMLElement>("#scale [data-scale]")) {
+  b.setAttribute("aria-pressed", String(b.dataset.scale === SCALE));
+  b.addEventListener("click", () => {
+    const scale = b.dataset.scale ?? "universe";
+    if (scale === SCALE || !(scale in SCALES)) return;
+    const hash = new URLSearchParams(location.hash.slice(1));
+    hash.delete("event");
+    if (scale === "universe") hash.delete("scale");
+    else hash.set("scale", scale);
+    location.hash = hash.toString();
+    location.reload();
+  });
+}
 
 // ---------- your life in the calendar ----------
 const BORN_KEY = "orbit-born";

@@ -23,7 +23,7 @@ import {
   type Sheet,
 } from "./sheets.ts";
 import { eraAt, erasIn } from "./eras.ts";
-import { KINDS, MONTHS, dayText, sig, shortAgo, twoDigits } from "./words.ts";
+import { KINDS, MONTHS, dayText, shortAgo, twoDigits, yearsText } from "./words.ts";
 import type { EventKind } from "./timeline.ts";
 
 interface GridEvent {
@@ -122,20 +122,6 @@ function cellName(sheet: Sheet, index: number): string {
   if (sheet.level === "year") return capital(MONTHS[index]);
   if (sheet.level === "month") return dateOf(from);
   return `${dateOf(from)} ${tr("kl.", "at")} ${cellLabel(sheet, index)}`;
-}
-
-function yearsText(years: number): string {
-  if (years >= 1e9)
-    return tr(
-      `${sig.format(years / 1e9)} milliarder år`,
-      `${sig.format(years / 1e9)} billion years`,
-    );
-  if (years >= 1e6)
-    return tr(
-      `${sig.format(years / 1e6)} millioner år`,
-      `${sig.format(years / 1e6)} million years`,
-    );
-  return tr(`${sig.format(years)} år`, `${sig.format(years)} years`);
 }
 
 /** What one cell of the sheet is, in calendar time and in years. */
