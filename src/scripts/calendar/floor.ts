@@ -13,6 +13,7 @@ import { eraAt } from "./eras.ts";
 import { KINDS, MONTHS, dayText, shortAgo, sig } from "./words.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { MARGIN, ageOfDay, eventsByDay, paintPoster } from "./poster.ts";
+import { unfoldLastDay } from "./unfold.ts";
 import {
   FLOOR_DEPTH,
   FLOOR_WIDTH,
@@ -257,6 +258,7 @@ export function setupFloor(
       <button type="button" class="btn primary" data-floor="walk">${tr("▶ Gå gjennom året", "▶ Walk through the year")}</button>
       <button type="button" class="btn" data-floor="overview">${tr("Hele året", "The whole year")}</button>
       <button type="button" class="btn" data-floor="last">${tr("31. desember", "31 December")}</button>
+      <button type="button" class="btn" data-floor="unfold">${tr("⤵ Åpne 31. desember", "⤵ Open 31 December")}</button>
       <span class="cal-floor-note">${scaleText()}</span>
     </div>
     <div class="cal-floor-tag" data-tag="focus" hidden></div>
@@ -307,11 +309,47 @@ export function setupFloor(
     setWalking(true);
   }
 
+  // ---- the last day, unfolded in front of the floor, made the first time it is opened ----
+  let unfolded: ReturnType<typeof unfoldLastDay> | null = null;
+  /** On the unfolded sheets the tags of the floor are hidden. */
+  let onSheets = false;
+  let reach = FLOOR_DEPTH / 2 + 2;
+  function unfold(): void {
+    stopFlying();
+    if (!unfolded) {
+      unfolded = unfoldLastDay(events, FLOOR_DEPTH / 2 + MARGIN + 2);
+      scene.add(unfolded.group);
+      const end = unfolded.sheets[unfolded.sheets.length - 1];
+      reach = end.middle.z + end.depth / 2 + 2;
+    }
+    unfolded.group.visible = true;
+    onSheets = true;
+    fly([
+      { ...FINALE, hold: 300 },
+      ...unfolded.sheets.map((sheet): Shot => ({
+        at: sheet.middle.clone(),
+        from: sheet.middle
+          .clone()
+          .add(
+            new THREE.Vector3(0, Math.max(sheet.width, sheet.depth) * 0.9, sheet.depth * 0.8 + 2),
+          ),
+        ms: 1800,
+        hold: 2000,
+        arrive: () => {
+          if (sheet.latest >= 0) mark(sheet.latest, true);
+        },
+      })),
+    ]);
+    setWalking(true);
+  }
+
   ui.addEventListener("click", (e) => {
     const button = (e.target as Element).closest<HTMLElement>("[data-floor]");
     if (!button) return;
     const act = button.dataset.floor;
-    if (act === "walk") walk();
+    if (act !== "unfold") onSheets = false;
+    if (act === "unfold") unfold();
+    else if (act === "walk") walk();
     else if (act === "overview") {
       stopFlying();
       fly([OVERVIEW]);
@@ -386,6 +424,7 @@ export function setupFloor(
     const day = dayUnder(e.clientX, e.clientY);
     if (day < 0) return;
     stopFlying();
+    onSheets = false;
     const list = byDay.get(day);
     if (list) mark(list[list.length - 1], true);
     fly([shotOfDay(day)]);
@@ -419,7 +458,7 @@ export function setupFloor(
     }
     const half = { x: FLOOR_WIDTH / 2 + 2, z: FLOOR_DEPTH / 2 + 2 };
     controls.target.x = Math.max(-half.x, Math.min(half.x, controls.target.x));
-    controls.target.z = Math.max(-half.z, Math.min(half.z, controls.target.z));
+    controls.target.z = Math.max(-half.z, Math.min(reach, controls.target.z));
     controls.target.y = Math.max(0, Math.min(4, controls.target.y));
     controls.update();
     const pulse = 0.85 + Math.sin(now / 300) * 0.15;
@@ -428,7 +467,8 @@ export function setupFloor(
         focused >= 0 && day === dayOfEvent[focused] ? 0.45 * pulse : 0.2;
     renderer.render(scene, camera);
     // The tag of the event in focus sits on top of its beam.
-    if (focusTag && focused >= 0) {
+    if (focusTag) focusTag.hidden = focused < 0 || onSheets;
+    if (focusTag && focused >= 0 && !onSheets) {
       const day = dayOfEvent[focused];
       const p = dayPlace(day);
       where.set(p.x, (beams.get(day)?.height ?? 0) * 1.25 + 0.2, p.z).project(camera);
@@ -452,10 +492,14 @@ export function setupFloor(
     focus(index, go = true) {
       if (index === focused || index < 0 || index >= events.length) return;
       mark(index, false);
-      if (go && !walking) fly([shotOfDay(dayOfEvent[index])]);
+      if (go && !walking) {
+        onSheets = false;
+        fly([shotOfDay(dayOfEvent[index])]);
+      }
     },
     overview() {
       stopFlying();
+      onSheets = false;
       fly([OVERVIEW]);
     },
   };

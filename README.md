@@ -1614,6 +1614,11 @@ er ett skritt 28 millioner år, og all skrevet historie er de siste 0,13 millime
   tårnet.
 - **Hele året** og **31. desember** går rett dit. ← → går til forrige og neste hendelse, og
   Esc viser hele året.
+- **⤵ Åpne 31. desember** folder den siste dagen ut foran plakaten (`unfold.ts`): de 24 timene,
+  den siste timen med 60 minutter, det siste minuttet med 60 sekunder, og tidelene og
+  hundredelene av det siste sekundet. Hvert ark har en meter for hver rute, lysende linjer fra den
+  siste ruta til arket den åpner, og hendelsene skrevet inn. Kameraet går gjennom arkene, og kortet
+  viser den siste hendelsen på hvert av dem.
 - Gulvet lages først når fanen åpnes, og tegnes bare mens den er åpen.
 
 **☰ Alle hendelser** (lenken nederst, `list.ts`) viser alle hendelsene som en tabell: det som har
