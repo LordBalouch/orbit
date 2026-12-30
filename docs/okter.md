@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-30 (kalenderen #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-30 kveld (kalenderen #307: ekte bilder bak månedene; før det samme dag #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#289; økten kjørte på brukerens MacBook i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,51 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-30 kveld, MacBook, `~/kode/orbit`): ekte bilder i kalenderen (#307).**
+  Brukeren syntes de kodetegnede maleriene var stygge, særlig januar–mars på skalaen Jorda, og
+  spurte om en spillmotor ville hjelpe. Svaret var nei: Claude kan ikke lage rasterbilder, og en
+  motor gjør ikke kunsten bedre. Anbefalingen var ekte bilder. Brukeren: «gjør det med bildene i
+  kalenderen så tror jeg det går greit med de andre». Andre nivåer skal altså IKKE gjøres om nå.
+  Ingen KI-bilder, bare ekte bilder med fri lisens.
+  - **Gren `cal-pictures`, PR #307.** Den var ikke flettet inn ved øktslutt, fordi GitHub Actions
+    hadde «degraded performance». CI-jobben sto i kø fra 16:58Z, og forsøk 2 (19:13Z) sto også i
+    kø kl. 20:17Z. **Neste økt:** sjekk `gh pr checks 307`. Er den grønn, flett den inn
+    (`gh pr merge 307 --merge`). Står den fortsatt fast, kjør `gh run rerun`. Koden er grønn lokalt
+    (848 tester, lint 13 advarsler, fallow rent, bygget går).
+  - 60 bilder i `public/img/calendar/` (ca. 13 MB, maks 1600 px, JPEG q80):
+    - Hubble, Webb og ESO: dypfelt, kvasar, Malstrømgalaksen, Antennene, Stephans kvintett,
+      Skapelsens søyler, HL Tauri, Betelgeuse og Ringtåken.
+    - WMAP-bakgrunnsstrålingen.
+    - NASA-tegninger og -foto: sammenstøtet som lagde Månen, bombardementet, Blue Marble, Voyager,
+      formørkelsen, ISS-bilder, Venus og Andromeda.
+    - Charles R. Knights malerier fra Field Museum (fri bruk): kambrium til pliocen, mammuter,
+      Le Moustier og Font-de-Gaume.
+    - CC BY / CC BY-SA fra Wikimedia Commons: hadeikum, stromatolitter, jernbånd, snøballjord,
+      Volvox, Ediacara, Olduvai, håndøks, Lascaux og Göbekli Tepe.
+  - `src/scripts/calendar/pictures.ts` er generert. Hvert bilde har `file`, `age` (år siden;
+    negativ for framtida), `no`, `en`, `credit`, `license`, `source` og eventuelt `focus`.
+  - `month-pictures.ts` erstatter `month-art.ts`, som er fjernet:
+    - `monthAges` regner ut hvilken tid en måned dekker. `pickPicture` velger bildet nærmest
+      midten av den tiden, eller det nærmeste hvis ingen ligger innenfor.
+    - `CHOSEN` overstyrer fem måneder: universets januar (CMB), september (HL Tauri) og desember
+      (Blue Marble), Jordas desember (dinosaurer) og Menneskenes desember (Font-de-Gaume).
+    - `paintMonth` beskjærer bildet som «cover» på plakaten, gulvet og utfoldingen, og
+      `loadPictures()` laster bildene først.
+  - Bildet krediteres i hjørnet av arket (`.cal-credit`), nederst i hver måned på plakaten og
+    som en liste med lenker i «Om kalenderen» (`#cal-credits`, `listCredits()` i `main.ts`).
+    README har en ny kilderad.
+  - Svake punkter brukeren kan be om å bytte:
+    - Menneskene gjentar bilder (savanne, Olduvai, håndøks og ild to ganger hver).
+    - Volvox og is-planeten er mørke.
+    - Neste år gjentar noen bilder.
+  - Verktøy i kladdemappen `pics/`, som forsvinner med maskinen:
+    - `cat.py` lister Commons-kategorier.
+    - `nasa.py` og `nget.py` henter fra NASAs bilde-API.
+    - `grab.py` henter fra ESA og ESO.
+    - `build.py` beskjærer, krymper og skriver `pictures.ts`.
+    - PIL virker bare med `arch -x86_64 python3`. Python-SSL feiler, så skriptene bruker curl.
+  - Ikke gjort: axe-sjekk.
 
 - **Nyest (2026-12-30, MacBook, `~/kode/orbit`): kalenderen som plakat og som gulv i 3D.**
   Brukeren: «kjør ide 10, deretter kom opp med forslag og ideer til nivå calender». Underveis
@@ -1690,6 +1735,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
 | 2026-12-24 – 2026-12-25 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 5 runde 1 (PR #217–#235) og svarte hull runde 2: faner + alle 18 idéer (PR #236–#255, #246 er en rettelse). Alle grener merget og pushet. |
 | 2026-12-25 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 6 runde 2: faner + 17 av 18 idéer (PR #256–#273). Idé 1 utsatt fordi VizieR var nede. Alle grener merget og pushet. |
+| 2026-12-30 | MacBook | `~/kode/orbit` | Kalenderen #296–#306, så ekte bilder bak månedene (PR #307, i kø på CI ved øktslutt fordi GitHub Actions var treg). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
