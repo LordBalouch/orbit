@@ -11,8 +11,10 @@ import { sizeNote } from "../shared/sound.ts";
 import { YEARS_PER_SECOND, YEAR_SECONDS, type EventKind } from "./timeline.ts";
 import { momentOf } from "./sheets.ts";
 import { KINDS, fmt2, shortAgo, twoDigits } from "./words.ts";
+import { iconSvg } from "./icons.ts";
 
 interface EveEvent {
+  key: string;
   kind: EventKind;
   age: number;
   name: string;
@@ -107,7 +109,7 @@ export function setupEve(
   const list = today
     .map(
       ({ index, before }) =>
-        `<li><button type="button" data-ev="${index}" style="--kind:${KINDS[events[index].kind].color}"><span class="mono">${clockAt(before)}</span>${escapeHtml(events[index].name)}</button></li>`,
+        `<li><button type="button" data-ev="${index}" style="--kind:${KINDS[events[index].kind].color}"><span class="mono">${clockAt(before)}</span>${iconSvg(events[index].key)}${escapeHtml(events[index].name)}</button></li>`,
     )
     .join("");
 
