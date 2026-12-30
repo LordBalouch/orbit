@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-30 (kalenderen #296–#302: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer; før det 2026-12-28: størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-30 (kalenderen #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -66,6 +66,27 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     - `HISTORY`, `yearsText` og `unitsText` ligger i `words.ts`. `painterFor` velger maleriet
       for samme tid i universets år.
     - Rettet: `shortAgo` skrev «15,3 000 år».
+  - **#303:** `unfold.ts`, knappen «⤵ Åpne 31. desember» på gulvet.
+    - Arkene fra `pathToMidnight().slice(2)` legges foran plakaten (1 m per rute), med lysende
+      linjer fra den siste ruta.
+    - Kameraet går gjennom arkene, og kortet viser den siste hendelsen utenfor ruta som åpner
+      neste ark.
+  - **#304:** `walker.ts`, knappen «🚶 Gå selv»: førsteperson med piltaster eller WASD, Shift og
+    musa.
+    - Floor-API-et har fått `walkingSelf()`. Da overlater `main.ts` tastene til gulvet, og Esc
+      går ut.
+    - `dt` er begrenset til 0,25 s.
+  - **#305:** neste år som mørkt gulv til høyre (`NEXT_X`).
+    - Plasser: dag (0–364) eller `NEXT` (1000) + dag. Hjelperne `placeOf`, `slotAt`, `dateOf` og
+      `agoOf` ligger øverst i `floor.ts`.
+    - `paintPoster(…, next)`, `eventsByDay(…, next)` og `NEXT_PAINTERS`.
+    - Gulvet får nå `EVENTS`, ikke `PAST`.
+  - **#306:** `quiz.ts`, lenken «🎯 Quiz»: ti spørsmål, med oppfølging om desember og
+    nyttårsaften (`decemberPart`, `evePart`, `pickQuestions`).
+  - Ferdig: alle ideene unntatt «egne hendelser», som brukeren droppet.
+  - Ikke gjort: axe-sjekk denne runden, fordi `audit.py` brukte den borteblitte `earthcheck.py`.
+    Lyden er ikke hørt (testnettleseren har ikke lyd).
+  - Neste: vente på brukerens inntrykk.
   - Testhjelper i kladdemappen: `ship.sh <gren> <tittel> <commit> <pr>` (filene må være lagt
     til), som committer, pusher, lager PR, venter på CI og fletter.
 
