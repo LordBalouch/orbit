@@ -7,6 +7,7 @@
 
 import { arrival, setupNav, warpReady } from "../shared/warp.ts";
 import { setupGrid } from "./grid.ts";
+import { setupFloor, type Floor } from "./floor.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
@@ -326,6 +327,7 @@ function showCard(index: number): void {
   focus = index;
   if (index === shownCard) return;
   grid.mark(index);
+  if (view === "floor") floor?.focus(index);
   shownCard = index;
   const event = EVENTS[index];
   card.kicker.textContent = KINDS[event.kind].label;
@@ -347,7 +349,7 @@ function frame(now: number): void {
     target = Math.max(ZOOM_MIN, target - dt * ((ZOOM_MAX - ZOOM_MIN) / 60));
     if (target <= ZOOM_MIN) setPlaying(false);
   }
-  if (view === "grid") {
+  if (view !== "line") {
     if (dirty) drawBackground();
     dirty = false;
     requestAnimationFrame(frame);
@@ -392,7 +394,7 @@ canvas.addEventListener(
   { passive: false },
 );
 canvas.addEventListener("click", (e) => {
-  if (view === "grid") return;
+  if (view !== "line") return;
   const hit = hits.find(
     (q) => Math.abs(e.clientX - q.x) <= q.w / 2 && Math.abs(e.clientY - q.y) <= q.h / 2,
   );
@@ -412,6 +414,13 @@ element(".cal-bar").addEventListener("click", (e) => {
 addEventListener("keydown", (e) => {
   const from = e.target as Element;
   if (from.closest?.("input, textarea") && from !== slider) return;
+  if (view === "floor") {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft")
+      showCard(Math.max(0, Math.min(PAST.length - 1, focus + (e.key === "ArrowRight" ? 1 : -1))));
+    else if (e.key === "Escape" && !document.querySelector(".overlay:not([hidden])"))
+      floor?.overview();
+    return;
+  }
   if (view === "grid") {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Escape") stopTelling();
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -444,9 +453,11 @@ addEventListener("resize", () => {
   dirty = true;
 });
 
-// ---------- the two views: the calendar on the wall, and the line ----------
-type View = "grid" | "line";
+// ---------- the views: the calendar on the wall, the line, and the floor ----------
+type View = "grid" | "line" | "floor";
 let view: View = "grid";
+/** The floor is made the first time it is shown. */
+let floor: Floor | null = null;
 let dirty = true;
 const gridRoot = element("#cal-grid");
 // The story: every event in turn, on its sheet, staying as long as its text needs.
@@ -488,14 +499,23 @@ function setView(next: View): void {
   hits = [];
   setPlaying(false);
   document.body.classList.toggle("cal-grid-view", view === "grid");
+  document.body.classList.toggle("cal-floor-view", view === "floor");
+  if (view === "floor") {
+    floor ??= setupFloor(element("#cal-floor"), element("#cal-floor-ui"), PAST, {
+      pick: (index) => showCard(index),
+    });
+    floor.show(true);
+    // From the whole year, unless an event further on than the Big Bang is chosen.
+    floor.focus(Math.min(focus, PAST.length - 1), focus > 0);
+  } else floor?.show(false);
   gridRoot.hidden = view !== "grid";
   for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === view));
   if (view === "line") {
     pinned = Math.min(focus, PAST.length - 1);
     target = zoomOf(pinned);
-  } else grid.showEvent(focus);
+  } else if (view === "grid") grid.showEvent(focus);
   const hash = new URLSearchParams(location.hash.slice(1));
-  if (view === "line") hash.set("view", "line");
+  if (view !== "grid") hash.set("view", view);
   else hash.delete("view");
   history.replaceState(null, "", `#${hash}`);
 }
@@ -554,7 +574,8 @@ if (wantedIndex >= 0) {
   zoom = target = zoomOf(pinned);
 }
 showCard(Math.max(0, wantedIndex));
-setView(hash.get("view") === "line" ? "line" : "grid");
+const wantedView = hash.get("view");
+setView(wantedView === "line" || wantedView === "floor" ? wantedView : "grid");
 showYou();
 if (view === "grid" && wantedIndex < 0) grid.up();
 requestAnimationFrame(frame);

@@ -1591,6 +1591,19 @@ eksempel asteroiden i timene 30. desember og månelandingen blant hundredelene.
   sekundene livet ditt er, og «★ Du blir født» står i ruta blant hundredelene. Året lagres bare i
   nettleseren (`orbit-born`).
 
+**Gulvet** (`floor.ts` og `floor-layout.ts`, `#view=floor`) er kalenderen som et gulv i 3D, som i
+TV-serien Cosmos. Hele plakaten ligger på gulvet, med en meter for hver dag, tre måneder i bredden
+og fire nedover. Hver dag med hendelser har en lysende søyle, høyere jo mer som skjedde. Den siste
+dagen blir et tårn. Ved 31. desember står en person på 1,8 m for målestokk. Med en meter per dag
+er ett skritt 28 millioner år, og all skrevet historie er de siste 0,13 millimeterne av gulvet.
+- Dra for å snu, rull for å gå nærmere, og klikk en dag for å gå dit og vise hendelsen.
+- Musa over en dag viser datoen, hvor lenge siden og tidsepoken.
+- **▶ Gå gjennom året** går måned for måned med kortet på, og ender i øyehøyde ved personen og
+  tårnet.
+- **Hele året** og **31. desember** går rett dit. ← → går til forrige og neste hendelse, og
+  Esc viser hele året.
+- Gulvet lages først når fanen åpnes, og tegnes bare mens den er åpen.
+
 **Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
 det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under.
 
