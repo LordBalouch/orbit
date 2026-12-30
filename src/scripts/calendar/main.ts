@@ -10,6 +10,7 @@ import { setupGrid } from "./grid.ts";
 import { setupFloor, type Floor } from "./floor.ts";
 import { setupEve } from "./eve.ts";
 import { setupList } from "./list.ts";
+import { setupQuiz } from "./quiz.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
@@ -559,7 +560,8 @@ function setView(next: View): void {
 for (const b of modes) b.addEventListener("click", () => setView(b.dataset.mode as View));
 
 // ---------- all the events as a table ----------
-const list = setupList(element("#cal-list"), EVENTS, (index) => {
+/** Go to an event in the view that is open, from the table or the quiz. */
+function goToEvent(index: number): void {
   closeEve();
   if (view === "line" && index >= PAST.length) setView("grid");
   if (view === "line") goTo(index);
@@ -567,8 +569,11 @@ const list = setupList(element("#cal-list"), EVENTS, (index) => {
     if (view === "grid") grid.showEvent(index);
     showCard(index);
   }
-});
+}
+const list = setupList(element("#cal-list"), EVENTS, goToEvent);
 element("#open-list").addEventListener("click", () => list.open());
+const quiz = setupQuiz(element("#cal-quiz"), EVENTS, goToEvent);
+element("#open-quiz").addEventListener("click", () => quiz.open());
 
 // ---------- whose year: the universe's, the Earth's, the animals' or the humans' ----------
 // Everything is worked out from the span as the page loads, so a new one loads the page again.

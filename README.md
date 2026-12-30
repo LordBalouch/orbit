@@ -1646,6 +1646,16 @@ regnes ut fra `SPAN` når siden lastes, så et nytt valg laster siden på nytt. 
 for samme tid i universets år, så jordas år begynner med det unge solsystemet, og menneskenes år er
 jorda hele året.
 
+**🎯 Quiz** (lenken nederst, `quiz.ts`): hvor i året hører hendelsen hjemme? Det er ti spørsmål,
+fire fra før desember, tre fra desember og tre fra 31. desember. Du svarer med måneden. Riktig
+desember spør videre om hvilken del av desember, og riktig nyttårsaften om hvilken del av døgnet.
+- 3 poeng for helt riktig.
+- 2 poeng for riktig måned.
+- 1 poeng for måneden ved siden av.
+
+Etter hvert svar kommer datoen og teksten, og «Vis i kalenderen» går dit. Bare knapper, så quizen
+fungerer med tastatur og skjermleser.
+
 **Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
 det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under.
 
