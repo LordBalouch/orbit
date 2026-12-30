@@ -17,6 +17,13 @@ import TopBar from "../components/TopBar.astro";
     aria-label="Universets historie som ett år, med i dag til høyre. Rull for å zoome inn mot i dag, eller bruk piltastene."
     data-en-aria-label="The history of the universe as one year, with today on the right. Scroll to zoom in towards today, or use the arrow keys."
   ></canvas>
+  <canvas
+    id="cal-floor"
+    class="cal-floor"
+    hidden
+    aria-label="Kalenderen som et gulv i 3D, en meter for hver dag. Dra for å snu, rull for å gå nærmere, klikk på en dag for å gå dit. Piltastene går til forrige og neste hendelse."
+    data-en-aria-label="The calendar as a floor in 3D, a metre for each day. Drag to turn, scroll to go closer, click a day to go there. The arrow keys go to the previous and next event."
+  ></canvas>
 
   <TopBar current="calendar">
     <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
@@ -25,6 +32,9 @@ import TopBar from "../components/TopBar.astro";
       </button>
       <button type="button" data-mode="line" aria-pressed="false" data-en="The timeline">
         Tidslinjen
+      </button>
+      <button type="button" data-mode="floor" aria-pressed="false" data-en="The floor">
+        Gulvet
       </button>
     </div>
   </TopBar>
@@ -63,6 +73,14 @@ import TopBar from "../components/TopBar.astro";
     class="cal-grid"
     aria-label="Kalenderen, ark for ark"
     data-en-aria-label="The calendar, sheet by sheet"
+  ></section>
+
+  <section
+    id="cal-floor-ui"
+    class="cal-floor-ui"
+    hidden
+    aria-label="Gulvet"
+    data-en-aria-label="The floor"
   ></section>
 
   <div class="hud sz-bar cal-bar">

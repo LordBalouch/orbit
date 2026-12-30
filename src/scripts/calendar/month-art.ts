@@ -537,7 +537,7 @@ const PAINTERS: readonly ((g: G, r: Random, w: number, h: number) => void)[] = [
 ];
 
 /** Paint a month's picture into a w by h area at (x, y). */
-function paintMonth(g: G, month: number, x: number, y: number, w: number, h: number): void {
+export function paintMonth(g: G, month: number, x: number, y: number, w: number, h: number): void {
   g.save();
   g.beginPath();
   g.rect(x, y, w, h);
