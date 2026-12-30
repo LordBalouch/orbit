@@ -1619,6 +1619,10 @@ er ett skritt 28 millioner år, og all skrevet historie er de siste 0,13 millime
   hundredelene av det siste sekundet. Hvert ark har en meter for hver rute, lysende linjer fra den
   siste ruta til arket den åpner, og hendelsene skrevet inn. Kameraet går gjennom arkene, og kortet
   viser den siste hendelsen på hvert av dem.
+- **🚶 Gå selv** (`walker.ts`) lar deg gå på gulvet i øyehøyde, fra 1. januar. Piltastene eller
+  WASD går og svinger, Shift løper, og musa dras for å se seg rundt. Hver ny dag gir en tone,
+  høyere jo nærmere i dag, og den siste hendelsen den dagen kommer på kortet. Linja under knappene
+  sier hvilken dag du står på og hvor mange skritt og millioner år du har gått. Esc går ut.
 - Gulvet lages først når fanen åpnes, og tegnes bare mens den er åpen.
 
 **☰ Alle hendelser** (lenken nederst, `list.ts`) viser alle hendelsene som en tabell: det som har

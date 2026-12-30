@@ -10,10 +10,12 @@ import { tr } from "../shared/language.ts";
 import { calendarDate, type EventKind } from "./timeline.ts";
 import { momentOf } from "./sheets.ts";
 import { eraAt } from "./eras.ts";
-import { KINDS, MONTHS, dayText, shortAgo, sig } from "./words.ts";
+import { KINDS, MONTHS, dayText, shortAgo, sig, yearsText } from "./words.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { MARGIN, ageOfDay, eventsByDay, paintPoster } from "./poster.ts";
 import { unfoldLastDay } from "./unfold.ts";
+import { setupWalker } from "./walker.ts";
+import { sizeNote } from "../shared/sound.ts";
 import {
   FLOOR_DEPTH,
   FLOOR_WIDTH,
@@ -42,8 +44,10 @@ export interface Floor {
   show: (on: boolean) => void;
   /** Mark an event, and go to its day unless told to stay. */
   focus: (index: number, go?: boolean) => void;
-  /** Back to the whole year. */
+  /** Back to the whole year, and out of walking yourself. */
   overview: () => void;
+  /** Whether you are walking on the floor yourself; the keys are then the floor's. */
+  walkingSelf: () => boolean;
 }
 
 const PX = 112; // texture pixels per metre
@@ -259,11 +263,14 @@ export function setupFloor(
       <button type="button" class="btn" data-floor="overview">${tr("Hele året", "The whole year")}</button>
       <button type="button" class="btn" data-floor="last">${tr("31. desember", "31 December")}</button>
       <button type="button" class="btn" data-floor="unfold">${tr("⤵ Åpne 31. desember", "⤵ Open 31 December")}</button>
+      <button type="button" class="btn" data-floor="self">${tr("🚶 Gå selv", "🚶 Walk yourself")}</button>
       <span class="cal-floor-note">${scaleText()}</span>
     </div>
     <div class="cal-floor-tag" data-tag="focus" hidden></div>
     <div class="cal-floor-tag hover" data-tag="hover" hidden></div>`;
   const walkButton = ui.querySelector<HTMLElement>("[data-floor=walk]");
+  const selfButton = ui.querySelector<HTMLElement>("[data-floor=self]");
+  const note = ui.querySelector<HTMLElement>(".cal-floor-note");
   const focusTag = ui.querySelector<HTMLElement>("[data-tag=focus]");
   const hoverTag = ui.querySelector<HTMLElement>("[data-tag=hover]");
   let walking = false;
@@ -343,10 +350,74 @@ export function setupFloor(
     setWalking(true);
   }
 
+  // ---- walking on the floor yourself ----
+  let standing = -2;
+  const walker = setupWalker(
+    camera,
+    canvas,
+    () => ({
+      left: -FLOOR_WIDTH / 2 - MARGIN,
+      right: FLOOR_WIDTH / 2 + MARGIN,
+      far: -FLOOR_DEPTH / 2 - MARGIN,
+      near: Math.max(FLOOR_DEPTH / 2 + MARGIN, reach - 2),
+    }),
+    (x, z, metres) => {
+      const day = dayAt(x, z);
+      const years = metres / floorMetres(1);
+      const steps = Math.floor(metres / 0.75);
+      const walked = tr(
+        `${steps} skritt: ${yearsText(years)}`,
+        `${steps} ${steps === 1 ? "step" : "steps"}: ${yearsText(years)}`,
+      );
+      if (note)
+        note.textContent =
+          day >= 0
+            ? tr(
+                `Du står på ${dayText(calendarDate(ageOfDay(day)))}, for ${shortAgo(ageOfDay(day))} siden. Du har gått ${walked}.`,
+                `You are standing on ${dayText(calendarDate(ageOfDay(day)))}, ${shortAgo(ageOfDay(day))} ago. You have walked ${walked}.`,
+              )
+            : tr(`Du har gått ${walked}.`, `You have walked ${walked}.`);
+      if (day === standing) return;
+      standing = day;
+      if (day < 0) return;
+      // A note for each new day, higher the nearer to today, and its latest event on the card.
+      sizeNote(1 - day / 364);
+      const list = byDay.get(day);
+      if (list) mark(list[list.length - 1], true);
+    },
+  );
+  function walkSelf(on: boolean): void {
+    if (on === walker.active()) return;
+    if (on) {
+      stopFlying();
+      onSheets = false;
+      controls.enabled = false;
+      const first = dayPlace(0);
+      walker.start(first.x - 1.2, first.z, Math.PI / 2);
+      canvas.focus();
+    } else {
+      const ahead = walker.stop();
+      controls.enabled = true;
+      controls.target.set(ahead.x, 0, ahead.z);
+      if (note) note.textContent = scaleText();
+      standing = -2;
+    }
+    if (selfButton)
+      selfButton.textContent = on
+        ? tr("✕ Slutt å gå", "✕ Stop walking")
+        : tr("🚶 Gå selv", "🚶 Walk yourself");
+    selfButton?.setAttribute("aria-pressed", String(on));
+  }
+
   ui.addEventListener("click", (e) => {
     const button = (e.target as Element).closest<HTMLElement>("[data-floor]");
     if (!button) return;
     const act = button.dataset.floor;
+    if (act === "self") {
+      walkSelf(!walker.active());
+      return;
+    }
+    walkSelf(false);
     if (act !== "unfold") onSheets = false;
     if (act === "unfold") unfold();
     else if (act === "walk") walk();
@@ -393,7 +464,7 @@ export function setupFloor(
   }
   let hovered = -1;
   canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.buttons) return;
+    if (e.pointerType !== "mouse" || e.buttons || walker.active()) return;
     hovered = dayUnder(e.clientX, e.clientY);
     canvas.classList.toggle("over-thing", byDay.has(hovered));
     if (!hoverTag) return;
@@ -419,7 +490,7 @@ export function setupFloor(
     down = { x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener("pointerup", (e) => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
+    if (!down || walker.active() || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
     down = null;
     const day = dayUnder(e.clientX, e.clientY);
     if (day < 0) return;
@@ -434,6 +505,7 @@ export function setupFloor(
   let shown = false;
   let size = { w: 0, h: 0, left: 0 };
   const where = new THREE.Vector3();
+  let lastFrame = performance.now();
   function resize(): void {
     const w = innerWidth;
     const h = innerHeight;
@@ -449,7 +521,10 @@ export function setupFloor(
   function frame(now: number): void {
     if (!shown) return;
     resize();
-    if (flight) {
+    const dt = Math.min(0.25, (now - lastFrame) / 1000);
+    lastFrame = now;
+    if (walker.active()) walker.step(dt);
+    else if (flight) {
       const { shot, fromPos, fromAt, start } = flight;
       const t = ease(Math.min(1, (now - start) / shot.ms));
       camera.position.lerpVectors(fromPos, shot.from, t);
@@ -460,7 +535,7 @@ export function setupFloor(
     controls.target.x = Math.max(-half.x, Math.min(half.x, controls.target.x));
     controls.target.z = Math.max(-half.z, Math.min(reach, controls.target.z));
     controls.target.y = Math.max(0, Math.min(4, controls.target.y));
-    controls.update();
+    if (!walker.active()) controls.update();
     const pulse = 0.85 + Math.sin(now / 300) * 0.15;
     for (const [day, beam] of beams)
       (beam.glow.material as THREE.MeshBasicMaterial).opacity =
@@ -486,8 +561,13 @@ export function setupFloor(
       shown = on;
       canvas.hidden = !on;
       ui.hidden = !on;
-      if (on) requestAnimationFrame(frame);
-      else stopFlying();
+      if (on) {
+        lastFrame = performance.now();
+        requestAnimationFrame(frame);
+      } else {
+        stopFlying();
+        walkSelf(false);
+      }
     },
     focus(index, go = true) {
       if (index === focused || index < 0 || index >= events.length) return;
@@ -497,7 +577,9 @@ export function setupFloor(
         fly([shotOfDay(dayOfEvent[index])]);
       }
     },
+    walkingSelf: () => walker.active(),
     overview() {
+      walkSelf(false);
       stopFlying();
       onSheets = false;
       fly([OVERVIEW]);
