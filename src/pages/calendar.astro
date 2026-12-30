@@ -131,14 +131,28 @@ import TopBar from "../components/TopBar.astro";
     </span>
     <span
       class="muted"
-      data-en='After Carl Sagan (1977) · &lt;button type="button" id="open-about" class="link"&gt;About the calendar&lt;/button&gt;'
+      data-en='&lt;button type="button" id="open-list" class="link"&gt;☰ All the events&lt;/button&gt; · After Carl Sagan (1977) · &lt;button type="button" id="open-about" class="link"&gt;About the calendar&lt;/button&gt;'
     >
-      Etter Carl Sagan (1977) ·{" "}
+      <button type="button" id="open-list" class="link" data-en="☰ All the events">
+        ☰ Alle hendelser
+      </button>{" "}
+      · Etter Carl Sagan (1977) ·{" "}
       <button type="button" id="open-about" class="link" data-en="About the calendar">
         Om kalenderen
       </button>
     </span>
   </footer>
+
+  <div id="cal-list" class="overlay" hidden>
+    <div class="dialog about cal-list" role="dialog" aria-labelledby="cal-list-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <h2 id="cal-list-h" data-en="All the events">
+        Alle hendelser
+      </h2>
+    </div>
+  </div>
 
   <div id="about" class="overlay" hidden>
     <div class="dialog about" role="dialog" aria-labelledby="about-h">
