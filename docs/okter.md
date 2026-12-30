@@ -15,11 +15,9 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   motor gjør ikke kunsten bedre. Anbefalingen var ekte bilder. Brukeren: «gjør det med bildene i
   kalenderen så tror jeg det går greit med de andre». Andre nivåer skal altså IKKE gjøres om nå.
   Ingen KI-bilder, bare ekte bilder med fri lisens.
-  - **Gren `cal-pictures`, PR #307.** Den var ikke flettet inn ved øktslutt, fordi GitHub Actions
-    hadde «degraded performance». CI-jobben sto i kø fra 16:58Z, og forsøk 2 (19:13Z) sto også i
-    kø kl. 20:17Z. **Neste økt:** sjekk `gh pr checks 307`. Er den grønn, flett den inn
-    (`gh pr merge 307 --merge`). Står den fortsatt fast, kjør `gh run rerun`. Koden er grønn lokalt
-    (848 tester, lint 13 advarsler, fallow rent, bygget går).
+  - **Gren `cal-pictures`, PR #307, flettet inn 21:11Z.** CI sto i kø i over fire timer fordi
+    GitHub Actions var treg. Forsøk 2 gikk grønt.
+  - **Neste:** vente på brukerens inntrykk av bildene.
   - 60 bilder i `public/img/calendar/` (ca. 13 MB, maks 1600 px, JPEG q80):
     - Hubble, Webb og ESO: dypfelt, kvasar, Malstrømgalaksen, Antennene, Stephans kvintett,
       Skapelsens søyler, HL Tauri, Betelgeuse og Ringtåken.
@@ -1735,7 +1733,7 @@ ORBIT er statiske filer. Kilder med nøkkel eller uten CORS trenger en liten mel
 | 2026-12-24 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 4 runde 3: alle 18 idéer (PR #198–#216, #211 er en rettelse). Alle grener merget og pushet. |
 | 2026-12-24 – 2026-12-25 | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 5 runde 1 (PR #217–#235) og svarte hull runde 2: faner + alle 18 idéer (PR #236–#255, #246 er en rettelse). Alle grener merget og pushet. |
 | 2026-12-25 kveld | Mac mini (Apple M4) | `~/kode/orbit` | Nivå 6 runde 2: faner + 17 av 18 idéer (PR #256–#273). Idé 1 utsatt fordi VizieR var nede. Alle grener merget og pushet. |
-| 2026-12-30 | MacBook | `~/kode/orbit` | Kalenderen #296–#306, så ekte bilder bak månedene (PR #307, i kø på CI ved øktslutt fordi GitHub Actions var treg). |
+| 2026-12-30 | MacBook | `~/kode/orbit` | Kalenderen #296–#306, så ekte bilder bak månedene (PR #307, flettet inn etter fire timer i kø på CI). |
 
 Neste økt skal startes fra `~/kode/orbit`.
 
