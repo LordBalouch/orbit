@@ -8,6 +8,7 @@
 import { arrival, setupNav, warpReady } from "../shared/warp.ts";
 import { setupGrid } from "./grid.ts";
 import { setupFloor, type Floor } from "./floor.ts";
+import { setupEve } from "./eve.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
@@ -421,6 +422,10 @@ addEventListener("keydown", (e) => {
       floor?.overview();
     return;
   }
+  if (eve?.isOpen()) {
+    if (e.key === "Escape" && !document.querySelector(".overlay:not([hidden])")) closeEve();
+    return;
+  }
   if (view === "grid") {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Escape") stopTelling();
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -490,10 +495,35 @@ const grid = setupGrid(gridRoot, EVENTS, {
   },
   telling: () => telling !== 0,
   interrupt: stopTelling,
+  eve: () => openEve(),
 });
+
+// New Year's Eve as a clock, over the calendar, made the first time it is opened.
+const eveRoot = element("#cal-eve");
+let eve: ReturnType<typeof setupEve> | null = null;
+function openEve(): void {
+  stopTelling();
+  if (view !== "grid") setView("grid");
+  eve ??= setupEve(eveRoot, PAST, { pick: (index) => showCard(index), close: closeEve });
+  gridRoot.hidden = true;
+  eve.open();
+  const hash = new URLSearchParams(location.hash.slice(1));
+  hash.set("view", "eve");
+  history.replaceState(null, "", `#${hash}`);
+}
+function closeEve(): void {
+  if (!eve?.isOpen()) return;
+  eve.close();
+  gridRoot.hidden = view !== "grid";
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (view === "grid") hash.delete("view");
+  history.replaceState(null, "", `#${hash}`);
+  gridRoot.querySelector<HTMLElement>("[data-act=eve]")?.focus();
+}
 const modes = [...document.querySelectorAll<HTMLElement>("#mode [data-mode]")];
 function setView(next: View): void {
   stopTelling();
+  closeEve();
   view = next;
   dirty = true;
   hits = [];
@@ -576,6 +606,7 @@ if (wantedIndex >= 0) {
 showCard(Math.max(0, wantedIndex));
 const wantedView = hash.get("view");
 setView(wantedView === "line" || wantedView === "floor" ? wantedView : "grid");
+if (wantedView === "eve") openEve();
 showYou();
 if (view === "grid" && wantedIndex < 0) grid.up();
 requestAnimationFrame(frame);

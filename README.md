@@ -1580,6 +1580,12 @@ eksempel asteroiden i timene 30. desember og månelandingen blant hundredelene.
 - **▶ Fortell** går gjennom alle hendelsene i rekkefølge, fra den som er valgt. Hver hendelse
   vises på sitt ark, med kortet og en klokke når lyden er på. Hver hendelse står i 3–7 sekunder,
   etter hvor lang teksten er. Alle andre klikk og piltaster stopper fortellingen.
+- **🕛 Nyttårsaften** (`eve.ts`, `#view=eve`): 31. desember som en klokke med 24 timer, midnatt
+  øverst, og dagens hendelser i en liste ved siden av. «▶ Spill av» går fra hele døgnet ned til
+  hundredelene på 45 sekunder. Hver tierpotens nærmere midnatt tar like lang tid, så viserne
+  raser gjennom morgenen og sniker seg gjennom de siste sekundene. Hendelsene lyser opp når
+  viserne passerer, de siste ti sekundene telles ned, og ved midnatt er det fyrverkeri (ikke med
+  redusert bevegelse). Glideren og listen går rett til et tidspunkt. Esc går tilbake.
 - **Neste år** (lenken på årsarket): det som kommer, som et eget år fra midnatt
   (`futureEvents` i `timeline.ts`). Der står Betelgeuse som supernova (senest 00:03 1. januar),
   Fobos, et nytt superkontinent, den siste totale solformørkelsen, havene, Andromeda, sola som rød
