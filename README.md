@@ -1619,6 +1619,9 @@ er ett skritt 28 millioner år, og all skrevet historie er de siste 0,13 millime
   hundredelene av det siste sekundet. Hvert ark har en meter for hver rute, lysende linjer fra den
   siste ruta til arket den åpner, og hendelsene skrevet inn. Kameraet går gjennom arkene, og kortet
   viser den siste hendelsen på hvert av dem.
+- **Neste år →** flyr til neste år, som ligger som et mørkt gulv til høyre for årets gulv. Det har
+  mørke malerier med rosa slør: jorda, så tørr og varm, så sola som rød kjempe, og til slutt
+  mørket. Framtidshendelsene står som rosa søyler, og ← → går over fra James Webb til Betelgeuse.
 - **🚶 Gå selv** (`walker.ts`) lar deg gå på gulvet i øyehøyde, fra 1. januar. Piltastene eller
   WASD går og svinger, Shift løper, og musa dras for å se seg rundt. Hver ny dag gir en tone,
   høyere jo nærmere i dag, og den siste hendelsen den dagen kommer på kortet. Linja under knappene

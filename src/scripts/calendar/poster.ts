@@ -35,19 +35,24 @@ const POSTER_WIDTH = FLOOR_WIDTH + MARGIN * 2;
 const POSTER_DEPTH = FLOOR_DEPTH + MARGIN * 2;
 const SANS = "Inter, system-ui, sans-serif";
 
-/** The events of each day of this year, oldest first; what is to come is left out. */
-export function eventsByDay(events: readonly PosterEvent[]): Map<number, number[]> {
+/** The events of each day of this year, oldest first, or of the next year, soonest first. */
+export function eventsByDay(events: readonly PosterEvent[], next = false): Map<number, number[]> {
   const byDay = new Map<number, number[]>();
   events.forEach((e, i) => {
-    if (e.age < 0) return;
-    const day = dayOfMoment(momentOf(e.age));
+    if (e.age < 0 !== next) return;
+    const day = dayOfMoment(momentOf(e.age) - (next ? YEAR_SECONDS : 0));
     byDay.set(day, [...(byDay.get(day) ?? []), i]);
   });
   return byDay;
 }
 
-/** The age in years of the middle of a day of the year. */
-export const ageOfDay = (day: number) => (YEAR_SECONDS - (day + 0.5) * DAY) * YEARS_PER_SECOND;
+/** The age in years of the middle of a day of the year, or of the next (negative). */
+export const ageOfDay = (day: number, next = false) =>
+  (next ? -(day + 0.5) * DAY : YEAR_SECONDS - (day + 0.5) * DAY) * YEARS_PER_SECOND;
+
+/** Next year's months: the Earth, then hot and dry, the Sun as a red giant, and then the dark
+    with only far galaxies left in it, as paintings of this year's months. */
+const NEXT_PAINTERS = [11, 9, 9, 9, 7, 7, 7, 1, 1, 1, 1, 1];
 
 /** Cut a text to a width, with an ellipsis. */
 function fit(g: CanvasRenderingContext2D, text: string, width: number): string {
@@ -64,9 +69,10 @@ export function paintPoster(
   px: number,
   down: number,
   events: readonly PosterEvent[],
+  next = false,
 ): void {
   const m = (metres: number) => metres * px;
-  const byDay = eventsByDay(events);
+  const byDay = eventsByDay(events, next);
   const left = -FLOOR_WIDTH / 2 - MARGIN;
   const top = -FLOOR_DEPTH / 2 - MARGIN;
   const x = (metres: number) => m(metres - left);
@@ -78,8 +84,8 @@ export function paintPoster(
   for (let month = 0; month < 12; month++) {
     const c = monthCorner(month);
     const [mx, mz, mw, md] = [x(c.x), z(c.z), m(MONTH_WIDTH), m(HEADER + 6)];
-    paintMonth(g, month, mx, mz, mw, md);
-    g.fillStyle = "rgba(2,6,14,0.3)";
+    paintMonth(g, month, mx, mz, mw, md, next ? NEXT_PAINTERS[month] : undefined);
+    g.fillStyle = next ? "rgba(30,4,28,0.55)" : "rgba(2,6,14,0.3)";
     g.fillRect(mx, mz, mw, md);
     g.shadowColor = "rgba(0,0,0,0.9)";
     g.shadowBlur = m(0.05);
@@ -87,10 +93,16 @@ export function paintPoster(
     g.textBaseline = "alphabetic";
     g.font = `300 ${m(0.8)}px ${SANS}`;
     g.fillText(MONTHS[month].toUpperCase(), mx + m(0.2), mz + m(0.92));
+    if (next) {
+      const after = g.measureText(MONTHS[month].toUpperCase()).width;
+      g.font = `300 ${m(0.3)}px ${SANS}`;
+      g.fillStyle = "#f9a8d4";
+      g.fillText(tr("neste år", "next year"), mx + m(0.35) + after, mz + m(0.92));
+    }
     g.font = `${m(0.2)}px JetBrains Mono, ui-monospace, monospace`;
     g.textAlign = "right";
     g.fillStyle = "rgba(255,255,255,0.8)";
-    g.fillText(shortAgo(ageOfDay(firstDay(month))), mx + mw - m(0.15), mz + m(0.4));
+    g.fillText(shortAgo(ageOfDay(firstDay(month), next)), mx + mw - m(0.15), mz + m(0.4));
     g.textAlign = "left";
     // The lines between the days.
     g.shadowBlur = 0;
@@ -122,7 +134,7 @@ export function paintPoster(
       g.fillStyle = "rgba(255,255,255,0.9)";
       g.font = `italic 300 ${m(0.22)}px ${SANS}`;
       g.fillText(String(d + 1), dx + m(0.06), dz + m(0.24));
-      if (day === todayDay) {
+      if (day === todayDay && !next) {
         g.strokeStyle = "#7dd3fc";
         g.lineWidth = m(0.04);
         g.strokeRect(dx + m(0.03), dz + m(0.03), m(0.94), m(0.94));
