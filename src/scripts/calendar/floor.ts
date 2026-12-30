@@ -14,6 +14,7 @@ import { KINDS, MONTHS, dayText, shortAgo, sig, yearsText } from "./words.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { MARGIN, ageOfDay, eventsByDay, paintPoster } from "./poster.ts";
 import { unfoldLastDay } from "./unfold.ts";
+import { loadPictures } from "./month-pictures.ts";
 import { setupWalker } from "./walker.ts";
 import { sizeNote } from "../shared/sound.ts";
 import {
@@ -191,6 +192,8 @@ export function setupFloor(
   paint();
   // The names are drawn again once the page's fonts are in.
   void document.fonts?.ready.then(paint);
+  // And the pictures once they are in.
+  void loadPictures().then(paint);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(width, depth),
     new THREE.MeshBasicMaterial({ map: texture }),

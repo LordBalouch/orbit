@@ -1558,21 +1558,31 @@ er tolv månedsark med dagruter, og dager med hendelser er fargelagt. En rute å
 - et sekund med ti tideler;
 - en tidel med ti hundredeler, der hver rute er 4,4 år.
 
-Kalenderen ser ut som en plakat: hver måned i år har sitt eget maleri av hvordan universet så ut
-da (`month-art.ts`). Januar er glorien fra Big Bang, våren og sommeren de første stjernene og
-galaksene, Melkeveien, et svart hull og kometer. August er skya sola blir til av, september den
-unge sola i støvskiva og den glødende jorda, oktober jorda under oransje dis med månen nær. I
-november er landet bart og brunt, og i desember kommer først is, så blått hav, grønt land og
-skyer. Alt er tegnet med kode, med støy (value noise) for land og skyer, og ingen bilder lastes.
-Over maleriet ligger tynne linjer, store månedsnavn og den siste hendelsen hver dag skrevet i
+Kalenderen ser ut som en plakat: hver måned har sitt eget bilde av hvordan universet eller jorda
+så ut da (`month-pictures.ts`, `pictures.ts`, bildene i `public/img/calendar/`). Det er 60 bilder:
+- **fotografier fra Hubble, Webb og ESO:** dypfeltet, galakser som kolliderer, Skapelsens søyler,
+  HL Tauri og ringtåka;
+- **NASA-tegninger og -fotografier:** den unge jorda, kollisjonen som laget Månen, asteroiden,
+  Andromeda på himmelen og jorda i dag;
+- **Charles R. Knights malerier fra Field Museum (1920-årene):** livet fra urhavet til mammutene og
+  hulemalerne, som er fri bruk;
+- **bilder fra Wikimedia Commons:** stromatolitter, båndet jern, snøballjorda, Ediacara og Burgess
+  Shale, Olduvai, Lascaux og Göbekli Tepe.
+
+Hvert bilde har en alder, og en måned får bildet nærmest midten av måneden. Finnes ingen, får den
+det nærmeste. Fem måneder er valgt for hånd: bakgrunnsstrålingen i universets januar, HL Tauri i
+september og jorda i desember, dinosaurene i jordas desember og hulemalerne i menneskenes desember.
+Hva bildet er og hvem som har laget det, står nederst på arket og i hjørnet av hver måned på
+plakaten. Alle bildene i kalenderen, med lenke og lisens, står i «Om kalenderen».
+Over bildet ligger tynne linjer, store månedsnavn og den siste hendelsen hver dag skrevet i
 ruta. Et navn flyter videre inn i tomme dager samme uke.
 **⤓ Last ned plakaten** (på årsarket, `poster.ts`) maler hele året på nytt i trykkstørrelse,
 3632 × 5592 piksler, omtrent A2 i 150 dpi, med tittel øverst, og lagrer det som JPG. Den samme
 tegningen ligger på gulvet.
 Hver hendelse har et lite bilde (`icons.ts`, strektegninger på 24 × 24, for eksempel en spiral for
 en galakse, en fisk, en blomst eller et skip). Bildet står foran navnet, stort i hjørnet av ruta på
-de malte arkene, i listen på nyttårsaften og på gulvet. Arkene under en måned ligger på
-månedens maleri, så alle timene og sekundene 31. desember ligger på jorda.
+arkene med bilder, i listen på nyttårsaften og på gulvet. Arkene under en måned ligger på
+månedens bilde, så alle timene og sekundene 31. desember ligger på jorda.
 
 Hver rute viser hvor lenge siden den var. Stien øverst og Esc går opp igjen, og ← → hopper
 mellom hendelsene. «▶ Mot midnatt» går selv ned gjennom den siste ruta på hvert ark, fra året
@@ -1620,8 +1630,8 @@ er ett skritt 28 millioner år, og all skrevet historie er de siste 0,13 millime
   siste ruta til arket den åpner, og hendelsene skrevet inn. Kameraet går gjennom arkene, og kortet
   viser den siste hendelsen på hvert av dem.
 - **Neste år →** flyr til neste år, som ligger som et mørkt gulv til høyre for årets gulv. Det har
-  mørke malerier med rosa slør: jorda, så tørr og varm, så sola som rød kjempe, og til slutt
-  mørket. Framtidshendelsene står som rosa søyler, og ← → går over fra James Webb til Betelgeuse.
+  bildene for framtida med rosa slør: Betelgeuse, kometer, nye fjell, et superkontinent, jorda
+  som Venus, Andromeda, sola som rød kjempe, ringtåke og hvit dverg, og til slutt mørket. Framtidshendelsene står som rosa søyler, og ← → går over fra James Webb til Betelgeuse.
 - **🚶 Gå selv** (`walker.ts`) lar deg gå på gulvet i øyehøyde, fra 1. januar. Piltastene eller
   WASD går og svinger, Shift løper, og musa dras for å se seg rundt. Hver ny dag gir en tone,
   høyere jo nærmere i dag, og den siste hendelsen den dagen kommer på kortet. Linja under knappene
@@ -1642,9 +1652,9 @@ kalenderen for en annen historie (`SCALES` i `timeline.ts`).
   august og jordbruket 31. desember.
 
 Hendelser eldre enn starten faller ut, og bare det som kommer innen ett år, er med i neste år. Alt
-regnes ut fra `SPAN` når siden lastes, så et nytt valg laster siden på nytt. Månedene får maleriet
-for samme tid i universets år, så jordas år begynner med det unge solsystemet, og menneskenes år er
-jorda hele året.
+regnes ut fra `SPAN` når siden lastes, så et nytt valg laster siden på nytt. Månedene får bildet fra
+sin egen tid, så jordas år begynner med den glødende unge jorda, og menneskenes år går fra
+savannen til hulemaleriene.
 
 **🎯 Quiz** (lenken nederst, `quiz.ts`): hvor i året hører hendelsen hjemme? Det er ti spørsmål,
 fire fra før desember, tre fra desember og tre fra 31. desember. Du svarer med måneden. Riktig
@@ -2058,6 +2068,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Nabogalaksene (nivå 4) | [Updated Nearby Galaxy Catalog](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/AJ/145/101), Karachentsev mfl. 2013, via VizieR | Kreditert her |
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024); flere hendelser: Gaia-Enceladus (Helmi mfl. 2018), mørk energi (Riess mfl. 1998, Perlmutter mfl. 1999), Acasta-gneisen (Bowring og Williams 1999), rødalger (Bengtson mfl. 2017), Lomekwi (Harmand mfl. 2015), Dmanisi (Lordkipanidze mfl. 2013), Wonderwerk (Berna mfl. 2012), L'Anse aux Meadows (Kuitems mfl. 2021) | Egne tekster |
+| Bildene i den kosmiske kalenderen | [ESA/Hubble](https://esahubble.org/images/), [ESA/Webb](https://esawebb.org/images/), [ESO](https://www.eso.org/public/images/), [NASA Image and Video Library](https://images.nasa.gov/) og [Wikimedia Commons](https://commons.wikimedia.org/); maleriene av Charles R. Knight (Field Museum, Princeton University Art Museum). Hvert bilde med kreditering og lenke står i `src/scripts/calendar/pictures.ts` og i «Om kalenderen» | CC BY 4.0 (ESA, ESO), fri bruk (NASA, Knight) og CC BY / CC BY-SA for bildene fra Commons, som oppgitt per bilde |
 | Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
 | Meteorsvermene (nivå 1) | [International Meteor Organization](https://www.imo.net/), Meteor Shower Calendar: toppene, timetallene og radiantene | Kreditert her |

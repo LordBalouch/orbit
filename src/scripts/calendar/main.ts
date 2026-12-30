@@ -11,6 +11,8 @@ import { setupFloor, type Floor } from "./floor.ts";
 import { setupEve } from "./eve.ts";
 import { setupList } from "./list.ts";
 import { setupQuiz } from "./quiz.ts";
+import { pictureOf } from "./month-pictures.ts";
+import { escapeHtml } from "../shared/explorer.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
@@ -27,6 +29,7 @@ import {
 } from "./timeline.ts";
 import {
   KINDS,
+  MONTHS,
   SHORT_MONTHS,
   agoText,
   relationText,
@@ -454,7 +457,25 @@ addEventListener("keydown", (e) => {
   }
 });
 const about = element("#about");
+/** Who made the pictures in this calendar, each once, with its licence and where it is from. */
+function listCredits(): void {
+  const seen = new Set<string>();
+  const rows: string[] = [];
+  for (const next of [false, true])
+    for (let month = 0; month < 12; month++) {
+      const p = pictureOf(month, next);
+      if (seen.has(p.file + p.no)) continue;
+      seen.add(p.file + p.no);
+      const when = next ? `${MONTHS[month]} ${tr("neste år", "next year")}` : MONTHS[month];
+      const license = p.license === "PD" ? tr("fri bruk", "public domain") : p.license;
+      rows.push(
+        `<li><b>${when.charAt(0).toUpperCase()}${when.slice(1)}:</b> ${escapeHtml(tr(p.no, p.en))}. <a href="${p.source}" target="_blank" rel="noopener">${escapeHtml(p.credit)}</a>, ${license}.</li>`,
+      );
+    }
+  element("#cal-credits").innerHTML = rows.join("");
+}
 element("#open-about").addEventListener("click", () => {
+  listCredits();
   about.hidden = false;
 });
 about.addEventListener("click", (e) => {

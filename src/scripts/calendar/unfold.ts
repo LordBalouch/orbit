@@ -9,7 +9,7 @@ import { tr } from "../shared/language.ts";
 import { YEARS_PER_SECOND } from "./timeline.ts";
 import { cellAt, cellSpan, momentOf, pathToMidnight, type Sheet } from "./sheets.ts";
 import { KINDS, twoDigits, yearsText } from "./words.ts";
-import { paintMonth } from "./month-art.ts";
+import { paintMonth } from "./month-pictures.ts";
 import { iconPath } from "./icons.ts";
 import type { EventKind } from "./timeline.ts";
 import { dayPlace } from "./floor-layout.ts";
