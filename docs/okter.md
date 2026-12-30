@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-30 (kalenderen som plakat #296 og gulv i 3D #297; før det 2026-12-28: størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-30 (kalenderen #296–#302: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer; før det 2026-12-28: størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -37,12 +37,37 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     - oxlint forbyr en egenskap som heter `then` (`no-thenable`), så den heter `arrive`.
   - Testhjelperen `earthcheck.py` i kladdemappen var borte. Den nye er `cdp.mjs` (Node,
     CDP på port 9333) med skript som `floor.mjs`.
-  - Neste: brukeren skal velge blant de nye ideene til kalenderen (står i svaret fra 2026-12-30).
-    Jeg anbefalte:
-    - nyttårsaften som klokke, med fyrverkeri ved midnatt;
-    - egne hendelser;
-    - å laste ned plakaten;
-    - kalenderen for jorda, livet og menneskene (gamle idé 9).
+  - Brukeren svarte: «dropp mine egne hendelser, men kjør alle de andre i den rekkefølgen som er
+    best». Rekkefølgen er:
+    1. nyttårsaften;
+    2. bilder;
+    3. plakat;
+    4. liste;
+    5. skalaer;
+    6. 31. desember åpner seg på gulvet;
+    7. gå selv på gulvet;
+    8. neste år som mørkt gulv;
+    9. quiz.
+  - **#298:** `eve.ts` gjør nyttårsaften til en klokke (`#view=eve`, knappen «🕛 Nyttårsaften» på
+    arket).
+    - Tiden spilles logaritmisk: `beforeAt(p) = 86400·10^(−7p)`.
+    - Nedtelling de siste 10 sekundene, og fyrverkeri ved midnatt, men ikke med redusert
+      bevegelse.
+  - **#299:** `icons.ts` har strekikoner for alle 79 hendelsene (`iconSvg`, `iconPath`). De vises
+    i årsarket, månedsarkene (stort i hjørnet, `.cal-pic`), nyttårsaften og på gulvet (Path2D).
+  - **#300:** `poster.ts` (`paintPoster`, `eventsByDay`, `downloadPoster`). Gulvet bruker samme
+    tegning. «⤓ Last ned plakaten» gir en JPG på 3632 × 5592.
+  - **#301:** `list.ts` er dialogen «☰ Alle hendelser», med søk.
+  - **#302:**
+    - `SCALES` og `SCALE` i `timeline.ts` leses fra `#scale=`, og `SPAN` og `YEARS_PER_SECOND`
+      følger skalaen.
+    - Universet, Jorda (4,567e9), Dyrene (539e6) og Menneskene (2,8e6). Byttet laster siden på
+      nytt.
+    - `HISTORY`, `yearsText` og `unitsText` ligger i `words.ts`. `painterFor` velger maleriet
+      for samme tid i universets år.
+    - Rettet: `shortAgo` skrev «15,3 000 år».
+  - Testhjelper i kladdemappen: `ship.sh <gren> <tittel> <commit> <pr>` (filene må være lagt
+    til), som committer, pusher, lager PR, venter på CI og fletter.
 
 - **Nyest (2026-12-29, MacBook, `~/kode/orbit`): kalenderen som i Cosmos.** Brukeren: «vil ha en
   calender som i cosmos serien», så «kjør i den rekkefølgen du mener er best». Planen var 1+2
