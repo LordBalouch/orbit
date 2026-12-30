@@ -552,13 +552,21 @@ function painterFor(month: number): number {
 }
 
 /** Paint a month's picture into a w by h area at (x, y). */
-export function paintMonth(g: G, month: number, x: number, y: number, w: number, h: number): void {
+export function paintMonth(
+  g: G,
+  month: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  painter = painterFor(month),
+): void {
   g.save();
   g.beginPath();
   g.rect(x, y, w, h);
   g.clip();
   g.translate(x, y);
-  PAINTERS[painterFor(month)](g, seeded(month * 7919 + 17), w, h);
+  PAINTERS[painter](g, seeded(month * 7919 + 17), w, h);
   g.restore();
 }
 

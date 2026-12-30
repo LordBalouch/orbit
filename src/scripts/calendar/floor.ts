@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { tr } from "../shared/language.ts";
-import { calendarDate, type EventKind } from "./timeline.ts";
+import { SPAN, YEAR_SECONDS, calendarDate, type EventKind } from "./timeline.ts";
 import { momentOf } from "./sheets.ts";
 import { eraAt } from "./eras.ts";
 import { KINDS, MONTHS, dayText, shortAgo, sig, yearsText } from "./words.ts";
@@ -52,6 +52,36 @@ export interface Floor {
 
 const PX = 112; // texture pixels per metre
 const PERSON = 1.8;
+/** Slots from here on are days of the next year. */
+const NEXT = 1000;
+/** How far to the right the next year's floor lies. */
+const NEXT_X = FLOOR_WIDTH + 2 * MARGIN + 4;
+
+/** The middle of a slot's square, on this year's floor or the next. */
+const placeOf = (slot: number) => {
+  const p = dayPlace(slot % NEXT);
+  return slot >= NEXT ? { x: p.x + NEXT_X, z: p.z } : p;
+};
+/** The slot at a place on either floor, or -1. */
+const slotAt = (x: number, z: number): number => {
+  const day = dayAt(x, z);
+  if (day >= 0) return day;
+  const later = dayAt(x - NEXT_X, z);
+  return later >= 0 ? NEXT + later : -1;
+};
+const ageOfSlot = (slot: number) => ageOfDay(slot % NEXT, slot >= NEXT);
+/** A slot's date and how long ago, or until, it is. */
+const dateOf = (slot: number) =>
+  slot >= NEXT
+    ? tr(
+        `${dayText(calendarDate(SPAN + ageOfSlot(slot)))} neste år`,
+        `${dayText(calendarDate(SPAN + ageOfSlot(slot)))} next year`,
+      )
+    : dayText(calendarDate(ageOfSlot(slot)));
+const agoOf = (slot: number) => {
+  const age = ageOfSlot(slot);
+  return age >= 0 ? tr(`for ${shortAgo(age)} siden`, `${shortAgo(age)} ago`) : shortAgo(age);
+};
 
 /** A plain figure of a person, 1.8 m tall, facing +x. */
 function person(): THREE.Group {
@@ -114,9 +144,14 @@ export function setupFloor(
   events: readonly FloorEvent[],
   { pick }: FloorHooks,
 ): Floor {
-  // ---- the events by day ----
-  const byDay = eventsByDay(events);
-  const dayOfEvent = events.map((e) => dayOfMoment(momentOf(e.age)));
+  // ---- the events by day: a slot is a day of this year, or NEXT + a day of the next ----
+  const byDay = new Map([
+    ...eventsByDay(events),
+    ...[...eventsByDay(events, true)].map(([day, list]): [number, number[]] => [NEXT + day, list]),
+  ]);
+  const dayOfEvent = events.map((e) =>
+    e.age >= 0 ? dayOfMoment(momentOf(e.age)) : NEXT + dayOfMoment(momentOf(e.age) - YEAR_SECONDS),
+  );
 
   // ---- the scene ----
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -138,10 +173,20 @@ export function setupFloor(
   const texture = new THREE.CanvasTexture(paper);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  // Next year, dark, to the right of this one.
+  const nextPaper = document.createElement("canvas");
+  nextPaper.width = paper.width;
+  nextPaper.height = paper.height;
+  const nextTexture = new THREE.CanvasTexture(nextPaper);
+  nextTexture.colorSpace = THREE.SRGBColorSpace;
+  nextTexture.anisotropy = texture.anisotropy;
   const paint = () => {
     const g = paper.getContext("2d");
     if (g) paintPoster(g, PX, 0, events);
     texture.needsUpdate = true;
+    const n = nextPaper.getContext("2d");
+    if (n) paintPoster(n, PX, 0, events, true);
+    nextTexture.needsUpdate = true;
   };
   paint();
   // The names are drawn again once the page's fonts are in.
@@ -152,6 +197,13 @@ export function setupFloor(
   );
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
+  const nextFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, depth),
+    new THREE.MeshBasicMaterial({ map: nextTexture }),
+  );
+  nextFloor.rotation.x = -Math.PI / 2;
+  nextFloor.position.x = NEXT_X;
+  scene.add(nextFloor);
 
   // ---- the beams ----
   const beams = new Map<number, { group: THREE.Group; height: number; glow: THREE.Mesh }>();
@@ -159,7 +211,7 @@ export function setupFloor(
     const colour = new THREE.Color(KINDS[events[list[list.length - 1]].kind].color);
     const height = 0.5 + 0.55 * Math.sqrt(list.length);
     const group = new THREE.Group();
-    const p = dayPlace(day);
+    const p = placeOf(day);
     group.position.set(p.x, 0, p.z);
     const core = new THREE.Mesh(
       new THREE.CylinderGeometry(0.03, 0.03, height, 8),
@@ -211,8 +263,13 @@ export function setupFloor(
   camera.position.copy(OVERVIEW.from);
   controls.target.copy(OVERVIEW.at);
 
+  const NEXT_OVERVIEW: Shot = {
+    ...OVERVIEW,
+    at: OVERVIEW.at.clone().setX(NEXT_X),
+    from: OVERVIEW.from.clone().setX(NEXT_X),
+  };
   const shotOfDay = (day: number): Shot => {
-    const p = dayPlace(day);
+    const p = placeOf(day);
     const top = beams.get(day)?.height ?? 0;
     return {
       at: new THREE.Vector3(p.x, top * 0.5, p.z),
@@ -263,6 +320,7 @@ export function setupFloor(
       <button type="button" class="btn" data-floor="overview">${tr("Hele året", "The whole year")}</button>
       <button type="button" class="btn" data-floor="last">${tr("31. desember", "31 December")}</button>
       <button type="button" class="btn" data-floor="unfold">${tr("⤵ Åpne 31. desember", "⤵ Open 31 December")}</button>
+      <button type="button" class="btn" data-floor="next">${tr("Neste år →", "Next year →")}</button>
       <button type="button" class="btn" data-floor="self">${tr("🚶 Gå selv", "🚶 Walk yourself")}</button>
       <span class="cal-floor-note">${scaleText()}</span>
     </div>
@@ -290,7 +348,7 @@ export function setupFloor(
     const months: Shot[] = MONTHS.map((_, month) => {
       const middle = monthMiddle(month);
       const inMonth = events.flatMap((_e, i) =>
-        monthOfDay(dayOfEvent[i]) === month && dayOfEvent[i] < 364 ? [i] : [],
+        dayOfEvent[i] < 364 && monthOfDay(dayOfEvent[i]) === month ? [i] : [],
       );
       return {
         at: new THREE.Vector3(middle.x, 0, middle.z),
@@ -357,12 +415,12 @@ export function setupFloor(
     canvas,
     () => ({
       left: -FLOOR_WIDTH / 2 - MARGIN,
-      right: FLOOR_WIDTH / 2 + MARGIN,
+      right: NEXT_X + FLOOR_WIDTH / 2 + MARGIN,
       far: -FLOOR_DEPTH / 2 - MARGIN,
       near: Math.max(FLOOR_DEPTH / 2 + MARGIN, reach - 2),
     }),
     (x, z, metres) => {
-      const day = dayAt(x, z);
+      const day = slotAt(x, z);
       const years = metres / floorMetres(1);
       const steps = Math.floor(metres / 0.75);
       const walked = tr(
@@ -373,15 +431,15 @@ export function setupFloor(
         note.textContent =
           day >= 0
             ? tr(
-                `Du står på ${dayText(calendarDate(ageOfDay(day)))}, for ${shortAgo(ageOfDay(day))} siden. Du har gått ${walked}.`,
-                `You are standing on ${dayText(calendarDate(ageOfDay(day)))}, ${shortAgo(ageOfDay(day))} ago. You have walked ${walked}.`,
+                `Du står på ${dateOf(day)}, ${agoOf(day)}. Du har gått ${walked}.`,
+                `You are standing on ${dateOf(day)}, ${agoOf(day)}. You have walked ${walked}.`,
               )
             : tr(`Du har gått ${walked}.`, `You have walked ${walked}.`);
       if (day === standing) return;
       standing = day;
       if (day < 0) return;
       // A note for each new day, higher the nearer to today, and its latest event on the card.
-      sizeNote(1 - day / 364);
+      sizeNote(1 - (day % NEXT) / 364);
       const list = byDay.get(day);
       if (list) mark(list[list.length - 1], true);
     },
@@ -421,9 +479,9 @@ export function setupFloor(
     if (act !== "unfold") onSheets = false;
     if (act === "unfold") unfold();
     else if (act === "walk") walk();
-    else if (act === "overview") {
+    else if (act === "overview" || act === "next") {
       stopFlying();
-      fly([OVERVIEW]);
+      fly([act === "next" ? NEXT_OVERVIEW : OVERVIEW]);
     } else if (act === "last") {
       stopFlying();
       const lastDay = byDay.get(364) ?? [];
@@ -438,7 +496,7 @@ export function setupFloor(
     focused = index;
     const event = events[index];
     if (focusTag && event) {
-      focusTag.innerHTML = `<b>${escapeHtml(event.name)}</b><span>${dayText(calendarDate(event.age))}</span>`;
+      focusTag.innerHTML = `<b>${escapeHtml(event.name)}</b><span>${dateOf(dayOfEvent[index])}</span>`;
       focusTag.style.setProperty("--kind", KINDS[event.kind].color);
     }
     for (const [day, beam] of beams)
@@ -460,7 +518,7 @@ export function setupFloor(
     const beam = raycaster.intersectObjects(glows)[0];
     if (beam) return beam.object.userData.day as number;
     const hit = raycaster.ray.intersectPlane(ground, new THREE.Vector3());
-    return hit ? dayAt(hit.x, hit.z) : -1;
+    return hit ? slotAt(hit.x, hit.z) : -1;
   }
   let hovered = -1;
   canvas.addEventListener("pointermove", (e) => {
@@ -470,7 +528,7 @@ export function setupFloor(
     if (!hoverTag) return;
     hoverTag.hidden = hovered < 0;
     if (hovered < 0) return;
-    const age = ageOfDay(hovered);
+    const age = ageOfSlot(hovered);
     const count = byDay.get(hovered)?.length ?? 0;
     const what = count
       ? tr(
@@ -478,7 +536,7 @@ export function setupFloor(
           ` · ${count} ${count === 1 ? "event" : "events"}`,
         )
       : "";
-    hoverTag.innerHTML = `<b>${dayText(calendarDate(age))}</b><span>${tr(`for ${shortAgo(age)} siden`, `${shortAgo(age)} ago`)} · ${escapeHtml(eraAt(momentOf(age)).name)}${what}</span>`;
+    hoverTag.innerHTML = `<b>${dateOf(hovered)}</b><span>${agoOf(hovered)} · ${escapeHtml(eraAt(momentOf(age)).name)}${what}</span>`;
     hoverTag.style.left = `${e.clientX + 14}px`;
     hoverTag.style.top = `${e.clientY + 14}px`;
   });
@@ -532,7 +590,7 @@ export function setupFloor(
       if (now - start >= shot.ms + shot.hold) next();
     }
     const half = { x: FLOOR_WIDTH / 2 + 2, z: FLOOR_DEPTH / 2 + 2 };
-    controls.target.x = Math.max(-half.x, Math.min(half.x, controls.target.x));
+    controls.target.x = Math.max(-half.x, Math.min(NEXT_X + half.x, controls.target.x));
     controls.target.z = Math.max(-half.z, Math.min(reach, controls.target.z));
     controls.target.y = Math.max(0, Math.min(4, controls.target.y));
     if (!walker.active()) controls.update();
@@ -545,7 +603,7 @@ export function setupFloor(
     if (focusTag) focusTag.hidden = focused < 0 || onSheets;
     if (focusTag && focused >= 0 && !onSheets) {
       const day = dayOfEvent[focused];
-      const p = dayPlace(day);
+      const p = placeOf(day);
       where.set(p.x, (beams.get(day)?.height ?? 0) * 1.25 + 0.2, p.z).project(camera);
       const visible = where.z < 1 && Math.abs(where.x) < 1.1 && Math.abs(where.y) < 1.1;
       focusTag.hidden = !visible;

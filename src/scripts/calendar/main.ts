@@ -424,7 +424,7 @@ addEventListener("keydown", (e) => {
       return;
     }
     if (e.key === "ArrowRight" || e.key === "ArrowLeft")
-      showCard(Math.max(0, Math.min(PAST.length - 1, focus + (e.key === "ArrowRight" ? 1 : -1))));
+      showCard(Math.max(0, Math.min(EVENTS.length - 1, focus + (e.key === "ArrowRight" ? 1 : -1))));
     else if (e.key === "Escape" && !document.querySelector(".overlay:not([hidden])"))
       floor?.overview();
     return;
@@ -538,12 +538,12 @@ function setView(next: View): void {
   document.body.classList.toggle("cal-grid-view", view === "grid");
   document.body.classList.toggle("cal-floor-view", view === "floor");
   if (view === "floor") {
-    floor ??= setupFloor(element("#cal-floor"), element("#cal-floor-ui"), PAST, {
+    floor ??= setupFloor(element("#cal-floor"), element("#cal-floor-ui"), EVENTS, {
       pick: (index) => showCard(index),
     });
     floor.show(true);
     // From the whole year, unless an event further on than the Big Bang is chosen.
-    floor.focus(Math.min(focus, PAST.length - 1), focus > 0);
+    floor.focus(focus, focus > 0);
   } else floor?.show(false);
   gridRoot.hidden = view !== "grid";
   for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === view));
