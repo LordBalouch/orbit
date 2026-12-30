@@ -8106,6 +8106,7 @@ table.travel.day-list td:last-child {
   gap: 8px;
 }
 .cal-sheet {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -8676,6 +8677,31 @@ table.travel.day-list td:last-child {
   text-shadow:
     0 1px 2px #000,
     0 0 6px rgba(0, 0, 0, 0.8);
+}
+/* What the picture behind a sheet is and who made it. */
+.cal-credit {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  max-width: 60%;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 11px;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-credits {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.cal-credits li {
+  margin: 3px 0;
 }
 .cal-mini.art {
   display: flex;

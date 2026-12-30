@@ -8,7 +8,7 @@ import { momentOf, todayCell } from "./sheets.ts";
 import { HISTORY, KINDS, MONTHS, shortAgo, unitsText, yearsText } from "./words.ts";
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-import { paintMonth } from "./month-art.ts";
+import { creditText, loadPictures, paintMonth, pictureOf } from "./month-pictures.ts";
 import { iconPath } from "./icons.ts";
 import {
   FLOOR_DEPTH,
@@ -50,10 +50,6 @@ export function eventsByDay(events: readonly PosterEvent[], next = false): Map<n
 export const ageOfDay = (day: number, next = false) =>
   (next ? -(day + 0.5) * DAY : YEAR_SECONDS - (day + 0.5) * DAY) * YEARS_PER_SECOND;
 
-/** Next year's months: the Earth, then hot and dry, the Sun as a red giant, and then the dark
-    with only far galaxies left in it, as paintings of this year's months. */
-const NEXT_PAINTERS = [11, 9, 9, 9, 7, 7, 7, 1, 1, 1, 1, 1];
-
 /** Cut a text to a width, with an ellipsis. */
 function fit(g: CanvasRenderingContext2D, text: string, width: number): string {
   if (g.measureText(text).width <= width) return text;
@@ -84,9 +80,19 @@ export function paintPoster(
   for (let month = 0; month < 12; month++) {
     const c = monthCorner(month);
     const [mx, mz, mw, md] = [x(c.x), z(c.z), m(MONTH_WIDTH), m(HEADER + 6)];
-    paintMonth(g, month, mx, mz, mw, md, next ? NEXT_PAINTERS[month] : undefined);
-    g.fillStyle = next ? "rgba(30,4,28,0.55)" : "rgba(2,6,14,0.3)";
+    paintMonth(g, month, mx, mz, mw, md, next);
+    g.fillStyle = next ? "rgba(30,4,28,0.55)" : "rgba(2,6,14,0.45)";
     g.fillRect(mx, mz, mw, md);
+    // What the picture is and who made it, in the last row, which is always empty at the end.
+    g.font = `italic 300 ${m(0.14)}px ${SANS}`;
+    g.textAlign = "right";
+    g.fillStyle = "rgba(255,255,255,0.7)";
+    g.fillText(
+      fit(g, creditText(pictureOf(month, next)), m(4.6)),
+      mx + mw - m(0.12),
+      mz + md - m(0.12),
+    );
+    g.textAlign = "left";
     g.shadowColor = "rgba(0,0,0,0.9)";
     g.shadowBlur = m(0.05);
     g.fillStyle = "#fff";
@@ -188,14 +194,14 @@ export function paintPoster(
 }
 
 /** Paint the poster at print size with a title over it, and save it as a JPEG. */
-export function downloadPoster(events: readonly PosterEvent[]): Promise<void> {
+export async function downloadPoster(events: readonly PosterEvent[]): Promise<void> {
   const px = 160;
   const title = 4.2; // metres of title above the months
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(POSTER_WIDTH * px);
   canvas.height = Math.round((POSTER_DEPTH + title) * px);
   const g = canvas.getContext("2d");
-  if (!g) return Promise.resolve();
+  if (!g) return;
   g.fillStyle = "#03060c";
   g.fillRect(0, 0, canvas.width, canvas.height);
   g.textAlign = "center";
@@ -213,6 +219,7 @@ export function downloadPoster(events: readonly PosterEvent[]): Promise<void> {
     3.2 * px,
   );
   g.textAlign = "left";
+  await loadPictures();
   paintPoster(g, px, title * px, events);
   g.textAlign = "right";
   g.fillStyle = "rgba(255,255,255,0.5)";

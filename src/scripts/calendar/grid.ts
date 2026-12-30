@@ -6,7 +6,7 @@
 import { tr } from "../shared/language.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { YEARS_PER_SECOND, YEAR_SECONDS } from "./timeline.ts";
-import { monthPicture } from "./month-art.ts";
+import { creditText, pictureOf, pictureUrl } from "./month-pictures.ts";
 import { iconSvg } from "./icons.ts";
 import { downloadPoster } from "./poster.ts";
 import {
@@ -183,18 +183,17 @@ export function setupGrid(
   /** When you were born, as a calendar moment, if we know. */
   let youAt: number | null = null;
 
-  /** A month's painting, as a CSS value: small for the year, large for a sheet of its own. Each
-      is painted once and kept on the root. */
+  /** A month's picture, as a CSS value: small for the year, large for a sheet of its own. Each is
+      put on the root once. */
   const pictured = new Set<string>();
   function art(month: number, large: boolean): string {
-    const name = `--art-${large ? "l" : "s"}${month}`;
+    const name = `--art-${month}`;
     if (!pictured.has(name)) {
-      const [w, h] = large ? [1280, 760] : [640, 380];
-      root.style.setProperty(name, `url(${monthPicture(month, w, h)})`);
+      root.style.setProperty(name, `url("${pictureUrl(pictureOf(month))}")`);
       pictured.add(name);
     }
-    // A veil over the painting, so the writing on it can be read.
-    const veil = large ? 0.42 : 0.22;
+    // A veil over the picture, so the writing on it can be read.
+    const veil = large ? 0.55 : 0.4;
     return `background-image:linear-gradient(rgba(2,6,14,${veil}),rgba(2,6,14,${veil})),var(${name})`;
   }
 
@@ -289,7 +288,10 @@ export function setupGrid(
       const painted = sheet.start < YEAR_SECONDS;
       const cells = Array.from({ length: sheet.count }, (_, i) => cell(sheet, i, painted));
       const picture = painted ? `;${art(dayOf(sheet.start).month, true)}` : "";
-      body = `<div class="cal-cells${painted ? " art" : ""}" data-level="${sheet.level}" style="--cols:${sheet.columns}${picture}">${head}${[...blanks, ...cells].join("")}</div>`;
+      const credit = painted
+        ? `<p class="cal-credit">${tr("Bildet", "The picture")}: ${escapeHtml(creditText(pictureOf(dayOf(sheet.start).month)))}</p>`
+        : "";
+      body = `<div class="cal-cells${painted ? " art" : ""}" data-level="${sheet.level}" style="--cols:${sheet.columns}${picture}">${head}${[...blanks, ...cells].join("")}</div>${credit}`;
     }
     root.innerHTML = `<div class="cal-top">
         <nav class="cal-trail" aria-label="${tr("Hvor i kalenderen", "Where in the calendar")}">${trail}</nav>
