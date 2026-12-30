@@ -8561,6 +8561,48 @@ table.travel.day-list td:last-child {
   margin: 2px 0 0 9px;
   color: var(--text-2);
 }
+/* The quiz: where in the year? */
+.about.cal-quiz {
+  width: min(640px, 94vw);
+}
+.quiz-progress {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.quiz-event {
+  margin: 0 0 6px;
+  padding-left: 10px;
+  border-left: 4px solid var(--kind);
+  font-size: 20px;
+}
+.quiz-ask {
+  margin: 0 0 12px;
+  color: var(--text);
+}
+.quiz-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.quiz-choices.months {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.quiz-feedback {
+  min-height: 1.4em;
+  margin: 12px 0;
+  color: var(--text);
+}
+.quiz-next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.quiz-score {
+  font-size: 32px;
+  font-weight: 300;
+  margin: 6px 0;
+}
 /* The floor: the calendar in 3D, with a bar of its own and tags over the floor. */
 .cal-floor {
   position: fixed;

@@ -151,10 +151,14 @@ import TopBar from "../components/TopBar.astro";
     </span>
     <span
       class="muted"
-      data-en='&lt;button type="button" id="open-list" class="link"&gt;☰ All the events&lt;/button&gt; · After Carl Sagan (1977) · &lt;button type="button" id="open-about" class="link"&gt;About the calendar&lt;/button&gt;'
+      data-en='&lt;button type="button" id="open-list" class="link"&gt;☰ All the events&lt;/button&gt; · &lt;button type="button" id="open-quiz" class="link"&gt;🎯 Quiz&lt;/button&gt; · After Carl Sagan (1977) · &lt;button type="button" id="open-about" class="link"&gt;About the calendar&lt;/button&gt;'
     >
       <button type="button" id="open-list" class="link" data-en="☰ All the events">
         ☰ Alle hendelser
+      </button>{" "}
+      ·{" "}
+      <button type="button" id="open-quiz" class="link" data-en="🎯 Quiz">
+        🎯 Quiz
       </button>{" "}
       · Etter Carl Sagan (1977) ·{" "}
       <button type="button" id="open-about" class="link" data-en="About the calendar">
@@ -170,6 +174,20 @@ import TopBar from "../components/TopBar.astro";
       </button>
       <h2 id="cal-list-h" data-en="All the events">
         Alle hendelser
+      </h2>
+    </div>
+  </div>
+
+  <div id="cal-quiz" class="overlay" hidden>
+    <div class="dialog about cal-quiz" role="dialog" aria-labelledby="cal-quiz-h">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <div class="kicker" data-en="Quiz">
+        Quiz
+      </div>
+      <h2 id="cal-quiz-h" data-en="Where in the year?">
+        Hvor i året?
       </h2>
     </div>
   </div>
