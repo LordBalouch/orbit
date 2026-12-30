@@ -3,7 +3,9 @@
 
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import {
-  AGE_OF_UNIVERSE,
+  SCALE,
+  SPAN,
+  YEARS_PER_SECOND,
   calendarDate,
   secondsBeforeMidnight,
   type CalendarDate,
@@ -83,8 +85,7 @@ export function shortAgo(years: number): string {
     return tr(`${sig.format(years / 1e9)} mrd. år`, `${sig.format(years / 1e9)} bn yr`);
   if (years >= 1e6)
     return tr(`${sig.format(years / 1e6)} mill. år`, `${sig.format(years / 1e6)}M yr`);
-  if (years >= 1e4)
-    return tr(`${sig.format(years / 1e3)} 000 år`, `${sig.format(years / 1e3)}k yr`);
+  if (years >= 1e4) return tr(`${sig.format(years)} år`, `${sig.format(years / 1e3)}k yr`);
   const n = sig.format(Math.round(years));
   return tr(`${n} år`, `${n} yr`);
 }
@@ -105,7 +106,7 @@ function clockText(time: number, before: number): string {
 export function whenText(age: number): string {
   if (age < 0) {
     // In the next year: the same date as an age that far after the Big Bang.
-    const next = calendarDate(AGE_OF_UNIVERSE + age);
+    const next = calendarDate(SPAN + age);
     const after = -secondsBeforeMidnight(age);
     const day = tr(`${dayText(next)} neste år`, `${dayText(next)} next year`);
     if (after > 2 * 86400) return day;
@@ -121,18 +122,50 @@ export function whenText(age: number): string {
   return tr(`${dayText(date)} kl. ${clock}`, `${dayText(date)}, ${clock}`);
 }
 
-/** The line under an event: when it would be if the history of the universe were one year. */
+/** Whose history the year is, in each calendar. */
+const HISTORIES = {
+  universe: ["universets historie", "the history of the universe"],
+  earth: ["jordas historie", "the history of the Earth"],
+  animals: ["dyrenes historie", "the history of the animals"],
+  humans: ["menneskenes historie", "the history of humans"],
+} as const;
+/** The history this calendar squeezes into a year, in words: "universets historie". */
+export const HISTORY = tr(HISTORIES[SCALE][0], HISTORIES[SCALE][1]);
+
+/** The line under an event: when it would be if the history were one year. */
 export function relationText(age: number): string {
   return age < 0
     ? tr(
-        `Hvis universets historie var ett år, skjer dette ${afterText(-age)}.`,
-        `If the history of the universe were one year, this happens ${afterText(-age)}.`,
+        `Hvis ${HISTORY} var ett år, skjer dette ${afterText(-age)}.`,
+        `If ${HISTORY} were one year, this happens ${afterText(-age)}.`,
       )
     : tr(
-        `Hvis universets historie var ett år, skjedde dette ${beforeText(age)}.`,
-        `If the history of the universe were one year, this happened ${beforeText(age)}.`,
+        `Hvis ${HISTORY} var ett år, skjedde dette ${beforeText(age)}.`,
+        `If ${HISTORY} were one year, this happened ${beforeText(age)}.`,
       );
 }
+
+/** How long a stretch of the calendar is in years: "1,6 millioner år". */
+export function yearsText(years: number): string {
+  if (years >= 1e9)
+    return tr(
+      `${sig.format(years / 1e9)} milliarder år`,
+      `${sig.format(years / 1e9)} billion years`,
+    );
+  if (years >= 1e6)
+    return tr(
+      `${sig.format(years / 1e6)} millioner år`,
+      `${sig.format(years / 1e6)} million years`,
+    );
+  return tr(`${sig.format(years)} år`, `${sig.format(years)} years`);
+}
+
+/** What a day, an hour and a second of the calendar are, in years. */
+export const unitsText = (): string =>
+  tr(
+    `én dag er ${yearsText(YEARS_PER_SECOND * 86400)}, én time ${yearsText(YEARS_PER_SECOND * 3600)}, ett sekund ${yearsText(YEARS_PER_SECOND)}`,
+    `a day is ${yearsText(YEARS_PER_SECOND * 86400)}, an hour ${yearsText(YEARS_PER_SECOND * 3600)}, a second ${yearsText(YEARS_PER_SECOND)}`,
+  );
 
 /** How long after midnight, in the next year, for years from now. */
 function afterText(years: number): string {

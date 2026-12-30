@@ -10,7 +10,7 @@ import { escapeHtml } from "../shared/explorer.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { YEARS_PER_SECOND, YEAR_SECONDS, type EventKind } from "./timeline.ts";
 import { momentOf } from "./sheets.ts";
-import { KINDS, fmt2, shortAgo, twoDigits } from "./words.ts";
+import { KINDS, fmt2, shortAgo, twoDigits, unitsText } from "./words.ts";
 import { iconSvg } from "./icons.ts";
 
 interface EveEvent {
@@ -115,10 +115,7 @@ export function setupEve(
 
   root.innerHTML = `<div class="cal-top">
       <h2 class="eve-title">${tr("Nyttårsaften", "New Year's Eve")}</h2>
-      <span class="cal-unit">${tr(
-        "31. desember: én time på klokka er 1,6 millioner år, ett sekund 437 år.",
-        "31 December: an hour on the clock is 1.6 million years, a second 437 years.",
-      )}</span>
+      <span class="cal-unit">${tr(`31. desember: ${unitsText()}.`, `31 December: ${unitsText()}.`)}</span>
       <span class="cal-acts">
         <button type="button" class="btn small" data-eve="back">${tr("← Kalenderen", "← The calendar")}</button>
         <button type="button" class="btn small primary" data-eve="play">${tr("▶ Spill av", "▶ Play")}</button>

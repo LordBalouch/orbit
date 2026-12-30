@@ -3,9 +3,11 @@
    the floor in 3D, and can be saved as a picture to print, A2 with a title at the top. */
 
 import { tr } from "../shared/language.ts";
-import { YEARS_PER_SECOND, YEAR_SECONDS, type EventKind } from "./timeline.ts";
+import { SPAN, YEARS_PER_SECOND, YEAR_SECONDS, type EventKind } from "./timeline.ts";
 import { momentOf, todayCell } from "./sheets.ts";
-import { KINDS, MONTHS, shortAgo } from "./words.ts";
+import { HISTORY, KINDS, MONTHS, shortAgo, unitsText, yearsText } from "./words.ts";
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import { paintMonth } from "./month-art.ts";
 import { iconPath } from "./icons.ts";
 import {
@@ -192,8 +194,8 @@ export function downloadPoster(events: readonly PosterEvent[]): Promise<void> {
   g.font = `300 ${0.55 * px}px ${SANS}`;
   g.fillText(
     tr(
-      "13,8 milliarder år som ett år: Big Bang 1. januar, i dag ved midnatt nyttårsaften",
-      "13.8 billion years as one year: the Big Bang on 1 January, today at midnight on New Year's Eve",
+      `${capital(HISTORY)}, ${yearsText(SPAN)}, som ett år: i dag er midnatt nyttårsaften`,
+      `${capital(HISTORY)}, ${yearsText(SPAN)}, as one year: today is midnight on New Year's Eve`,
     ),
     canvas.width / 2,
     3.2 * px,
@@ -205,8 +207,8 @@ export function downloadPoster(events: readonly PosterEvent[]): Promise<void> {
   g.font = `${0.28 * px}px ${SANS}`;
   g.fillText(
     tr(
-      "ORBIT · etter Carl Sagan (1977) · én dag er 37,8 millioner år, ett sekund 437 år",
-      "ORBIT · after Carl Sagan (1977) · a day is 37.8 million years, a second 437 years",
+      `ORBIT · etter Carl Sagan (1977) · ${unitsText()}`,
+      `ORBIT · after Carl Sagan (1977) · ${unitsText()}`,
     ),
     canvas.width - 0.6 * px,
     canvas.height - 0.2 * px,

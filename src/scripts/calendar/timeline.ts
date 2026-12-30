@@ -8,7 +8,25 @@
 
 export const AGE_OF_UNIVERSE = 13.787e9; // years, Planck 2018
 export const YEAR_SECONDS = 365 * 86400; // a calendar year in seconds (not a leap year)
-export const YEARS_PER_SECOND = AGE_OF_UNIVERSE / YEAR_SECONDS; // about 437
+/** The calendars: how many years the year spans, from an event on 1 January to today. The
+    universe's is the cosmic calendar; the others give the Earth, the animals or the humans a year
+    of their own, so that what is squeezed into the last day of the first has room. */
+export const SCALES = {
+  universe: AGE_OF_UNIVERSE, // the Big Bang
+  earth: 4.567e9, // the Sun and the planets
+  animals: 539e6, // the Cambrian explosion
+  humans: 2.8e6, // the genus Homo
+} as const;
+type Scale = keyof typeof SCALES;
+/** The calendar on this page, from #scale= (the universe's if none). */
+export const SCALE: Scale = ((): Scale => {
+  if (typeof location === "undefined") return "universe";
+  const wanted = new URLSearchParams(location.hash.slice(1)).get("scale") ?? "";
+  return wanted in SCALES ? (wanted as Scale) : "universe";
+})();
+/** Years in the calendar's year. */
+export const SPAN: number = SCALES[SCALE];
+export const YEARS_PER_SECOND = SPAN / YEAR_SECONDS; // about 437 in the universe's calendar
 export const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
 export type EventKind = "cosmos" | "earth" | "life" | "human" | "future";
@@ -706,7 +724,7 @@ function currentYear(date = new Date()): number {
   return year + (date.getTime() - Date.UTC(year, 0, 1)) / (365.25 * 864e5);
 }
 
-/** All events, oldest first. */
+/** All events in the calendar's year, oldest first. */
 export function calendarEvents(english = false, now = currentYear()): CalendarEvent[] {
   return ROWS.map(([key, kind, when, nameNo, nameEn, textNo, textEn]) => ({
     key,
@@ -714,7 +732,9 @@ export function calendarEvents(english = false, now = currentYear()): CalendarEv
     age: typeof when === "number" ? when : now - when.year,
     name: english ? nameEn : nameNo,
     text: english ? textEn : textNo,
-  })).sort((a, b) => b.age - a.age);
+  }))
+    .filter((e) => e.age <= SPAN * (1 + 1e-9))
+    .sort((a, b) => b.age - a.age);
 }
 
 /** What is to come, as the calendar's next year: years from now (negative ages), names and texts
@@ -794,7 +814,9 @@ export function futureEvents(english = false): CalendarEvent[] {
     age,
     name: english ? nameEn : nameNo,
     text: english ? textEn : textNo,
-  })).sort((a, b) => b.age - a.age);
+  }))
+    .filter((e) => -e.age <= SPAN)
+    .sort((a, b) => b.age - a.age);
 }
 
 /** Calendar seconds before midnight on 31 December, for an age in years. */
