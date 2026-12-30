@@ -7,6 +7,7 @@ import { tr } from "../shared/language.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { YEARS_PER_SECOND, YEAR_SECONDS } from "./timeline.ts";
 import { monthPicture } from "./month-art.ts";
+import { iconSvg } from "./icons.ts";
 import {
   NEXT_YEAR_SHEET,
   YEAR_SHEET,
@@ -25,6 +26,7 @@ import { KINDS, MONTHS, dayText, sig, shortAgo, twoDigits } from "./words.ts";
 import type { EventKind } from "./timeline.ts";
 
 interface GridEvent {
+  key: string;
   kind: EventKind;
   age: number;
   name: string;
@@ -216,7 +218,7 @@ export function setupGrid(
   };
 
   const eventButton = (i: number) =>
-    `<button type="button" class="cal-ev${i === focus ? " on" : ""}" data-ev="${i}" title="${escapeHtml(events[i].name)}" style="--kind:${KINDS[events[i].kind].color}">${escapeHtml(events[i].name)}</button>`;
+    `<button type="button" class="cal-ev${i === focus ? " on" : ""}" data-ev="${i}" title="${escapeHtml(events[i].name)}" style="--kind:${KINDS[events[i].kind].color}">${iconSvg(events[i].key)}${escapeHtml(events[i].name)}</button>`;
 
   function eventList(list: number[]): string {
     if (!list.length) return "";
@@ -243,7 +245,7 @@ export function setupGrid(
       }
       const last = events[list[list.length - 1]];
       const more = list.length > 1 ? ` <small>+${list.length - 1}</small>` : "";
-      return `<i class="ev" style="--kind:${KINDS[last.kind].color};--room:${room(d)}"><em>${d + 1}</em><span>${escapeHtml(last.name)}${more}</span></i>`;
+      return `<i class="ev" style="--kind:${KINDS[last.kind].color};--room:${room(d)}"><em>${d + 1}</em><span>${iconSvg(last.key)}${escapeHtml(last.name)}${more}</span></i>`;
     });
     const blanks = Array.from({ length: sheet.lead }, () => "<b></b>");
     const [from] = cellSpan(year, month);
@@ -272,7 +274,10 @@ export function setupGrid(
       : `<span class="cal-label">${label}</span>`;
     const era = eraAt(from).color;
     const style = `box-shadow:inset 0 3px 0 ${era}${painted ? "" : `;background-color:${tint(era, list.length ? 0.14 : 0.06)}`}`;
-    return `<div class="cal-cell${list.length ? " has" : ""}" style="${style}">${open}<span class="cal-age mono">${shortAgo(age)}</span>${you}${eventList(list)}</div>`;
+    // On a painted sheet, the latest event's picture stands large in the corner, as on a poster.
+    const picture =
+      painted && list.length ? iconSvg(events[list[list.length - 1]].key, "cal-pic") : "";
+    return `<div class="cal-cell${list.length ? " has" : ""}" style="${style}">${picture}${open}<span class="cal-age mono">${shortAgo(age)}</span>${you}${eventList(list)}</div>`;
   }
 
   function render(fromAbove: boolean, follow = true): void {

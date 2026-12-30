@@ -8452,6 +8452,35 @@ table.travel.day-list td:last-child {
     max-height: 30vh;
   }
 }
+/* The events' pictures: small before a name, large in the corner of a painted cell. */
+.cal-icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.3em;
+  vertical-align: -0.2em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cal-pic {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 38%;
+  max-width: 56px;
+  height: auto;
+  max-height: 60%;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
 /* The floor: the calendar in 3D, with a bar of its own and tags over the floor. */
 .cal-floor {
   position: fixed;

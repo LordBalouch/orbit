@@ -13,6 +13,7 @@ import { eraAt } from "./eras.ts";
 import { KINDS, MONTHS, dayText, shortAgo, sig } from "./words.ts";
 import { escapeHtml } from "../shared/explorer.ts";
 import { paintMonth } from "./month-art.ts";
+import { iconPath } from "./icons.ts";
 import {
   FLOOR_DEPTH,
   FLOOR_WIDTH,
@@ -29,6 +30,7 @@ import {
 } from "./floor-layout.ts";
 
 interface FloorEvent {
+  key: string;
   kind: EventKind;
   age: number;
   name: string;
@@ -150,6 +152,19 @@ function paintFloor(
         !byDay.has(day + room)
       )
         room++;
+      // The latest event's picture in the top right corner.
+      const path = list.length ? iconPath(events[list[list.length - 1]].key) : "";
+      if (path) {
+        g.save();
+        g.translate(dx + m(0.6), dz + m(0.06));
+        g.scale(m(0.33) / 24, m(0.33) / 24);
+        g.strokeStyle = "rgba(255,255,255,0.9)";
+        g.lineWidth = 1.6;
+        g.lineCap = "round";
+        g.lineJoin = "round";
+        g.stroke(new Path2D(path));
+        g.restore();
+      }
       const shown = list.slice(-3);
       const more = list.length - shown.length;
       let line = dz + m(0.44);

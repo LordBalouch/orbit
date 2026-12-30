@@ -1565,7 +1565,10 @@ unge sola i støvskiva og den glødende jorda, oktober jorda under oransje dis m
 november er landet bart og brunt, og i desember kommer først is, så blått hav, grønt land og
 skyer. Alt er tegnet med kode, med støy (value noise) for land og skyer, og ingen bilder lastes.
 Over maleriet ligger tynne linjer, store månedsnavn og den siste hendelsen hver dag skrevet i
-ruta. Et navn flyter videre inn i tomme dager samme uke. Arkene under en måned ligger på
+ruta. Et navn flyter videre inn i tomme dager samme uke.
+Hver hendelse har et lite bilde (`icons.ts`, strektegninger på 24 × 24, for eksempel en spiral for
+en galakse, en fisk, en blomst eller et skip). Bildet står foran navnet, stort i hjørnet av ruta på
+de malte arkene, i listen på nyttårsaften og på gulvet. Arkene under en måned ligger på
 månedens maleri, så alle timene og sekundene 31. desember ligger på jorda.
 
 Hver rute viser hvor lenge siden den var. Stien øverst og Esc går opp igjen, og ← → hopper
