@@ -9,6 +9,7 @@ import { arrival, setupNav, warpReady } from "../shared/warp.ts";
 import { setupGrid } from "./grid.ts";
 import { setupFloor, type Floor } from "./floor.ts";
 import { setupEve } from "./eve.ts";
+import { setupList } from "./list.ts";
 import { sizeNote } from "../shared/sound.ts";
 import { EN, tr } from "../shared/language.ts";
 import {
@@ -550,6 +551,18 @@ function setView(next: View): void {
   history.replaceState(null, "", `#${hash}`);
 }
 for (const b of modes) b.addEventListener("click", () => setView(b.dataset.mode as View));
+
+// ---------- all the events as a table ----------
+const list = setupList(element("#cal-list"), EVENTS, (index) => {
+  closeEve();
+  if (view === "line" && index >= PAST.length) setView("grid");
+  if (view === "line") goTo(index);
+  else {
+    if (view === "grid") grid.showEvent(index);
+    showCard(index);
+  }
+});
+element("#open-list").addEventListener("click", () => list.open());
 
 // ---------- your life in the calendar ----------
 const BORN_KEY = "orbit-born";

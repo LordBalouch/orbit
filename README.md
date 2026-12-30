@@ -1616,6 +1616,11 @@ er ett skritt 28 millioner år, og all skrevet historie er de siste 0,13 millime
   Esc viser hele året.
 - Gulvet lages først når fanen åpnes, og tegnes bare mens den er åpen.
 
+**☰ Alle hendelser** (lenken nederst, `list.ts`) viser alle hendelsene som en tabell: det som har
+skjedd og det som kommer, med bilde, tekst, dato i kalenderen, hvor lenge siden og slag. Den kan
+søkes i (navn og tekst, uten hensyn til aksenter), og et navn går til hendelsen i visningen som er
+åpen. Tabellen er laget for å lese og for skjermlesere.
+
 **Tidslinjen** (`main.ts`, `#view=line`): i dag står til høyre, og du ruller for å zoome inn mot
 det, fra hele året til de siste hundre årene. Linja har kalendertid over og ekte år under.
 

@@ -8481,6 +8481,86 @@ table.travel.day-list td:last-child {
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
+/* All the events as a table. */
+.about.cal-list {
+  width: min(980px, 94vw);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+}
+.cal-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cal-search input {
+  flex: 1;
+  font: inherit;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--btn-line);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.cal-list-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.cal-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cal-list th,
+.cal-list td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.cal-list thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel-solid);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+}
+.cal-list-group th {
+  padding-top: 16px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.cal-list td.mono {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.cal-list-name {
+  display: block;
+  padding: 0 0 0 6px;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--kind);
+  cursor: pointer;
+}
+.cal-list-name:hover {
+  color: var(--accent);
+}
+.cal-list td small {
+  display: block;
+  margin: 2px 0 0 9px;
+  color: var(--text-2);
+}
 /* The floor: the calendar in 3D, with a bar of its own and tags over the floor. */
 .cal-floor {
   position: fixed;
