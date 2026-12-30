@@ -176,12 +176,14 @@ interface GridHooks {
   telling: () => boolean;
   /** Anything else clicked: the story stops. */
   interrupt: () => void;
+  /** Open New Year's Eve as a clock. */
+  eve: () => void;
 }
 
 export function setupGrid(
   root: HTMLElement,
   events: readonly GridEvent[],
-  { pick, tell, telling, interrupt }: GridHooks,
+  { pick, tell, telling, interrupt, eve }: GridHooks,
 ): Grid {
   const moments = events.map((e) => momentOf(e.age));
   let path: Sheet[] = [YEAR_SHEET];
@@ -303,6 +305,7 @@ export function setupGrid(
         <span class="cal-acts">
           <button type="button" class="btn small" data-act="up"${path.length > 1 ? "" : " disabled"}>${tr("↑ Opp", "↑ Up")}</button>
           <button type="button" class="btn small" data-act="tell">${telling() ? tr("❚❚ Stopp fortellingen", "❚❚ Stop the story") : tr("▶ Fortell", "▶ Tell the story")}</button>
+          <button type="button" class="btn small" data-act="eve">${tr("🕛 Nyttårsaften", "🕛 New Year's Eve")}</button>
           <button type="button" class="btn small primary" data-act="midnight">${walking ? tr("❚❚ Stopp", "❚❚ Stop") : tr("▶ Mot midnatt", "▶ Towards midnight")}</button>
         </span>
       </div>
@@ -406,6 +409,7 @@ export function setupGrid(
     else if (act === "up" && path.length > 1) go(path.slice(0, -1));
     else if (act === "next-year") go([NEXT_YEAR_SHEET], true);
     else if (act === "this-year") go([YEAR_SHEET], true);
+    else if (act === "eve") eve();
     else if (act === "today") {
       const { month, day } = todayCell();
       const days = monthSheet(month);

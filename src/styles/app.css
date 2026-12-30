@@ -8288,6 +8288,170 @@ table.travel.day-list td:last-child {
   font-size: 11px;
   color: var(--text-2);
 }
+/* New Year's Eve: the last day as a clock, and its events beside it. */
+.cal-eve[hidden] {
+  display: none;
+}
+.eve-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.eve-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 20px;
+}
+.eve-clock {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eve-clock svg {
+  width: 100%;
+  height: 100%;
+}
+.eve-face {
+  fill: rgba(8, 16, 30, 0.85);
+  stroke: rgba(255, 255, 255, 0.15);
+}
+.eve-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.25);
+}
+.eve-tick {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+.eve-tick.big {
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 2;
+}
+.eve-hour {
+  fill: var(--text-2);
+  font-size: 13px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.eve-hour.main {
+  fill: #fff;
+  font-weight: 700;
+}
+.eve-hand {
+  stroke-linecap: round;
+}
+.eve-hand.h {
+  stroke: #e2e8f0;
+  stroke-width: 6;
+}
+.eve-hand.m {
+  stroke: #cbd5e1;
+  stroke-width: 4;
+}
+.eve-hand.s {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.eve-pin {
+  fill: var(--accent);
+}
+.eve-time {
+  fill: #fff;
+  font-size: 22px;
+  text-anchor: middle;
+}
+.eve-ago {
+  fill: var(--text-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+.eve-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 170px;
+  font-weight: 200;
+  color: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+}
+.eve-fire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.eve-side {
+  width: 330px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.eve-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.eve-list button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 8px;
+  text-align: left;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  border-left: 3px solid var(--kind);
+  cursor: pointer;
+}
+.eve-list button span {
+  flex: none;
+  min-width: 84px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.eve-list button.done {
+  color: var(--text);
+}
+.eve-list button.on {
+  color: #fff;
+  font-weight: 600;
+  background: rgba(125, 211, 252, 0.14);
+}
+.eve-list button:hover {
+  background: rgba(125, 211, 252, 0.1);
+}
+.eve-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.eve-bar input {
+  flex: 0 0 50%;
+  accent-color: var(--accent);
+}
+.eve-note {
+  margin: 0;
+  color: var(--text);
+}
+@media (max-width: 900px) {
+  .eve-body {
+    flex-direction: column;
+  }
+  .eve-side {
+    width: auto;
+    max-height: 30vh;
+  }
+}
 /* The floor: the calendar in 3D, with a bar of its own and tags over the floor. */
 .cal-floor {
   position: fixed;
