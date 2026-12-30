@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-28 (størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
+Sist oppdatert: 2026-12-30 (kalenderen som plakat #296 og gulv i 3D #297; før det 2026-12-28: størrelser #277–#279, knapper #280, tilgjengelighet #281, størrelser runde 2 #282–#289; før det 2026-12-25 kveld: nivå 6 runde 2 ferdig unntatt idé 1, PR #256–#273; svarte hull runde 2 ferdig, PR #236–#255; før det nivå 5 runde 1 ferdig, PR #217–#235; nivå 4 runde 3 ferdig, PR #198–#216; økten kjørte på brukerens Mac i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,41 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2026-12-30, MacBook, `~/kode/orbit`): kalenderen som plakat og som gulv i 3D.**
+  Brukeren: «kjør ide 10, deretter kom opp med forslag og ideer til nivå calender». Underveis
+  sendte brukeren et bilde av en kosmisk kalender-plakat: hver måned et eget maleri (Big Bang i
+  januar, galakser, solsystemet, lava, hav og jord i desember), tynne hvite ruter, store
+  månedsnavn og hendelsene skrevet i dagene. Plakaten er et annet menneskes kunstverk, så vi
+  kopierer den ikke. Maleriene tegnes med kode.
+  - **#296:** `calendar/month-art.ts`:
+    - `paintMonth` maler hver måned med canvas 2D: stjerner, tåker, galakser, svart hull, kometer
+      og planeter.
+    - Land og skyer i oktober til desember er value noise via `surface()`.
+    - `monthPicture(m, w, h)` gir en JPEG-data-URL som lagres i cachen.
+    - `grid.ts` legger bildene som CSS-variabler (`--art-s3`, `--art-l11`) på roten, med et
+      mørkt slør. Bare dette året er malt, neste år ikke.
+    - Årsarket har tre kolonner. Den siste hendelsen hver dag står i ruta, og navnet flyter inn
+      i tomme dager samme uke (`--room`).
+    - Arkene under en måned ligger på månedens maleri (`.cal-cells.art`).
+  - **#297:** fanen «Gulvet» (`#view=floor`):
+    - `floor-layout.ts`: 1 m per dag, tre måneder i bredden og fire nedover, `dayPlace`/`dayAt`,
+      med tester.
+    - `floor.ts`: three.js med plakaten som `CanvasTexture` (112 px/m), lysende søyler
+      (0,5 + 0,55·√n m), en person på 1,8 m ved 31. desember og OrbitControls.
+    - Kameraet flyttes til høyre for kortet med `setViewOffset`.
+    - «▶ Gå gjennom året», «Hele året» og «31. desember». Klikk på en dag går dit. Merkelappene
+      er HTML (`.cal-floor-tag`).
+    - Gulvet lages først når fanen åpnes (`floor ??= setupFloor`).
+    - oxlint forbyr en egenskap som heter `then` (`no-thenable`), så den heter `arrive`.
+  - Testhjelperen `earthcheck.py` i kladdemappen var borte. Den nye er `cdp.mjs` (Node,
+    CDP på port 9333) med skript som `floor.mjs`.
+  - Neste: brukeren skal velge blant de nye ideene til kalenderen (står i svaret fra 2026-12-30).
+    Jeg anbefalte:
+    - nyttårsaften som klokke, med fyrverkeri ved midnatt;
+    - egne hendelser;
+    - å laste ned plakaten;
+    - kalenderen for jorda, livet og menneskene (gamle idé 9).
 
 - **Nyest (2026-12-29, MacBook, `~/kode/orbit`): kalenderen som i Cosmos.** Brukeren: «vil ha en
   calender som i cosmos serien», så «kjør i den rekkefølgen du mener er best». Planen var 1+2
