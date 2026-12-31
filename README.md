@@ -1721,6 +1721,12 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
   `src/scripts/distances/radar.ts` og `radar-view.ts`.
+- **Fotonene som kommer tilbake** (`#ex=photons`): én laserpuls til månen, steg for steg, etter
+  APOLLO i New Mexico. En puls på 115 mJ ved 532 nm har 3·10¹⁷ fotoner. Flekken på månen er
+  rundt 2 km bred, ekkoet fra de små prismene er 13 km bredt når det kommer hjem, og rundt 1 av
+  1000 kommer gjennom luft, speil og detektor. Omtrent 1 av 10¹⁷ blir talt. Du kan endre luften,
+  speilet og reflektoren (Apollo 11 eller 15), og skyte i ett sekund for å telle det som kommer
+  tilbake. `src/scripts/distances/photons.ts` og `photons-view.ts`.
 - **Feilen følger med opp** (`#ex=carry`): to glidebrytere legger en feil i parallaksene (±10 %)
   eller i lysstyrken til cefeidene (±0,25 størrelsesklasser). Avstandene på trinnene over flytter
   seg like mye, og Hubble-konstanten fra stigen (73,0) flytter seg mot eller bort fra Planck
