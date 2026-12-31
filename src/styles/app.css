@@ -3138,6 +3138,96 @@ html:not(.warp-in) .warp-title.on {
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
 }
+/* Other routes: the expansion rate from each method on one line, and a card for each. */
+.routes-h0 {
+  position: relative;
+  margin: 14px 0 22px;
+  max-width: 900px;
+}
+.routes-h0 ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.routes-h0 li {
+  display: grid;
+  grid-template-columns: 260px 1fr 48px;
+  gap: 12px;
+  align-items: center;
+  height: 26px;
+  font-size: 13px;
+}
+.routes-track {
+  position: relative;
+  height: 100%;
+}
+.routes-track i {
+  position: absolute;
+  top: 11px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(226, 232, 240, 0.55);
+}
+.routes-track b {
+  position: absolute;
+  top: 7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  border: 2px solid #0b1020;
+}
+.routes-h0 li.r-early .routes-track b {
+  background: #93c5fd;
+}
+.routes-h0 li.r-ladder .routes-track b {
+  background: #fdba74;
+}
+.routes-h0 em {
+  font-style: normal;
+  font-family: var(--mono);
+  text-align: right;
+}
+.routes-axis {
+  position: relative;
+  height: 18px;
+  margin: 0 60px 0 272px;
+  border-top: 1px solid rgba(148, 163, 184, 0.4);
+}
+.routes-axis span {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.routes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.routes-card {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+.routes-card h3 {
+  margin: 4px 0 2px;
+  font-size: 16px;
+}
+.routes-card p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.routes-card .sz-size {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.routes-value {
+  color: var(--text);
+}
 /* The real picture for the rung: a button that opens it large. */
 .lad-pic {
   display: block;
