@@ -26,6 +26,9 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-mode="measure" aria-pressed="false" data-en="Measure it yourself">
         Mål selv
       </button>
+      <button type="button" data-mode="routes" aria-pressed="false" data-en="Other routes">
+        Andre veier
+      </button>
     </div>
   </TopBar>
   <header class="hud hud-tl"></header>
@@ -247,6 +250,22 @@ import TopBar from "../components/TopBar.astro";
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="routes" class="panel lad-measure" hidden aria-labelledby="routes-h">
+    <div class="kicker" data-en="Other routes">
+      Andre veier
+    </div>
+    <h2 id="routes-h" data-en="Other routes to the distances">
+      Andre veier til avstandene
+    </h2>
+    <p data-en="The ladder is not the only way. Some methods stand on it, some check it with pure geometry, and some skip it altogether. Each gives its own answer for how fast the universe grows, here beside Planck&amp;#39;s from the background radiation and the ladder&amp;#39;s own. The bars are one standard deviation.">
+      Stigen er ikke den eneste veien. Noen metoder står på den, noen sjekker den med ren geometri,
+      og noen hopper over den helt. Hver gir sitt eget svar på hvor fort universet vokser, her ved
+      siden av Plancks fra bakgrunnsstrålingen og stigens eget. Strekene er ett standardavvik.
+    </p>
+    <div class="routes-h0" id="routes-h0"></div>
+    <div class="routes-grid" id="routes-grid"></div>
   </section>
 
   <div id="pic" class="overlay" hidden>

@@ -1726,6 +1726,13 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   seg like mye, og Hubble-konstanten fra stigen (73,0) flytter seg mot eller bort fra Planck
   (67,4). For å treffe Planck må alle avstandene være 8,3 % lengre. `carry.ts` og `carry-view.ts`.
 
+**Andre veier** (`#view=routes`) er den tredje fanen: fem metoder ved siden av stigen, hver med
+et ekte bilde, rekkevidde og hvilken Hubble-konstant den gir, på én linje med Planck og stigen.
+Toppen av de røde kjempene (CCHP 2024: 69,96) og Tully–Fisher (Schombert, McGaugh og Lelli 2020:
+75,1) står på stigen. Vannmaseren i NGC 4258 (Megamaser Cosmology Project 2020: 73,9),
+gravitasjonsbølgene fra GW170817 (LIGO og Virgo 2017: 70, +12/−8) og linsene med
+tidsforsinkelse (H0LiCOW 2020: 73,3) klarer seg uten. `src/scripts/distances/routes.ts`.
+
 Til høyre står stigen på logaritmisk skala, med landemerker fra jorda til bakgrunnsstrålingen;
 klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen ligger i
 `src/scripts/distances/ladder.ts`, tegningene i `src/scripts/distances/drawings.ts`.
@@ -2099,7 +2106,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024); flere hendelser: Gaia-Enceladus (Helmi mfl. 2018), mørk energi (Riess mfl. 1998, Perlmutter mfl. 1999), Acasta-gneisen (Bowring og Williams 1999), rødalger (Bengtson mfl. 2017), Lomekwi (Harmand mfl. 2015), Dmanisi (Lordkipanidze mfl. 2013), Wonderwerk (Berna mfl. 2012), L'Anse aux Meadows (Kuitems mfl. 2021) | Egne tekster |
 | Bildene i den kosmiske kalenderen | [ESA/Hubble](https://esahubble.org/images/), [ESA/Webb](https://esawebb.org/images/), [ESO](https://www.eso.org/public/images/), [NASA Image and Video Library](https://images.nasa.gov/) og [Wikimedia Commons](https://commons.wikimedia.org/); maleriene av Charles R. Knight (Field Museum, Princeton University Art Museum). Hvert bilde med kreditering og lenke står i `src/scripts/calendar/pictures.ts` og i «Om kalenderen» | CC BY 4.0 (ESA, ESO), fri bruk (NASA, Knight) og CC BY / CC BY-SA for bildene fra Commons, som oppgitt per bilde |
-| Bildene på avstandsstigen | Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11 og SDOs bilde av Venuspassasjen 2012, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
+| Bildene på avstandsstigen | ESA/Hubble: PGC 18431 (potw1523a), NGC 4710 (heic0914a), M106 (heic1302a) og HE0435-1223 (heic1702a); ESO: nøytronstjerner (eso1733a); Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11 og SDOs bilde av Venuspassasjen 2012, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
 | Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
 | Meteorsvermene (nivå 1) | [International Meteor Organization](https://www.imo.net/), Meteor Shower Calendar: toppene, timetallene og radiantene | Kreditert her |

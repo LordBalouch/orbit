@@ -36,6 +36,7 @@ import {
 import { RUNG_TEXT } from "./rung-text.ts";
 import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
 import { setupMeasure } from "./measure.ts";
+import { setupRoutes } from "./routes-view.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
 import {
   DRAWINGS,
@@ -391,8 +392,10 @@ function showPicture(p: RungPicture): void {
   );
 }
 
-function openPicture(): void {
-  const p = RUNG_PICTURES[RUNGS[state.rung].key];
+/** The element to give focus back to when the large picture closes. */
+let pictureFrom: HTMLElement | null = null;
+function openPicture(p: RungPicture = RUNG_PICTURES[RUNGS[state.rung].key]): void {
+  pictureFrom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const img = element<HTMLImageElement>("#pic-img");
   img.src = pictureUrl(p);
   img.alt = pick(p.caption);
@@ -416,7 +419,7 @@ bigPicture.addEventListener("click", (e) => {
 });
 function closePicture(): void {
   bigPicture.hidden = true;
-  element("#lad-pic").focus();
+  (pictureFrom ?? element("#lad-pic")).focus();
 }
 
 // ---------- the card ----------
@@ -501,11 +504,11 @@ canvas.addEventListener("mousemove", (e) => {
   canvas.style.cursor = rungAt(e.clientX, e.clientY) >= 0 ? "pointer" : "default";
 });
 addEventListener("keydown", (e) => {
-  if (shownView !== "ladder") return;
   if (!bigPicture.hidden) {
     if (e.key === "Escape") closePicture();
     return;
   }
+  if (shownView !== "ladder") return;
   if ((e.target as Element).closest?.("input, textarea")) return;
   if (e.key === "ArrowUp" || e.key === "ArrowRight") goTo(state.rung + 1);
   else if (e.key === "ArrowDown" || e.key === "ArrowLeft") goTo(state.rung - 1);
@@ -523,7 +526,8 @@ about.addEventListener("click", (e) => {
 addEventListener("resize", resize);
 
 // ---------- the tabs: the ladder, and measure it yourself ----------
-type View = "ladder" | "measure";
+type View = "ladder" | "measure" | "routes";
+let routesMade = false;
 let shownView: View = "ladder";
 let measure: ReturnType<typeof setupMeasure> | undefined;
 const modes = [...document.querySelectorAll<HTMLElement>("#mode [data-mode]")];
@@ -533,6 +537,11 @@ function setView(next: View): void {
   for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === next));
   for (const part of ladderParts) part.hidden = next !== "ladder";
   element("#measure").hidden = next !== "measure";
+  element("#routes").hidden = next !== "routes";
+  if (next === "routes" && !routesMade) {
+    routesMade = true;
+    setupRoutes((p) => openPicture(p));
+  }
   if (next === "measure") {
     measure ??= setupMeasure();
     measure.show();
@@ -561,7 +570,8 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const wanted = hash.get("rung") ?? hash.get("trinn") ?? "";
 const wantedIndex = RUNGS.findIndex((r) => r.key === (LEGACY_RUNG_KEYS[wanted] ?? wanted));
 goTo(Math.max(0, wantedIndex));
-if (hash.get("view") === "measure") setView("measure");
+const wantedView = hash.get("view");
+if (wantedView === "measure" || wantedView === "routes") setView(wantedView);
 requestAnimationFrame(frame);
 warpReady();
 declare global {
