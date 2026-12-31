@@ -13,6 +13,29 @@ interface RungText {
 }
 
 export const RUNG_TEXT: Record<RungKey, RungText> = {
+  ancient: {
+    short: ["Antikken", "Antiquity"],
+    name: ["Skygger og halvmåne", "Shadows and the half Moon"],
+    reach: ["Jorda, Månen og Sola", "The Earth, the Moon and the Sun"],
+    text: [
+      [
+        "Rundt 240 f.Kr. hørte Eratosthenes i Alexandria at sola sto rett over en brønn i Syene (Aswan) ved middag midt på sommeren. Samme dag kastet en stang i Alexandria skygge: 7,2 grader, en femtiendedel av en sirkel.",
+        "Byene lå 5 000 stadier fra hverandre, så hele jorda måtte være 50 × 5 000 = 250 000 stadier rundt. Var en stadie 157,5 meter, blir det 39 400 km. I dag vet vi 40 075.",
+        "Aristarkhos fra Samos målte vinkelen mellom Månen og Sola ved halvmåne. Han fikk 87 grader, og da er Sola 19 ganger lenger unna enn Månen. Den riktige vinkelen er 89,85 grader, og Sola er 390 ganger lenger unna. Metoden var riktig, men vinkelen var umulig å måle så nøyaktig med øyet.",
+        "Hipparkhos brukte jordskyggen under en måneformørkelse og fikk at Månen er rundt 60 jordradier unna. Det er nesten helt riktig.",
+      ],
+      [
+        "Around 240 BC Eratosthenes in Alexandria heard that the Sun stood straight above a well in Syene (Aswan) at noon in midsummer. On the same day a stick in Alexandria cast a shadow: 7.2 degrees, a fiftieth of a circle.",
+        "The towns lay 5,000 stadia apart, so the whole Earth had to be 50 × 5,000 = 250,000 stadia round. If a stadion was 157.5 metres, that is 39,400 km. Today we know 40,075.",
+        "Aristarchus of Samos measured the angle between the Moon and the Sun at half Moon. He got 87 degrees, which puts the Sun 19 times further away than the Moon. The true angle is 89.85 degrees, and the Sun is 390 times further. The method was right, but the angle was impossible to measure that finely by eye.",
+        "Hipparchus used the Earth's shadow in a lunar eclipse and found the Moon to be about 60 Earth radii away. That is almost exactly right.",
+      ],
+    ],
+    note: [
+      "Vinklene hos Eratosthenes er tegnet tre ganger større enn de er, så de synes. Ved halvmåne er Sola utenfor tegningen; pila peker dit.",
+      "Eratosthenes' angles are drawn three times larger than they are, so they can be seen. At half Moon the Sun is off the drawing; the arrow points to it.",
+    ],
+  },
   laser: {
     short: ["Laser", "Laser"],
     name: ["Laser og radar", "Laser and radar"],

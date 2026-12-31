@@ -14,6 +14,17 @@ export interface RungPicture {
 }
 
 export const RUNG_PICTURES: Readonly<Record<RungKey, RungPicture>> = {
+  ancient: {
+    file: "distances/eratosthenes.jpg",
+    caption: [
+      "Eratosthenes underviser i Alexandria, malt av Bernardo Strozzi i 1635.",
+      "Eratosthenes teaching in Alexandria, painted by Bernardo Strozzi in 1635.",
+    ],
+    credit: "Bernardo Strozzi, Musée des beaux-arts de Montréal",
+    license: "PD",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Eratosthenes_Teaching_in_Alexandria_(Bernardo_Strozzi,_Montreal).jpg",
+  },
   laser: {
     file: "distances/laser.jpg",
     caption: [

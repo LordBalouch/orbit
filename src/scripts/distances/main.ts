@@ -12,15 +12,20 @@ import {
   LEGACY_RUNG_KEYS,
   PARSEC_LY,
   RUNGS,
+  ARISTARCHUS_DEG,
+  STADION_KM,
   SUPERNOVA_MAGNITUDE,
+  TRUE_HALF_MOON_DEG,
   V1,
   apparentMagnitude,
+  circumferenceStadia,
   coinKm,
   distanceLy,
   echoSeconds,
   hubbleLy,
   leavitt,
   parallaxArcsec,
+  sunOverMoon,
   sunsOf,
   type RungKey,
 } from "./ladder.ts";
@@ -41,6 +46,7 @@ import {
 const LEVEL = 10;
 const pick = (words: Bilingual) => words[EN ? 1 : 0];
 const SEE: Record<number, string> = {
+  1: tr("Se jorda på nivå 1", "See the Earth on level 1"),
   2: tr("Se Månen på nivå 2", "See the Moon on level 2"),
   3: tr("Se Proxima på nivå 3", "See Proxima on level 3"),
   4: tr("Se det på nivå 4", "See it on level 4"),
@@ -50,6 +56,8 @@ const SEE: Record<number, string> = {
 
 const state: LadderState = {
   rung: 0,
+  shadowDeg: 7.2,
+  halfMoonDeg: ARISTARCHUS_DEG,
   pulseAt: -1e9,
   parallaxLy: PARALLAX_NEAREST,
   cepheidDays: V1.days,
@@ -180,6 +188,49 @@ const CONTROLS: Partial<Record<RungKey, Control>> = {
   },
 };
 
+// Rung 0 has two sliders: the shadow at Alexandria and the angle at half Moon.
+const EARTH_ROUND_KM = 40075;
+function shadowOutput(): string {
+  const stadia = circumferenceStadia(state.shadowDeg);
+  const km = Math.round((stadia * STADION_KM) / 100) * 100;
+  const off = Math.round(((km - EARTH_ROUND_KM) / EARTH_ROUND_KM) * 100);
+  return (
+    tr(
+      `Jorda er <b>${fmt0.format(Math.round(stadia / 100) * 100)} stadier</b> rundt, omtrent <b>${fmt0.format(km)} km</b>.`,
+      `The Earth is <b>${fmt0.format(Math.round(stadia / 100) * 100)} stadia</b> round, about <b>${fmt0.format(km)} km</b>.`,
+    ) +
+    muted(
+      tr(
+        `Riktig er 40 075 km, så dette er ${off > 0 ? "+" : ""}${off} %.`,
+        `The true value is 40,075 km, so this is ${off > 0 ? "+" : ""}${off} %.`,
+      ),
+    )
+  );
+}
+function halfMoonOutput(): string {
+  const times = sunOverMoon(state.halfMoonDeg);
+  const km = times * 384400;
+  const real = fmt.format(sunOverMoon(TRUE_HALF_MOON_DEG));
+  return (
+    tr(
+      `Sola er <b>${fmt.format(times)} ganger</b> så langt unna som Månen, <b>${fmt.format(km / 1e6)} millioner km</b>.`,
+      `The Sun is <b>${fmt.format(times)} times</b> as far as the Moon, <b>${fmt.format(km / 1e6)} million km</b>.`,
+    ) +
+    muted(
+      tr(
+        `Aristarkhos målte 87°. Riktig er 89,85°, som gir ${real} ganger og 150 millioner km.`,
+        `Aristarchus measured 87°. The truth is 89.85°, which gives ${real} times and 150 million km.`,
+      ),
+    )
+  );
+}
+function ancientControl(): string {
+  return `<label class="lad-lab">${tr("Skyggen i Alexandria", "The shadow at Alexandria")}<input type="range" min="1" max="20" step="0.1" value="${state.shadowDeg}" data-input="shadow"></label>
+    <div class="lad-out mono" data-out="shadow">${shadowOutput()}</div>
+    <label class="lad-lab">${tr("Vinkelen mellom Månen og Sola ved halvmåne", "The angle between the Moon and the Sun at half Moon")}<input type="range" min="80" max="89.9" step="0.01" value="${state.halfMoonDeg}" data-input="halfmoon"></label>
+    <div class="lad-out mono" data-out="halfmoon">${halfMoonOutput()}</div>`;
+}
+
 function laserControl(): string {
   const centres = moonKm();
   return `<button type="button" class="btn primary" data-lad="pulse">${tr("Send en laserpuls", "Fire a laser pulse")}</button>
@@ -189,6 +240,7 @@ function laserControl(): string {
 
 function controlHtml(key: RungKey): string {
   if (key === "laser") return laserControl();
+  if (key === "ancient") return ancientControl();
   const control = CONTROLS[key];
   if (!control) return "";
   return `<label class="lad-lab">${pick(control.label)}<input type="range" min="0" max="1000" value="${control.toSlider()}" data-input></label><div class="lad-out mono" id="lad-out"></div>`;
@@ -243,7 +295,7 @@ function drawingBox(): Box {
 }
 
 // ---------- the ladder ----------
-const LOG_MIN = -8.5;
+const LOG_MIN = -9.6;
 const LOG_MAX = 11;
 const COLUMN_WIDTH = 18;
 let rungBoxes: Box[] = [];
@@ -370,7 +422,7 @@ function showCard(): void {
 
 function goTo(k: number): void {
   state.rung = Math.max(0, Math.min(RUNGS.length - 1, k));
-  if (state.rung === 0) state.pulseAt = performance.now() / 1000 + 0.6;
+  if (RUNGS[state.rung].key === "laser") state.pulseAt = performance.now() / 1000 + 0.6;
   showCard();
 }
 
@@ -399,6 +451,14 @@ cardElement.addEventListener("click", (e) => {
 cardElement.addEventListener("input", (e) => {
   const input = e.target as HTMLInputElement;
   if (!("input" in input.dataset)) return;
+  const which = input.dataset.input;
+  if (which === "shadow" || which === "halfmoon") {
+    if (which === "shadow") state.shadowDeg = Number(input.value);
+    else state.halfMoonDeg = Number(input.value);
+    const out = cardElement.querySelector(`[data-out="${which}"]`);
+    if (out) out.innerHTML = which === "shadow" ? shadowOutput() : halfMoonOutput();
+    return;
+  }
   CONTROLS[RUNGS[state.rung].key]?.fromSlider(Number(input.value));
   showOutput();
 });

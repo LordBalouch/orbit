@@ -11,6 +11,22 @@ export const AU_KM = 149597870.7;
 export const EARTH_RADIUS_KM = 6371;
 export const MOON_RADIUS_KM = 1737.4;
 
+// Rung 0: antiquity. Eratosthenes: the Sun is straight overhead at Syene while a stick at
+// Alexandria, 5,000 stadia north, casts a shadow at an angle. That angle is the share of the
+// whole circle between the towns. Aristarchus: at half Moon the Earth, Moon and Sun make a
+// right angle at the Moon, so the angle at the Earth between them gives how much further the
+// Sun is.
+const SYENE_ALEXANDRIA_STADIA = 5000;
+/** One stadion, if it was the Egyptian one of 157.5 m. How long it really was is uncertain. */
+export const STADION_KM = 0.1575;
+export const circumferenceStadia = (shadowDeg: number): number =>
+  (SYENE_ALEXANDRIA_STADIA * 360) / shadowDeg;
+export const sunOverMoon = (halfMoonDeg: number): number =>
+  1 / Math.cos((halfMoonDeg * Math.PI) / 180);
+/** What Aristarchus measured, and the true angle. */
+export const ARISTARCHUS_DEG = 87;
+export const TRUE_HALF_MOON_DEG = 89.853;
+
 // Rung 1: a pulse of light out and back. The time there and back gives the distance.
 export const echoKm = (seconds: number): number => (LIGHT_SPEED_KMS * seconds) / 2;
 export const echoSeconds = (km: number): number => (2 * km) / LIGHT_SPEED_KMS;
@@ -57,7 +73,14 @@ export const shifted = (nm: number, z: number): number => nm * (1 + z);
 export const H0_LADDER = [73.0, 1.0] as const;
 export const H0_PLANCK = [67.4, 0.5] as const;
 
-export type RungKey = "laser" | "parallax" | "cepheids" | "supernovae" | "redshift" | "ruler";
+export type RungKey =
+  | "ancient"
+  | "laser"
+  | "parallax"
+  | "cepheids"
+  | "supernovae"
+  | "redshift"
+  | "ruler";
 
 interface Rung {
   key: RungKey;
@@ -71,6 +94,14 @@ interface Rung {
 }
 
 export const RUNGS: readonly Rung[] = [
+  {
+    key: "ancient",
+    near: EARTH_RADIUS_KM / LIGHT_YEAR_KM,
+    far: AU_KM / LIGHT_YEAR_KM,
+    color: "#e7c98a",
+    level: 1,
+    href: "index.html",
+  },
   {
     key: "laser",
     near: 3.8e-8,
@@ -132,6 +163,7 @@ export const LEGACY_RUNG_KEYS: Readonly<Record<string, RungKey>> = {
 
 /** Things to measure against, on the ladder (light years). */
 export const LANDMARKS: readonly (readonly [number, Bilingual])[] = [
+  [EARTH_RADIUS_KM / LIGHT_YEAR_KM, ["Jorda", "The Earth"]],
   [384400 / LIGHT_YEAR_KM, ["Månen", "The Moon"]],
   [AU_KM / LIGHT_YEAR_KM, ["Sola", "The Sun"]],
   [(170 * AU_KM) / LIGHT_YEAR_KM, ["Voyager 1", "Voyager 1"]],
