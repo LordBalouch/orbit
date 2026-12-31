@@ -29,6 +29,9 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-mode="routes" aria-pressed="false" data-en="Other routes">
         Andre veier
       </button>
+      <button type="button" data-mode="journey" aria-pressed="false" data-en="The journey">
+        Reisen
+      </button>
     </div>
   </TopBar>
   <header class="hud hud-tl"></header>
@@ -302,6 +305,45 @@ import TopBar from "../components/TopBar.astro";
     </p>
     <div class="routes-h0" id="routes-h0"></div>
     <div class="routes-grid" id="routes-grid"></div>
+  </section>
+
+  <section
+    id="journey-view"
+    class="lad-journey"
+    hidden
+    aria-label="Reisen"
+    data-en-aria-label="The journey"
+  >
+    <canvas
+      id="journey"
+      class="journey-canvas"
+      aria-label="En vei fra jorda til bakgrunnsstrålingen i 3D, like lang for hver tierpotens. Hver metode er et farget felt langs veien der den virker, og bilder av landemerkene står ved siden av."
+      data-en-aria-label="A road from the Earth to the background radiation in 3D, the same length for each power of ten. Each method is a coloured lane along the road where it works, and pictures of the landmarks stand beside it."
+    ></canvas>
+    <div class="panel journey-card">
+      <div class="kicker" data-en="The journey">
+        Reisen
+      </div>
+      <div class="journey-where mono" id="journey-where" aria-live="off"></div>
+      <div class="lad-lab" data-en="Methods that work here">
+        Metoder som virker her
+      </div>
+      <ul class="journey-methods" id="journey-methods" aria-live="polite"></ul>
+      <button type="button" class="btn primary" id="journey-play" aria-pressed="false">
+        ▶ Reis ut
+      </button>
+      <label class="lad-lab">
+        <span data-en="How far">Hvor langt</span>
+        <input type="range" id="journey-at" min="0" max="1000" value="0" />
+      </label>
+      <p
+        class="note"
+        data-en="Every power of ten is equally long on the road. Where two lanes lie side by side, one method can calibrate the next."
+      >
+        Hver tierpotens er like lang på veien. Der to felt ligger side om side, kan den ene metoden
+        kalibrere den neste.
+      </p>
+    </div>
   </section>
 
   <div id="pic" class="overlay" hidden>

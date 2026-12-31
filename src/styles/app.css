@@ -3276,6 +3276,55 @@ html:not(.warp-in) .warp-title.on {
 .routes-value {
   color: var(--text);
 }
+/* The journey: the road in 3D behind, a card on the left. */
+.lad-journey {
+  position: fixed;
+  inset: 0;
+}
+.journey-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.journey-card {
+  position: absolute;
+  left: 16px;
+  top: 150px;
+  width: 300px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.journey-card .lad-lab {
+  width: 100%;
+}
+.journey-where {
+  font-size: 26px;
+  color: var(--text);
+}
+.journey-methods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.journey-methods i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+.journey-card .note {
+  margin: 0;
+  font-size: 12.5px;
+}
 /* The real picture for the rung: a button that opens it large. */
 .lad-pic {
   display: block;

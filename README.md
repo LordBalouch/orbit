@@ -1737,6 +1737,13 @@ Toppen av de røde kjempene (CCHP 2024: 69,96) og Tully–Fisher (Schombert, McG
 gravitasjonsbølgene fra GW170817 (LIGO og Virgo 2017: 70, +12/−8) og linsene med
 tidsforsinkelse (H0LiCOW 2020: 73,3) klarer seg uten. `src/scripts/distances/routes.ts`.
 
+**Reisen** (`#view=journey`) er den fjerde fanen: en vei i 3D (three.js) fra jordas radius til
+bakgrunnsstrålingen, like lang for hver tierpotens. Hvert trinn er et farget felt langs veien der
+metoden virker, så du ser hvor de overlapper og gir stafettpinnen videre, og ekte bilder av
+landemerkene (Månen, Venuspassasjen, Gaia, RS Puppis, Andromeda, NGC 4258, Stephans kvintett,
+Webbs dype felt med flere) står ved veikanten. Reisen tar 45 sekunder og starter av seg selv,
+med mindre du har bedt om mindre bevegelse. `src/scripts/distances/journey.ts`.
+
 Til høyre står stigen på logaritmisk skala, med landemerker fra jorda til bakgrunnsstrålingen;
 klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen ligger i
 `src/scripts/distances/ladder.ts`, tegningene i `src/scripts/distances/drawings.ts`.
