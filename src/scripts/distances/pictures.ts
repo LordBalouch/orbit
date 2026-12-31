@@ -25,6 +25,16 @@ export const RUNG_PICTURES: Readonly<Record<RungKey, RungPicture>> = {
     source:
       "https://commons.wikimedia.org/wiki/File:Eratosthenes_Teaching_in_Alexandria_(Bernardo_Strozzi,_Montreal).jpg",
   },
+  transit: {
+    file: "distances/venus-transit.jpg",
+    caption: [
+      "Venus foran sola 6. juni 2012, sett av Solar Dynamics Observatory. Neste gang er i 2117.",
+      "Venus in front of the Sun on 6 June 2012, seen by the Solar Dynamics Observatory. The next one is in 2117.",
+    ],
+    credit: "NASA/SDO",
+    license: "PD",
+    source: "https://images.nasa.gov/details/GSFC_20171208_Archive_e001742",
+  },
   laser: {
     file: "distances/laser.jpg",
     caption: [

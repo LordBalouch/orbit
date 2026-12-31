@@ -13,11 +13,15 @@ import {
   PARSEC_LY,
   RUNGS,
   ARISTARCHUS_DEG,
+  AU_KM,
+  ENCKE_AU_KM,
   STADION_KM,
   SUPERNOVA_MAGNITUDE,
   TRUE_HALF_MOON_DEG,
   V1,
   apparentMagnitude,
+  auFromGap,
+  chordGapArcsec,
   circumferenceStadia,
   coinKm,
   distanceLy,
@@ -45,18 +49,21 @@ import {
 
 const LEVEL = 10;
 const pick = (words: Bilingual) => words[EN ? 1 : 0];
-const SEE: Record<number, string> = {
-  1: tr("Se jorda på nivå 1", "See the Earth on level 1"),
-  2: tr("Se Månen på nivå 2", "See the Moon on level 2"),
-  3: tr("Se Proxima på nivå 3", "See Proxima on level 3"),
-  4: tr("Se det på nivå 4", "See it on level 4"),
-  6: tr("Se Comahopen på nivå 5", "See the Coma Cluster on level 5"),
-  7: tr("Se bakgrunnsstrålingen på nivå 6", "See the background radiation on level 6"),
+const SEE: Record<RungKey, string> = {
+  ancient: tr("Se jorda på nivå 1", "See the Earth on level 1"),
+  transit: tr("Se Venus på nivå 2", "See Venus on level 2"),
+  laser: tr("Se Månen på nivå 2", "See the Moon on level 2"),
+  parallax: tr("Se Proxima på nivå 3", "See Proxima on level 3"),
+  cepheids: tr("Se det på nivå 4", "See it on level 4"),
+  supernovae: tr("Se Comahopen på nivå 5", "See the Coma Cluster on level 5"),
+  redshift: tr("Se det på nivå 4", "See it on level 4"),
+  ruler: tr("Se bakgrunnsstrålingen på nivå 6", "See the background radiation on level 6"),
 };
 
 const state: LadderState = {
   rung: 0,
   shadowDeg: 7.2,
+  transitGap: chordGapArcsec(ENCKE_AU_KM),
   halfMoonDeg: ARISTARCHUS_DEG,
   pulseAt: -1e9,
   parallaxLy: PARALLAX_NEAREST,
@@ -77,6 +84,7 @@ const logScale = (from: number, to: number) => ({
   value: (v: number) => from * (to / from) ** (v / 1000),
   slider: (x: number) => Math.round((1000 * Math.log10(x / from)) / Math.log10(to / from)),
 });
+const TRANSIT_SCALE = logScale(18, 72);
 const PARALLAX_SCALE = logScale(PARALLAX_NEAREST, PARALLAX_FURTHEST);
 const CEPHEID_SCALE = logScale(1, 100);
 const SUPERNOVA_SCALE = logScale(1e7, 1e10);
@@ -161,7 +169,29 @@ function redshiftOutput(): string {
   return text;
 }
 
+function transitOutput(): string {
+  const km = auFromGap(state.transitGap);
+  return (
+    tr(
+      `Sporene ligger <b>${fmt1.format(state.transitGap)}″</b> fra hverandre. Da er sola <b>${fmt.format(km / 1e6)} millioner km</b> unna.`,
+      `The chords are <b>${fmt1.format(state.transitGap)}″</b> apart. Then the Sun is <b>${fmt.format(km / 1e6)} million km</b> away.`,
+    ) +
+    muted(
+      tr(
+        `Encke fikk ${fmt.format(ENCKE_AU_KM / 1e6)} millioner km i 1824. Riktig er 149,6, som gir ${fmt1.format(chordGapArcsec(AU_KM))}″.`,
+        `Encke got ${fmt.format(ENCKE_AU_KM / 1e6)} million km in 1824. The truth is 149.6, which gives ${fmt1.format(chordGapArcsec(AU_KM))}″.`,
+      ),
+    )
+  );
+}
+
 const CONTROLS: Partial<Record<RungKey, Control>> = {
+  transit: {
+    label: ["Avstanden mellom sporene", "The gap between the chords"],
+    toSlider: () => TRANSIT_SCALE.slider(state.transitGap),
+    fromSlider: (v) => (state.transitGap = TRANSIT_SCALE.value(v)),
+    output: transitOutput,
+  },
   parallax: {
     label: ["Avstand til stjernen", "Distance to the star"],
     toSlider: () => PARALLAX_SCALE.slider(state.parallaxLy),
@@ -409,7 +439,7 @@ function showCard(): void {
   view.control.innerHTML = controlHtml(rung.key);
   view.note.textContent = pick(words.note);
   showPicture(RUNG_PICTURES[rung.key]);
-  view.see.textContent = `${SEE[rung.level]} ›`;
+  view.see.textContent = `${SEE[rung.key]} ›`;
   view.previous.disabled = state.rung === 0;
   view.next.disabled = state.rung === RUNGS.length - 1;
   showOutput();

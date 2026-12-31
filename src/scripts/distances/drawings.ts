@@ -14,6 +14,7 @@ import {
   SPECTRAL_LINES,
   SUPERNOVA_MAGNITUDE,
   apparentMagnitude,
+  chordGapArcsec,
   sunOverMoon,
   leavitt,
   shifted,
@@ -22,12 +23,14 @@ import {
 import { fmt, fmt0, fmt1, fmt2 } from "./format.ts";
 
 export interface LadderState {
-  /** The rung shown, 0 to 6. */
+  /** The rung shown, 0 to 7. */
   rung: number;
   /** Rung 0: the angle of the shadow at Alexandria, and the angle between the Moon and the Sun
       at half Moon (degrees). */
   shadowDeg: number;
   halfMoonDeg: number;
+  /** The gap between the two chords across the Sun at the transit of Venus (arc seconds). */
+  transitGap: number;
   /** When the last laser pulse left, in seconds of page time. */
   pulseAt: number;
   parallaxLy: number;
@@ -282,6 +285,72 @@ function drawAncient(p: Painter, b: Box, t: number, state: LadderState): void {
   const half = b.w / 2;
   drawEratosthenes(p, { x: b.x, y: b.y, w: half - 20, h: b.h }, state);
   drawAristarchus(p, { x: b.x + half + 20, y: b.y, w: half - 20, h: b.h }, t, state);
+}
+
+// ---------- the transit of Venus ----------
+const SUN_RADIUS_ARCSEC = 945;
+const GAP_ZOOM = 8;
+
+function drawTransit(p: Painter, b: Box, t: number, state: LadderState): void {
+  const { ctx } = p;
+  // The Sun on the right, the Earth on the left.
+  const R = Math.min(b.h * 0.3, b.w * 0.22);
+  const sx = b.x + b.w - R - 20;
+  const sy = b.y + b.h * 0.5;
+  const ex = b.x + 70;
+  const ey = sy + R * 0.3;
+  const er = 34;
+  p.glow(sx, sy, R * 1.35, "rgba(251,146,60,0.35)");
+  p.disc(sx, sy, R, "#fff7d6", "#ea580c");
+  p.text(tr("Sola", "the Sun"), sx, sy - R - 16, { align: "center" });
+  p.disc(ex, ey, er, "#7dd3fc", "#1d4ed8");
+  // The observers sit as far apart as the true gap over 2.61, so the sight lines cross where
+  // Venus is when the Sun is at its true distance: 28 % of the way.
+  const scale = (R * GAP_ZOOM) / SUN_RADIUS_ARCSEC;
+  const baseline = (chordGapArcsec(AU_KM) * scale) / (1 / (1 - 0.7233) - 1);
+  const limb = (dy: number) => ex + Math.sqrt(Math.max(0, er * er - dy * dy));
+  const north = { x: limb(baseline / 2), y: ey - baseline / 2 };
+  const south = { x: limb(baseline / 2), y: ey + baseline / 2 };
+  // The two chords: the northern observer sees Venus further south on the Sun.
+  const half = (state.transitGap * scale) / 2;
+  const middle = ey;
+  const along = PREFERS_STILL ? 0.5 : (t / 12) % 1;
+  const spots = [
+    { from: north, y: middle + half, color: "#86efac", line: "rgba(134,239,172,0.45)" },
+    { from: south, y: middle - half, color: "#fde68a", line: "rgba(253,230,138,0.45)" },
+  ].map((chord) => {
+    const w = Math.sqrt(Math.max(0, R * R - (chord.y - sy) ** 2));
+    p.line(sx - w, chord.y, sx + w, chord.y, chord.color, [3, 4]);
+    const x = sx - w + 2 * w * along;
+    p.line(chord.from.x, chord.from.y, x, chord.y, chord.line);
+    ctx.fillStyle = "#0b1020";
+    ctx.beginPath();
+    ctx.arc(x, chord.y, Math.max(3.5, R * 0.03), 0, Math.PI * 2);
+    ctx.fill();
+    p.disc(chord.from.x, chord.from.y, 4, "#ffffff", chord.color);
+    return { x, y: chord.y };
+  });
+  // Venus is where the two sight lines cross.
+  const [a1, b1] = [north, spots[0]];
+  const [a2, b2] = [south, spots[1]];
+  const d = (b1.x - a1.x) * (b2.y - a2.y) - (b1.y - a1.y) * (b2.x - a2.x);
+  if (Math.abs(d) > 1e-6) {
+    const u = ((a2.x - a1.x) * (b2.y - a2.y) - (a2.y - a1.y) * (b2.x - a2.x)) / d;
+    const vx = a1.x + u * (b1.x - a1.x);
+    const vy = a1.y + u * (b1.y - a1.y);
+    p.disc(vx, vy, 7, "#fef3c7", "#a16207");
+    p.text("Venus", vx, vy - 14, { align: "center", color: "#fef3c7" });
+  }
+  p.text("Vardø", ex - er - 8, north.y, { align: "right", color: "#86efac" });
+  p.text("Tahiti", ex - er - 8, south.y + 12, { align: "right", color: "#fde68a" });
+  p.text(tr("sett fra Vardø", "seen from Vardø"), sx, middle + half + 18, {
+    align: "center",
+    color: "#166534",
+  });
+  p.text(tr("sett fra Tahiti", "seen from Tahiti"), sx, middle - half - 8, {
+    align: "center",
+    color: "#92400e",
+  });
 }
 
 // ---------- rung 1: laser ----------
@@ -755,6 +824,7 @@ export const DRAWINGS: Record<
   (p: Painter, b: Box, t: number, state: LadderState) => void
 > = {
   ancient: drawAncient,
+  transit: drawTransit,
   laser: drawLaser,
   parallax: drawParallax,
   cepheids: drawCepheid,
