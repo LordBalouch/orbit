@@ -1721,6 +1721,10 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
   `src/scripts/distances/radar.ts` og `radar-view.ts`.
+- **Feilen følger med opp** (`#ex=carry`): to glidebrytere legger en feil i parallaksene (±10 %)
+  eller i lysstyrken til cefeidene (±0,25 størrelsesklasser). Avstandene på trinnene over flytter
+  seg like mye, og Hubble-konstanten fra stigen (73,0) flytter seg mot eller bort fra Planck
+  (67,4). For å treffe Planck må alle avstandene være 8,3 % lengre. `carry.ts` og `carry-view.ts`.
 
 Til høyre står stigen på logaritmisk skala, med landemerker fra jorda til bakgrunnsstrålingen;
 klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen ligger i

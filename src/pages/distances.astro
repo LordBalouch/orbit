@@ -99,6 +99,14 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-exercise="radar" aria-pressed="false" data-en="Radar to Venus">
         Radarekko fra Venus
       </button>
+      <button
+        type="button"
+        data-exercise="carry"
+        aria-pressed="false"
+        data-en="An error carried up"
+      >
+        Feilen følger med opp
+      </button>
     </div>
     <div data-ex="blink">
       <h2 id="measure-h" data-en="Blink and find the star">
@@ -185,6 +193,57 @@ import TopBar from "../components/TopBar.astro";
             Venus er tegnet mye nærmere enn den er. Ekkoet som kom tilbake, var ufattelig svakt,
             mindre enn en milliarddels milliarddels watt.
           </p>
+        </div>
+      </div>
+    </div>
+    <div data-ex="carry" hidden>
+      <h2 data-en="An error carried up">Feilen følger med opp</h2>
+      <p data-en="Every rung is calibrated on the one below, so an error low down is carried all the way to the top. What if the parallaxes we measured were a little too large, or the Cepheids really a little brighter than we think? Then every distance above is too short, and the universe grows slower than the ladder says. Could that close the gap to Planck, the Hubble tension?">
+        Hvert trinn er kalibrert på trinnet under, så en feil langt nede følger med helt til toppen.
+        Hva om parallaksene vi målte var litt for store, eller cefeidene egentlig lyser litt
+        sterkere enn vi tror? Da er alle avstandene over for korte, og universet vokser saktere enn
+        stigen sier. Kan det lukke gapet til Planck, Hubble-spenningen?
+      </p>
+      <div class="blink-wrap">
+        <div class="carry-main">
+          <ol class="carry-steps" id="carry-steps"></ol>
+          <div class="carry-h0">
+            <div class="kicker mono" data-en="How fast the universe grows (km/s per Mpc)">
+              Hvor fort universet vokser (km/s per Mpc)
+            </div>
+            <div class="carry-line" id="carry-line">
+              <span class="carry-band planck" data-band="planck">
+                <em>Planck 67,4</em>
+              </span>
+              <span class="carry-band ladder" data-band="ladder">
+                <em data-en="Ladder 73.0">Stigen 73,0</em>
+              </span>
+              <b class="carry-you mono" id="carry-you"></b>
+            </div>
+          </div>
+        </div>
+        <div class="blink-side">
+          <label class="lad-lab">
+            <span data-en="The parallaxes are too large by">Parallaksene er for store med</span>
+            <input type="range" id="carry-parallax" min="-10" max="10" step="0.1" value="0" />
+          </label>
+          <div class="lad-out mono" id="carry-p-out" aria-live="off"></div>
+          <label class="lad-lab">
+            <span data-en="The Cepheids are brighter than we think by">
+              Cefeidene er sterkere enn vi tror med
+            </span>
+            <input type="range" id="carry-mag" min="-0.25" max="0.25" step="0.01" value="0" />
+          </label>
+          <div class="lad-out mono" id="carry-m-out" aria-live="off"></div>
+          <div class="row">
+            <button type="button" class="btn" id="carry-planck" data-en="Make it meet Planck">
+              Få det til å treffe Planck
+            </button>
+            <button type="button" class="btn ghost" id="carry-reset" data-en="Reset">
+              Nullstill
+            </button>
+          </div>
+          <div class="lad-out mono" id="carry-out" aria-live="polite"></div>
         </div>
       </div>
     </div>
