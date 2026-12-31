@@ -110,6 +110,14 @@ import TopBar from "../components/TopBar.astro";
       </button>
       <button
         type="button"
+        data-exercise="photons"
+        aria-pressed="false"
+        data-en="The photons that come back"
+      >
+        Fotonene som kommer tilbake
+      </button>
+      <button
+        type="button"
         data-exercise="carry"
         aria-pressed="false"
         data-en="An error carried up"
@@ -205,6 +213,53 @@ import TopBar from "../components/TopBar.astro";
             Venus er tegnet mye nærmere enn den er. Ekkoet som kom tilbake, var ufattelig svakt,
             mindre enn en milliarddels milliarddels watt.
           </p>
+        </div>
+      </div>
+    </div>
+    <div data-ex="photons" hidden>
+      <h2 data-en="The photons that come back">Fotonene som kommer tilbake</h2>
+      <p data-en="The laser station APOLLO in New Mexico fires 20 pulses a second at the reflectors the Apollo astronauts left on the Moon. Each pulse holds some 300 million billion photons. The time out and back gives the distance to the millimetre, but only if some of them come back. Follow one pulse and see where they go.">
+        Laserstasjonen APOLLO i New Mexico skyter 20 pulser i sekundet mot reflektorene som
+        Apollo-astronautene satte igjen på månen. Hver puls har rundt 300 millioner milliarder
+        fotoner. Tiden ut og tilbake gir avstanden på millimeteren, men bare hvis noen av dem kommer
+        tilbake. Følg én puls og se hvor de blir av.
+      </p>
+      <div class="blink-wrap">
+        <div class="carry-main">
+          <ol class="photon-steps" id="photon-steps"></ol>
+          <p
+            class="note"
+            data-en="The bars are logarithmic: each tenth of the length is a factor of a hundred."
+          >
+            Strekene er logaritmiske: hver tiendedel av lengden er en faktor hundre.
+          </p>
+        </div>
+        <div class="blink-side">
+          <label class="lad-lab">
+            <span data-en="The air (seeing)">Luften (seeing)</span>
+            <input type="range" id="photon-seeing" min="0.5" max="4" step="0.1" value="1" />
+          </label>
+          <div class="lad-out mono" id="photon-seeing-out" aria-live="off"></div>
+          <label class="lad-lab">
+            <span data-en="The telescope mirror">Teleskopspeilet</span>
+            <input type="range" id="photon-mirror" min="0.5" max="3.5" step="0.1" value="3.5" />
+          </label>
+          <div class="lad-out mono" id="photon-mirror-out" aria-live="off"></div>
+          <label class="lad-lab">
+            <span data-en="The reflector">Reflektoren</span>
+            <select id="photon-reflector" class="photon-select">
+              <option value="apollo15" data-en="Apollo 15 (300 prisms)">
+                Apollo 15 (300 prismer)
+              </option>
+              <option value="apollo11" data-en="Apollo 11 (100 prisms)">
+                Apollo 11 (100 prismer)
+              </option>
+            </select>
+          </label>
+          <button type="button" class="btn primary" id="photon-fire" data-en="Fire for one second">
+            Skyt i ett sekund
+          </button>
+          <div class="lad-out mono" id="photon-out" aria-live="polite"></div>
         </div>
       </div>
     </div>
