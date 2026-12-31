@@ -526,7 +526,8 @@ about.addEventListener("click", (e) => {
 addEventListener("resize", resize);
 
 // ---------- the tabs: the ladder, and measure it yourself ----------
-type View = "ladder" | "measure" | "routes";
+type View = "ladder" | "measure" | "routes" | "journey";
+let journey: { show: () => void; hide: () => void } | undefined;
 let routesMade = false;
 let shownView: View = "ladder";
 let measure: ReturnType<typeof setupMeasure> | undefined;
@@ -538,6 +539,15 @@ function setView(next: View): void {
   for (const part of ladderParts) part.hidden = next !== "ladder";
   element("#measure").hidden = next !== "measure";
   element("#routes").hidden = next !== "routes";
+  element("#journey-view").hidden = next !== "journey";
+  if (next === "journey") {
+    if (journey) journey.show();
+    else
+      void import("./journey.ts").then(({ setupJourney }) => {
+        journey = setupJourney();
+        if (shownView === "journey") journey.show();
+      });
+  } else journey?.hide();
   if (next === "routes" && !routesMade) {
     routesMade = true;
     setupRoutes((p) => openPicture(p));
@@ -571,7 +581,8 @@ const wanted = hash.get("rung") ?? hash.get("trinn") ?? "";
 const wantedIndex = RUNGS.findIndex((r) => r.key === (LEGACY_RUNG_KEYS[wanted] ?? wanted));
 goTo(Math.max(0, wantedIndex));
 const wantedView = hash.get("view");
-if (wantedView === "measure" || wantedView === "routes") setView(wantedView);
+if (wantedView === "measure" || wantedView === "routes" || wantedView === "journey")
+  setView(wantedView);
 requestAnimationFrame(frame);
 warpReady();
 declare global {
