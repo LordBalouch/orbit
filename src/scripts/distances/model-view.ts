@@ -5,6 +5,7 @@
 import { EN, tr } from "../shared/language.ts";
 import type { Bilingual } from "../shared/pages.ts";
 import { LANDMARKS, LIGHT_YEAR_KM } from "./ladder.ts";
+import { shortLightYears } from "./format.ts";
 import { EARTH_DIAMETER_KM, SUN_SIZES, modelMetres, nearest } from "./model.ts";
 
 const pick = (words: Bilingual) => words[EN ? 1 : 0];
@@ -19,7 +20,12 @@ function length(m: number): string {
   if (m < 0.01) return `${three.format(m * 1000)} mm`;
   if (m < 1) return `${three.format(m * 100)} cm`;
   if (m < 1000) return `${three.format(m)} m`;
-  return `${three.format(m / 1000)} km`;
+  if (m < 1e9) return `${three.format(m / 1000)} km`;
+  if (m < 1e12)
+    return tr(`${three.format(m / 1e9)} mill. km`, `${three.format(m / 1e9)} million km`);
+  if (m < 1e15)
+    return tr(`${three.format(m / 1e12)} mrd. km`, `${three.format(m / 1e12)} billion km`);
+  return shortLightYears(m / 1000 / LIGHT_YEAR_KM);
 }
 
 function like(m: number): string {

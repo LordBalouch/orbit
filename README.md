@@ -1761,6 +1761,10 @@ V1 som avgjorde det. `src/scripts/distances/history.ts`.
   og se hvor langt unna resten havner, ved siden av en avstand du kjenner. Med sola som et atom
   ligger Proxima 3 mm unna, Andromeda 1,7 km og Comahopen like langt som Oslo–Bergen.
   `src/scripts/distances/model.ts`.
+- **Gjett avstanden.** Ti ting fra romstasjonen ISS til bakgrunnsstrålingen kommer i tilfeldig
+  rekkefølge. Du gjetter på en logaritmisk glidebryter fra 100 km til 100 milliarder lysår, og
+  svaret merkes av på den samme. Du får 100 poeng for riktig svar og mister 25 for hver faktor ti
+  du bommer med. Det gir 1000 poeng til sammen. `src/scripts/distances/quiz.ts`.
 
 **Reisen** (`#view=journey`) er den sjette fanen: en vei i 3D (three.js) fra jordas radius til
 bakgrunnsstrålingen, like lang for hver tierpotens. Hvert trinn er et farget felt langs veien der

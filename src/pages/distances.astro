@@ -451,6 +451,35 @@ import TopBar from "../components/TopBar.astro";
       data-en-aria-label="The Sun is"
     ></div>
     <ol class="model-rows" id="model-rows" aria-live="polite"></ol>
+
+    <h2 id="quiz-h" data-en="Guess the distance">
+      Gjett avstanden
+    </h2>
+    <p data-en="Ten things, from the space station to the background radiation, in a random order. Drag the slider to your guess and see how far off you were. The slider is logarithmic, so being off by a factor of ten costs as much near as far: 25 points.">
+      Ti ting, fra romstasjonen til bakgrunnsstrålingen, i tilfeldig rekkefølge. Dra glidebryteren
+      til gjettet ditt og se hvor mye du bommet. Glidebryteren er logaritmisk, så å bomme med en
+      faktor ti koster like mye nær som fjernt: 25 poeng.
+    </p>
+    <div class="quiz">
+      <p class="quiz-ask" id="quiz-ask" aria-live="polite"></p>
+      <div class="quiz-slider">
+        <input type="range" id="quiz-guess" step="0.01" aria-labelledby="quiz-ask" />
+        <b class="quiz-true" id="quiz-true" hidden></b>
+      </div>
+      <div class="quiz-ends mono" aria-hidden="true">
+        <span>100 km</span>
+        <span data-en="1 light year">1 lysår</span>
+        <span data-en="100 bn ly">100 mrd. lysår</span>
+      </div>
+      <div class="lad-out mono" id="quiz-guess-out" aria-live="off"></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="quiz-answer" data-en="Answer">
+          Svar
+        </button>
+        <button type="button" class="btn" id="quiz-next" hidden></button>
+      </div>
+      <p class="quiz-out" id="quiz-out" aria-live="polite"></p>
+    </div>
   </section>
 
   <section

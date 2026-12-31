@@ -3412,6 +3412,57 @@ html:not(.warp-in) .warp-title.on {
     grid-column: 1 / 3;
   }
 }
+/* The quiz: a logarithmic slider with the answer marked on it. */
+#quiz-h {
+  margin-top: 32px;
+}
+.quiz {
+  max-width: 760px;
+}
+.quiz-ask {
+  font-weight: 600;
+  font-size: 16px;
+}
+.quiz-slider {
+  position: relative;
+}
+.quiz-slider input {
+  width: 100%;
+}
+.quiz-true {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fdba74;
+  pointer-events: none;
+}
+.quiz-true[hidden] {
+  display: none;
+}
+.quiz-ends {
+  position: relative;
+  height: 18px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.quiz-ends span {
+  position: absolute;
+  top: 2px;
+}
+.quiz-ends span:nth-child(2) {
+  left: 49.9%;
+  transform: translateX(-50%);
+}
+.quiz-ends span:last-child {
+  right: 0;
+}
+.quiz-out {
+  font-size: 14px;
+  line-height: 1.55;
+}
 /* History: how far off each measurement was, as a bar out from «right». */
 .hist-groups {
   max-width: 980px;
