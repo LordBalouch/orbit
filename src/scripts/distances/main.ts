@@ -35,6 +35,7 @@ import {
 } from "./ladder.ts";
 import { RUNG_TEXT } from "./rung-text.ts";
 import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
+import { setupMeasure } from "./measure.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
 import {
   DRAWINGS,
@@ -500,6 +501,7 @@ canvas.addEventListener("mousemove", (e) => {
   canvas.style.cursor = rungAt(e.clientX, e.clientY) >= 0 ? "pointer" : "default";
 });
 addEventListener("keydown", (e) => {
+  if (shownView !== "ladder") return;
   if (!bigPicture.hidden) {
     if (e.key === "Escape") closePicture();
     return;
@@ -520,12 +522,35 @@ about.addEventListener("click", (e) => {
 });
 addEventListener("resize", resize);
 
+// ---------- the tabs: the ladder, and measure it yourself ----------
+type View = "ladder" | "measure";
+let shownView: View = "ladder";
+let measure: ReturnType<typeof setupMeasure> | undefined;
+const modes = [...document.querySelectorAll<HTMLElement>("#mode [data-mode]")];
+const ladderParts = [canvas, cardElement, steps, element(".hud-bl > span:first-child")];
+function setView(next: View): void {
+  shownView = next;
+  for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === next));
+  for (const part of ladderParts) part.hidden = next !== "ladder";
+  element("#measure").hidden = next !== "measure";
+  if (next === "measure") {
+    measure ??= setupMeasure();
+    measure.show();
+  } else measure?.hide();
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (next === "ladder") hash.delete("view");
+  else hash.set("view", next);
+  history.replaceState(null, "", `#${hash}`);
+}
+for (const b of modes) b.addEventListener("click", () => setView(b.dataset.mode as View));
+
 function frame(now: number): void {
+  requestAnimationFrame(frame);
+  if (shownView !== "ladder") return;
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   ctx.clearRect(0, 0, width, height);
   DRAWINGS[RUNGS[state.rung].key](painter, drawingBox(), now / 1000, state);
   drawLadder();
-  requestAnimationFrame(frame);
 }
 
 // ---------- start ----------
@@ -536,6 +561,7 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const wanted = hash.get("rung") ?? hash.get("trinn") ?? "";
 const wantedIndex = RUNGS.findIndex((r) => r.key === (LEGACY_RUNG_KEYS[wanted] ?? wanted));
 goTo(Math.max(0, wantedIndex));
+if (hash.get("view") === "measure") setView("measure");
 requestAnimationFrame(frame);
 warpReady();
 declare global {

@@ -2971,6 +2971,67 @@ html:not(.warp-in) .warp-title.on {
 .lad-ctl {
   margin: 10px 0 4px;
 }
+/* The tab «Measure it yourself»: the blink comparator, beside its controls. */
+.lad-measure {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  top: 150px;
+  bottom: 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+.lad-measure h2 {
+  margin: 4px 0 6px;
+  font-size: 22px;
+}
+.lad-measure > p {
+  max-width: 760px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.blink-wrap {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.blink-canvas {
+  flex: 1 1 520px;
+  min-width: 280px;
+  height: 420px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  cursor: crosshair;
+}
+.blink-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.blink-side {
+  flex: 0 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.blink-side p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.blink-side .lad-lab {
+  width: 100%;
+}
+.blink-side .btn[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
 /* The real picture for the rung: a button that opens it large. */
 .lad-pic {
   display: block;
