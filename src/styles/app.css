@@ -3024,6 +3024,18 @@ html:not(.warp-in) .warp-title.on {
   font-size: 13.5px;
   line-height: 1.5;
 }
+.lad-exercises {
+  margin: 8px 0 4px;
+  flex-wrap: wrap;
+}
+.radar-canvas {
+  height: 360px;
+  cursor: default;
+}
+.radar-clock {
+  font-size: 34px;
+  color: var(--text);
+}
 .blink-side .lad-lab {
   width: 100%;
 }

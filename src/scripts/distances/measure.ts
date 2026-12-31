@@ -1,6 +1,7 @@
-/* ORBIT, theme: the distance ladder, the tab «Measure it yourself». The blink comparator: two
-   pictures of the sky half a year apart flick back and forth; find the star that hops, then
-   measure the hop with a ruler and get its distance, as Bessel did for 61 Cygni in 1838. */
+/* ORBIT, theme: the distance ladder, the tab «Measure it yourself»: exercises to choose between.
+   The blink comparator: two pictures of the sky half a year apart flick back and forth; find the
+   star that hops, then measure the hop with a ruler and get its distance, as Bessel did for
+   61 Cygni in 1838. Radar to Venus is in radar-view.ts. */
 
 import { EN, tr } from "../shared/language.ts";
 import { PREFERS_STILL } from "../shared/environment.ts";
@@ -14,6 +15,12 @@ import {
   type FieldStar,
 } from "./blink.ts";
 import { fmt, fmt2 } from "./format.ts";
+import { setupRadar } from "./radar-view.ts";
+
+interface Exercise {
+  show: () => void;
+  hide: () => void;
+}
 
 const pick = (words: Bilingual) => words[EN ? 1 : 0];
 /** How wide the picture is, in arc seconds. */
@@ -51,7 +58,7 @@ function newRound(index: number): Round {
   };
 }
 
-export function setupMeasure(): { show: () => void; hide: () => void } {
+function setupBlink(): Exercise {
   const canvas = element<HTMLCanvasElement>("#blink");
   const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
   const step = element("#blink-step");
@@ -275,6 +282,50 @@ export function setupMeasure(): { show: () => void; hide: () => void } {
     },
     hide() {
       running = false;
+    },
+  };
+}
+
+const EXERCISES = { blink: setupBlink, radar: setupRadar } as const;
+type ExerciseKey = keyof typeof EXERCISES;
+const isExercise = (key: string | null): key is ExerciseKey =>
+  key !== null && Object.prototype.hasOwnProperty.call(EXERCISES, key);
+
+/** The tab: the exercise chosen in #ex=, made the first time it is shown. */
+export function setupMeasure(): Exercise {
+  const made: Partial<Record<ExerciseKey, Exercise>> = {};
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-exercise]")];
+  const wanted = new URLSearchParams(location.hash.slice(1)).get("ex");
+  let current: ExerciseKey = isExercise(wanted) ? wanted : "blink";
+  let visible = false;
+
+  function choose(key: ExerciseKey): void {
+    made[current]?.hide();
+    current = key;
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.exercise === key));
+    for (const part of document.querySelectorAll<HTMLElement>("[data-ex]"))
+      part.hidden = part.dataset.ex !== key;
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (key === "blink") hash.delete("ex");
+    else hash.set("ex", key);
+    history.replaceState(null, "", `#${hash}`);
+    if (!visible) return;
+    made[key] ??= EXERCISES[key]();
+    made[key]?.show();
+  }
+  for (const b of buttons)
+    b.addEventListener("click", () => {
+      if (isExercise(b.dataset.exercise ?? null)) choose(b.dataset.exercise as ExerciseKey);
+    });
+
+  return {
+    show() {
+      visible = true;
+      choose(current);
+    },
+    hide() {
+      visible = false;
+      made[current]?.hide();
     },
   };
 }
