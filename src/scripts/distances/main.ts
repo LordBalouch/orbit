@@ -25,6 +25,7 @@ import {
   type RungKey,
 } from "./ladder.ts";
 import { RUNG_TEXT } from "./rung-text.ts";
+import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
 import {
   DRAWINGS,
@@ -212,6 +213,8 @@ const view = {
   control: element("#lad-ctl"),
   note: element("#lad-note"),
   see: element("#lad-see"),
+  picture: element<HTMLImageElement>("#lad-pic-img"),
+  pictureCaption: element("#lad-pic-cap"),
   previous: element<HTMLButtonElement>('[data-lad="prev"]'),
   next: element<HTMLButtonElement>('[data-lad="next"]'),
 };
@@ -289,6 +292,50 @@ function drawLadder(): void {
 const rungAt = (px: number, py: number) =>
   rungBoxes.findIndex((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
 
+// ---------- the real picture for each rung ----------
+const pictureUrl = (p: RungPicture) => new URL(`img/${p.file}`, document.baseURI).href;
+const licenseText = (p: RungPicture) =>
+  p.license === "PD" ? tr("fri bruk", "public domain") : p.license;
+const bigPicture = element("#pic");
+
+function showPicture(p: RungPicture): void {
+  view.picture.src = pictureUrl(p);
+  view.picture.alt = pick(p.caption);
+  view.pictureCaption.textContent = `${pick(p.caption)} ⤢`;
+  element("#lad-pic").setAttribute(
+    "aria-label",
+    `${pick(p.caption)} ${tr("Åpne bildet stort, med kreditering.", "Open the picture large, with credit.")}`,
+  );
+}
+
+function openPicture(): void {
+  const p = RUNG_PICTURES[RUNGS[state.rung].key];
+  const img = element<HTMLImageElement>("#pic-img");
+  img.src = pictureUrl(p);
+  img.alt = pick(p.caption);
+  const caption = element("#pic-cap");
+  const credit = document.createElement("span");
+  const link = document.createElement("a");
+  credit.className = "muted";
+  credit.textContent = `${tr("Bildet", "Image")}: ${p.credit} · ${licenseText(p)} · `;
+  link.href = p.source;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = tr("kilde", "source");
+  credit.append(link);
+  caption.replaceChildren(pick(p.caption), document.createElement("br"), credit);
+  bigPicture.hidden = false;
+  bigPicture.querySelector<HTMLElement>("[data-close]")?.focus();
+}
+bigPicture.addEventListener("click", (e) => {
+  const from = e.target as Element;
+  if (from === bigPicture || from.closest("[data-close]")) closePicture();
+});
+function closePicture(): void {
+  bigPicture.hidden = true;
+  element("#lad-pic").focus();
+}
+
 // ---------- the card ----------
 function showOutput(): void {
   const out = document.querySelector("#lad-out");
@@ -309,6 +356,7 @@ function showCard(): void {
   view.text.innerHTML = words.text[EN ? 1 : 0].map((p) => `<p>${p}</p>`).join("");
   view.control.innerHTML = controlHtml(rung.key);
   view.note.textContent = pick(words.note);
+  showPicture(RUNG_PICTURES[rung.key]);
   view.see.textContent = `${SEE[rung.level]} ›`;
   view.previous.disabled = state.rung === 0;
   view.next.disabled = state.rung === RUNGS.length - 1;
@@ -341,6 +389,7 @@ cardElement.addEventListener("click", (e) => {
   if (action === "prev") goTo(state.rung - 1);
   else if (action === "next") goTo(state.rung + 1);
   else if (action === "pulse") state.pulseAt = performance.now() / 1000;
+  else if (action === "pic") openPicture();
   else if (action === "see") {
     const rung = RUNGS[state.rung];
     const at = rung.href.indexOf("#");
@@ -361,6 +410,10 @@ canvas.addEventListener("mousemove", (e) => {
   canvas.style.cursor = rungAt(e.clientX, e.clientY) >= 0 ? "pointer" : "default";
 });
 addEventListener("keydown", (e) => {
+  if (!bigPicture.hidden) {
+    if (e.key === "Escape") closePicture();
+    return;
+  }
   if ((e.target as Element).closest?.("input, textarea")) return;
   if (e.key === "ArrowUp" || e.key === "ArrowRight") goTo(state.rung + 1);
   else if (e.key === "ArrowDown" || e.key === "ArrowLeft") goTo(state.rung - 1);
