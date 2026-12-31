@@ -16,6 +16,7 @@ import {
 } from "./blink.ts";
 import { fmt, fmt2 } from "./format.ts";
 import { setupRadar } from "./radar-view.ts";
+import { setupCarry } from "./carry-view.ts";
 
 interface Exercise {
   show: () => void;
@@ -286,7 +287,7 @@ function setupBlink(): Exercise {
   };
 }
 
-const EXERCISES = { blink: setupBlink, radar: setupRadar } as const;
+const EXERCISES = { blink: setupBlink, radar: setupRadar, carry: setupCarry } as const;
 type ExerciseKey = keyof typeof EXERCISES;
 const isExercise = (key: string | null): key is ExerciseKey =>
   key !== null && Object.prototype.hasOwnProperty.call(EXERCISES, key);

@@ -3028,6 +3028,100 @@ html:not(.warp-in) .warp-title.on {
   margin: 8px 0 4px;
   flex-wrap: wrap;
 }
+/* An error carried up: the steps, and the expansion rate on a line under them. */
+.carry-main {
+  flex: 1 1 520px;
+  min-width: 280px;
+}
+.carry-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+.carry-steps li {
+  display: grid;
+  grid-template-columns: 1fr auto 76px;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+.carry-steps b {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.carry-steps i {
+  font-style: normal;
+  font-family: var(--mono);
+  text-align: right;
+  color: var(--text-3);
+}
+.carry-steps i.up {
+  color: #86efac;
+}
+.carry-steps i.down {
+  color: #fca5a5;
+}
+.carry-h0 {
+  margin-top: 18px;
+}
+.carry-line {
+  position: relative;
+  height: 64px;
+  margin-top: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.5);
+}
+.carry-band {
+  position: absolute;
+  bottom: 0;
+  height: 26px;
+  border-radius: 4px 4px 0 0;
+}
+.carry-band em {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-style: normal;
+  font-size: 12px;
+}
+.carry-band.planck {
+  background: rgba(96, 165, 250, 0.45);
+}
+.carry-band.planck em {
+  color: #93c5fd;
+}
+.carry-band.ladder {
+  background: rgba(251, 146, 60, 0.45);
+}
+.carry-band.ladder em {
+  color: #fdba74;
+}
+.carry-you {
+  position: absolute;
+  bottom: -26px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #020617;
+  font-size: 12px;
+}
+.carry-you::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: 30px;
+  background: #f8fafc;
+}
 .radar-canvas {
   height: 360px;
   cursor: default;
