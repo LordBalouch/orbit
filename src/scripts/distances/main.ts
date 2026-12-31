@@ -38,6 +38,8 @@ import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
 import { setupMeasure } from "./measure.ts";
 import { setupRoutes } from "./routes-view.ts";
 import { setupHistory } from "./history-view.ts";
+import { setupTravel } from "./travel-view.ts";
+import { setupModel } from "./model-view.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
 import {
   DRAWINGS,
@@ -527,10 +529,11 @@ about.addEventListener("click", (e) => {
 addEventListener("resize", resize);
 
 // ---------- the tabs: the ladder, and measure it yourself ----------
-type View = "ladder" | "measure" | "routes" | "history" | "journey";
+type View = "ladder" | "measure" | "routes" | "history" | "far" | "journey";
 let journey: { show: () => void; hide: () => void } | undefined;
 let routesMade = false;
 let historyMade = false;
+let farMade = false;
 let shownView: View = "ladder";
 let measure: ReturnType<typeof setupMeasure> | undefined;
 const modes = [...document.querySelectorAll<HTMLElement>("#mode [data-mode]")];
@@ -542,6 +545,7 @@ function setView(next: View): void {
   element("#measure").hidden = next !== "measure";
   element("#routes").hidden = next !== "routes";
   element("#history").hidden = next !== "history";
+  element("#far").hidden = next !== "far";
   element("#journey-view").hidden = next !== "journey";
   if (next === "journey") {
     if (journey) journey.show();
@@ -558,6 +562,11 @@ function setView(next: View): void {
   if (next === "history" && !historyMade) {
     historyMade = true;
     setupHistory((p) => openPicture(p));
+  }
+  if (next === "far" && !farMade) {
+    farMade = true;
+    setupTravel();
+    setupModel();
   }
   if (next === "measure") {
     measure ??= setupMeasure();
@@ -588,7 +597,7 @@ const wanted = hash.get("rung") ?? hash.get("trinn") ?? "";
 const wantedIndex = RUNGS.findIndex((r) => r.key === (LEGACY_RUNG_KEYS[wanted] ?? wanted));
 goTo(Math.max(0, wantedIndex));
 const wantedView = hash.get("view");
-const VIEWS: readonly View[] = ["measure", "routes", "history", "journey"];
+const VIEWS: readonly View[] = ["measure", "routes", "history", "far", "journey"];
 const shown = VIEWS.find((v) => v === wantedView);
 if (shown) setView(shown);
 requestAnimationFrame(frame);

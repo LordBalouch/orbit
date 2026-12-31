@@ -32,6 +32,9 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-mode="history" aria-pressed="false" data-en="History">
         Historien
       </button>
+      <button type="button" data-mode="far" aria-pressed="false" data-en="How far?">
+        Hvor langt?
+      </button>
       <button type="button" data-mode="journey" aria-pressed="false" data-en="The journey">
         Reisen
       </button>
@@ -402,6 +405,52 @@ import TopBar from "../components/TopBar.astro";
         mellom stjernene.
       </p>
     </div>
+  </section>
+
+  <section id="far" class="panel lad-measure" hidden aria-labelledby="far-h">
+    <div class="kicker" data-en="How far?">
+      Hvor langt?
+    </div>
+    <h2 id="far-h" data-en="How long does it take?">
+      Hvor lenge tar det?
+    </h2>
+    <p data-en="Pick a way to travel and see how long the trip to each landmark on the ladder takes, if you never stop and the universe holds still. The bars are logarithmic, with a day, a lifetime and the age of the universe marked.">
+      Velg hvordan du reiser, og se hvor lang tid turen til hvert landemerke på stigen tar, hvis du
+      aldri stopper og universet står stille. Strekene er logaritmiske, med et døgn, et liv og
+      universets alder merket av.
+    </p>
+    <div
+      class="seg lad-exercises"
+      id="travel-by"
+      role="group"
+      aria-label="Reis med"
+      data-en-aria-label="Travel by"
+    ></div>
+    <p class="note" id="travel-note" aria-live="polite"></p>
+    <ol class="travel-rows" id="travel-rows"></ol>
+    <p
+      class="note"
+      data-en="Far out the universe does not hold still. Space grows while you travel, and light we send today will never reach galaxies more than about 16 billion light years away."
+    >
+      Langt ute står ikke universet stille. Rommet vokser mens du reiser, og lys vi sender i dag
+      kommer aldri fram til galakser mer enn rundt 16 milliarder lysår unna.
+    </p>
+
+    <h2 id="model-h" data-en="The ladder in your neighbourhood">
+      Stigen i nabolaget ditt
+    </h2>
+    <p data-en="Shrink everything until the Sun is the size of something you can hold. How far away does everything else end up?">
+      Krymp alt til sola er på størrelse med noe du kan holde i hånda. Hvor langt unna havner
+      resten?
+    </p>
+    <div
+      class="seg lad-exercises"
+      id="model-sun"
+      role="group"
+      aria-label="Sola er"
+      data-en-aria-label="The Sun is"
+    ></div>
+    <ol class="model-rows" id="model-rows" aria-live="polite"></ol>
   </section>
 
   <section

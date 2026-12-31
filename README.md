@@ -1751,7 +1751,18 @@ parallaksene (Struve, Bessel, Henderson), Melkeveiens størrelse, Andromeda (Cur
 26. april 1920: velg Shapley eller Curtis på tre spørsmål før svaret kommer, og til slutt cefeiden
 V1 som avgjorde det. `src/scripts/distances/history.ts`.
 
-**Reisen** (`#view=journey`) er den femte fanen: en vei i 3D (three.js) fra jordas radius til
+**Hvor langt?** (`#view=far`) har to deler:
+- **Hvor lenge tar det?** Turen til hvert landemerke på stigen til fots, med bil, fly, Voyager 1
+  (17 km/s), Parker Solar Probe (192 km/s), lysseil (0,2 c, bare en plan) og lyset. Strekene er
+  logaritmiske, med et døgn, et liv og universets alder merket av. Til slutt står en merknad om at
+  lys vi sender i dag aldri når galakser mer enn rundt 16 milliarder lysår unna.
+  `src/scripts/distances/travel.ts`.
+- **Stigen i nabolaget ditt.** Gjør sola til en fotball, en klinkekule, et sandkorn eller et atom,
+  og se hvor langt unna resten havner, ved siden av en avstand du kjenner. Med sola som et atom
+  ligger Proxima 3 mm unna, Andromeda 1,7 km og Comahopen like langt som Oslo–Bergen.
+  `src/scripts/distances/model.ts`.
+
+**Reisen** (`#view=journey`) er den sjette fanen: en vei i 3D (three.js) fra jordas radius til
 bakgrunnsstrålingen, like lang for hver tierpotens. Hvert trinn er et farget felt langs veien der
 metoden virker, så du ser hvor de overlapper og gir stafettpinnen videre, og ekte bilder av
 landemerkene (Månen, Venuspassasjen, Gaia, RS Puppis, Andromeda, NGC 4258, Stephans kvintett,
