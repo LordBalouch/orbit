@@ -32,6 +32,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
     14. Reisetid.
     15. Avstandene i nabolaget ditt.
     16. Quiz.
+  - Brukeren: «kjør i den rekkefølgen du mener er best». Planen er 3, 4, 5, 1 med 8 og 6, så 10,
+    7, 11, 2, 12, 13, 9, 14, 15 og 16.
+  - **Ferdig:**
+    - **#308:** et ekte bilde per trinn (`distances/pictures.ts`, `public/img/distances/`). Knappen
+      på kortet åpner bildet stort med kreditering, og Esc lukker.
+    - **#309:** trinnet antikken (`ancient`), med Eratosthenes og Aristarkhos.
+    - **#310:** trinnet Venuspassasjen (`transit`), etter laseren fordi stigen må stige. `SEE` er
+      nå per trinn.
+    - **#311:** fanene Stigen og Mål selv (`#view=measure`), med blinkkomparatoren
+      (`blink.ts` og `measure.ts`).
+    - **#312:** radarekko fra Venus (`radar.ts` og `radar-view.ts`). Velgeren for øvelser bruker
+      `#ex=`.
+  - `ship.sh` venter nå på CI med `gh api` i en løkke, så nettfeil ikke stopper den.
+  - **Pass på:** `git add -A src` tar med nye filer som ennå ikke er ferdige. Det var slik et
+    utkast av `radar.ts` kom med i #311.
+  - **Neste:** 10, «Feilen forplanter seg» (`carry.ts` og `carry-view.ts`), som en øvelse under
+    Mål selv.
 
 - **Nyest (2026-12-30 kveld, MacBook, `~/kode/orbit`): ekte bilder i kalenderen (#307).**
   Brukeren syntes de kodetegnede maleriene var stygge, særlig januar–mars på skalaen Jorda, og
