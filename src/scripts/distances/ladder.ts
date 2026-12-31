@@ -27,6 +27,21 @@ export const sunOverMoon = (halfMoonDeg: number): number =>
 export const ARISTARCHUS_DEG = 87;
 export const TRUE_HALF_MOON_DEG = 89.853;
 
+// The transit of Venus (Halley's method). Two observers far apart on the Earth see Venus
+// cross the Sun along two chords. Venus is 1 − 0.723 AU from us at the transit and the Sun 1 AU,
+// so the chords seem apart by (baseline / AU) × (1 / 0.277 − 1), and the gap gives the AU.
+const VENUS_ORBIT_AU = 0.7233;
+const ARCSEC_PER_RADIAN = 206264.8;
+const TRANSIT_FACTOR = 1 / (1 - VENUS_ORBIT_AU) - 1;
+/** The baseline between the two observers as seen from the Sun, simplified (km). */
+const TRANSIT_BASELINE_KM = 10000;
+export const chordGapArcsec = (auKm: number, baselineKm = TRANSIT_BASELINE_KM): number =>
+  (baselineKm / auKm) * TRANSIT_FACTOR * ARCSEC_PER_RADIAN;
+export const auFromGap = (gapArcsec: number, baselineKm = TRANSIT_BASELINE_KM): number =>
+  (baselineKm * TRANSIT_FACTOR * ARCSEC_PER_RADIAN) / gapArcsec;
+/** Encke's distance to the Sun (1824) from the transits of 1761 and 1769 (km). */
+export const ENCKE_AU_KM = 153.3e6;
+
 // Rung 1: a pulse of light out and back. The time there and back gives the distance.
 export const echoKm = (seconds: number): number => (LIGHT_SPEED_KMS * seconds) / 2;
 export const echoSeconds = (km: number): number => (2 * km) / LIGHT_SPEED_KMS;
@@ -76,6 +91,7 @@ export const H0_PLANCK = [67.4, 0.5] as const;
 export type RungKey =
   | "ancient"
   | "laser"
+  | "transit"
   | "parallax"
   | "cepheids"
   | "supernovae"
@@ -109,6 +125,14 @@ export const RUNGS: readonly Rung[] = [
     color: "#22d3ee",
     level: 2,
     href: `solar-system.html#select=Moon&landing=apollo-15`,
+  },
+  {
+    key: "transit",
+    near: (0.277 * AU_KM) / LIGHT_YEAR_KM,
+    far: 3.2e-3,
+    color: "#86efac",
+    level: 2,
+    href: "solar-system.html#select=Venus",
   },
   {
     key: "parallax",

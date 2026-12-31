@@ -5,6 +5,10 @@ import {
   SUPERNOVA_MAGNITUDE,
   V1,
   ARISTARCHUS_DEG,
+  AU_KM,
+  ENCKE_AU_KM,
+  auFromGap,
+  chordGapArcsec,
   STADION_KM,
   TRUE_HALF_MOON_DEG,
   apparentMagnitude,
@@ -18,6 +22,14 @@ import {
   shifted,
   sunOverMoon,
 } from "./ladder.ts";
+
+test("the transit of Venus: the gap between the chords gives the distance to the Sun", () => {
+  const gap = chordGapArcsec(AU_KM); // 10,000 km seen from 1 AU, times 2.61
+  expect(gap).toBeGreaterThan(35);
+  expect(gap).toBeLessThan(37);
+  expect(auFromGap(gap)).toBeCloseTo(AU_KM, -3);
+  expect(auFromGap(chordGapArcsec(ENCKE_AU_KM)) / 1e6).toBeCloseTo(153.3, 3);
+});
 
 test("antiquity: Eratosthenes and Aristarchus", () => {
   expect(circumferenceStadia(7.2)).toBeCloseTo(250_000);
@@ -54,6 +66,7 @@ test("the rungs overlap and climb", () => {
   expect(RUNGS.map((r) => r.key)).toEqual([
     "ancient",
     "laser",
+    "transit",
     "parallax",
     "cepheids",
     "supernovae",
@@ -65,7 +78,7 @@ test("the rungs overlap and climb", () => {
     expect(high.far).toBeGreaterThanOrEqual(low.far);
   }
   // From parallax up, each rung is calibrated where it overlaps the one below.
-  for (const [low, high] of RUNGS.slice(3).map((r, i) => [RUNGS[i + 2], r])) {
+  for (const [low, high] of RUNGS.slice(4).map((r, i) => [RUNGS[i + 3], r])) {
     expect(high.near, `${low.key} to ${high.key}`).toBeLessThan(low.far);
   }
 });

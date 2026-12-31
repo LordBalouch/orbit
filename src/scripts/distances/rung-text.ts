@@ -36,6 +36,29 @@ export const RUNG_TEXT: Record<RungKey, RungText> = {
       "Eratosthenes' angles are drawn three times larger than they are, so they can be seen. At half Moon the Sun is off the drawing; the arrow points to it.",
     ],
   },
+  transit: {
+    short: ["Venus", "Venus"],
+    name: ["Venuspassasjen", "The transit of Venus"],
+    reach: ["Sola og planetene", "The Sun and the planets"],
+    text: [
+      [
+        "I 1716 foreslo Edmond Halley å bruke Venus til å måle avstanden til sola. Når Venus går over solskiva, ser observatører langt fra hverandre på jorda den gå langs litt ulike spor. Avstanden mellom sporene og grunnlinja mellom observatørene gir avstanden.",
+        "3. juni 1769 sto Maximilian Hell og János Sajnovics i Vardø, invitert av den dansk-norske kongen. James Cook målte den samme passasjen fra Tahiti. I 1824 regnet Johann Encke sammen målingene fra 1761 og 1769 og fikk 153 millioner km.",
+        "Venus ser ut til å henge fast i kanten av sola når den går inn og ut, «den svarte dråpen», så tidene ble usikre. Først radarekko fra Venus i 1961 slo avstanden fast mye mer nøyaktig.",
+        "Med avstanden til sola kjent ga Keplers tredje lov avstanden til alle planetene, for omløpstidene visste man allerede.",
+      ],
+      [
+        "In 1716 Edmond Halley suggested using Venus to measure the distance to the Sun. When Venus crosses the Sun's disc, observers far apart on the Earth see it move along slightly different chords. The gap between the chords and the baseline between the observers give the distance.",
+        "On 3 June 1769 Maximilian Hell and János Sajnovics stood in Vardø, invited by the king of Denmark-Norway. James Cook measured the same transit from Tahiti. In 1824 Johann Encke combined the measurements from 1761 and 1769 and got 153 million km.",
+        "Venus seems to stick to the edge of the Sun as it enters and leaves, \u201cthe black drop\u201d, so the times were uncertain. Only radar echoes from Venus in 1961 pinned the distance down far more precisely.",
+        "With the distance to the Sun known, Kepler's third law gave the distance to every planet, since their periods were already known.",
+      ],
+    ],
+    note: [
+      "Sporene er tegnet åtte ganger lenger fra hverandre enn de er, og Venus står der siktelinjene krysser. Regningen er forenklet: grunnlinja mellom observatørene er satt til 10 000 km sett fra sola.",
+      "The chords are drawn eight times further apart than they are, and Venus is where the sight lines cross. The sums are simplified: the baseline between the observers is set to 10,000 km as seen from the Sun.",
+    ],
+  },
   laser: {
     short: ["Laser", "Laser"],
     name: ["Laser og radar", "Laser and radar"],
