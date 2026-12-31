@@ -10,7 +10,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 ## Hvor vi slapp
 
 - **Nyest (2026-12-31, MacBook, `~/kode/orbit`): ideer til nivå Avstandene.** Brukeren: «nå
-  ideer til nivå distances». Claude la fram 16 ideer i fire grupper. Venter på brukerens valg:
+  ideer til nivå distances». Claude la fram 16 ideer i fire grupper:
   - **Visuelt:**
     1. Faner.
     2. 3D-reise ut gjennom stigen.
@@ -44,11 +44,22 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       (`blink.ts` og `measure.ts`).
     - **#312:** radarekko fra Venus (`radar.ts` og `radar-view.ts`). Velgeren for øvelser bruker
       `#ex=`.
+    - **#313:** «Feilen følger med opp» (`carry.ts` og `carry-view.ts`), en øvelse under Mål selv.
+    - **#314:** fanen «Andre veier» (`#view=routes`, `routes.ts` og `routes-view.ts`), med fem
+      sidegrener, H0 for hver og et bilde per kort.
+    - **#315:** «Hvilken avstand?» (`four.ts` og `four-view.ts`), med fire avstander og
+      vinkelstørrelsen som snur ved z ≈ 1,6.
+    - **#316:** fanen «Reisen» (`#view=journey`, `journey.ts`), en vei i 3D med et felt per
+      trinn og ekte bilder langs veien. three.js lastes først når fanen åpnes.
+    - **#317:** fanen «Historien» (`#view=history`, `history.ts` og `history-view.ts`). Den viser
+      hvor mye hver måling bommet, og har den store debatten der du velger Shapley eller Curtis.
+      Bildet er V1 fra ESA/Hubble opo1115a.
   - `ship.sh` venter nå på CI med `gh api` i en løkke, så nettfeil ikke stopper den.
   - **Pass på:** `git add -A src` tar med nye filer som ennå ikke er ferdige. Det var slik et
     utkast av `radar.ts` kom med i #311.
-  - **Neste:** 10, «Feilen forplanter seg» (`carry.ts` og `carry-view.ts`), som en øvelse under
-    Mål selv.
+  - **Neste:** 9, laserfotonene (`photons.ts` og `photons-view.ts`, påbegynt, ikke pushet). Det
+    blir en øvelse under Mål selv som følger APOLLO: 115 mJ ved 532 nm og 3·10¹⁷ fotoner, og
+    omtrent 1 av 10¹⁷ kommer tilbake. Deretter 14 reisetid, 15 nabolaget og 16 quiz.
 
 - **Nyest (2026-12-30 kveld, MacBook, `~/kode/orbit`): ekte bilder i kalenderen (#307).**
   Brukeren syntes de kodetegnede maleriene var stygge, særlig januar–mars på skalaen Jorda, og
