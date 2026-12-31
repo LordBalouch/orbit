@@ -40,6 +40,7 @@ import { setupRoutes } from "./routes-view.ts";
 import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
 import { setupModel } from "./model-view.ts";
+import { setupQuiz } from "./quiz-view.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
 import {
   DRAWINGS,
@@ -567,6 +568,7 @@ function setView(next: View): void {
     farMade = true;
     setupTravel();
     setupModel();
+    setupQuiz();
   }
   if (next === "measure") {
     measure ??= setupMeasure();
