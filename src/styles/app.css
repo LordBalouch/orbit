@@ -3276,6 +3276,143 @@ html:not(.warp-in) .warp-title.on {
 .routes-value {
   color: var(--text);
 }
+/* History: how far off each measurement was, as a bar out from «right». */
+.hist-groups {
+  max-width: 980px;
+}
+.hist-group h3 {
+  margin: 22px 0 4px;
+  font-size: 16px;
+}
+.hist-scale,
+.hist-rows li {
+  display: grid;
+  grid-template-columns: 84px minmax(200px, 340px) 1fr 150px;
+  gap: 12px;
+  align-items: center;
+}
+.hist-scale {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.hist-ends {
+  display: flex;
+  justify-content: space-between;
+}
+.hist-year {
+  white-space: nowrap;
+}
+.hist-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hist-rows li {
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+}
+.hist-who small {
+  display: block;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.hist-who .mono {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.hist-track {
+  position: relative;
+  height: 22px;
+}
+.hist-track::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(226, 232, 240, 0.5);
+}
+.hist-track i {
+  position: absolute;
+  top: 7px;
+  height: 8px;
+  border-radius: 4px;
+}
+.hist-track i.small {
+  background: #7dd3fc;
+}
+.hist-track i.large {
+  background: #fdba74;
+}
+.hist-rows em {
+  font-style: normal;
+  text-align: right;
+  font-size: 12px;
+}
+#debate-h {
+  margin-top: 32px;
+}
+.debate {
+  display: grid;
+  gap: 14px;
+  max-width: 980px;
+}
+.debate-ask {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.debate-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.debate-sides .btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(103, 232, 249, 0.12);
+}
+.debate-answer {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.debate-answer:empty {
+  display: none;
+}
+.debate-end {
+  display: grid;
+  grid-template-columns: minmax(200px, 360px) 1fr;
+  gap: 16px;
+  align-items: center;
+  max-width: 980px;
+  margin-top: 18px;
+}
+.debate-end[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .hist-scale,
+  .hist-rows li {
+    grid-template-columns: 52px 1fr 90px;
+  }
+  .hist-scale > span:empty {
+    display: none;
+  }
+  .hist-ends {
+    grid-column: 2;
+  }
+  .hist-who {
+    grid-column: 2 / 4;
+  }
+  .hist-track {
+    grid-column: 2;
+  }
+  .debate-end {
+    grid-template-columns: 1fr;
+  }
+}
 /* The journey: the road in 3D behind, a card on the left. */
 .lad-journey {
   position: fixed;

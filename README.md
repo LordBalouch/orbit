@@ -1737,7 +1737,15 @@ Toppen av de røde kjempene (CCHP 2024: 69,96) og Tully–Fisher (Schombert, McG
 gravitasjonsbølgene fra GW170817 (LIGO og Virgo 2017: 70, +12/−8) og linsene med
 tidsforsinkelse (H0LiCOW 2020: 73,3) klarer seg uten. `src/scripts/distances/routes.ts`.
 
-**Reisen** (`#view=journey`) er den fjerde fanen: en vei i 3D (three.js) fra jordas radius til
+**Historien** (`#view=history`) viser hvor mye hver måling bommet da den var ny, som en strek ut
+fra «riktig» på logaritmisk skala: avstanden til sola fra Aristarkhos (20 ganger for lite) via
+Cassini og Richer 1672, Encke 1824 og Newcomb 1895 til radaren fra Venus 1961, de første
+parallaksene (Struve, Bessel, Henderson), Melkeveiens størrelse, Andromeda (Curtis 1917, Hubble
+1925, Baade 1952) og Hubble-konstanten fra Hubbles 500 til Planck. Under står den store debatten
+26. april 1920: velg Shapley eller Curtis på tre spørsmål før svaret kommer, og til slutt cefeiden
+V1 som avgjorde det. `src/scripts/distances/history.ts`.
+
+**Reisen** (`#view=journey`) er den femte fanen: en vei i 3D (three.js) fra jordas radius til
 bakgrunnsstrålingen, like lang for hver tierpotens. Hvert trinn er et farget felt langs veien der
 metoden virker, så du ser hvor de overlapper og gir stafettpinnen videre, og ekte bilder av
 landemerkene (Månen, Venuspassasjen, Gaia, RS Puppis, Andromeda, NGC 4258, Stephans kvintett,
@@ -2117,7 +2125,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024); flere hendelser: Gaia-Enceladus (Helmi mfl. 2018), mørk energi (Riess mfl. 1998, Perlmutter mfl. 1999), Acasta-gneisen (Bowring og Williams 1999), rødalger (Bengtson mfl. 2017), Lomekwi (Harmand mfl. 2015), Dmanisi (Lordkipanidze mfl. 2013), Wonderwerk (Berna mfl. 2012), L'Anse aux Meadows (Kuitems mfl. 2021) | Egne tekster |
 | Bildene i den kosmiske kalenderen | [ESA/Hubble](https://esahubble.org/images/), [ESA/Webb](https://esawebb.org/images/), [ESO](https://www.eso.org/public/images/), [NASA Image and Video Library](https://images.nasa.gov/) og [Wikimedia Commons](https://commons.wikimedia.org/); maleriene av Charles R. Knight (Field Museum, Princeton University Art Museum). Hvert bilde med kreditering og lenke står i `src/scripts/calendar/pictures.ts` og i «Om kalenderen» | CC BY 4.0 (ESA, ESO), fri bruk (NASA, Knight) og CC BY / CC BY-SA for bildene fra Commons, som oppgitt per bilde |
-| Bildene på avstandsstigen | ESA/Hubble: PGC 18431 (potw1523a), NGC 4710 (heic0914a), M106 (heic1302a) og HE0435-1223 (heic1702a); ESO: nøytronstjerner (eso1733a); Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11 og SDOs bilde av Venuspassasjen 2012, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
+| Bildene på avstandsstigen | ESA/Hubble: PGC 18431 (potw1523a), NGC 4710 (heic0914a), M106 (heic1302a) og HE0435-1223 (heic1702a); ESO: nøytronstjerner (eso1733a); Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11 og SDOs bilde av Venuspassasjen 2012, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); NASA, ESA og Hubble Heritage Team: cefeiden V1 (opo1115a); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
 | Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
 | Meteorsvermene (nivå 1) | [International Meteor Organization](https://www.imo.net/), Meteor Shower Calendar: toppene, timetallene og radiantene | Kreditert her |
