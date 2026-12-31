@@ -3122,6 +3122,54 @@ html:not(.warp-in) .warp-title.on {
   height: 30px;
   background: #f8fafc;
 }
+/* Which distance: four bars, and the size of a galaxy against redshift. */
+.four-bars {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.four-bars li {
+  display: grid;
+  grid-template-columns: 210px 1fr 150px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.four-bars b {
+  font-family: var(--mono);
+  font-weight: 600;
+  text-align: right;
+}
+.four-track {
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.15);
+}
+.four-track i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.four-now .four-track i {
+  background: #7dd3fc;
+}
+.four-light .four-track i {
+  background: #fde68a;
+}
+.four-brightness .four-track i {
+  background: #fb923c;
+}
+.four-size .four-track i {
+  background: #c4b5fd;
+}
+.four-plot {
+  display: block;
+  width: 100%;
+  height: 260px;
+}
 .radar-canvas {
   height: 360px;
   cursor: default;

@@ -110,6 +110,9 @@ import TopBar from "../components/TopBar.astro";
       >
         Feilen følger med opp
       </button>
+      <button type="button" data-exercise="four" aria-pressed="false" data-en="Which distance?">
+        Hvilken avstand?
+      </button>
     </div>
     <div data-ex="blink">
       <h2 id="measure-h" data-en="Blink and find the star">
@@ -247,6 +250,39 @@ import TopBar from "../components/TopBar.astro";
             </button>
           </div>
           <div class="lad-out mono" id="carry-out" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div data-ex="four" hidden>
+      <h2 data-en="Which distance?">Hvilken avstand?</h2>
+      <p data-en="In a universe that grows, one galaxy has four distances. Where it is now, how far its light travelled, how far it seems from how faint it is, and how far it seems from how large it looks. Close by they agree. Far out they split, and beyond a certain point galaxies look larger the further away they are.">
+        I et univers som vokser, har én galakse fire avstander: der den er nå, hvor langt lyset
+        reiste, hvor langt unna den virker ut fra hvor svak den er, og ut fra hvor stor den ser ut.
+        Nær oss er de like. Langt ute spriker de, og forbi et visst punkt ser galaksene større ut jo
+        lenger unna de er.
+      </p>
+      <div class="blink-wrap">
+        <div class="carry-main">
+          <ul class="four-bars" id="four-bars"></ul>
+          <canvas
+            id="four-plot"
+            class="four-plot"
+            aria-label="Hvor stor en galakse på 100 000 lysår ser ut, mot rødforskyvningen. Den er minst ved z rundt 1,6."
+            data-en-aria-label="How large a galaxy 100,000 light years across looks, against redshift. It is smallest at z around 1.6."
+          ></canvas>
+        </div>
+        <div class="blink-side">
+          <label class="lad-lab">
+            <span data-en="The redshift z">Rødforskyvningen z</span>
+            <input type="range" id="four-z" min="0" max="1000" value="600" />
+          </label>
+          <div class="lad-out mono" id="four-out" aria-live="polite"></div>
+          <p
+            class="note"
+            data-en="Worked out with Planck&amp;#39;s values, as on levels 5 and 6. The bars are on a logarithmic scale."
+          >
+            Regnet med Planck-verdiene, som på nivå 5 og 6. Strekene er på logaritmisk skala.
+          </p>
         </div>
       </div>
     </div>

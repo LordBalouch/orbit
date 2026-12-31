@@ -1725,6 +1725,10 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   eller i lysstyrken til cefeidene (±0,25 størrelsesklasser). Avstandene på trinnene over flytter
   seg like mye, og Hubble-konstanten fra stigen (73,0) flytter seg mot eller bort fra Planck
   (67,4). For å treffe Planck må alle avstandene være 8,3 % lengre. `carry.ts` og `carry-view.ts`.
+- **Hvilken avstand?** (`#ex=four`): en glidebryter for rødforskyvningen fra 0,01 til 20 gir de
+  fire avstandene til samme galakse (der den er nå, hvor langt lyset reiste, ut fra lysstyrken og
+  ut fra størrelsen), og en graf over hvor stor en galakse på 100 000 lysår ser ut. Den er minst
+  ved z ≈ 1,6 og ser større ut igjen lenger ute. Planck-verdiene. `four.ts` og `four-view.ts`.
 
 **Andre veier** (`#view=routes`) er den tredje fanen: fem metoder ved siden av stigen, hver med
 et ekte bilde, rekkevidde og hvilken Hubble-konstant den gir, på én linje med Planck og stigen.
