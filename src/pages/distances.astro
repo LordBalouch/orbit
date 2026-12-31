@@ -18,7 +18,16 @@ import TopBar from "../components/TopBar.astro";
     data-en-aria-label="An illustration of the rung, and the ladder showing how far each method reaches."
   ></canvas>
 
-  <TopBar current="distances" />
+  <TopBar current="distances">
+    <div id="mode" class="seg big" role="group" aria-label="Visning" data-en-aria-label="View">
+      <button type="button" data-mode="ladder" aria-pressed="true" data-en="The ladder">
+        Stigen
+      </button>
+      <button type="button" data-mode="measure" aria-pressed="false" data-en="Measure it yourself">
+        Mål selv
+      </button>
+    </div>
+  </TopBar>
   <header class="hud hud-tl"></header>
 
   <div class="hud hud-tr">
@@ -67,6 +76,60 @@ import TopBar from "../components/TopBar.astro";
       </button>
     </span>
   </footer>
+
+  <section id="measure" class="panel lad-measure" hidden aria-labelledby="measure-h">
+    <div class="kicker" data-en="Measure it yourself">
+      Mål selv
+    </div>
+    <h2 id="measure-h" data-en="Blink and find the star">
+      Blink og finn stjernen
+    </h2>
+    <p data-en="Two pictures of the same patch of sky, taken in January and July, flick back and forth. A nearby star hops against the far ones, because we look from two ends of the Earth&amp;#39;s orbit. In 1838 Friedrich Bessel found the hop of 61 Cygni this way, the first distance to a star.">
+      To bilder av den samme biten av himmelen, tatt i januar og juli, blinker fram og tilbake. En
+      nær stjerne hopper mot de fjerne, fordi vi ser fra hver sin ende av jordbanen. I 1838 fant
+      Friedrich Bessel hoppet til 61 Cygni slik, den første avstanden til en stjerne.
+    </p>
+    <div class="blink-wrap">
+      <canvas
+        id="blink"
+        class="blink-canvas"
+        tabindex="0"
+        aria-label="To bilder av himmelen som blinker. Klikk på stjernen som hopper, eller bruk knappen Vis stjernen."
+        data-en-aria-label="Two pictures of the sky that blink. Click the star that hops, or use the button Show the star."
+      ></canvas>
+      <div class="blink-side">
+        <div class="kicker mono" id="blink-count"></div>
+        <div class="row">
+          <button type="button" class="btn" id="blink-play" aria-pressed="true" data-en="Blink">
+            Blink
+          </button>
+          <button type="button" class="btn" data-photo="0" aria-pressed="true" data-en="January">
+            Januar
+          </button>
+          <button type="button" class="btn" data-photo="1" aria-pressed="false" data-en="July">
+            Juli
+          </button>
+        </div>
+        <p id="blink-step" aria-live="polite"></p>
+        <button type="button" class="btn ghost" id="blink-show" data-en="Show the star">
+          Vis stjernen
+        </button>
+        <label class="lad-lab" id="blink-ruler" hidden>
+          <span data-en="The ruler">Linjalen</span>
+          <input type="range" min="0.1" max="2" step="0.01" value="1" />
+        </label>
+        <div class="lad-out mono" id="blink-out" aria-live="polite"></div>
+        <button type="button" class="btn primary" id="blink-next" hidden></button>
+        <p
+          class="note"
+          data-en="The picture is 3.6 arc seconds wide, far smaller than a telescope on the ground sees sharply. Gaia measures hops that small, and a thousand times smaller."
+        >
+          Bildet er 3,6 buesekunder bredt, langt mindre enn en kikkert på bakken ser skarpt. Gaia
+          måler hopp så små, og tusen ganger mindre.
+        </p>
+      </div>
+    </div>
+  </section>
 
   <div id="pic" class="overlay" hidden>
     <figure class="dialog lad-big" role="dialog" aria-labelledby="pic-cap">

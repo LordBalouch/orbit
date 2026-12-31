@@ -1709,6 +1709,15 @@ malt av Bernardo Strozzi, speilet Apollo 11 satte på Månen, Venus foran sola i
 lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra WMAP (`src/scripts/distances/pictures.ts`, filene i
 `public/img/distances/`).
 
+**Mål selv** (`distances.html#view=measure`) er den andre fanen. Der står øvelser du gjør selv:
+
+- **Blink og finn stjernen:** to bilder av himmelen fra januar og juli blinker fram og tilbake,
+  slik astronomene gjorde med blinkkomparatoren. Klikk på stjernen som hopper (eller «Vis
+  stjernen»), og dra linjalen til den passer med hoppet. Hoppet er to ganger parallaksen, og det
+  gir avstanden. Fem stjerner: 61 Cygni (Bessel 1838), Vega (Struve 1837), Alfa Centauri A
+  (Henderson 1839), Barnards stjerne og Proxima Centauri, med parallakser fra Gaia DR3 og
+  Hipparcos. `src/scripts/distances/blink.ts` og `measure.ts`.
+
 Til høyre står stigen på logaritmisk skala, med landemerker fra jorda til bakgrunnsstrålingen;
 klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen ligger i
 `src/scripts/distances/ladder.ts`, tegningene i `src/scripts/distances/drawings.ts`.
