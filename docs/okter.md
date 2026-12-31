@@ -9,7 +9,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-31, MacBook, `~/kode/orbit`): ideer til nivå Avstandene.** Brukeren: «nå
+- **Nyest (2026-12-31, MacBook, `~/kode/orbit`): ideer til nivå Avstandene, alle ferdige (#308–#320).** Brukeren: «nå
   ideer til nivå distances». Claude la fram 16 ideer i fire grupper:
   - **Visuelt:**
     1. Faner.
@@ -57,9 +57,19 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - `ship.sh` venter nå på CI med `gh api` i en løkke, så nettfeil ikke stopper den.
   - **Pass på:** `git add -A src` tar med nye filer som ennå ikke er ferdige. Det var slik et
     utkast av `radar.ts` kom med i #311.
-  - **Neste:** 9, laserfotonene (`photons.ts` og `photons-view.ts`, påbegynt, ikke pushet). Det
-    blir en øvelse under Mål selv som følger APOLLO: 115 mJ ved 532 nm og 3·10¹⁷ fotoner, og
-    omtrent 1 av 10¹⁷ kommer tilbake. Deretter 14 reisetid, 15 nabolaget og 16 quiz.
+    - **#318:** øvelsen «Fotonene som kommer tilbake» (`photons.ts` og `photons-view.ts`). Den
+      følger APOLLO: 115 mJ ved 532 nm, seeing, speilstørrelse og reflektor (Apollo 11/15), og du
+      kan skyte 20 pulser og telle fotonene som kommer tilbake.
+    - **#319:** fanen «Hvor langt?» (`#view=far`). Reisetid med sju fartøy fra gange til lys
+      (`travel.ts`), der det som tar lenger tid enn universets alder blir oransje. Skalamodellen
+      (`model.ts`) lar Sola være fotball, klinkekule, sandkorn eller atom. Idé 15 (nabolaget) ble
+      skalamodellen med kjente avstander fra hverdagen.
+    - **#320:** «Gjett avstanden» (`quiz.ts` og `quiz-view.ts`) nederst i «Hvor langt?»: ti
+      avstander, en logaritmisk glider og poeng etter hvor mange tierpotenser du bommer med.
+  - **Alle 16 ideene er ferdige og publisert.**
+  - **Neste:** vente på brukerens inntrykk. En axe-sjekk (WCAG 2.1) av de nye fanene og
+    øvelsene på Avstandene er ikke gjort ennå. Alt er testet i headless Chrome uten feil i
+    konsollen.
 
 - **Nyest (2026-12-30 kveld, MacBook, `~/kode/orbit`): ekte bilder i kalenderen (#307).**
   Brukeren syntes de kodetegnede maleriene var stygge, særlig januar–mars på skalaen Jorda, og
