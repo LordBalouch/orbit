@@ -29,6 +29,9 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-mode="routes" aria-pressed="false" data-en="Other routes">
         Andre veier
       </button>
+      <button type="button" data-mode="history" aria-pressed="false" data-en="History">
+        Historien
+      </button>
       <button type="button" data-mode="journey" aria-pressed="false" data-en="The journey">
         Reisen
       </button>
@@ -305,6 +308,45 @@ import TopBar from "../components/TopBar.astro";
     </p>
     <div class="routes-h0" id="routes-h0"></div>
     <div class="routes-grid" id="routes-grid"></div>
+  </section>
+
+  <section id="history" class="panel lad-measure" hidden aria-labelledby="history-h">
+    <div class="kicker" data-en="History">
+      Historien
+    </div>
+    <h2 id="history-h" data-en="How far off were they?">
+      Hvor mye bommet de?
+    </h2>
+    <p data-en="Each measurement against what we know today. The bar goes left when the answer was too small and right when it was too large, on a logarithmic scale: one step is the same factor everywhere. The step from Aristarchus to the radar is a factor of twenty, then a few per cent, then a few hundred kilometres.">
+      Hver måling mot det vi vet i dag. Streken går til venstre når svaret var for lite og til høyre
+      når det var for stort, på logaritmisk skala: ett steg er samme faktor overalt. Veien fra
+      Aristarkhos til radaren går fra en faktor tjue, via noen prosent, til noen hundre kilometer.
+    </p>
+    <div class="hist-groups" id="history-groups"></div>
+
+    <h2 id="debate-h" data-en="The Great Debate, 1920">
+      Den store debatten, 1920
+    </h2>
+    <p data-en="On 26 April 1920 Harlow Shapley and Heber Curtis met in Washington to argue about how big the universe is. Pick a side on each question before you see the answer.">
+      26. april 1920 møttes Harlow Shapley og Heber Curtis i Washington for å krangle om hvor stort
+      universet er. Velg side på hvert spørsmål før du ser svaret.
+    </p>
+    <div class="debate" id="debate"></div>
+    <div class="debate-end" id="debate-end" hidden>
+      <button
+        type="button"
+        class="lad-pic"
+        aria-label="Cefeiden V1 i Andromeda. Åpne bildet stort, med kreditering."
+        data-en-aria-label="The Cepheid V1 in Andromeda. Open the picture large, with credit."
+      >
+        <img alt="" src="" loading="lazy" />
+      </button>
+      <p data-en="The plate settled it three years later. Each was right about something: Shapley about where we live, Curtis about what the spirals are. And both were wrong about the size, because neither knew about the dust between the stars.">
+        Platen avgjorde det tre år senere. Hver hadde rett i noe: Shapley om hvor vi bor, Curtis om
+        hva spiralene er. Og begge tok feil om størrelsen, fordi ingen av dem visste om støvet
+        mellom stjernene.
+      </p>
+    </div>
   </section>
 
   <section
