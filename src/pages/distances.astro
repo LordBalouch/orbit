@@ -30,6 +30,10 @@ import TopBar from "../components/TopBar.astro";
     <div class="kicker" id="lad-kicker"></div>
     <h2 id="lad-name"></h2>
     <div class="sz-size mono" id="lad-range"></div>
+    <button type="button" class="lad-pic" id="lad-pic" data-lad="pic">
+      <img alt="" id="lad-pic-img" />
+      <span id="lad-pic-cap"></span>
+    </button>
     <div id="lad-text"></div>
     <div class="lad-ctl" id="lad-ctl"></div>
     <p class="note" id="lad-note"></p>
@@ -63,6 +67,16 @@ import TopBar from "../components/TopBar.astro";
       </button>
     </span>
   </footer>
+
+  <div id="pic" class="overlay" hidden>
+    <figure class="dialog lad-big" role="dialog" aria-labelledby="pic-cap">
+      <button type="button" class="close" data-close aria-label="Lukk" data-en-aria-label="Close">
+        ×
+      </button>
+      <img alt="" id="pic-img" />
+      <figcaption id="pic-cap"></figcaption>
+    </figure>
+  </div>
 
   <div id="about" class="overlay" hidden>
     <div class="dialog about" role="dialog" aria-labelledby="about-h">
