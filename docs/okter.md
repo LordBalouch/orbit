@@ -9,6 +9,30 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
+- **Nyest (2026-12-31, MacBook, `~/kode/orbit`): ideer til nivå Avstandene.** Brukeren: «nå
+  ideer til nivå distances». Claude la fram 16 ideer i fire grupper. Venter på brukerens valg:
+  - **Visuelt:**
+    1. Faner.
+    2. 3D-reise ut gjennom stigen.
+    3. Ekte bilder per trinn.
+  - **Trinnene som mangler:**
+    4. Antikken: Eratosthenes og Aristarkhos.
+    5. Venuspassasjen 1769 med Hell i Vardø.
+    6. Radarekko fra Venus.
+    7. Sidegrenene: TRGB, Tully–Fisher, maser i NGC 4258, gravitasjonsbølger (GW170817) og
+       linser.
+  - **Mål selv:**
+    8. Blink-parallakse.
+    9. Laserfotonene.
+    10. Feilen som forplanter seg.
+    11. Hvilken avstand? (fire mål og vinkelstørrelsen som snur).
+  - **Forstå:**
+    12. Historien om målingene.
+    13. Den store debatten 1920.
+    14. Reisetid.
+    15. Avstandene i nabolaget ditt.
+    16. Quiz.
+
 - **Nyest (2026-12-30 kveld, MacBook, `~/kode/orbit`): ekte bilder i kalenderen (#307).**
   Brukeren syntes de kodetegnede maleriene var stygge, særlig januar–mars på skalaen Jorda, og
   spurte om en spillmotor ville hjelpe. Svaret var nei: Claude kan ikke lage rasterbilder, og en
