@@ -4,7 +4,11 @@ import {
   RUNGS,
   SUPERNOVA_MAGNITUDE,
   V1,
+  ARISTARCHUS_DEG,
+  STADION_KM,
+  TRUE_HALF_MOON_DEG,
   apparentMagnitude,
+  circumferenceStadia,
   coinKm,
   distanceLy,
   echoKm,
@@ -12,7 +16,16 @@ import {
   leavitt,
   parallaxArcsec,
   shifted,
+  sunOverMoon,
 } from "./ladder.ts";
+
+test("antiquity: Eratosthenes and Aristarchus", () => {
+  expect(circumferenceStadia(7.2)).toBeCloseTo(250_000);
+  expect(circumferenceStadia(7.2) * STADION_KM).toBeCloseTo(39_375);
+  expect(sunOverMoon(ARISTARCHUS_DEG)).toBeCloseTo(19.1, 1);
+  expect(sunOverMoon(TRUE_HALF_MOON_DEG)).toBeGreaterThan(385);
+  expect(sunOverMoon(TRUE_HALF_MOON_DEG)).toBeLessThan(395); // 149.6 million km / 384,400 km
+});
 
 test("each rung gives the known distance", () => {
   expect(echoKm(2.5)).toBeCloseTo(374_741, -2); // 2.5 s there and back
@@ -39,6 +52,7 @@ test("each rung gives the known distance", () => {
 
 test("the rungs overlap and climb", () => {
   expect(RUNGS.map((r) => r.key)).toEqual([
+    "ancient",
     "laser",
     "parallax",
     "cepheids",
@@ -51,7 +65,7 @@ test("the rungs overlap and climb", () => {
     expect(high.far).toBeGreaterThanOrEqual(low.far);
   }
   // From parallax up, each rung is calibrated where it overlaps the one below.
-  for (const [low, high] of RUNGS.slice(2).map((r, i) => [RUNGS[i + 1], r])) {
+  for (const [low, high] of RUNGS.slice(3).map((r, i) => [RUNGS[i + 2], r])) {
     expect(high.near, `${low.key} to ${high.key}`).toBeLessThan(low.far);
   }
 });

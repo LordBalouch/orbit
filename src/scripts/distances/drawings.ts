@@ -14,6 +14,7 @@ import {
   SPECTRAL_LINES,
   SUPERNOVA_MAGNITUDE,
   apparentMagnitude,
+  sunOverMoon,
   leavitt,
   shifted,
   type RungKey,
@@ -21,8 +22,12 @@ import {
 import { fmt, fmt0, fmt1, fmt2 } from "./format.ts";
 
 export interface LadderState {
-  /** The rung shown, 0 to 5. */
+  /** The rung shown, 0 to 6. */
   rung: number;
+  /** Rung 0: the angle of the shadow at Alexandria, and the angle between the Moon and the Sun
+      at half Moon (degrees). */
+  shadowDeg: number;
+  halfMoonDeg: number;
   /** When the last laser pulse left, in seconds of page time. */
   pulseAt: number;
   parallaxLy: number;
@@ -120,6 +125,164 @@ const FAR_STARS = (() => {
     alpha: 0.3 + random() * 0.7,
   }));
 })();
+
+// ---------- rung 0: antiquity ----------
+const RAD = Math.PI / 180;
+const SUNLIGHT = "rgba(253,224,71,0.55)";
+const ANGLE_ZOOM = 3;
+
+/** An arc for an angle at a point, with its label. */
+function angleMark(
+  p: Painter,
+  x: number,
+  y: number,
+  r: number,
+  from: number,
+  to: number,
+  label: string,
+): void {
+  const { ctx } = p;
+  ctx.strokeStyle = "#fde68a";
+  ctx.beginPath();
+  ctx.arc(x, y, r, Math.min(from, to), Math.max(from, to));
+  ctx.stroke();
+  if (!label) return;
+  const mid = (from + to) / 2;
+  p.text(label, x + (r + 14) * Math.cos(mid), y + (r + 14) * Math.sin(mid) + 4, {
+    align: "center",
+    color: "#fde68a",
+  });
+}
+
+/** Eratosthenes: parallel sunlight, a well at Syene with no shadow, a stick at Alexandria. */
+function drawEratosthenes(p: Painter, b: Box, state: LadderState): void {
+  const { ctx } = p;
+  const R = Math.min(b.w * 0.45, b.h * 0.45);
+  const cx = b.x + b.w / 2;
+  const cy = b.y + b.h * 0.34 + R;
+  const top = b.y + 30;
+  p.text(tr("Eratosthenes, ca. 240 f.Kr.", "Eratosthenes, c. 240 BC"), b.x, b.y + 4, {
+    color: "#e7c98a",
+  });
+  p.text(tr("sollyset kommer parallelt", "the sunlight arrives parallel"), b.x, b.y + 20, {
+    size: 10.5,
+  });
+  const surfaceY = (x: number) => cy - Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
+  for (let x = cx - R * 0.95; x <= cx + R * 0.95; x += R / 4)
+    p.line(x, top, x, surfaceY(x), "rgba(253,224,71,0.18)");
+  // The Earth, cut off at the bottom of the box.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(b.x - 40, b.y, b.w + 80, b.h);
+  ctx.clip();
+  p.disc(cx, cy, R, "#3b82f6", "#0b1f4d");
+  ctx.restore();
+  // Syene straight below the Sun; Alexandria the shadow angle to the north (left), drawn three
+  // times larger so it can be seen.
+  const theta = -90 * RAD - ANGLE_ZOOM * state.shadowDeg * RAD;
+  const sx = cx;
+  const sy = cy - R;
+  const ax = cx + R * Math.cos(theta);
+  const ay = cy + R * Math.sin(theta);
+  const stick = Math.max(30, R * 0.3);
+  const tx = cx + (R + stick) * Math.cos(theta);
+  const ty = cy + (R + stick) * Math.sin(theta);
+  const gx = tx;
+  const gy = surfaceY(gx);
+  // The rays that matter: down the well, and past the top of the stick.
+  ctx.lineWidth = 1.6;
+  p.line(sx, top, sx, sy, SUNLIGHT);
+  p.line(tx, top, gx, gy, SUNLIGHT);
+  ctx.lineWidth = 1;
+  p.line(sx, sy, cx, cy, "rgba(226,232,240,0.45)", [4, 4]);
+  p.line(ax, ay, cx, cy, "rgba(226,232,240,0.45)", [4, 4]);
+  ctx.fillStyle = "rgba(2,6,23,0.75)";
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(tx, ty);
+  ctx.lineTo(gx, gy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  p.line(ax, ay, tx, ty, "#f8fafc");
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#020617";
+  ctx.fillRect(sx - 3, sy - 1, 6, 9);
+  const deg = `${fmt1.format(state.shadowDeg)}°`;
+  angleMark(p, cx, cy, Math.min(46, R * 0.35), -90 * RAD, theta, deg);
+  angleMark(p, tx, ty, 20, 90 * RAD, 90 * RAD + (theta + 90 * RAD), "");
+  p.text("Syene", sx + 8, sy - 8, { color: "#e2e8f0" });
+  // The labels beside the stick, on the side where there is room.
+  const room = tx - b.x > 120;
+  const lx = room ? tx - 12 : tx + 12;
+  const align = room ? "right" : "left";
+  p.text("Alexandria", lx, ty - 8, { align, color: "#e2e8f0" });
+  p.text(tr(`skygge ${deg}`, `shadow ${deg}`), lx, ty + 12, { align, color: "#fde68a" });
+  p.text(tr("5 000 stadier", "5,000 stadia"), (sx + tx) / 2, ty - 34, {
+    align: "center",
+    size: 10.5,
+  });
+}
+
+/** Aristarchus: at half Moon the angle at the Moon is a right angle, so the angle at the Earth
+    between the Moon and the Sun says how much further the Sun is. */
+function drawAristarchus(p: Painter, b: Box, t: number, state: LadderState): void {
+  const { ctx } = p;
+  p.text(tr("Aristarkhos, ca. 270 f.Kr.", "Aristarchus, c. 270 BC"), b.x, b.y + 4, {
+    color: "#e7c98a",
+  });
+  p.text(tr("vinkelen ved halvmåne", "the angle at half Moon"), b.x, b.y + 20, { size: 10.5 });
+  const ex = b.x + 30;
+  const ey = b.y + b.h - 40;
+  const dm = b.h * 0.6;
+  const mx = ex;
+  const my = ey - dm;
+  const h = state.halfMoonDeg * RAD;
+  const right = b.x + b.w - 10;
+  const sunX = ex + dm * Math.tan(h);
+  const onScreen = sunX <= right - 20;
+  const endX = onScreen ? sunX : right;
+  // Earth to Moon, Moon toward the Sun, Earth toward the Sun.
+  p.line(ex, ey, mx, my, "rgba(226,232,240,0.6)");
+  p.line(mx, my, endX, my, SUNLIGHT);
+  const along = (endX - ex) / Math.sin(h);
+  p.line(ex, ey, ex + along * Math.sin(h), ey - along * Math.cos(h), SUNLIGHT, [5, 4]);
+  ctx.strokeStyle = "rgba(226,232,240,0.6)";
+  ctx.strokeRect(mx, my, 10, 10);
+  angleMark(p, ex, ey, 34, -90 * RAD, -90 * RAD + h, `${fmt2.format(state.halfMoonDeg)}°`);
+  p.disc(ex, ey, 9, "#7dd3fc", "#1d4ed8");
+  // The Moon, lit on the side toward the Sun.
+  ctx.fillStyle = "#334155";
+  ctx.beginPath();
+  ctx.arc(mx, my, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#e5e7eb";
+  ctx.beginPath();
+  ctx.arc(mx, my, 9, -Math.PI / 2, Math.PI / 2);
+  ctx.fill();
+  p.text(tr("Jorda", "Earth"), ex, ey + 26, { align: "center" });
+  p.text(tr("halvmåne", "half Moon"), mx + 16, my + 26);
+  const times = fmt.format(sunOverMoon(state.halfMoonDeg));
+  if (onScreen) {
+    p.glow(sunX, my, 26, "rgba(253,224,71,0.8)");
+    p.disc(sunX, my, 8, "#fef9c3", "#f59e0b");
+  } else {
+    const pulse = PREFERS_STILL ? 0 : 4 * Math.sin(t * 3);
+    p.text("→", right - 6 + pulse, my + 5, { size: 18, color: "#fde68a", align: "right" });
+  }
+  p.text(
+    tr(`Sola: ${times} ganger så langt som Månen`, `the Sun: ${times} times as far as the Moon`),
+    Math.min(endX, right) - (onScreen ? 0 : 26),
+    my - 14,
+    { align: "right", color: "#fde68a" },
+  );
+}
+
+function drawAncient(p: Painter, b: Box, t: number, state: LadderState): void {
+  const half = b.w / 2;
+  drawEratosthenes(p, { x: b.x, y: b.y, w: half - 20, h: b.h }, state);
+  drawAristarchus(p, { x: b.x + half + 20, y: b.y, w: half - 20, h: b.h }, t, state);
+}
 
 // ---------- rung 1: laser ----------
 /** The distance to the Moon right now, centre to centre (km). */
@@ -591,6 +754,7 @@ export const DRAWINGS: Record<
   RungKey,
   (p: Painter, b: Box, t: number, state: LadderState) => void
 > = {
+  ancient: drawAncient,
   laser: drawLaser,
   parallax: drawParallax,
   cepheids: drawCepheid,

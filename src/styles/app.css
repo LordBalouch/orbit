@@ -3033,6 +3033,9 @@ html:not(.warp-in) .warp-title.on {
   font-family: var(--mono);
   letter-spacing: 0.04em;
 }
+.lad-out + .lad-lab {
+  margin-top: 14px;
+}
 .lad-lab input {
   accent-color: var(--accent);
   width: 100%;

@@ -1678,30 +1678,34 @@ går. Lenke: `calendar.html#event=asteroid`. Hendelsene og regningen ligger i
 ## Avstandene
 
 `distances.html`, fanen etter Kalenderen: avstandsstigen, hvordan vi vet hvor langt unna ting
-er. Ingen metode rekker fra Månen til kanten av universet, så det er seks trinn, og hvert
+er. Ingen metode rekker fra Månen til kanten av universet, så det er sju trinn, og hvert
 kalibreres der det overlapper trinnet under. Hvert trinn har en tegning som beveger seg, en
 glidebryter med ekte tall, og en knapp som tar deg dit det synes i ORBIT:
 
-1. **Laser og radar:** jorda og Månen i riktig skala, og en laserpuls i ekte fart. Avstanden er
+1. **Antikken:** Eratosthenes måler jorda med skyggen av en stang i Alexandria mens sola står
+   rett over Syene (7,2° gir 250 000 stadier, rundt 39 400 km), og Aristarkhos måler vinkelen
+   mellom Månen og Sola ved halvmåne (87° gir 19 ganger lenger unna, riktig er 89,85° og 390).
+   To glidebrytere, og vinklene hos Eratosthenes er tegnet tre ganger større.
+2. **Laser og radar:** jorda og Månen i riktig skala, og en laserpuls i ekte fart. Avstanden er
    Månens akkurat nå, og ekkoet kommer etter omtrent 2,5 sekunder. Radar fra Venus ga den
    astronomiske enheten. Knappen går til Apollo 15-speilet på nivå 2.
-2. **Parallakse:** jorda rundt sola og en nær stjerne som vingler mot de fjerne. Glidebryteren
+3. **Parallakse:** jorda rundt sola og en nær stjerne som vingler mot de fjerne. Glidebryteren
    gir vinkelen fra 4 til 30 000 lysår, sammenlignet med en mynt på 2 cm.
-3. **Cepheider:** en stjerne som pulserer, lyskurven og Leavitts lov (Benedict mfl. 2007).
+4. **Cepheider:** en stjerne som pulserer, lyskurven og Leavitts lov (Benedict mfl. 2007).
    Hubbles V1 i Andromeda, 31,4 dager og størrelsesklasse 19,1, gir 2,4 millioner lysår.
-4. **Supernovaer type Ia:** en galakse med en supernova som blusser opp, og hvor svak den ser ut
+5. **Supernovaer type Ia:** en galakse med en supernova som blusser opp, og hvor svak den ser ut
    på skalaen fra øyet til JWST, fra 10 millioner til 10 milliarder lysår.
-5. **Rødforskyvning:** spekteret i laboratoriet og fra galaksen, og en bølge som strekkes på
+6. **Rødforskyvning:** spekteret i laboratoriet og fra galaksen, og en bølge som strekkes på
    veien. Avstanden og reisetiden regnes med Planck-verdiene, som på nivå 5 og 6.
-6. **Den kosmiske linjalen:** lydbølgene fra det unge universet (480 millioner lysår), og de to
+7. **Den kosmiske linjalen:** lydbølgene fra det unge universet (480 millioner lysår), og de to
    svarene for hvor fort universet vokser: 67,4 fra Planck og 73,0 fra stigen. Hubble-spenningen.
 
-Hvert trinn har også et ekte bilde på kortet, som åpnes stort med kreditering: speilet Apollo 11
-satte på Månen, Gaias himmel, cefeiden RS Puppis med lysekkoet, supernova 1994D, Webbs første
-dype felt og bakgrunnsstrålingen fra WMAP (`src/scripts/distances/pictures.ts`, filene i
+Hvert trinn har også et ekte bilde på kortet, som åpnes stort med kreditering: Eratosthenes
+malt av Bernardo Strozzi, speilet Apollo 11 satte på Månen, Gaias himmel, cefeiden RS Puppis med
+lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra WMAP (`src/scripts/distances/pictures.ts`, filene i
 `public/img/distances/`).
 
-Til høyre står stigen på logaritmisk skala, med landemerker fra Månen til bakgrunnsstrålingen;
+Til høyre står stigen på logaritmisk skala, med landemerker fra jorda til bakgrunnsstrålingen;
 klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen ligger i
 `src/scripts/distances/ladder.ts`, tegningene i `src/scripts/distances/drawings.ts`.
 
@@ -2074,7 +2078,7 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Andromeda-kollisjonen (nivå 4) | Massene og odds fra [Sawala mfl. 2025](https://doi.org/10.1038/s41550-025-02563-1) (Nature Astronomy); Andromedas fart fra [van der Marel mfl. 2012](https://doi.org/10.1088/0004-637X/753/1/8); tidevannshaler som hos Toomre og Toomre 1972 | Egen modell, tall fra artiklene |
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024); flere hendelser: Gaia-Enceladus (Helmi mfl. 2018), mørk energi (Riess mfl. 1998, Perlmutter mfl. 1999), Acasta-gneisen (Bowring og Williams 1999), rødalger (Bengtson mfl. 2017), Lomekwi (Harmand mfl. 2015), Dmanisi (Lordkipanidze mfl. 2013), Wonderwerk (Berna mfl. 2012), L'Anse aux Meadows (Kuitems mfl. 2021) | Egne tekster |
 | Bildene i den kosmiske kalenderen | [ESA/Hubble](https://esahubble.org/images/), [ESA/Webb](https://esawebb.org/images/), [ESO](https://www.eso.org/public/images/), [NASA Image and Video Library](https://images.nasa.gov/) og [Wikimedia Commons](https://commons.wikimedia.org/); maleriene av Charles R. Knight (Field Museum, Princeton University Art Museum). Hvert bilde med kreditering og lenke står i `src/scripts/calendar/pictures.ts` og i «Om kalenderen» | CC BY 4.0 (ESA, ESO), fri bruk (NASA, Knight) og CC BY / CC BY-SA for bildene fra Commons, som oppgitt per bilde |
-| Bildene på avstandsstigen | NASA (Apollo 11, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
+| Bildene på avstandsstigen | Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
 | Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
 | Meteorsvermene (nivå 1) | [International Meteor Organization](https://www.imo.net/), Meteor Shower Calendar: toppene, timetallene og radiantene | Kreditert her |
