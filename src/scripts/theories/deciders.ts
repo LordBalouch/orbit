@@ -32,6 +32,10 @@ export const DECIDERS: Readonly<Record<string, string>> = {
     "Kanskje ingenting. Noen modeller sier at et annet bobleunivers kan ha kollidert med vårt og satt et rundt merke i bakgrunnsstrålingen. Forskere har lett i dataene fra WMAP og Planck uten å finne noe. Kan ingen måling avgjøre det, er det ennå ikke vitenskap.",
     "Perhaps nothing. Some models say another bubble universe may have collided with ours and left a round mark in the background radiation. Researchers have searched the WMAP and Planck data without finding one. If no measurement can settle it, it is not yet science.",
   ),
+  "double-slit": tr(
+    "Selve forsøket er avgjort; det er tolkningen som ikke er det. Forsøk med stadig større ting i to tilstander samtidig, fra store molekyler til små krystaller som vibrerer, tester om det finnes en grense der kvanteverdenen slutter. Finnes en slik grense, faller mange verdener.",
+    "The experiment itself is settled; it is the interpretation that is not. Experiments with ever larger things in two states at once, from big molecules to small vibrating crystals, test whether there is a limit where the quantum world ends. If there is such a limit, many worlds falls.",
+  ),
   "many-worlds": tr(
     "Ingen kjente forsøk skiller tolkningene, for de gir de samme målingene. Men forsøk som sender stadig større molekyler gjennom spalter, nå med rundt 2000 atomer, kan utelukke teorier der bølgen faller sammen av seg selv.",
     "No known experiment tells the interpretations apart, for they give the same measurements. But experiments sending ever larger molecules through slits, now about 2,000 atoms, can rule out theories where the wave collapses by itself.",

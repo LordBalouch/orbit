@@ -10,6 +10,7 @@ test("every card says what could settle it", () => {
     "einstein",
     "dark-matter",
     "multiverse",
+    "double-slit",
     "many-worlds",
     "fermi",
     "wormholes",
