@@ -1776,6 +1776,10 @@ V1 som avgjorde det. `src/scripts/distances/history.ts`.
   logaritmiske, med et døgn, et liv og universets alder merket av. Til slutt står en merknad om at
   lys vi sender i dag aldri når galakser mer enn rundt 16 milliarder lysår unna.
   `src/scripts/distances/travel.ts`.
+- **Mauren på strikken.** Fotonet og galaksen som sendte det, så langt fra oss som de faktisk var,
+  mot tiden siden Big Bang (Planck-modellen), for 3C 273, en galakse ved z = 1,6, GN-z11 og
+  bakgrunnsstrålingen. Lyset fra lenger ute enn z ≈ 1,6 ble båret bort til 5,8 milliarder lysår
+  før det begynte å vinne. En glider og «Spill av». `src/scripts/distances/stretch.ts`.
 - **Stigen i nabolaget ditt.** Gjør sola til en fotball, en klinkekule, et sandkorn eller et atom,
   og se hvor langt unna resten havner, ved siden av en avstand du kjenner. Med sola som et atom
   ligger Proxima 3 mm unna, Andromeda 1,7 km og Comahopen like langt som Oslo–Bergen.

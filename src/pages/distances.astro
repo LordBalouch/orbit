@@ -647,6 +647,42 @@ import TopBar from "../components/TopBar.astro";
     ></div>
     <ol class="model-rows" id="model-rows" aria-live="polite"></ol>
 
+    <h2 id="stretch-h" data-en="The ant on the rubber band">
+      Mauren på strikken
+    </h2>
+    <p data-en="Light from a far galaxy is like an ant crawling along a rubber band that is being stretched. Early on, the band grew so fast that the light was carried away from us even though it was heading our way. The yellow curve is the photon, the dashed one the galaxy that sent it, both as far from us as they really were at each moment.">
+      Lyset fra en fjern galakse er som en maur som kryper langs en strikk som blir strukket. Tidlig
+      vokste strikken så fort at lyset ble båret bort fra oss, selv om det var på vei hit. Den gule
+      kurven er fotonet, den stiplede galaksen som sendte det, begge så langt fra oss som de faktisk
+      var i hvert øyeblikk.
+    </p>
+    <div
+      class="seg lad-exercises"
+      id="stretch-pick"
+      role="group"
+      aria-label="Velg lyset"
+      data-en-aria-label="Pick the light"
+    ></div>
+    <svg
+      id="stretch-svg"
+      class="spec-svg"
+      viewBox="0 0 600 260"
+      role="img"
+      aria-label="Avstanden fra oss til fotonet og til galaksen, mot tiden siden Big Bang."
+      data-en-aria-label="The distance from us to the photon and to the galaxy, against time since the Big Bang."
+    ></svg>
+    <div class="fold-controls">
+      <label class="lad-lab">
+        <span data-en="Time since the light left">Tid siden lyset dro</span>
+        <input type="range" id="stretch-time" min="0" max="240" step="1" value="0" />
+      </label>
+      <button type="button" class="btn primary" id="stretch-play" data-en="Play">
+        Spill av
+      </button>
+      <p class="lad-out" id="stretch-now" aria-live="off"></p>
+      <p class="note" id="stretch-note" aria-live="polite"></p>
+    </div>
+
     <h2 id="quiz-h" data-en="Guess the distance">
       Gjett avstanden
     </h2>

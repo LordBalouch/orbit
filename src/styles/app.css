@@ -3459,6 +3459,37 @@ html:not(.warp-in) .warp-title.on {
   font-family: var(--mono);
   font-size: 10px;
 }
+/* The ant on the rubber band: the photon's trip against time. */
+#stretch-h {
+  margin-top: 32px;
+}
+.stretch-grid {
+  stroke: rgba(148, 163, 184, 0.15);
+}
+.stretch-photon {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 2;
+}
+.stretch-galaxy {
+  fill: none;
+  stroke: #fb923c;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.stretch-cursor {
+  stroke: rgba(226, 232, 240, 0.35);
+}
+.stretch-p {
+  fill: #fde68a;
+  stroke: #0b1020;
+  stroke-width: 2;
+}
+.stretch-g {
+  fill: #fb923c;
+  stroke: #0b1020;
+  stroke-width: 2;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
