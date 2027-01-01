@@ -40,7 +40,7 @@ function cardHtml(card: TheoryCard): string {
   return `<article class="th-card" id="${card.id}">
   <div class="th-pic"><canvas></canvas><span class="th-badge ${card.kind}">${KIND_LABELS[card.kind]}</span></div>
   <div class="th-body">
-    <span class="th-level ${card.support}">${SUPPORT_LABELS[card.support]}</span>
+    ${card.support ? `<span class="th-level ${card.support}">${SUPPORT_LABELS[card.support]}</span>` : ""}
     <h2>${card.title}</h2>
     <p class="th-status">${card.status}</p>
     <p>${card.text}</p>

@@ -5192,6 +5192,25 @@ table.sources td:last-child {
   margin-bottom: 2px;
   color: #fde68a;
 }
+.th-more {
+  margin-top: 12px;
+}
+.th-more summary {
+  display: inline-block;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid var(--btn-line);
+  border-radius: 8px;
+  color: var(--btn-text);
+  font-size: 13px;
+}
+.th-more summary:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+.th-more[open] summary {
+  margin-bottom: 8px;
+}
 .th-figure {
   margin: 12px 0 0;
 }

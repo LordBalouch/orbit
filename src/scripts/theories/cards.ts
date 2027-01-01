@@ -26,6 +26,7 @@ import { fermiCard } from "./fermi.ts";
 import { einsteinCard } from "./einstein.ts";
 import { hawkingCard } from "./hawking.ts";
 import { slitCard } from "./slit.ts";
+import { timelineCard } from "./timeline.ts";
 import { tuningCard } from "./finetune.ts";
 import { bulletAct, bulletControls } from "./bullet.ts";
 import { bbnCard } from "./bbn.ts";
@@ -43,7 +44,8 @@ export interface TheoryCard {
   /** The tab the card is on. */
   group: Group;
   kind: PictureKind;
-  support: Support;
+  /** How solid the idea is; left out on cards that are not one idea. */
+  support?: Support;
   title: string;
   status: string;
   text: string;
@@ -604,4 +606,5 @@ export const CARDS: readonly TheoryCard[] = [
   hawkingCard,
   wormholeCard,
   dimensionsCard,
+  timelineCard,
 ];
