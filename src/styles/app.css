@@ -3319,6 +3319,52 @@ html:not(.warp-in) .warp-title.on {
   color: var(--text);
   font: inherit;
 }
+/* Rømer and Io: the orbits to scale, and the light from Jupiter to the Earth. */
+.romer-svg {
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  display: block;
+  align-self: start;
+}
+.romer-orbit {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.45);
+  stroke-width: 0.03;
+}
+.romer-sun {
+  fill: #fde68a;
+}
+.romer-earth {
+  fill: #60a5fa;
+}
+.romer-jupiter {
+  fill: #fdba74;
+}
+.romer-io {
+  fill: #e2e8f0;
+}
+.romer-light {
+  stroke: #fef9c3;
+  stroke-width: 0.05;
+  stroke-dasharray: 0.2 0.12;
+}
+.romer-light.hidden-by-sun {
+  stroke: #f87171;
+  opacity: 0.6;
+}
+.romer-name {
+  fill: #cbd5e1;
+  font-size: 0.42px;
+  font-family: var(--mono);
+  text-anchor: middle;
+}
+.romer-list {
+  list-style: none;
+  margin: 8px 0;
+  padding-left: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
