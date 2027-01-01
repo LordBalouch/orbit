@@ -25,6 +25,7 @@ import {
 import { fermiCard } from "./fermi.ts";
 import { einsteinCard } from "./einstein.ts";
 import { slitCard } from "./slit.ts";
+import { bulletAct, bulletControls } from "./bullet.ts";
 import { bbnCard } from "./bbn.ts";
 import { inflationCard } from "./inflation.ts";
 import { DESI_FATE, desiAct, desiControls, desiShown, sizeAt } from "./desi.ts";
@@ -271,6 +272,8 @@ const darkMatterCard: TheoryCard = {
     "En galakse med 60 milliarder solmasser i stjerner og gass. MOND med a0 = 1,2 × 10⁻¹⁰ m/s². Mørk materie som en kule med flat fart ytterst. Kurvene er regnet ut, ikke målt.",
     "A galaxy with 60 billion solar masses in stars and gas. MOND with a0 = 1.2 × 10⁻¹⁰ m/s². Dark matter as a sphere with a flat speed far out. The curves are worked out, not measured.",
   ),
+  controls: bulletControls,
+  act: bulletAct,
   draw(ctx, w, h, t) {
     const pad: Padding = { left: 38, right: 14, top: 22, bottom: 34 };
     const farthest = 40;

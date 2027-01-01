@@ -5192,6 +5192,29 @@ table.sources td:last-child {
   margin-bottom: 2px;
   color: #fde68a;
 }
+.th-figure {
+  margin: 12px 0 0;
+}
+.th-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.th-figure figcaption {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.th-figure small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-3);
+}
+.th-figure a {
+  color: var(--accent);
+}
 .th-drake {
   margin-top: 14px;
 }
