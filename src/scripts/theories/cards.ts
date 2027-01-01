@@ -27,6 +27,7 @@ import { einsteinCard } from "./einstein.ts";
 import { hawkingCard } from "./hawking.ts";
 import { slitCard } from "./slit.ts";
 import { timelineCard } from "./timeline.ts";
+import { sortCard } from "./sort.ts";
 import { tuningCard } from "./finetune.ts";
 import { bulletAct, bulletControls } from "./bullet.ts";
 import { bbnCard } from "./bbn.ts";
@@ -607,4 +608,5 @@ export const CARDS: readonly TheoryCard[] = [
   wormholeCard,
   dimensionsCard,
   timelineCard,
+  sortCard,
 ];

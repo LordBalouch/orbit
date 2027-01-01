@@ -1893,6 +1893,9 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
 - **Hvor lenge ventet de på bevis?** (Oversikt) En tidslinje fra 1910 til i dag med 14 idéer, fra
   de ble foreslått til de ble bekreftet (grønt) eller fortsatt venter (gult, stiplet). Tyngdebølgene
   ventet lengst, 99 år. Den samme lista ligger som tabell bak knappen **Vis som tabell**.
+- **Målt, forutsagt eller spekulasjon?** (Oversikt) Tolv påstander, én om gangen, og tre knapper
+  for kurvene. Hvert svar forklarer hvorfor og lenker til kortet som sier mer (lenken åpner riktig
+  fane). Tegningen er kurvene som fylles, med riktig og feil skrevet ut.
 
 Fysikken ligger i `src/scripts/theories/physics.ts` og testes i `physics.test.ts`, tegningene i
 `src/scripts/theories/plot.ts`. Lenke til et kort: `theories.html#multivers`.
