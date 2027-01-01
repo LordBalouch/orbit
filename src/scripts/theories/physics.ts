@@ -8,10 +8,18 @@ import type { Bilingual } from "../shared/pages.ts";
 
 /** One component of the universe: its density today as a share of the critical density (Ω),
     and how its pressure relates to its density (w): matter 0, radiation 1/3, a cosmological
-    constant −1, curvature −1/3. */
+    constant −1, curvature −1/3. With wa, w changes as the universe grows: w(a) = w + wa (1 − a),
+    the form DESI fits (Chevallier–Polarski–Linder). */
 interface Component {
   omega: number;
   w: number;
+  wa?: number;
+}
+
+/** How a component's density has changed since today (1 today), at scale factor a. */
+function density(c: Component, a: number): number {
+  const wa = c.wa ?? 0;
+  return a ** (-3 * (1 + c.w + wa)) * Math.exp(-3 * wa * (1 - a));
 }
 
 type Ending = "crunch" | "rip" | null;
@@ -56,7 +64,12 @@ export function cosmicFate({
   const all =
     Math.abs(1 - total) > 1e-9 ? [...components, { omega: 1 - total, w: -1 / 3 }] : components;
   const acceleration = (a: number) =>
-    -((h * h) / 2) * all.reduce((sum, c) => sum + c.omega * (1 + 3 * c.w) * a ** (-2 - 3 * c.w), 0);
+    -((h * h) / 2) *
+    a *
+    all.reduce(
+      (sum, c) => sum + c.omega * (1 + 3 * (c.w + (c.wa ?? 0) * (1 - a))) * density(c, a),
+      0,
+    );
   const follow = (direction: 1 | -1) => {
     let a = 1;
     let v = h * Math.sqrt(all.reduce((sum, c) => sum + c.omega, 0));
