@@ -125,6 +125,14 @@ import TopBar from "../components/TopBar.astro";
       >
         Mål rødforskyvningen
       </button>
+      <button
+        type="button"
+        data-exercise="phillips"
+        aria-pressed="false"
+        data-en="Stretch the supernovae"
+      >
+        Strekk supernovaene
+      </button>
       <button type="button" data-exercise="radar" aria-pressed="false" data-en="Radar to Venus">
         Radarekko fra Venus
       </button>
@@ -349,6 +357,37 @@ import TopBar from "../components/TopBar.astro";
         >
           Spektrene er tegnet, ikke målt, men linjene sitter der de faktisk er for hvert objekt.
           Bruk piltastene til de siste små stegene.
+        </p>
+      </div>
+    </div>
+    <div data-ex="phillips" hidden>
+      <h2 data-en="Stretch the supernovae">Strekk supernovaene</h2>
+      <p data-en="Type Ia supernovae are nearly, but not quite, equally bright. Mark Phillips found in 1993 that the broad ones, which fade slowly, shine brighter than the narrow ones. Here are six at their true brightness. Drag the slider to stretch them to the same width and move their brightness by the same rule.">
+        Type Ia-supernovaer er nesten, men ikke helt, like lyse. Mark Phillips fant i 1993 at de
+        brede, som blekner langsomt, lyser sterkere enn de smale. Her er seks med sin ekte
+        lysstyrke. Dra glideren for å strekke dem til samme bredde og flytte lysstyrken etter samme
+        regel.
+      </p>
+      <svg
+        id="sn-svg"
+        class="spec-svg"
+        viewBox="0 0 600 250"
+        role="img"
+        aria-label="Lyskurvene til seks supernovaer: lysstyrken mot dager fra toppen."
+        data-en-aria-label="The light curves of six supernovae: brightness against days from the peak."
+      ></svg>
+      <div class="fold-controls">
+        <label class="lad-lab">
+          <span data-en="Correct for the width">Rett opp etter bredden</span>
+          <input type="range" id="sn-share" min="0" max="100" step="1" value="0" />
+        </label>
+        <div class="lad-out" id="sn-out" aria-live="polite"></div>
+        <p
+          class="note"
+          data-en="The six supernovae are simulated on a smooth curve, with the rule and the scatter that real ones have. Light colours are the broad, bright ones."
+        >
+          De seks supernovaene er simulert på en jevn kurve, med den regelen og spredningen ekte
+          supernovaer har. Lyse farger er de brede og lyse.
         </p>
       </div>
     </div>

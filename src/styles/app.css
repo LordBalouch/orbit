@@ -3551,6 +3551,11 @@ html:not(.warp-in) .warp-title.on {
 .reach-rows li.on {
   opacity: 1;
 }
+/* Stretch the supernovae: six light curves. */
+.sn-curve {
+  fill: none;
+  stroke-width: 2;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
