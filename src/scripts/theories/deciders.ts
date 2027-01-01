@@ -12,6 +12,10 @@ export const DECIDERS: Readonly<Record<string, string>> = {
     "Nye veier til H0 som ikke bruker stigen: tyngdebølger fra nøytronstjerner som smelter sammen, og tiden lyset bruker på ulike veier rundt en gravitasjonslinse. Lander de på 73, mangler noe i modellen. Lander de på 67, er feilen i stigen.",
     "New routes to H0 that do not use the ladder: gravitational waves from merging neutron stars, and the time light takes on different paths round a gravitational lens. If they land on 73, something is missing from the model. If they land on 67, the error is in the ladder.",
   ),
+  inflation: tr(
+    "Inflasjonen skulle ha laget urbølger av tyngdebølger, og de ville satt et virvelmønster (B-moder) i polariseringen av bakgrunnsstrålingen. BICEP og Keck har ikke funnet det ennå, og har presset styrken under 0,036 av ujevnhetene ellers. Simons Observatory og satellitten LiteBIRD skal lete mye dypere. Et funn ville være nesten et bevis; uten funn faller de enkleste modellene.",
+    "Inflation should have made primordial gravitational waves, and they would leave a swirl pattern (B-modes) in the polarisation of the background radiation. BICEP and Keck have not found it yet, and have pushed its strength below 0.036 of the other ripples. Simons Observatory and the LiteBIRD satellite will search far deeper. A find would be close to proof; without one the simplest models fall.",
+  ),
   "first-elements": tr(
     "Bedre målinger av litium i de eldste stjernene, og av hvor fort kjernene reagerer med hverandre. LUNA-forsøket dypt under Gran Sasso målte reaksjonen som brenner deuterium i 2020. Kan ikke stjernene forklare det manglende litiumet, trengs ny fysikk i de første minuttene.",
     "Better measurements of lithium in the oldest stars, and of how fast nuclei react with each other. The LUNA experiment deep under Gran Sasso measured the reaction that burns deuterium in 2020. If the stars cannot explain the missing lithium, new physics is needed in the first minutes.",
