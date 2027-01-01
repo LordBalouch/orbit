@@ -193,3 +193,15 @@ export function seeAlsoLine(links: readonly { href: string; label: string }[] | 
       : `${parts.slice(0, -1).join(", ")} ${tr("og", "and")} ${parts[parts.length - 1]}`;
   return `<p class="note see-also">${tr("Se også", "See also")} ${list}.</p>`;
 }
+
+/** Set the text in the element marked data-out on a card. */
+export function setOutput(article: HTMLElement, html: string): void {
+  const out = article.querySelector<HTMLElement>("[data-out]");
+  if (out) out.innerHTML = html;
+}
+
+/** Buttons that act as a set of choices with one pressed: press the one with this value. */
+export function pressOne(article: HTMLElement, attribute: string, value: string): void {
+  for (const b of article.querySelectorAll<HTMLButtonElement>(`[${attribute}]`))
+    b.setAttribute("aria-pressed", String(b.getAttribute(attribute) === value));
+}

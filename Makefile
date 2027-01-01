@@ -1,4 +1,4 @@
-.PHONY: setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars space-weather comets stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: life setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars space-weather comets stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -75,6 +75,10 @@ space-weather:
 
 comets:
 	node pipeline/comets.ts
+
+# The Earth's transit zone for «Liv i rommet», from the star map. Run after `stars-build`.
+life:
+	node pipeline/life.ts
 
 # Level 3. The Gaia download takes a few minutes; `stars-build` alone rebuilds from it.
 stars-fetch:

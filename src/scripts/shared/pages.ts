@@ -150,6 +150,15 @@ export const PAGES: readonly Page[] = [
     navClass: "ti",
     zoom: null,
   },
+  {
+    key: "life",
+    href: "life.html",
+    nav: ["Liv i rommet", "Life in space"],
+    name: ["Liv i rommet", "Life in space"],
+    title: ["Liv i rommet", "Life in space"],
+    navClass: "lf",
+    zoom: null,
+  },
 ];
 
 /** The pages' old Norwegian addresses, which still lead to the right page. */
