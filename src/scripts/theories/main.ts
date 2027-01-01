@@ -5,6 +5,7 @@ import { addLanguageButton, tr } from "../shared/language.ts";
 import { CARDS, KIND_LABELS, LEGACY_CARD_IDS, SUPPORT_LABELS, type TheoryCard } from "./cards.ts";
 import { fromHash, GROUPS, type Group, hashFor } from "./views.ts";
 import { DECIDERS } from "./deciders.ts";
+import { seeAlso } from "./links.ts";
 
 interface Picture {
   card: TheoryCard;
@@ -46,6 +47,7 @@ function cardHtml(card: TheoryCard): string {
     <p>${card.text}</p>
     <p class="note">${card.note}</p>
     ${decider(card.id)}
+    ${seeAlso(card.id)}
     ${card.controls?.() ?? ""}
   </div></article>`;
 }
