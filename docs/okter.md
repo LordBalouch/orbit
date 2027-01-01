@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2026-12-30 kveld (kalenderen #307: ekte bilder bak månedene; før det samme dag #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#289; økten kjørte på brukerens MacBook i ~/kode/orbit)
+Sist oppdatert: 2027-01-01 natt (tre nye temaer #347–#350: Lyset, Tiden, Liv i rommet; økten kjørte på brukerens MacBook i ~/kode/orbit). Før det: 2026-12-30 kveld (kalenderen #307: ekte bilder bak månedene; før det samme dag #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#289; økten kjørte på brukerens MacBook i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -9,24 +9,40 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2027-01-01 natt, MacBook, `~/kode/orbit`): tre nye nivåer, PÅGÅR.** Brukeren: «andre
-  ideer om flere nivåer?», så «kanskje flere med flere ideer. deretter bare gjør det så ser jeg på
-  det når alt er ferdig, one go». Claude foreslo først Lyset, Tyngdebølgene, Stjernestøv, Liv,
-  Nedslag og Utforskningen, men fant at mye finnes fra før: tyngdebølger med lyd (Svarte hull),
-  periodesystemet etter opphav (nivå 4), ildkuler (nivå 1), Sentry og nedslagskalkulator (nivå 2),
-  beboelig sone, Arecibo og radioboblen (nivå 3), Drake (Teorier). Utforskningen venter (brukeren:
-  «Vent med fly og skip»). **Plan: tre nye sider med kort som på Teorier**, én PR per side-del:
-  - **Lyset** (`light.html`): spekteret og lufta (hvilke bølgelengder slipper gjennom, hvilket
-    teleskop), farge er temperatur (Planck-kurven, Wien), strekkoder (spektrallinjer fra NIST,
-    spill: hvilket stoff?), Doppler og slingring (51 Peg b, Jupiter, jorda), fotonene som når øyet.
-  - **Tiden** (`time.html`): soltid mot klokketid (tidslikningen, analemma, din lengdegrad),
-    stjernedøgn og soldøgn, kalenderen (juliansk/gregoriansk, Norge 1700), jorda bremser (korallene,
-    Månen 3,8 cm/år), skuddsekundene, presesjonen (polarstjernen gjennom 26 000 år,
-    stjernetegnene), klokkenes nøyaktighet, tid og tyngde (Galdhøpiggen).
-  - **Liv i rommet** (`life.html`): livets grenser (ekstremofiler), stedene i solsystemet (Mars,
-    Europa, Enceladus, Titan, Venus), biosignaturer (K2-18b-striden), jordas transittsone (stjerner
-    som kan se jorda passere sola, regnet fra stjernekartet), meteoritter fra Mars.
-  - Alle nye sider får lenker videre, axe-sjekk og README-avsnitt.
+- **Nyest (2027-01-01 natt, MacBook, `~/kode/orbit`): tre nye temaer, alle ferdige (#347–#350).**
+  Brukeren: «andre ideer om flere nivåer?», så «kanskje flere med flere ideer. deretter bare gjør
+  det så ser jeg på det når alt er ferdig, one go». Claude foreslo først Lyset, Tyngdebølgene,
+  Stjernestøv, Liv, Nedslag og Utforskningen, men fant at mye finnes fra før (tyngdebølger med lyd
+  på Svarte hull, periodesystemet etter opphav på nivå 4, ildkuler på nivå 1, Sentry og
+  nedslagskalkulator på nivå 2, beboelig sone, Arecibo og radioboblen på nivå 3, Drake under
+  Teorier). Utforskningen venter (brukeren tidligere: «Vent med fly og skip»). Laget tre sider med
+  kort i faner, som på Teorier:
+  - **Felles kortside:** `src/scripts/shared/card-page.ts` (`mountCards`, `seeAlsoLine`,
+    `setOutput`, `pressOne`). Teorier bruker fortsatt sin egen `main.ts`; kan flyttes over senere.
+  - **#347 Lyset** (`light.html`, `src/scripts/light/`): spekteret og lufta (forenklet, merket),
+    fargen er temperaturen (Planck + CIE 1931-fit), sola i seks bølgelengder (SDO live), fotonene
+    som treffer øyet, strekkodene (NIST), spillet «Hvilke stoffer er det?» (6 kilder, bl.a.
+    nordlyset og nebulium), Doppler-slingringen (51 Peg b 55 m/s, Jupiter 12,5, jorda 0,09).
+  - **#348 Tiden** (`time.html`, `src/scripts/time/`): soltid mot klokketid (NOAA-formler,
+    analemma, seks byer + geolokasjon), stjernedøgnet (Orion), presesjonen (13 stjerner,
+    stjernebildet ved vårjevndøgn), kalenderen (1582, 1700, Sveriges 30. februar 1712, 1918),
+    jorda bremser (fossildata), skuddsekundene (27, IERS), fra vannur til atomur, klokka på
+    Galdhøpiggen (23 ns/døgn).
+  - **#349 Liv i rommet** (`life.html`, `src/scripts/life/`): livets grenser mot seks steder,
+    stedene vi leter + ferdene (Clipper 2030, JUICE 2031, Rosalind Franklin 2028, Dragonfly 2034),
+    å lese lufta (biosignaturer, tegnet), hvem kan se oss (jordas transittsone: 1 371 stjerner,
+    26 planetsystemer; Kaltenegger og Faherty fant 1 402), den lyseblå prikken
+    (`public/img/life/pale-blue-dot.jpg`, NASA PIA23645, PD). Ny pipeline `pipeline/life.ts`
+    (`make life`) → `public/data/life/transit.json`; kjør på nytt når stjernene bygges på nytt.
+  - **#350:** menyen fikk plass igjen (rullet sidelengs under ~1 430 px). «Liv» i menyen, tettere
+    lenker under 1 500 og 1 366 px; siste lenke ender på 1 272 px ved 1 280 px. README-innledningen
+    nevner temaene.
+  - Alle tre sider: axe 0 brudd på alle faner, testet i nettleseren. Tester 914 → 974.
+  - **oxlint-grensen er nå 16 advarsler** (var 13): hver ny side har samme
+    `no-unassigned-import`-advarsel for skriptet som alle sidene har. Bruk 16 i sjekkrekka.
+  - **Neste steg / åpne spørsmål:** brukeren ser gjennom alt. Mulig neste: Utforskningen (når
+    brukeren vil), flytte Teorier over på `card-page.ts`, utfordring/quiz per tema. Ingen kjente
+    feil.
 
 - **Forrige (2027-01-01 kveld, MacBook, `~/kode/orbit`): idéer for Teorier, alle ferdige (#334–#346).**
   Brukeren: «ide for nivå Theories», så «gjør det» til Claudes rekkefølge 0–13.
