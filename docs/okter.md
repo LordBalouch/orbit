@@ -27,6 +27,17 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - 12 Utfordringen på hver fane.
   - Utelatt fordi det finnes fra før: Hubble-spenningen (teorier), Leavitt og «Mål Hubbles lov
     selv» (nivå 4), stjernebildene i 3D, avstanden til fødselslyset og radioboblen (stjerner).
+  - **Ferdig:**
+    - axe-sjekken: 0 brudd på alle faner og øvelser på Avstandene. Ingen endring trengtes.
+    - **#321:** fanen «Stamtavlen» (`#view=pedigree`, `pedigree.ts`), elleve objekter.
+    - **#322:** «Rømer og Io» (`#ex=romer`, `romer.ts`).
+    - **#323:** «Finn perioden» (`#ex=fold`, `fold.ts`). Nettene er simulert fra V1, og det står
+      på siden.
+    - **#324:** «Mål rødforskyvningen» (`#ex=spectrum`, `spectrum.ts`). Spektrene er tegnet.
+    - **#325:** «Mauren på strikken» i Hvor langt? (`stretch.ts`).
+  - Headless Chrome regnes som «mindre bevegelse» (`PREFERS_STILL`), så avspilling hopper rett til
+    slutten i testene. Det er riktig.
+  - **Neste:** 8 vinkler (under stamtavlen, `angles.ts`, påbegynt), 10, 3, 9, 7, 11, 13, 12.
 
 - **2026-12-31, MacBook, `~/kode/orbit`: ideer til nivå Avstandene, alle ferdige (#308–#320).** Brukeren: «nå
   ideer til nivå distances». Claude la fram 16 ideer i fire grupper:
