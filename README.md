@@ -1933,6 +1933,30 @@ bruker `src/scripts/shared/card-page.ts`.
   med glidere for massen og tiden rundt, og hvilken spektrograf (ELODIE, HARPS, ESPRESSO) som kunne
   målt det.
 
+## Tiden
+
+`time.html`, et tema etter Lyset. Himmelen var den første klokka, og siden viser hvor ujevn den
+er, på kort i tre faner: **Himmelen**, **Kalenderen** (`time.html#view=calendar`) og **Klokkene**
+(`time.html#view=clocks`). Kortene ligger i `src/scripts/time/`.
+
+- **Når er det egentlig midt på dagen?** Analemmaet og et ur som viser når sola står høyest i
+  Bergen, Oslo, Trondheim, Bodø, Tromsø, Vardø eller der du er, hver dag i året, med sommertid.
+  Regnet med NOAAs formler for tidslikningen. Hele Norge har hatt tiden ved 15° øst siden 1895.
+- **Stjernedøgnet er fire minutter kortere:** jorda snurrer 360° på 23 t 56 min 4 s, men må
+  snurre litt til før sola er tilbake. En glider for datoen sier når Orion står høyest i Oslo.
+- **Polarstjernen byttes ut:** polen på himmelen gjennom 25 772 år blant 13 klare stjerner, fra
+  Thuban da pyramidene ble bygget til Vega om 12 000 år, og hvilket stjernebilde sola står i ved
+  vårjevndøgn (Fiskene nå, Vannmannen fra rundt år 2600).
+- **Kalenderen som gikk feil:** vårjevndøgn i den julianske og den gregorianske kalenderen fra år
+  0 til 4000, med 1582, Danmark-Norge i 1700, Sveriges 30. februar 1712 og Russland i 1918.
+- **Jorda bremser:** døgnets lengde fra fossiler og lag i fjellet (de Winter mfl. 2020, Wells 1963,
+  Williams 2000, Meyers og Malinverno 2018), med en glider for hvor lenge siden.
+- **Skuddsekundene:** alle 27 fra 1972 til 2016 (IERS) som trapp, og et ur som viser 23:59:60.
+- **Fra vannur til atomur:** hvor mye åtte ur går feil per døgn, fra et kvarter til 0,2 ps.
+- **Klokka på Galdhøpiggen går fortere:** et bord, Galdhøpiggen, Everest, romstasjonen og GPS,
+  regnet med den generelle relativitetsteorien (og farten i banen), med en teller som spoler et år
+  per sekund.
+
 ## Turen
 
 ![Turen ved ISS](public/img/screens/tour.jpg)
