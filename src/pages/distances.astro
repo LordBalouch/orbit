@@ -111,6 +111,9 @@ import TopBar from "../components/TopBar.astro";
       >
         Blink og finn stjernen
       </button>
+      <button type="button" data-exercise="romer" aria-pressed="false" data-en="Rømer and Io">
+        Rømer og Io
+      </button>
       <button type="button" data-exercise="radar" aria-pressed="false" data-en="Radar to Venus">
         Radarekko fra Venus
       </button>
@@ -180,6 +183,51 @@ import TopBar from "../components/TopBar.astro";
           >
             Bildet er 3,6 buesekunder bredt, langt mindre enn en kikkert på bakken ser skarpt. Gaia
             måler hopp så små, og tusen ganger mindre.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div data-ex="romer" hidden>
+      <h2 data-en="Rømer and Io: how fast is light?">Rømer og Io: hvor fort går lyset?</h2>
+      <p data-en="Every distance in light years rests on the speed of light, and the first to measure it was the Dane Ole Rømer in Paris in 1676. Jupiter&amp;#39;s moon Io goes into Jupiter&amp;#39;s shadow every 1.77 days, regular as a clock. But when the Earth moved away from Jupiter, the eclipses came later and later than the table said, and when it came closer, earlier again. The light needs time to cross the extra distance.">
+        Alle avstander i lysår står på lysfarten, og den første som målte den, var dansken Ole Rømer
+        i Paris i 1676. Jupiter-månen Io går inn i Jupiters skygge hver 1,77. dag, jevnt som en
+        klokke. Men når Jorda fjernet seg fra Jupiter, kom formørkelsene senere og senere enn
+        tabellen sa, og når den kom nærmere, tidligere igjen. Lyset trenger tid på den ekstra veien.
+      </p>
+      <div class="blink-wrap">
+        <svg
+          id="romer-svg"
+          class="romer-svg"
+          viewBox="-6.8 -6.8 13.6 13.6"
+          role="img"
+          aria-label="Sola i midten, Jordas bane og Jupiters bane, og lyset fra Jupiter til Jorda."
+          data-en-aria-label="The Sun in the middle, the orbits of the Earth and Jupiter, and the light from Jupiter to the Earth."
+        ></svg>
+        <div class="blink-side">
+          <label class="lad-lab">
+            <span data-en="Days after opposition">Dager etter opposisjonen</span>
+            <input type="range" id="romer-day" min="0" max="399" step="1" value="0" />
+          </label>
+          <div class="lad-out mono" id="romer-day-out" aria-live="off"></div>
+          <p class="note" id="romer-now" aria-live="polite"></p>
+          <div class="row">
+            <button type="button" class="btn primary" id="romer-time" data-en="Time an eclipse">
+              Ta tiden på en formørkelse
+            </button>
+            <button type="button" class="btn" id="romer-clear" disabled data-en="Start again">
+              Begynn på nytt
+            </button>
+          </div>
+          <ol class="romer-list" id="romer-list"></ol>
+          <div class="lad-out" id="romer-out" aria-live="polite"></div>
+          <p
+            class="note"
+            data-en="Each timing can be off by half a minute, as with a telescope in 1676, so take several. In September 1676 Rømer foretold that the eclipse on 9 November would come ten minutes late, and it did. The orbits are drawn to scale."
+          >
+            Hver måling kan bomme med et halvt minutt, som med et teleskop i 1676, så ta flere. I
+            september 1676 spådde Rømer at formørkelsen 9. november ville komme ti minutter for
+            sent, og det gjorde den. Banene er tegnet i riktig skala.
           </p>
         </div>
       </div>

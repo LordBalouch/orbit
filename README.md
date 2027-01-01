@@ -1717,6 +1717,10 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   gir avstanden. Fem stjerner: 61 Cygni (Bessel 1838), Vega (Struve 1837), Alfa Centauri A
   (Henderson 1839), Barnards stjerne og Proxima Centauri, med parallakser fra Gaia DR3 og
   Hipparcos. `src/scripts/distances/blink.ts` og `measure.ts`.
+- **Rømer og Io** (`#view=measure&ex=romer`): flytt Jorda fra opposisjonen, se lyset fra
+  Jupiter i en tegning i riktig skala, og ta tiden på formørkelser av Io (hver med et halvt
+  minutts målefeil). Snittet gir lysfarten, ved siden av Rømers 22 minutter og Huygens' rundt
+  210 000 km/s fra 1676–1690. `src/scripts/distances/romer.ts`.
 - **Radarekko fra Venus** (`#view=measure&ex=radar`): send en puls når Venus er nærmest, se
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
