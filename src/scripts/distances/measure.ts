@@ -18,6 +18,7 @@ import { fmt, fmt2 } from "./format.ts";
 import { setupRomer } from "./romer-view.ts";
 import { setupFold } from "./fold-view.ts";
 import { setupSpectrum } from "./spectrum-view.ts";
+import { setupPhillips } from "./phillips-view.ts";
 import { setupRadar } from "./radar-view.ts";
 import { setupPhotons } from "./photons-view.ts";
 import { setupCarry } from "./carry-view.ts";
@@ -297,6 +298,7 @@ const EXERCISES = {
   romer: setupRomer,
   fold: setupFold,
   spectrum: setupSpectrum,
+  phillips: setupPhillips,
   radar: setupRadar,
   photons: setupPhotons,
   carry: setupCarry,

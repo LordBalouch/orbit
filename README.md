@@ -1729,6 +1729,10 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   sitter på linjene i spekteret til M87 (z = 0,0043), NGC 4889 i Comahopen (0,0217) eller
   kvasaren 3C 273 (0,158, Schmidt 1963). z gir farten og avstanden nå med Planck-modellen.
   Spektrene er tegnet, men linjene sitter der de faktisk er. `src/scripts/distances/spectrum.ts`.
+- **Strekk supernovaene** (`#view=measure&ex=phillips`): seks simulerte type Ia-supernovaer med
+  Phillips-regelen (brede er lysere). En glider strekker dem til samme bredde og flytter
+  lysstyrken, og spredningen i avstand faller fra ± 9 % til ± 2 %.
+  `src/scripts/distances/phillips.ts`.
 - **Radarekko fra Venus** (`#view=measure&ex=radar`): send en puls når Venus er nærmest, se
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
