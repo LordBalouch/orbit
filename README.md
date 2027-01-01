@@ -1774,6 +1774,10 @@ Under stamtavlen står **Hvor liten er en vinkel?**: fra Månens bredde (30′) 
 og Gaias beste (10 milliontedels buesekund, en mynt på Månen). En glider gjør hvilken som helst
 vinkel om til en mynt på 2 cm og en stjerne med den parallaksen. `src/scripts/distances/angles.ts`.
 
+Lenker videre: «Finn perioden» peker til Leavitt og Hubble på nivå 4, «Andre veier» til
+Hubble-spenningen under Teorier, vinklene til stjernebildene fra siden på nivå 3, og «Hvor langt?»
+til lyset fra fødselsdagen og radioboblen på nivå 3.
+
 **Historien** (`#view=history`) viser hvor mye hver måling bommet da den var ny, som en strek ut
 fra «riktig» på logaritmisk skala: avstanden til sola fra Aristarkhos (20 ganger for lite) via
 Cassini og Richer 1672, Encke 1824 og Newcomb 1895 til radaren fra Venus 1961, de første

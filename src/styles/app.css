@@ -3673,6 +3673,12 @@ html:not(.warp-in) .warp-title.on {
 .puzzle-moves .btn {
   min-width: 36px;
 }
+/* Links to the levels that say more about the same thing. */
+.see-also a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
