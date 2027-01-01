@@ -163,6 +163,7 @@ function spread(count: number): [number, number][] {
 
 export const fermiCard: TheoryCard = {
   id: "fermi",
+  group: "life",
   kind: "computed",
   support: "open",
   title: tr("Fermis paradoks", "Fermi's paradox"),

@@ -25,12 +25,15 @@ import {
 import { fermiCard } from "./fermi.ts";
 import { adjusted, tensionAct, tensionControls } from "./tension.ts";
 import { shortcutAct, shortcutControls } from "./shortcut.ts";
+import type { Group } from "./views.ts";
 
 type PictureKind = "measured" | "computed" | "illustration";
 type Support = "solid" | "open" | "interpretation" | "speculative";
 
 export interface TheoryCard {
   id: string;
+  /** The tab the card is on. */
+  group: Group;
   kind: PictureKind;
   support: Support;
   title: string;
@@ -101,6 +104,7 @@ const whenSize = (fate: Fate, a: number): number =>
 
 const fateCard: TheoryCard = {
   id: "fate",
+  group: "universe",
   kind: "computed",
   support: "solid",
   title: tr("Hvordan ender universet?", "How will the universe end?"),
@@ -169,6 +173,7 @@ const fateCard: TheoryCard = {
 
 const hubbleCard: TheoryCard = {
   id: "hubble",
+  group: "universe",
   kind: "measured",
   support: "open",
   title: tr("Hubble-spenningen", "The Hubble tension"),
@@ -236,6 +241,7 @@ const hubbleCard: TheoryCard = {
 
 const darkMatterCard: TheoryCard = {
   id: "dark-matter",
+  group: "gravity",
   kind: "computed",
   support: "solid",
   title: tr("Mørk materie, eller en annen tyngdekraft?", "Dark matter, or a different gravity?"),
@@ -327,6 +333,7 @@ function multiverseCard(): TheoryCard {
   let bubbles: Bubble[] = [];
   return {
     id: "multiverse",
+    group: "meaning",
     kind: "illustration",
     support: "speculative",
     title: tr("Multiverset", "The multiverse"),
@@ -386,6 +393,7 @@ function multiverseCard(): TheoryCard {
 
 const manyWorldsCard: TheoryCard = {
   id: "many-worlds",
+  group: "meaning",
   kind: "illustration",
   support: "interpretation",
   title: tr("Mange verdener", "Many worlds"),
@@ -435,6 +443,7 @@ const manyWorldsCard: TheoryCard = {
 
 const wormholeCard: TheoryCard = {
   id: "wormholes",
+  group: "gravity",
   kind: "computed",
   support: "speculative",
   title: tr("Ormehull", "Wormholes"),
@@ -492,6 +501,7 @@ const wormholeCard: TheoryCard = {
 
 const dimensionsCard: TheoryCard = {
   id: "dimensions",
+  group: "meaning",
   kind: "illustration",
   support: "speculative",
   title: tr("Skjulte dimensjoner", "Hidden dimensions"),
