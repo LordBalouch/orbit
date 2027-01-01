@@ -24,6 +24,7 @@ import {
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
 import { einsteinCard } from "./einstein.ts";
+import { slitCard } from "./slit.ts";
 import { bbnCard } from "./bbn.ts";
 import { inflationCard } from "./inflation.ts";
 import { DESI_FATE, desiAct, desiControls, desiShown, sizeAt } from "./desi.ts";
@@ -591,6 +592,7 @@ export const CARDS: readonly TheoryCard[] = [
   einsteinCard,
   darkMatterCard,
   multiverseCard(),
+  slitCard,
   manyWorldsCard,
   fermiCard,
   wormholeCard,

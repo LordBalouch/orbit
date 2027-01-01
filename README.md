@@ -1867,6 +1867,10 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
   utregnet fra massene; de målte tallene står ved siden av. Tegningene er forstørret og sier hvor mye.
 - **Mørk materie eller MOND:** rotasjonskurven til en galakse med 6 × 10¹⁰ solmasser, med bare
   synlig masse, med en halo av mørk materie og med MOND (a0 = 1,2 × 10⁻¹⁰ m/s²). Utregnet.
+- **Dobbeltspalten:** partikler lander én og én på en skjerm og bygger opp stripene til en bølge.
+  Knappen **Se hvilken spalte** setter en måler ved spaltene, og stripene forsvinner. Under står tre
+  tolkninger (København, mange verdener, pilotbølge) som er enige om alt som kan måles. Treffene er
+  simulert, trukket fra mønsteret kvantemekanikken gir, og kortet sier det.
 - **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
 - **Fermis paradoks:** Drake-likningen med glidebrytere. De tre første leddene er målt (1,65 nye
   stjerner i året, nesten alle har planeter, 0,4 har en beboelig planet); liv, intelligens,
