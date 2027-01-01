@@ -9,7 +9,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene.** Brukeren:
+- **Nyest (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene, alle ferdige (#321–#333).** Brukeren:
   «flere ideer til nivå distances?», og så «gjør det» til Claudes rekkefølge. Rekkefølgen:
   - Først axe-sjekk (WCAG 2.1) av fanene og øvelsene fra runde 1.
   - 5 Stamtavlen til en avstand (velg et objekt, se trinnene det hviler på og usikkerheten).
@@ -35,9 +35,23 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
       på siden.
     - **#324:** «Mål rødforskyvningen» (`#ex=spectrum`, `spectrum.ts`). Spektrene er tegnet.
     - **#325:** «Mauren på strikken» i Hvor langt? (`stretch.ts`).
+    - **#326:** «Hvor liten er en vinkel?» under Stamtavlen (`angles.ts`).
+    - **#327:** «Hvor langt kan du se?» i Hvor langt? (`reach.ts`).
+    - **#328:** «Strekk supernovaene» (`#ex=phillips`, `phillips.ts`), simulert og merket.
+    - **#329:** «Baade-knappen, 1952» i Historien (`baade.ts`).
+    - **#330:** «Horisontene» i Hvor langt? (`horizons.ts`). Hendelseshorisonten er regnet ut
+      fra Planck-modellen (16,6 mrd. lysår).
+    - **#331:** «Bygg stigen selv» (`#ex=puzzle`, `puzzle.ts`).
+    - **#332:** lenker videre (`.see-also`) til nivå 4, Teorier (`theories.html#hubble`) og
+      nivå 3 (`stars.html#radio=1`).
+    - **#333:** en utfordring nederst på fem faner (`challenges.ts`), lagret i `localStorage`
+      under `orbit-distance-challenges`.
+  - **Alle 13 ideene i runde 2 er ferdige og publisert.** Hver er testet i headless Chrome, og
+    axe fant ingen brudd.
   - Headless Chrome regnes som «mindre bevegelse» (`PREFERS_STILL`), så avspilling hopper rett til
     slutten i testene. Det er riktig.
-  - **Neste:** 8 vinkler (under stamtavlen, `angles.ts`, påbegynt), 10, 3, 9, 7, 11, 13, 12.
+  - **Neste:** vente på brukerens inntrykk. Fanen Mål selv har nå elleve øvelser i to rader; det
+    kan bli verdt å gruppere dem.
 
 - **2026-12-31, MacBook, `~/kode/orbit`: ideer til nivå Avstandene, alle ferdige (#308–#320).** Brukeren: «nå
   ideer til nivå distances». Claude la fram 16 ideer i fire grupper:
