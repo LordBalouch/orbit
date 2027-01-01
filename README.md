@@ -1852,6 +1852,10 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
   ett standardavvik. Målt. To knapper prøver de mest omtalte utveiene: tidlig mørk energi løfter verdiene
   fra det tidlige universet, og en feil i lysstyrken til cefeidene flytter SH0ES. Kortet sier hvor
   mange σ Planck og SH0ES da er fra hverandre (4,9 som målt), og hva utveien koster.
+- **Inflasjonen og horisontproblemet:** himmelen som et kart, fylt med flekkene som rakk å jevne seg
+  ut før bakgrunnsstrålingen ble sendt ut, i riktig størrelse: rundt 2,3° over, og rundt 10 000 av
+  dem (utregnet fra horisonten og avstanden til strålingen). Knappen **Med inflasjon** blåser ett
+  område opp til hele himmelen. Himmelen er tegnet; flekkstørrelsen er utregnet.
 - **Urstoffene:** én glidebryter for hvor mye vanlig materie det er per foton, og kurver for helium,
   deuterium og litium fra tilpassede formler for Big Bang-nukleosyntesen (Steigman 2012) mot det
   som er målt. Ved Planck-verdien (6,13) treffer helium og deuterium, mens litium bommer med en
