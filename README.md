@@ -21,6 +21,10 @@ Rommet, i nettleseren, i seks nivåer fra jorda og ut til kanten av det observer
 - **Svarte hull** (`black-holes.html`): det svarte hullet i sentrum av Melkeveien med de målte
   banene til 39 stjerner rundt det, lys som bøyes rundt skyggen, og 282 kollisjoner målt med
   gravitasjonsbølger, med lyden av signalet. Knappen «Svarte hull» viser dem også på nivå 3 og 4.
+- **Temaene** ved siden av nivåene: Størrelser, Kalenderen, Avstandene, Teorier, **Lyset**
+  (spekteret, fargen på varme og strekkodene), **Tiden** (soltid, polarstjernen, kalenderen og
+  klokkene) og **Liv i rommet** (hvor livet kan finnes og hvem som kan se oss). I menyen heter det
+  siste bare «Liv», så hele raden får plass ned til 1 280 px.
 
 **Ta turen** (pillen med månen nede til venstre) flyr deg gjennom alt, fra ISS til bakgrunnsstrålingen, med en kort
 tekst ved hvert stopp. Nivåene henger sammen som én zoom: rull ut forbi kanten av ett nivå, så hopper du til det neste
