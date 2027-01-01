@@ -24,6 +24,7 @@ import {
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
 import { einsteinCard } from "./einstein.ts";
+import { DESI_FATE, desiAct, desiControls, desiShown, sizeAt } from "./desi.ts";
 import { adjusted, tensionAct, tensionControls } from "./tension.ts";
 import { shortcutAct, shortcutControls } from "./shortcut.ts";
 import type { Group } from "./views.ts";
@@ -121,6 +122,8 @@ const fateCard: TheoryCard = {
     `Friedmann-likningene, regnet ut i nettleseren. Cyan: Planck 2018 (Ωm 0,31, ΩΛ 0,69), alder ${oneDecimal.format(FREEZE.age ?? 0)} milliarder år. Oransje: samme, men mørk energi med w = −1,5. Lilla: et tenkt univers med tre ganger så mye materie og ingen mørk energi, som målingene utelukker.`,
     `The Friedmann equations, worked out in the browser. Cyan: Planck 2018 (Ωm 0.31, ΩΛ 0.69), age ${oneDecimal.format(FREEZE.age ?? 0)} billion years. Orange: the same, but dark energy with w = −1.5. Purple: an imagined universe with three times as much matter and no dark energy, which the measurements rule out.`,
   ),
+  controls: desiControls(FREEZE),
+  act: desiAct,
   draw(ctx, w, h, t) {
     const pad: Padding = { left: 38, right: 14, top: 22, bottom: 34 };
     const largest = 4;
@@ -166,6 +169,13 @@ const fateCard: TheoryCard = {
       );
     if (until > whenSize(RIP, 3.4))
       drawLabel(ctx, X(whenSize(RIP, 3.4)) - 8, Y(3.4), "Big Rip", RIP.color, "right");
+    if (desiShown()) {
+      const points = DESI_FATE.points
+        .filter(([time]) => time <= until)
+        .map(([time, a]): Point => [X(time), Y(a)]);
+      if (points.length > 1) polyline(ctx, points, "#4ade80", 2, [6, 4]);
+      if (until > 40) drawLabel(ctx, X(40), Y(sizeAt(DESI_FATE, 40)) + 18, "DESI?", "#4ade80");
+    }
     if (CRUNCH.endsIn && until > CRUNCH.endsIn)
       drawLabel(ctx, X(CRUNCH.endsIn) + 6, Y(0) - 8, "Big Crunch", CRUNCH.color);
     drawDot(ctx, X(0), Y(1), 3.5, "#fbbf24");

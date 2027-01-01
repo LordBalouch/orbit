@@ -1844,7 +1844,10 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
 
 - **Hvordan ender universet?** Friedmann-likningene regnet ut i nettleseren (RK4): ΛCDM med
   Planck 2018 gir alder 13,8 milliarder år og varmedøden, mørk energi med w = −1,5 gir Big Rip om
-  22 milliarder år, og et tenkt univers med Ωm = 3 faller sammen etter 41. Utregnet.
+  22 milliarder år, og et tenkt univers med Ωm = 3 faller sammen etter 41. Utregnet. Knappen **Vis DESI 2025** legger til mørk energi som endrer seg (w0 = −0,75, wa = −0,86,
+  DESI DR2 med CMB og DES-supernovaer, 4,2 σ fra en konstant): den var tettest ved z ≈ 0,4, og følger
+  vi formelen videre, slutter utvidelsen å gå fortere om 5,5 milliarder år. Kortet sier at framtiden
+  fra den formelen er en gjetning.
 - **Hubble-spenningen:** H0 fra Planck 2018, DESI 2024, CCHP 2024 (JWST) og SH0ES 2022 med
   ett standardavvik. Målt. To knapper prøver de mest omtalte utveiene: tidlig mørk energi løfter verdiene
   fra det tidlige universet, og en feil i lysstyrken til cefeidene flytter SH0ES. Kortet sier hvor
