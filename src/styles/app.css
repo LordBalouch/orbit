@@ -5192,6 +5192,31 @@ table.sources td:last-child {
   margin-bottom: 2px;
   color: #fde68a;
 }
+.th-claim span {
+  display: block;
+  color: var(--text-3);
+  font-size: 13px;
+}
+.th-claim b {
+  color: var(--text);
+  font-size: 17px;
+}
+.th-answer {
+  padding: 8px 12px;
+  border-left: 3px solid;
+  border-radius: 0 8px 8px 0;
+}
+.th-answer.right {
+  border-color: #4ade80;
+  background: rgba(74, 222, 128, 0.08);
+}
+.th-answer.wrong {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+}
+.th-answer a {
+  color: var(--accent);
+}
 .th-more {
   margin-top: 12px;
 }

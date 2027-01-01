@@ -129,7 +129,12 @@ function mount(box: HTMLElement): void {
       history.replaceState(null, "", hashFor(group) || location.pathname + location.search);
     });
 
-  const wanted = fromHash(location.hash, CARDS, LEGACY_CARD_IDS);
-  show(wanted.group);
-  if (wanted.card) document.getElementById(wanted.card)?.scrollIntoView();
+  const follow = (): void => {
+    const wanted = fromHash(location.hash, CARDS, LEGACY_CARD_IDS);
+    show(wanted.group);
+    if (wanted.card) document.getElementById(wanted.card)?.scrollIntoView();
+  };
+  // A link to a card on another tab (like the ones in the sorting game) opens that tab.
+  addEventListener("hashchange", follow);
+  follow();
 }
