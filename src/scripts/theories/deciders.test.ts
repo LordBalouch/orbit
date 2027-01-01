@@ -9,6 +9,7 @@ test("every card says what could settle it", () => {
     "first-elements",
     "einstein",
     "dark-matter",
+    "fine-tuning",
     "multiverse",
     "double-slit",
     "many-worlds",
