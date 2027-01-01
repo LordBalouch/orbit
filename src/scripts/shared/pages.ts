@@ -141,6 +141,15 @@ export const PAGES: readonly Page[] = [
     navClass: "li",
     zoom: null,
   },
+  {
+    key: "time",
+    href: "time.html",
+    nav: ["Tiden", "Time"],
+    name: ["Tiden", "Time"],
+    title: ["Tiden", "Time"],
+    navClass: "ti",
+    zoom: null,
+  },
 ];
 
 /** The pages' old Norwegian addresses, which still lead to the right page. */

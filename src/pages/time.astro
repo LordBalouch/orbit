@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
+---
+
+<Layout
+  title="ORBIT · tiden: soltid, polarstjernen, kalenderen, skuddsekundene og klokker som kjenner høyden"
+  titleEn="ORBIT · time: sun time, the pole star, the calendar, the leap seconds and clocks that feel height"
+  description="Himmelen var den første klokka. Når sola egentlig står høyest, stjernedøgnet, polarstjernen som byttes ut, kalenderen som gikk feil, jorda som bremser, skuddsekundene og klokker så gode at de merker høyden."
+  descriptionEn="The sky was the first clock. When the Sun is really highest, the star day, the pole star that changes, the calendar that drifted, the Earth slowing down, the leap seconds and clocks so good they notice height."
+  htmlClass="doc-html"
+  bodyAttrs={{ class: "doc-page th-page" }}
+>
+  <header class="doc-head">
+    <a class="brand" href="./">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <b>ORBIT</b>
+        <small data-en="Theme · Time">Tema · Tiden</small>
+      </div>
+    </a>
+    <LevelNav current="time" />
+  </header>
+  <main class="doc">
+    <section class="doc-hero">
+      <div class="kicker" data-en="Theme · Time">
+        Tema · Tiden
+      </div>
+      <h1 data-en="The sky was the first clock">Himmelen var den første klokka</h1>
+      <p
+        class="lead"
+        data-en="Long before clocks, the Sun, the Moon and the stars told the time. They still do: our day, month and year come from the sky. But the sky is not quite even. The Sun is seldom highest at twelve, the pole star changes, the calendar had to be fixed, and the Earth is slowing down. Today atomic clocks keep the time, so exact that they notice if you lift them a centimetre."
+      >
+        Lenge før klokkene fortalte sola, Månen og stjernene hva tiden var. Det gjør de fortsatt:
+        døgnet, måneden og året kommer fra himmelen. Men himmelen er ikke helt jevn. Sola står
+        sjelden høyest klokka tolv, polarstjernen byttes ut, kalenderen måtte rettes, og jorda
+        bremser. I dag holdes tiden av atomur, så nøyaktige at de merker om du løfter dem en
+        centimeter.
+      </p>
+      <div class="th-legend">
+        <span class="th-badge measured" data-en="Measured">
+          Målt
+        </span>
+        <span data-en="the picture is real measurements">bildet er ekte målinger</span>
+        <span class="th-badge computed" data-en="Worked out">
+          Utregnet
+        </span>
+        <span data-en="the picture is worked out from the laws of physics">
+          bildet er regnet ut fra fysikkens lover
+        </span>
+        <span class="th-badge illustration" data-en="Illustration">
+          Illustrasjon
+        </span>
+        <span data-en="the picture is simplified">bildet er forenklet</span>
+      </div>
+    </section>
+    <section id="cards"></section>
+  </main>
+  <footer class="doc-foot">
+    <a href="./" data-en="← Back to ORBIT">
+      ← Tilbake til ORBIT
+    </a>
+  </footer>
+</Layout>
+
+<script>
+  import "../scripts/time/main.ts";
+</script>
