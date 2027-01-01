@@ -561,6 +561,22 @@ import TopBar from "../components/TopBar.astro";
     <p class="ped-out" id="ped-out" aria-live="polite"></p>
     <ol class="ped-steps" id="ped-steps"></ol>
     <p class="note" id="ped-fact"></p>
+
+    <h2 id="angle-h" data-en="How small is an angle?">
+      Hvor liten er en vinkel?
+    </h2>
+    <p data-en="Much of the ladder stands on tiny angles. Here they are from the Moon&amp;#39;s width down to Gaia&amp;#39;s best, each as a 2 cm coin seen from far enough away to look that small.">
+      Mye av stigen står på bittesmå vinkler. Her er de fra Månens bredde ned til Gaias beste, hver
+      som en mynt på 2 cm sett fra så langt unna at den ser så liten ut.
+    </p>
+    <ol class="angle-rows" id="angle-rows"></ol>
+    <div class="fold-controls">
+      <label class="lad-lab">
+        <span data-en="Try an angle">Prøv en vinkel</span>
+        <input type="range" id="angle-pick" min="-5.5" max="3.3" step="0.05" value="0" />
+      </label>
+      <p class="lad-out" id="angle-out" aria-live="polite"></p>
+    </div>
   </section>
 
   <section id="history" class="panel lad-measure" hidden aria-labelledby="history-h">

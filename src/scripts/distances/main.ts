@@ -37,6 +37,7 @@ import { RUNG_TEXT } from "./rung-text.ts";
 import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
 import { setupMeasure } from "./measure.ts";
 import { setupRoutes } from "./routes-view.ts";
+import { setupAngles } from "./angles-view.ts";
 import { setupPedigree } from "./pedigree-view.ts";
 import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
@@ -566,6 +567,7 @@ function setView(next: View): void {
   }
   if (next === "pedigree" && !pedigreeMade) {
     pedigreeMade = true;
+    setupAngles();
     setupPedigree((key) => {
       setView("ladder");
       goTo(RUNGS.findIndex((r) => r.key === key));

@@ -3490,6 +3490,37 @@ html:not(.warp-in) .warp-title.on {
   stroke: #0b1020;
   stroke-width: 2;
 }
+/* How small is an angle: each angle on a log bar, with the coin. */
+#angle-h {
+  margin-top: 32px;
+}
+.angle-rows {
+  --c: #a5f3fc;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-width: 980px;
+}
+.angle-rows li {
+  display: grid;
+  grid-template-columns: minmax(200px, 330px) 1fr 250px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 13.5px;
+}
+.angle-rows .mono {
+  color: var(--text-2);
+  font-size: 12px;
+  font-style: normal;
+}
+@media (max-width: 760px) {
+  .angle-rows li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
