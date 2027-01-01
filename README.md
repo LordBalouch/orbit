@@ -1849,6 +1849,11 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
   ett standardavvik. Målt. To knapper prøver de mest omtalte utveiene: tidlig mørk energi løfter verdiene
   fra det tidlige universet, og en feil i lysstyrken til cefeidene flytter SH0ES. Kortet sier hvor
   mange σ Planck og SH0ES da er fra hverandre (4,9 som målt), og hva utveien koster.
+- **Einstein på prøve:** fire knapper, fire prøver av den generelle relativitetsteorien. Merkurs bane
+  dreier 43″ per hundre år mer enn Newton sier, stjernelys bøyes 1,75″ ved Sola (Eddington 1919), lys
+  som klatrer 22,5 m mister 2,5 × 10⁻¹⁵ av energien (Pound og Rebka), og GPS-klokkene går 38,5 µs
+  foran per døgn, som uten retting ville gitt over 11 km feil hvert døgn. Einstein og Newton er
+  utregnet fra massene; de målte tallene står ved siden av. Tegningene er forstørret og sier hvor mye.
 - **Mørk materie eller MOND:** rotasjonskurven til en galakse med 6 × 10¹⁰ solmasser, med bare
   synlig masse, med en halo av mørk materie og med MOND (a0 = 1,2 × 10⁻¹⁰ m/s²). Utregnet.
 - **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
