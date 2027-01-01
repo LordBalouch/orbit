@@ -1873,6 +1873,10 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
   Knappen **Se hvilken spalte** setter en måler ved spaltene, og stripene forsvinner. Under står tre
   tolkninger (København, mange verdener, pilotbølge) som er enige om alt som kan måles. Treffene er
   simulert, trukket fra mønsteret kvantemekanikken gir, og kortet sier det.
+- **Finjustert for galakser?** En glidebryter gjør den mørke energien fra 1/100 til 100 000 ganger
+  vår, og kortet regner ut lineær vekst av strukturer: når den mørke energien tar over, og hvor mye
+  strukturene rekker å vokse. Over rundt 200 ganger vår blir det ikke vanlige galakser, over rundt
+  30 000 ingen i det hele tatt (grove grenser, Weinbergs argument fra 1987). Utregnet.
 - **Multiverset, mange verdener og skjulte dimensjoner:** illustrasjoner.
 - **Fermis paradoks:** Drake-likningen med glidebrytere. De tre første leddene er målt (1,65 nye
   stjerner i året, nesten alle har planeter, 0,4 har en beboelig planet); liv, intelligens,

@@ -28,6 +28,10 @@ export const DECIDERS: Readonly<Record<string, string>> = {
     "Finner et forsøk partikkelen, som LZ og XENONnT dypt under bakken, er saken avgjort. Galaksehopene er vanskelige for MOND. Hvis Euclid og Rubin finner at de minste galaksene ikke passer med mørk materie, blir det vanskelig for den.",
     "If an experiment finds the particle, like LZ and XENONnT deep underground, it is settled. Galaxy clusters are hard for MOND. If Euclid and Rubin find that the smallest galaxies do not fit dark matter, that is hard for it.",
   ),
+  "fine-tuning": tr(
+    "Utregningen av grensen står seg; spørsmålet er hva den betyr. Måler DESI og Euclid at den mørke energien endrer seg, er den kanskje ikke en konstant som må forklares, men noe som varierer. En teori som gir selve tallet, ville avgjøre saken. Ingen har en.",
+    "The calculation of the limit holds; the question is what it means. If DESI and Euclid find that dark energy changes, it may not be a constant that needs explaining, but something that varies. A theory that gives the number itself would settle it. No one has one.",
+  ),
   multiverse: tr(
     "Kanskje ingenting. Noen modeller sier at et annet bobleunivers kan ha kollidert med vårt og satt et rundt merke i bakgrunnsstrålingen. Forskere har lett i dataene fra WMAP og Planck uten å finne noe. Kan ingen måling avgjøre det, er det ennå ikke vitenskap.",
     "Perhaps nothing. Some models say another bubble universe may have collided with ours and left a round mark in the background radiation. Researchers have searched the WMAP and Planck data without finding one. If no measurement can settle it, it is not yet science.",
