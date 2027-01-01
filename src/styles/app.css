@@ -5178,6 +5178,20 @@ table.sources td:last-child {
   color: var(--text);
   font-weight: 600;
 }
+.th-body .th-decider {
+  margin: 14px 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid #fbbf24;
+  border-radius: 0 8px 8px 0;
+  background: rgba(251, 191, 36, 0.07);
+  font-size: 14px;
+  color: var(--text-2);
+}
+.th-decider b {
+  display: block;
+  margin-bottom: 2px;
+  color: #fde68a;
+}
 .th-drake {
   margin-top: 14px;
 }
