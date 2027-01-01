@@ -1879,6 +1879,10 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
   signaler og hvor lenge de sender er gjetning. Ut kommer hvor mange som sender nå, avstanden til
   den nærmeste, hvor mange samtaler de rekker, og hvor mange vi burde ha i vår egen radioboble.
   Melkeveien tegnes ovenfra med én prikk per sivilisasjon. Utregnet.
+- **Hawking-stråling:** knapper for et fjell, Månen, Sola, Sagittarius A\* og M87\*, og en glidebryter
+  fra 100 000 tonn til 50 milliarder soler. Ut kommer radius, temperatur og hvor lenge hullet lever
+  (Sola: 62 milliarddels grad og 2 × 10⁶⁷ år), tegnet som levetid mot masse med universets alder. Alt
+  tyngre enn rundt Månen er kaldere enn bakgrunnsstrålingen og vokser i dag. Utregnet, bare fotoner.
 - **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt. Knapper velger et mål
   (Proxima, TRAPPIST-1, Melkeveiens sentrum, Andromeda, Comahopen) og setter reisen med lyset og
   med Parker Solar Probe mot snarveien, med hva den ville kreve.
