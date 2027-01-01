@@ -9,7 +9,26 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2027-01-01 kveld, MacBook, `~/kode/orbit`): idéer for Teorier, alle ferdige (#334–#346).**
+- **Nyest (2027-01-01 natt, MacBook, `~/kode/orbit`): tre nye nivåer, PÅGÅR.** Brukeren: «andre
+  ideer om flere nivåer?», så «kanskje flere med flere ideer. deretter bare gjør det så ser jeg på
+  det når alt er ferdig, one go». Claude foreslo først Lyset, Tyngdebølgene, Stjernestøv, Liv,
+  Nedslag og Utforskningen, men fant at mye finnes fra før: tyngdebølger med lyd (Svarte hull),
+  periodesystemet etter opphav (nivå 4), ildkuler (nivå 1), Sentry og nedslagskalkulator (nivå 2),
+  beboelig sone, Arecibo og radioboblen (nivå 3), Drake (Teorier). Utforskningen venter (brukeren:
+  «Vent med fly og skip»). **Plan: tre nye sider med kort som på Teorier**, én PR per side-del:
+  - **Lyset** (`light.html`): spekteret og lufta (hvilke bølgelengder slipper gjennom, hvilket
+    teleskop), farge er temperatur (Planck-kurven, Wien), strekkoder (spektrallinjer fra NIST,
+    spill: hvilket stoff?), Doppler og slingring (51 Peg b, Jupiter, jorda), fotonene som når øyet.
+  - **Tiden** (`time.html`): soltid mot klokketid (tidslikningen, analemma, din lengdegrad),
+    stjernedøgn og soldøgn, kalenderen (juliansk/gregoriansk, Norge 1700), jorda bremser (korallene,
+    Månen 3,8 cm/år), skuddsekundene, presesjonen (polarstjernen gjennom 26 000 år,
+    stjernetegnene), klokkenes nøyaktighet, tid og tyngde (Galdhøpiggen).
+  - **Liv i rommet** (`life.html`): livets grenser (ekstremofiler), stedene i solsystemet (Mars,
+    Europa, Enceladus, Titan, Venus), biosignaturer (K2-18b-striden), jordas transittsone (stjerner
+    som kan se jorda passere sola, regnet fra stjernekartet), meteoritter fra Mars.
+  - Alle nye sider får lenker videre, axe-sjekk og README-avsnitt.
+
+- **Forrige (2027-01-01 kveld, MacBook, `~/kode/orbit`): idéer for Teorier, alle ferdige (#334–#346).**
   Brukeren: «ide for nivå Theories», så «gjør det» til Claudes rekkefølge 0–13.
   Simuleringshypotesen er holdt ute (ingenting å regne på eller måle).
   - 0 axe-sjekk av siden slik den var: 0 brudd, ingen endring. Etter alt: 0 brudd på alle fem faner.
@@ -32,7 +51,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **Neste steg / åpne spørsmål:** Teorier har nå 15 kort. Mulig neste: egen utfordring per fane
     som på Avstandene, og om spillets poeng skal huskes i localStorage. Ingen kjente feil.
 
-- **Forrige (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene, alle ferdige (#321–#333).** Brukeren:
+- **Eldre (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene, alle ferdige (#321–#333).** Brukeren:
   «flere ideer til nivå distances?», og så «gjør det» til Claudes rekkefølge. Rekkefølgen:
   - Først axe-sjekk (WCAG 2.1) av fanene og øvelsene fra runde 1.
   - 5 Stamtavlen til en avstand (velg et objekt, se trinnene det hviler på og usikkerheten).
