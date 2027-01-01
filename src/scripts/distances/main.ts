@@ -37,6 +37,7 @@ import { RUNG_TEXT } from "./rung-text.ts";
 import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
 import { setupMeasure } from "./measure.ts";
 import { setupRoutes } from "./routes-view.ts";
+import { setupPedigree } from "./pedigree-view.ts";
 import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
 import { setupModel } from "./model-view.ts";
@@ -530,9 +531,10 @@ about.addEventListener("click", (e) => {
 addEventListener("resize", resize);
 
 // ---------- the tabs: the ladder, and measure it yourself ----------
-type View = "ladder" | "measure" | "routes" | "history" | "far" | "journey";
+type View = "ladder" | "measure" | "routes" | "pedigree" | "history" | "far" | "journey";
 let journey: { show: () => void; hide: () => void } | undefined;
 let routesMade = false;
+let pedigreeMade = false;
 let historyMade = false;
 let farMade = false;
 let shownView: View = "ladder";
@@ -545,6 +547,7 @@ function setView(next: View): void {
   for (const part of ladderParts) part.hidden = next !== "ladder";
   element("#measure").hidden = next !== "measure";
   element("#routes").hidden = next !== "routes";
+  element("#pedigree").hidden = next !== "pedigree";
   element("#history").hidden = next !== "history";
   element("#far").hidden = next !== "far";
   element("#journey-view").hidden = next !== "journey";
@@ -559,6 +562,14 @@ function setView(next: View): void {
   if (next === "routes" && !routesMade) {
     routesMade = true;
     setupRoutes((p) => openPicture(p));
+  }
+  if (next === "pedigree" && !pedigreeMade) {
+    pedigreeMade = true;
+    setupPedigree((key) => {
+      setView("ladder");
+      goTo(RUNGS.findIndex((r) => r.key === key));
+      steps.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    });
   }
   if (next === "history" && !historyMade) {
     historyMade = true;
@@ -599,7 +610,7 @@ const wanted = hash.get("rung") ?? hash.get("trinn") ?? "";
 const wantedIndex = RUNGS.findIndex((r) => r.key === (LEGACY_RUNG_KEYS[wanted] ?? wanted));
 goTo(Math.max(0, wantedIndex));
 const wantedView = hash.get("view");
-const VIEWS: readonly View[] = ["measure", "routes", "history", "far", "journey"];
+const VIEWS: readonly View[] = ["measure", "routes", "pedigree", "history", "far", "journey"];
 const shown = VIEWS.find((v) => v === wantedView);
 if (shown) setView(shown);
 requestAnimationFrame(frame);
