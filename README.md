@@ -1725,6 +1725,10 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   støy til du bretter dem med riktig periode (31,4 dager). En måler viser hvor godt de ligger på
   linje, og perioden gir avstanden med Leavitts lov. Nettene er simulert ut fra den ekte perioden
   og lyskurven, og det står på siden. `src/scripts/distances/fold.ts`.
+- **Mål rødforskyvningen** (`#view=measure&ex=spectrum`): strekk laboratoriets linjer til de
+  sitter på linjene i spekteret til M87 (z = 0,0043), NGC 4889 i Comahopen (0,0217) eller
+  kvasaren 3C 273 (0,158, Schmidt 1963). z gir farten og avstanden nå med Planck-modellen.
+  Spektrene er tegnet, men linjene sitter der de faktisk er. `src/scripts/distances/spectrum.ts`.
 - **Radarekko fra Venus** (`#view=measure&ex=radar`): send en puls når Venus er nærmest, se
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
