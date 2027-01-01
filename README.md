@@ -1901,6 +1901,38 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
 Fysikken ligger i `src/scripts/theories/physics.ts` og testes i `physics.test.ts`, tegningene i
 `src/scripts/theories/plot.ts`. Lenke til et kort: `theories.html#multivers`.
 
+## Lyset
+
+`light.html`, et tema ved siden av Teorier. Vi har aldri vært ved en stjerne, men vet hvor varme
+de er, hva de er laget av og om planeter går rundt dem. Alt er lest ut av lyset, og siden viser
+hvordan, på kort som på Teorier (målt, utregnet eller forenklet). To faner: **Spekteret** og
+**Strekkodene** (`light.html#view=lines`). Kortene ligger i `src/scripts/light/`, og sidene med kort
+bruker `src/scripts/shared/card-page.ts`.
+
+- **Spekteret, og hva lufta slipper gjennom:** en glider fra gammastråler (1 fm) til radiobølger
+  (100 m) med navnet på båndet, bølgelengden og frekvensen, noe like stort som én bølge (fra en
+  atomkjerne til en fotballbane), hva som lyser slik og hvilket teleskop som ser det. Bak står
+  høyden der lufta har tatt halvparten, forenklet etter NASAs kjente figur: synlig lys og radio
+  når bakken, røntgen stoppes 60 km oppe, og de lengste radiobølgene kastes tilbake av ionosfæren.
+- **Fargen er temperaturen:** Planck-kurven fra 2,7 K (bakgrunnsstrålingen) til 50 000 K, med
+  Wiens lov, fargen øyet ser (regnet med CIE 1931-kurvene, tilpasset av Wyman, Sloan og Shirley
+  2013) og hvor mye hver kvadratmeter gir mot sola. Knapper for deg (310 K), rødglødende jern,
+  en glødepære, Betelgeuse, sola, Sirius og Rigel.
+- **Sola i seks bølgelengder, nå:** de siste bildene fra Solar Dynamics Observatory, fra synlig
+  lys (5 800 K) til jern ved 10 millioner K, med laget og temperaturen hver bølgelengde viser.
+- **Fotonene som treffer øyet ditt:** hvor mange fotoner i sekundet som går inn gjennom en pupill
+  på 7 mm fra sola, fullmånen, Sirius, Vega, Polarstjernen, Andromeda og den svakeste stjernen du
+  ser (under tusen), og hvor lenge lyset har vært underveis.
+- **Hvert stoff har sin strekkode:** linjene til elleve stoffer fra NIST, som lyse linjer fra varm
+  gass og mørke linjer i lys gjennom kjøligere gass.
+- **Hvilke stoffer er det?** Et spill: finn atomene i et gammelt gatelys, et neonskilt, et lysrør,
+  nordlyset, Orion-tåken og sola. Riktig svar gir historien (nebulium, helium funnet i sola før på
+  jorda, de «forbudte» linjene i nordlyset).
+- **Stjernen som slingrer:** en planet drar stjernen i en liten sirkel, og linjene flytter seg
+  (Doppler). 51 Pegasi b (55 m/s), Jupiter og sola (12,5 m/s), jorda og sola (9 cm/s) og Proxima b,
+  med glidere for massen og tiden rundt, og hvilken spektrograf (ELODIE, HARPS, ESPRESSO) som kunne
+  målt det.
+
 ## Turen
 
 ![Turen ved ISS](public/img/screens/tour.jpg)
@@ -2242,6 +2274,9 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Den kosmiske kalenderen | Idéen fra Carl Sagan, *The Dragons of Eden* (1977); alderen fra Planck 2018; alderne fra forskningen: JADES-GS-z14-0 (Carniani mfl. 2024), stjernedannelsen (Madau og Dickinson 2014), solsystemet (Connelly mfl. 2012), Jack Hills-zirkon (Wilde mfl. 2001), Dresser-stromatolittene, den geologiske tidsskalaen (ICS 2024), Tiktaalik (Daeschler mfl. 2006), Homo (Villmoare mfl. 2015), Jebel Irhoud (Hublin mfl. 2017), hulemaleriet på Sulawesi (Oktaviana mfl. 2024); flere hendelser: Gaia-Enceladus (Helmi mfl. 2018), mørk energi (Riess mfl. 1998, Perlmutter mfl. 1999), Acasta-gneisen (Bowring og Williams 1999), rødalger (Bengtson mfl. 2017), Lomekwi (Harmand mfl. 2015), Dmanisi (Lordkipanidze mfl. 2013), Wonderwerk (Berna mfl. 2012), L'Anse aux Meadows (Kuitems mfl. 2021) | Egne tekster |
 | Bildene i den kosmiske kalenderen | [ESA/Hubble](https://esahubble.org/images/), [ESA/Webb](https://esawebb.org/images/), [ESO](https://www.eso.org/public/images/), [NASA Image and Video Library](https://images.nasa.gov/) og [Wikimedia Commons](https://commons.wikimedia.org/); maleriene av Charles R. Knight (Field Museum, Princeton University Art Museum). Hvert bilde med kreditering og lenke står i `src/scripts/calendar/pictures.ts` og i «Om kalenderen» | CC BY 4.0 (ESA, ESO), fri bruk (NASA, Knight) og CC BY / CC BY-SA for bildene fra Commons, som oppgitt per bilde |
 | Kulehopen på Teorier | NASA/CXC/M. Weiss. X-ray: NASA/CXC/CfA/M. Markevitch et al.; Optical: NASA/STScI, Magellan/U. Arizona/D. Clowe et al.; Lensing: NASA/STScI, ESO WFI, Magellan/U. Arizona/D. Clowe et al. (Wikimedia Commons, 1e0657_scale.jpg) | Offentlig eiendom, kreditert på siden |
+| Spektrallinjene på Lyset | [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/lines_form.html), de sterkeste linjene i synlig lys | Offentlig eiendom (NIST) |
+| Sola i seks bølgelengder på Lyset (vises rett fra NASA) | [NASA/SDO](https://sdo.gsfc.nasa.gov) og AIA-, EVE- og HMI-teamene | NASA, kreditert på siden |
+| Fargen på et varmt legeme | CIE 1931 som tilpasset i [Wyman, Sloan og Shirley 2013](https://jcgt.org/published/0002/02/01/) | Formler |
 | Bildene på avstandsstigen | ESA/Hubble: PGC 18431 (potw1523a), NGC 4710 (heic0914a), M106 (heic1302a) og HE0435-1223 (heic1702a); ESO: nøytronstjerner (eso1733a); Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11 og SDOs bilde av Venuspassasjen 2012, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); NASA, ESA og Hubble Heritage Team: cefeiden V1 (opo1115a); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
 | Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |

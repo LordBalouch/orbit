@@ -13,6 +13,9 @@ export type PageKey =
   | "calendar"
   | "distances"
   | "theories"
+  | "light"
+  | "time"
+  | "life"
   | "about";
 
 /** A text in Norwegian and English. */
@@ -127,6 +130,15 @@ export const PAGES: readonly Page[] = [
     name: ["Teorier", "Theories"],
     title: ["Teorier", "Theories"],
     navClass: "th",
+    zoom: null,
+  },
+  {
+    key: "light",
+    href: "light.html",
+    nav: ["Lyset", "Light"],
+    name: ["Lyset", "Light"],
+    title: ["Lyset", "Light"],
+    navClass: "li",
     zoom: null,
   },
 ];

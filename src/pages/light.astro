@@ -1,0 +1,69 @@
+---
+import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
+---
+
+<Layout
+  title="ORBIT · lyset: spekteret, fargen på varme, atomenes strekkoder og stjerner som slingrer"
+  titleEn="ORBIT · light: the spectrum, the colour of heat, the bar codes of the atoms and stars that wobble"
+  description="Alt vi vet om himmelen, kom hit som lys. Bølgelengdene fra gamma til radio, hva lufta slipper gjennom, hvorfor fargen er temperaturen, og strekkodene som forteller hva stjernene er laget av."
+  descriptionEn="Everything we know about the sky came here as light. The wavelengths from gamma rays to radio, what the air lets through, why colour is temperature, and the bar codes that tell what the stars are made of."
+  htmlClass="doc-html"
+  bodyAttrs={{ class: "doc-page th-page" }}
+>
+  <header class="doc-head">
+    <a class="brand" href="./">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <b>ORBIT</b>
+        <small data-en="Theme · Light">Tema · Lyset</small>
+      </div>
+    </a>
+    <LevelNav current="light" />
+  </header>
+  <main class="doc">
+    <section class="doc-hero">
+      <div class="kicker" data-en="Theme · Light">
+        Tema · Lyset
+      </div>
+      <h1 data-en="Everything we know about the sky came here as light">
+        Alt vi vet om himmelen, kom hit som lys
+      </h1>
+      <p
+        class="lead"
+        data-en="We have never been to a star. Yet we know how hot they are, what they are made of, how fast they move and whether planets circle them. It is all read from the light: which wavelengths it has, which colour it glows with, and which thin lines are missing from it. This page shows how."
+      >
+        Vi har aldri vært ved en stjerne. Likevel vet vi hvor varme de er, hva de er laget av, hvor
+        fort de beveger seg og om planeter går rundt dem. Alt er lest ut av lyset: hvilke
+        bølgelengder det har, hvilken farge det gløder med, og hvilke tynne linjer som mangler i
+        det. Denne siden viser hvordan.
+      </p>
+      <div class="th-legend">
+        <span class="th-badge measured" data-en="Measured">
+          Målt
+        </span>
+        <span data-en="the picture is real measurements">bildet er ekte målinger</span>
+        <span class="th-badge computed" data-en="Worked out">
+          Utregnet
+        </span>
+        <span data-en="the picture is worked out from the laws of physics">
+          bildet er regnet ut fra fysikkens lover
+        </span>
+        <span class="th-badge illustration" data-en="Illustration">
+          Illustrasjon
+        </span>
+        <span data-en="the picture is simplified">bildet er forenklet</span>
+      </div>
+    </section>
+    <section id="cards"></section>
+  </main>
+  <footer class="doc-foot">
+    <a href="./" data-en="← Back to ORBIT">
+      ← Tilbake til ORBIT
+    </a>
+  </footer>
+</Layout>
+
+<script>
+  import "../scripts/light/main.ts";
+</script>
