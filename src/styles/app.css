@@ -3365,6 +3365,68 @@ html:not(.warp-in) .warp-title.on {
   font-size: 12px;
   color: var(--text-2);
 }
+/* Find the period: the nights as measured, and folded. */
+.fold-plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  max-width: 900px;
+}
+.fold-plots figure {
+  margin: 0;
+}
+.fold-plots figcaption {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 4px;
+}
+.fold-svg {
+  width: 100%;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+.fold-axis {
+  stroke: rgba(148, 163, 184, 0.5);
+  stroke-width: 1;
+}
+.fold-label {
+  fill: var(--text-3);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.fold-dot {
+  fill: #fde68a;
+  stroke: #0b1020;
+  stroke-width: 1;
+}
+.fold-controls {
+  max-width: 520px;
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+.fold-controls .btn {
+  justify-self: start;
+}
+.fold-fit {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.fold-bar {
+  margin-top: 4px;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.fold-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fde68a;
+  border-radius: 5px;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;

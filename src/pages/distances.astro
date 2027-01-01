@@ -114,6 +114,9 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-exercise="romer" aria-pressed="false" data-en="Rømer and Io">
         Rømer og Io
       </button>
+      <button type="button" data-exercise="fold" aria-pressed="false" data-en="Find the period">
+        Finn perioden
+      </button>
       <button type="button" data-exercise="radar" aria-pressed="false" data-en="Radar to Venus">
         Radarekko fra Venus
       </button>
@@ -230,6 +233,73 @@ import TopBar from "../components/TopBar.astro";
             sent, og det gjorde den. Banene er tegnet i riktig skala.
           </p>
         </div>
+      </div>
+    </div>
+    <div data-ex="fold" hidden>
+      <h2 data-en="Find the period of a Cepheid">Finn perioden til en cefeide</h2>
+      <p data-en="A Cepheid gets brighter and fainter in a fixed rhythm, and the slower the rhythm, the brighter the star really is. But a telescope sees it only on clear nights, at random points in its cycle, so night by night it looks like noise. Fold the nights with a period: if it is right, they line up into one curve. Here are 44 nights of Hubble&amp;#39;s Cepheid V1 in Andromeda.">
+        En cefeide blir lysere og svakere i en fast rytme, og jo langsommere rytmen er, jo lysere er
+        stjernen egentlig. Men teleskopet ser den bare på klare netter, tilfeldige steder i rytmen,
+        så natt for natt ser det ut som støy. Brett nettene med en periode: er den riktig, legger de
+        seg på én kurve. Her er 44 netter med Hubbles cefeide V1 i Andromeda.
+      </p>
+      <div class="fold-plots">
+        <figure>
+          <figcaption data-en="Night by night, brighter up">Natt for natt, lysere opp</figcaption>
+          <svg
+            id="fold-raw"
+            class="fold-svg"
+            viewBox="0 0 400 182"
+            role="img"
+            aria-label="Lysstyrken til V1 over et halvt år. Punktene ser spredt ut."
+            data-en-aria-label="The brightness of V1 over half a year. The points look scattered."
+          ></svg>
+        </figure>
+        <figure>
+          <figcaption data-en="Folded with the period, brighter up">
+            Brettet med perioden, lysere opp
+          </figcaption>
+          <svg
+            id="fold-folded"
+            class="fold-svg"
+            viewBox="0 0 400 182"
+            role="img"
+            aria-label="De samme nettene brettet med perioden, vist over to runder."
+            data-en-aria-label="The same nights folded with the period, shown over two cycles."
+          ></svg>
+        </figure>
+      </div>
+      <div class="fold-controls">
+        <label class="lad-lab">
+          <span data-en="Period">Periode</span>
+          <input type="range" id="fold-period" min="20" max="45" step="0.1" value="25" />
+        </label>
+        <div class="lad-out mono" id="fold-period-out" aria-live="off"></div>
+        <div class="fold-fit">
+          <span data-en="How well the nights line up">Hvor godt nettene ligger på linje</span>
+          <div
+            class="fold-bar"
+            role="meter"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-label="Hvor godt nettene ligger på linje"
+            data-en-aria-label="How well the nights line up"
+          >
+            <i id="fold-meter"></i>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="fold-use" data-en="Use this period">
+          Bruk denne perioden
+        </button>
+        <div class="lad-out" id="fold-out" aria-live="polite"></div>
+        <p
+          class="note"
+          data-en="The nights are simulated from V1&amp;#39;s real period and light curve, with the scatter of a photographic plate."
+        >
+          Nettene er simulert ut fra den ekte perioden og lyskurven til V1, med spredningen til en
+          fotografisk plate.
+        </p>
       </div>
     </div>
     <div data-ex="radar" hidden>
