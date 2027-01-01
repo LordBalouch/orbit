@@ -9,7 +9,26 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2026-12-31, MacBook, `~/kode/orbit`): ideer til nivå Avstandene, alle ferdige (#308–#320).** Brukeren: «nå
+- **Nyest (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene.** Brukeren:
+  «flere ideer til nivå distances?», og så «gjør det» til Claudes rekkefølge. Rekkefølgen:
+  - Først axe-sjekk (WCAG 2.1) av fanene og øvelsene fra runde 1.
+  - 5 Stamtavlen til en avstand (velg et objekt, se trinnene det hviler på og usikkerheten).
+  - 1 Rømer og Io (lysfarten fra formørkelsene).
+  - 2 Finn perioden til en cepheide (brett ekte målepunkter).
+  - 4 Mål rødforskyvningen i et spekter.
+  - 6 Mauren på strikken (fotonet i et rom som utvider seg).
+  - 8 Hvor liten er en vinkel (buesekund til Gaias mikrobuesekunder).
+  - 10 Hvor langt kan du se (øyne, kikkert, teleskop, Hubble, JWST).
+  - 3 Strekk supernovaene (Phillips).
+  - 9 Baade-knappen 1952.
+  - 7 Horisontene.
+  - 11 Bygg stigen selv (puslespill).
+  - 13 Lenker til andre nivåer.
+  - 12 Utfordringen på hver fane.
+  - Utelatt fordi det finnes fra før: Hubble-spenningen (teorier), Leavitt og «Mål Hubbles lov
+    selv» (nivå 4), stjernebildene i 3D, avstanden til fødselslyset og radioboblen (stjerner).
+
+- **2026-12-31, MacBook, `~/kode/orbit`: ideer til nivå Avstandene, alle ferdige (#308–#320).** Brukeren: «nå
   ideer til nivå distances». Claude la fram 16 ideer i fire grupper:
   - **Visuelt:**
     1. Faner.
