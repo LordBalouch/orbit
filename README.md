@@ -1792,6 +1792,10 @@ eldre. `src/scripts/distances/baade.ts`.
   mot tiden siden Big Bang (Planck-modellen), for 3C 273, en galakse ved z = 1,6, GN-z11 og
   bakgrunnsstrålingen. Lyset fra lenger ute enn z ≈ 1,6 ble båret bort til 5,8 milliarder lysår
   før det begynte å vinne. En glider og «Spill av». `src/scripts/distances/stretch.ts`.
+- **Horisontene.** Tre ringer i riktig skala: Hubble-sfæren (14,5 milliarder lysår),
+  hendelseshorisonten (16,6, regnet ut fra Planck-modellen) og det vi kan se (45). For Andromeda,
+  Comahopen, 3C 273, en galakse ved z = 1,6, GN-z11 og bakgrunnsstrålingen står det hvor fort de
+  fjerner seg nå, og om lys vi sender i dag kommer fram. `src/scripts/distances/horizons.ts`.
 - **Hvor langt kan du se?** Øynene (Andromeda), en kikkert (M81), et amatørteleskop på 20 cm
   (kvasaren 3C 273, over to milliarder år), Hubble (GN-z11) og JWST (JADES-GS-z14-0, z = 14,2):
   hvor mye lys hver samler, hvor svakt den når, det fjerneste den viser, og trinnet avstanden står

@@ -44,6 +44,7 @@ import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
 import { setupModel } from "./model-view.ts";
 import { setupReach } from "./reach-view.ts";
+import { setupHorizons } from "./horizons-view.ts";
 import { setupStretch } from "./stretch-view.ts";
 import { setupQuiz } from "./quiz-view.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
@@ -586,6 +587,7 @@ function setView(next: View): void {
     setupTravel();
     setupModel();
     setupStretch();
+    setupHorizons();
     setupReach();
     setupQuiz();
   }
