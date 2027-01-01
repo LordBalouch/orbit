@@ -1,8 +1,9 @@
 /* ORBIT, theme: theories. The page: one card per idea, each picture drawn only while it is on
    screen (and once when the page opens). */
 
-import { addLanguageButton } from "../shared/language.ts";
+import { addLanguageButton, tr } from "../shared/language.ts";
 import { CARDS, KIND_LABELS, LEGACY_CARD_IDS, SUPPORT_LABELS, type TheoryCard } from "./cards.ts";
+import { fromHash, GROUPS, type Group, hashFor } from "./views.ts";
 
 interface Picture {
   card: TheoryCard;
@@ -26,9 +27,8 @@ function act(e: Event): void {
   if (el && article && card?.act) card.act(el, article);
 }
 
-function mount(box: HTMLElement): void {
-  box.innerHTML = CARDS.map(
-    (card) => `<article class="th-card" id="${card.id}">
+function cardHtml(card: TheoryCard): string {
+  return `<article class="th-card" id="${card.id}">
   <div class="th-pic"><canvas></canvas><span class="th-badge ${card.kind}">${KIND_LABELS[card.kind]}</span></div>
   <div class="th-body">
     <span class="th-level ${card.support}">${SUPPORT_LABELS[card.support]}</span>
@@ -37,8 +37,19 @@ function mount(box: HTMLElement): void {
     <p>${card.text}</p>
     <p class="note">${card.note}</p>
     ${card.controls?.() ?? ""}
-  </div></article>`,
-  ).join("");
+  </div></article>`;
+}
+
+function mount(box: HTMLElement): void {
+  const label = tr("Tema", "Topic");
+  box.innerHTML = `<div class="seg big th-views" role="group" aria-label="${label}">${GROUPS.map(
+    (g) => `<button type="button" data-group="${g.key}" aria-pressed="false">${g.label}</button>`,
+  ).join("")}</div>${GROUPS.map(
+    (g) =>
+      `<div class="th-group" data-group="${g.key}" hidden>${CARDS.filter((c) => c.group === g.key)
+        .map(cardHtml)
+        .join("")}</div>`,
+  ).join("")}`;
 
   box.addEventListener("input", act);
   box.addEventListener("click", act);
@@ -93,7 +104,22 @@ function mount(box: HTMLElement): void {
   requestAnimationFrame(frame);
   (window as unknown as { __theories: Picture[] }).__theories = pictures; // for testing
 
-  const anchor = decodeURIComponent(location.hash.slice(1));
-  const id = LEGACY_CARD_IDS[anchor] ?? anchor;
-  if (id) document.getElementById(id)?.scrollIntoView();
+  const tabs = [...box.querySelectorAll<HTMLButtonElement>(".th-views button")];
+  const show = (group: Group): void => {
+    for (const b of tabs) b.setAttribute("aria-pressed", String(b.dataset.group === group));
+    for (const g of box.querySelectorAll<HTMLElement>(".th-group"))
+      g.hidden = g.dataset.group !== group;
+    for (const picture of pictures) picture.drawn = false;
+    resize();
+  };
+  for (const b of tabs)
+    b.addEventListener("click", () => {
+      const group = b.dataset.group as Group;
+      show(group);
+      history.replaceState(null, "", hashFor(group) || location.pathname + location.search);
+    });
+
+  const wanted = fromHash(location.hash, CARDS, LEGACY_CARD_IDS);
+  show(wanted.group);
+  if (wanted.card) document.getElementById(wanted.card)?.scrollIntoView();
 }

@@ -1837,7 +1837,8 @@ klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen 
 `theories.html`, fanen etter Avstandene. Resten av ORBIT er data; her er de store idéene, hver på
 et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
 uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
-**illustrasjon**:
+**illustrasjon**. Kortene ligger i fire faner: **Universet**, **Tyngde og materie**, **Tolkninger**
+og **Liv** (`theories.html#view=gravity`). En lenke til et kort åpner fanen det ligger i:
 
 - **Hvordan ender universet?** Friedmann-likningene regnet ut i nettleseren (RK4): ΛCDM med
   Planck 2018 gir alder 13,8 milliarder år og varmedøden, mørk energi med w = −1,5 gir Big Rip om

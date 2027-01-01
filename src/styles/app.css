@@ -5119,10 +5119,20 @@ table.sources td:last-child {
   background: rgba(217, 70, 239, 0.12);
   border-style: dashed;
 }
-.th-cards {
+.th-group {
   display: grid;
   grid-template-columns: 1fr;
   gap: 28px;
+}
+.th-group[hidden] {
+  display: none;
+}
+.th-views {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 22px;
 }
 .th-card {
   display: grid;
