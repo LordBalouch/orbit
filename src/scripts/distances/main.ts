@@ -38,6 +38,7 @@ import { RUNG_PICTURES, type RungPicture } from "./pictures.ts";
 import { setupMeasure } from "./measure.ts";
 import { setupRoutes } from "./routes-view.ts";
 import { setupAngles } from "./angles-view.ts";
+import { setupBaade } from "./baade-view.ts";
 import { setupPedigree } from "./pedigree-view.ts";
 import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
@@ -578,6 +579,7 @@ function setView(next: View): void {
   if (next === "history" && !historyMade) {
     historyMade = true;
     setupHistory((p) => openPicture(p));
+    setupBaade();
   }
   if (next === "far" && !farMade) {
     farMade = true;
