@@ -1838,7 +1838,9 @@ klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen 
 et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
 uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
 **illustrasjon**. Kortene ligger i fire faner: **Universet**, **Tyngde og materie**, **Tolkninger**
-og **Liv** (`theories.html#view=gravity`). En lenke til et kort åpner fanen det ligger i:
+og **Liv** (`theories.html#view=gravity`). Hvert kort har en boks, **Hva kan avgjøre det?**, med
+målingen som kan motbevise idéen eller forsøkene som pågår, og sier det rett ut når ingen måling
+kan røre den. En lenke til et kort åpner fanen det ligger i:
 
 - **Hvordan ender universet?** Friedmann-likningene regnet ut i nettleseren (RK4): ΛCDM med
   Planck 2018 gir alder 13,8 milliarder år og varmedøden, mørk energi med w = −1,5 gir Big Rip om

@@ -4,6 +4,7 @@
 import { addLanguageButton, tr } from "../shared/language.ts";
 import { CARDS, KIND_LABELS, LEGACY_CARD_IDS, SUPPORT_LABELS, type TheoryCard } from "./cards.ts";
 import { fromHash, GROUPS, type Group, hashFor } from "./views.ts";
+import { DECIDERS } from "./deciders.ts";
 
 interface Picture {
   card: TheoryCard;
@@ -27,6 +28,14 @@ function act(e: Event): void {
   if (el && article && card?.act) card.act(el, article);
 }
 
+/** What could settle the idea, in a box of its own. */
+function decider(id: string): string {
+  const text = DECIDERS[id];
+  return text
+    ? `<p class="th-decider"><b>${tr("Hva kan avgjøre det?", "What could settle it?")}</b> ${text}</p>`
+    : "";
+}
+
 function cardHtml(card: TheoryCard): string {
   return `<article class="th-card" id="${card.id}">
   <div class="th-pic"><canvas></canvas><span class="th-badge ${card.kind}">${KIND_LABELS[card.kind]}</span></div>
@@ -36,6 +45,7 @@ function cardHtml(card: TheoryCard): string {
     <p class="th-status">${card.status}</p>
     <p>${card.text}</p>
     <p class="note">${card.note}</p>
+    ${decider(card.id)}
     ${card.controls?.() ?? ""}
   </div></article>`;
 }

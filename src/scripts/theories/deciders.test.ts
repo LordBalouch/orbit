@@ -1,0 +1,16 @@
+import { expect, test } from "vitest";
+import { DECIDERS } from "./deciders.ts";
+
+test("every card says what could settle it", () => {
+  const ids = [
+    "fate",
+    "hubble",
+    "dark-matter",
+    "multiverse",
+    "many-worlds",
+    "fermi",
+    "wormholes",
+    "dimensions",
+  ];
+  for (const id of ids) expect(DECIDERS[id]?.length).toBeGreaterThan(80);
+});
