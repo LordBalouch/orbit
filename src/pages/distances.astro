@@ -133,6 +133,9 @@ import TopBar from "../components/TopBar.astro";
       >
         Strekk supernovaene
       </button>
+      <button type="button" data-exercise="puzzle" aria-pressed="false" data-en="Build the ladder">
+        Bygg stigen
+      </button>
       <button type="button" data-exercise="radar" aria-pressed="false" data-en="Radar to Venus">
         Radarekko fra Venus
       </button>
@@ -390,6 +393,28 @@ import TopBar from "../components/TopBar.astro";
           supernovaer har. Lyse farger er de brede og lyse.
         </p>
       </div>
+    </div>
+    <div data-ex="puzzle" hidden>
+      <h2 data-en="Build the ladder yourself">Bygg stigen selv</h2>
+      <p data-en="Six rungs in a jumble. Put them in order with the ground at the bottom, so each one stands on the rung below it, and check when you think the ladder holds.">
+        Seks trinn hulter til bulter. Sett dem i rekkefølge med bakken nederst, så hvert trinn står
+        på trinnet under, og sjekk når du tror stigen holder.
+      </p>
+      <ol
+        class="puzzle-list"
+        id="puzzle-list"
+        aria-label="Stigen, toppen først"
+        data-en-aria-label="The ladder, top first"
+      ></ol>
+      <div class="row">
+        <button type="button" class="btn primary" id="puzzle-check" data-en="Does it hold?">
+          Holder den?
+        </button>
+        <button type="button" class="btn" id="puzzle-again" data-en="Shuffle again">
+          Stokk på nytt
+        </button>
+      </div>
+      <p class="lad-out" id="puzzle-out" aria-live="polite"></p>
     </div>
     <div data-ex="radar" hidden>
       <h2 data-en="Radar to Venus">Radarekko fra Venus</h2>

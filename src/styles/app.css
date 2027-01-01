@@ -3626,6 +3626,53 @@ html:not(.warp-in) .warp-title.on {
   fill: #fff;
   stroke: #fde68a;
 }
+/* Build the ladder: the rungs in a list, top first, with buttons to move them. */
+.puzzle-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  max-width: 620px;
+  display: grid;
+  gap: 6px;
+}
+.puzzle-piece {
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid var(--c);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.puzzle-piece p {
+  grid-column: 2 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.puzzle-piece.right {
+  border-color: rgba(134, 239, 172, 0.6);
+  border-left-color: var(--c);
+}
+.puzzle-piece.wrong {
+  border-style: dashed;
+  border-left-style: solid;
+}
+.puzzle-place {
+  color: var(--text-3);
+}
+.puzzle-mark {
+  font-weight: 700;
+}
+.puzzle-moves {
+  display: flex;
+  gap: 4px;
+}
+.puzzle-moves .btn {
+  min-width: 36px;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
