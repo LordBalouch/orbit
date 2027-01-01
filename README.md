@@ -1852,6 +1852,10 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
   ett standardavvik. Målt. To knapper prøver de mest omtalte utveiene: tidlig mørk energi løfter verdiene
   fra det tidlige universet, og en feil i lysstyrken til cefeidene flytter SH0ES. Kortet sier hvor
   mange σ Planck og SH0ES da er fra hverandre (4,9 som målt), og hva utveien koster.
+- **Urstoffene:** én glidebryter for hvor mye vanlig materie det er per foton, og kurver for helium,
+  deuterium og litium fra tilpassede formler for Big Bang-nukleosyntesen (Steigman 2012) mot det
+  som er målt. Ved Planck-verdien (6,13) treffer helium og deuterium, mens litium bommer med en
+  faktor tre. Det er litiumproblemet. Utregnet.
 - **Einstein på prøve:** fire knapper, fire prøver av den generelle relativitetsteorien. Merkurs bane
   dreier 43″ per hundre år mer enn Newton sier, stjernelys bøyes 1,75″ ved Sola (Eddington 1919), lys
   som klatrer 22,5 m mister 2,5 × 10⁻¹⁵ av energien (Pound og Rebka), og GPS-klokkene går 38,5 µs
