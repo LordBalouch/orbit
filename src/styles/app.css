@@ -3572,6 +3572,60 @@ html:not(.warp-in) .warp-title.on {
   bottom: -3px;
   border-left: 2px solid #e2e8f0;
 }
+/* The horizons: three rings to scale round us. */
+#hor-h {
+  margin-top: 32px;
+}
+.hor-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  margin-top: 12px;
+}
+.hor-wrap .lad-out {
+  flex: 1 1 260px;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.hor-svg {
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+}
+.hor-seen,
+.hor-event,
+.hor-hubble {
+  fill: none;
+  stroke-width: 1.5;
+}
+.hor-seen {
+  stroke: rgba(196, 181, 253, 0.8);
+}
+.hor-event {
+  stroke: #fb923c;
+  stroke-dasharray: 5 4;
+}
+.hor-hubble {
+  stroke: #60a5fa;
+}
+.hor-name {
+  fill: var(--text-2);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.hor-us {
+  fill: #e2e8f0;
+}
+.hor-dot {
+  fill: #fde68a;
+  stroke: #0b1020;
+  stroke-width: 2;
+}
+.hor-dot.on {
+  fill: #fff;
+  stroke: #fde68a;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
