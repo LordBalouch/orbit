@@ -1480,6 +1480,22 @@ body.side-folded .partrow button.on {
 .topbar:not(.with-views) .levels a.lvl[aria-current="page"] {
   background: var(--accent-soft);
 }
+/* With all the themes the row is too wide for smaller screens: tighter links there, so every
+   link still fits. */
+@media (max-width: 1500px) {
+  .topbar .levels a:not(.lvl) {
+    padding: 6px 6px;
+  }
+}
+@media (max-width: 1366px) {
+  .topbar-row {
+    gap: 10px;
+  }
+  .topbar .levels a.lvl {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}
 .viewrow {
   display: flex;
   align-items: center;
