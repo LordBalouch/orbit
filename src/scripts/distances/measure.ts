@@ -16,6 +16,7 @@ import {
 } from "./blink.ts";
 import { fmt, fmt2 } from "./format.ts";
 import { setupRomer } from "./romer-view.ts";
+import { setupFold } from "./fold-view.ts";
 import { setupRadar } from "./radar-view.ts";
 import { setupPhotons } from "./photons-view.ts";
 import { setupCarry } from "./carry-view.ts";
@@ -293,6 +294,7 @@ function setupBlink(): Exercise {
 const EXERCISES = {
   blink: setupBlink,
   romer: setupRomer,
+  fold: setupFold,
   radar: setupRadar,
   photons: setupPhotons,
   carry: setupCarry,

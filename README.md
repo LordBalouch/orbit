@@ -1721,6 +1721,10 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   Jupiter i en tegning i riktig skala, og ta tiden på formørkelser av Io (hver med et halvt
   minutts målefeil). Snittet gir lysfarten, ved siden av Rømers 22 minutter og Huygens' rundt
   210 000 km/s fra 1676–1690. `src/scripts/distances/romer.ts`.
+- **Finn perioden** (`#view=measure&ex=fold`): 44 netter med cefeiden V1 i Andromeda ser ut som
+  støy til du bretter dem med riktig periode (31,4 dager). En måler viser hvor godt de ligger på
+  linje, og perioden gir avstanden med Leavitts lov. Nettene er simulert ut fra den ekte perioden
+  og lyskurven, og det står på siden. `src/scripts/distances/fold.ts`.
 - **Radarekko fra Venus** (`#view=measure&ex=radar`): send en puls når Venus er nærmest, se
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
