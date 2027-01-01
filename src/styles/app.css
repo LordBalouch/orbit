@@ -3427,6 +3427,38 @@ html:not(.warp-in) .warp-title.on {
   background: #fde68a;
   border-radius: 5px;
 }
+/* Measure the redshift: the spectrum, and the lab lines you stretch. */
+.spec-svg {
+  width: 100%;
+  max-width: 900px;
+  display: block;
+  margin-top: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+.spec-line {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 1.5;
+}
+.spec-lab {
+  stroke: #fde68a;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.spec-name {
+  fill: #fde68a;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.spec-tick {
+  stroke: rgba(148, 163, 184, 0.6);
+}
+.spec-label {
+  fill: var(--text-3);
+  font-family: var(--mono);
+  font-size: 10px;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;

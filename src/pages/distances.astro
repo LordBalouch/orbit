@@ -117,6 +117,14 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-exercise="fold" aria-pressed="false" data-en="Find the period">
         Finn perioden
       </button>
+      <button
+        type="button"
+        data-exercise="spectrum"
+        aria-pressed="false"
+        data-en="Measure the redshift"
+      >
+        Mål rødforskyvningen
+      </button>
       <button type="button" data-exercise="radar" aria-pressed="false" data-en="Radar to Venus">
         Radarekko fra Venus
       </button>
@@ -299,6 +307,48 @@ import TopBar from "../components/TopBar.astro";
         >
           Nettene er simulert ut fra den ekte perioden og lyskurven til V1, med spredningen til en
           fotografisk plate.
+        </p>
+      </div>
+    </div>
+    <div data-ex="spectrum" hidden>
+      <h2 data-en="Measure the redshift">Mål rødforskyvningen</h2>
+      <p data-en="Every kind of atom leaves its own lines in light, at wavelengths we know from the lab. In a distant galaxy the same lines sit further towards the red, because space has stretched the light on the way. Drag the lab&amp;#39;s lines (dashed) until they sit on the lines in the spectrum. How much they are stretched is the redshift z, and z gives the distance.">
+        Hver slags atom setter sine egne linjer i lyset, på bølgelengder vi kjenner fra
+        laboratoriet. I en fjern galakse sitter de samme linjene lenger mot rødt, fordi rommet har
+        strukket lyset på veien. Dra laboratoriets linjer (stiplet) til de sitter på linjene i
+        spekteret. Hvor mye de er strukket, er rødforskyvningen z, og z gir avstanden.
+      </p>
+      <div
+        class="seg lad-exercises"
+        id="spec-pick"
+        role="group"
+        aria-label="Velg et objekt"
+        data-en-aria-label="Pick an object"
+      ></div>
+      <svg
+        id="spec-svg"
+        class="spec-svg"
+        viewBox="0 0 600 190"
+        role="img"
+        aria-label="Spekteret fra blått til rødt, med laboratoriets linjer stiplet."
+        data-en-aria-label="The spectrum from blue to red, with the lab&amp;#39;s lines dashed."
+      ></svg>
+      <div class="fold-controls">
+        <label class="lad-lab">
+          <span data-en="Stretch the lab lines">Strekk laboratoriets linjer</span>
+          <input type="range" id="spec-z" min="0" max="0.05" step="0.00005" value="0" />
+        </label>
+        <div class="lad-out mono" id="spec-z-out" aria-live="off"></div>
+        <button type="button" class="btn primary" id="spec-use" data-en="Work out the distance">
+          Regn ut avstanden
+        </button>
+        <div class="lad-out" id="spec-out" aria-live="polite"></div>
+        <p
+          class="note"
+          data-en="The spectra are drawn, not measured, but the lines sit where they really are for each object. Use the arrow keys for the last fine steps."
+        >
+          Spektrene er tegnet, ikke målt, men linjene sitter der de faktisk er for hvert objekt.
+          Bruk piltastene til de siste små stegene.
         </p>
       </div>
     </div>
