@@ -3556,6 +3556,22 @@ html:not(.warp-in) .warp-title.on {
   fill: none;
   stroke-width: 2;
 }
+/* Baade's button: three bars that change when the Cepheids get brighter. */
+#baade-h {
+  margin-top: 32px;
+}
+#baade-press {
+  margin: 6px 0 10px;
+}
+.baade-rows {
+  --c: #fde68a;
+}
+.baade-rows .ped-track b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-left: 2px solid #e2e8f0;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;

@@ -1777,7 +1777,10 @@ Cassini og Richer 1672, Encke 1824 og Newcomb 1895 til radaren fra Venus 1961, d
 parallaksene (Struve, Bessel, Henderson), Melkeveiens størrelse, Andromeda (Curtis 1917, Hubble
 1925, Baade 1952) og Hubble-konstanten fra Hubbles 500 til Planck. Under står den store debatten
 26. april 1920: velg Shapley eller Curtis på tre spørsmål før svaret kommer, og til slutt cefeiden
-V1 som avgjorde det. `src/scripts/distances/history.ts`.
+V1 som avgjorde det. `src/scripts/distances/history.ts`. Nederst står **Baade-knappen**: gjør cefeidene 1,5
+størrelsesklasser lysere, som Walter Baade fant i 1952, og se avstanden til Andromeda og
+universets alder (1 / H0) doble seg, fra yngre enn Jorda (3,3 milliarder år, kjent i 1952) til
+eldre. `src/scripts/distances/baade.ts`.
 
 **Hvor langt?** (`#view=far`) har to deler:
 - **Hvor lenge tar det?** Turen til hvert landemerke på stigen til fots, med bil, fly, Voyager 1
