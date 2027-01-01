@@ -3679,6 +3679,29 @@ html:not(.warp-in) .warp-title.on {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* The challenge at the foot of each tab. */
+.challenge {
+  max-width: 760px;
+  margin-top: 32px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(253, 230, 138, 0.5);
+  border-radius: 10px;
+}
+.challenge h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.challenge .row {
+  flex-wrap: wrap;
+}
+.challenge-out {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.challenge-count {
+  margin: 6px 0 0;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;

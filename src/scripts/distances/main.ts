@@ -39,6 +39,7 @@ import { setupMeasure } from "./measure.ts";
 import { setupRoutes } from "./routes-view.ts";
 import { setupAngles } from "./angles-view.ts";
 import { setupBaade } from "./baade-view.ts";
+import { setupChallenges } from "./challenges-view.ts";
 import { setupPedigree } from "./pedigree-view.ts";
 import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
@@ -623,6 +624,7 @@ const wantedView = hash.get("view");
 const VIEWS: readonly View[] = ["measure", "routes", "pedigree", "history", "far", "journey"];
 const shown = VIEWS.find((v) => v === wantedView);
 if (shown) setView(shown);
+setupChallenges();
 requestAnimationFrame(frame);
 warpReady();
 declare global {
