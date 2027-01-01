@@ -12,6 +12,10 @@ export const DECIDERS: Readonly<Record<string, string>> = {
     "Nye veier til H0 som ikke bruker stigen: tyngdebølger fra nøytronstjerner som smelter sammen, og tiden lyset bruker på ulike veier rundt en gravitasjonslinse. Lander de på 73, mangler noe i modellen. Lander de på 67, er feilen i stigen.",
     "New routes to H0 that do not use the ladder: gravitational waves from merging neutron stars, and the time light takes on different paths round a gravitational lens. If they land on 73, something is missing from the model. If they land on 67, the error is in the ladder.",
   ),
+  "first-elements": tr(
+    "Bedre målinger av litium i de eldste stjernene, og av hvor fort kjernene reagerer med hverandre. LUNA-forsøket dypt under Gran Sasso målte reaksjonen som brenner deuterium i 2020. Kan ikke stjernene forklare det manglende litiumet, trengs ny fysikk i de første minuttene.",
+    "Better measurements of lithium in the oldest stars, and of how fast nuclei react with each other. The LUNA experiment deep under Gran Sasso measured the reaction that burns deuterium in 2020. If the stars cannot explain the missing lithium, new physics is needed in the first minutes.",
+  ),
   einstein: tr(
     "Et avvik der tyngden er aller sterkest eller avstandene aller minst. Event Horizon Telescope ser skyggene av svarte hull, og LISA skal fra rundt 2035 lytte etter svarte hull som smelter sammen. Og teorien er ennå ikke forent med kvantefysikken, så et sted må den slutte å gjelde.",
     "A deviation where gravity is strongest or distances smallest. The Event Horizon Telescope sees the shadows of black holes, and LISA is to listen from around 2035 for black holes merging. And the theory is not yet united with quantum physics, so somewhere it must stop holding.",

@@ -24,6 +24,7 @@ import {
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
 import { einsteinCard } from "./einstein.ts";
+import { bbnCard } from "./bbn.ts";
 import { DESI_FATE, desiAct, desiControls, desiShown, sizeAt } from "./desi.ts";
 import { adjusted, tensionAct, tensionControls } from "./tension.ts";
 import { shortcutAct, shortcutControls } from "./shortcut.ts";
@@ -584,6 +585,7 @@ const dimensionsCard: TheoryCard = {
 export const CARDS: readonly TheoryCard[] = [
   fateCard,
   hubbleCard,
+  bbnCard,
   einsteinCard,
   darkMatterCard,
   multiverseCard(),
