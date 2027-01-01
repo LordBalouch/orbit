@@ -13,6 +13,7 @@ test("every card says what could settle it", () => {
     "double-slit",
     "many-worlds",
     "fermi",
+    "hawking",
     "wormholes",
     "dimensions",
   ];

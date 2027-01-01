@@ -24,6 +24,7 @@ import {
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
 import { einsteinCard } from "./einstein.ts";
+import { hawkingCard } from "./hawking.ts";
 import { slitCard } from "./slit.ts";
 import { bulletAct, bulletControls } from "./bullet.ts";
 import { bbnCard } from "./bbn.ts";
@@ -598,6 +599,7 @@ export const CARDS: readonly TheoryCard[] = [
   slitCard,
   manyWorldsCard,
   fermiCard,
+  hawkingCard,
   wormholeCard,
   dimensionsCard,
 ];

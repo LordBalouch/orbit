@@ -44,6 +44,10 @@ export const DECIDERS: Readonly<Record<string, string>> = {
     "Ett signal avgjør. SETI og Breakthrough Listen lytter etter radio, og JWST og senere Habitable Worlds Observatory leter etter gasser fra liv i luften rundt fjerne planeter. Ett funn avgjør mye; ingen funn avgjør lite.",
     "One signal settles it. SETI and Breakthrough Listen listen for radio, and JWST and later the Habitable Worlds Observatory look for gases from life in the air of distant planets. One find settles a lot; no find settles little.",
   ),
+  hawking: tr(
+    "Strålingen fra ekte svarte hull er milliarder av ganger for svak til å måles. Men hvis det ble laget små svarte hull i Big Bang, skulle de med en masse som et lite fjell fordampe akkurat nå, med et glimt av gammastråler. Fermi-teleskopet har lett uten å finne noe. I laboratoriet har forskere laget «svarte hull» for lyd i kalde atomer og sett noe som ligner.",
+    "The radiation from real black holes is billions of times too faint to measure. But if small black holes were made in the Big Bang, those with the mass of a small mountain should be evaporating right now, with a flash of gamma rays. The Fermi telescope has searched without finding any. In the lab, researchers have made «black holes» for sound in cold atoms and seen something similar.",
+  ),
   wormholes: tr(
     "Vanskelig: det er lett å vise at noe finnes, og nesten umulig å vise at det ikke gjør det. Et ormehull ville bøye lyset på sin egen måte, og ingen har sett det. Casimir-effekten viser at negativ energi finnes, men bare i ørsmå mengder.",
     "Hard: it is easy to show that something exists, and almost impossible to show that it does not. A wormhole would bend light in its own way, and no one has seen it. The Casimir effect shows that negative energy exists, but only in tiny amounts.",
