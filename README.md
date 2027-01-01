@@ -1762,6 +1762,11 @@ bakgrunnsstrålingen, der modellen av universet er det usikre. Hvert trinn har s
 feilene legges sammen i kvadratur på en logaritmisk strek fra en billiondel til 10 %. Knappen «Se
 trinnet» går til trinnet i stigen. `src/scripts/distances/pedigree.ts`.
 
+Under stamtavlen står **Hvor liten er en vinkel?**: fra Månens bredde (30′) via øyet (1′), lufta
+(1″), Proxima Centauris parallakse, Hubble og Hipparcos (1 tusendels buesekund) til ringen i M87
+og Gaias beste (10 milliontedels buesekund, en mynt på Månen). En glider gjør hvilken som helst
+vinkel om til en mynt på 2 cm og en stjerne med den parallaksen. `src/scripts/distances/angles.ts`.
+
 **Historien** (`#view=history`) viser hvor mye hver måling bommet da den var ny, som en strek ut
 fra «riktig» på logaritmisk skala: avstanden til sola fra Aristarkhos (20 ganger for lite) via
 Cassini og Richer 1672, Encke 1824 og Newcomb 1895 til radaren fra Venus 1961, de første
