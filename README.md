@@ -1733,6 +1733,9 @@ lysekkoet, supernova 1994D, Webbs første dype felt og bakgrunnsstrålingen fra 
   Phillips-regelen (brede er lysere). En glider strekker dem til samme bredde og flytter
   lysstyrken, og spredningen i avstand faller fra ± 9 % til ± 2 %.
   `src/scripts/distances/phillips.ts`.
+- **Bygg stigen selv** (`#view=measure&ex=puzzle`): seks trinn hulter til bulter, flytt dem opp og
+  ned (knapper, virker med tastatur) til hvert står på trinnet under, og sjekk. Feil trinn får vite
+  hva de står på. `src/scripts/distances/puzzle.ts`.
 - **Radarekko fra Venus** (`#view=measure&ex=radar`): send en puls når Venus er nærmest, se
   ekkoet på mottakerens skjerm og stopp klokka. Tiden (276 s fram og tilbake, klokka går 20
   ganger fortere) gir avstanden til Venus og så til sola, og hvor mye du bommet.
