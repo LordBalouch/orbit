@@ -3521,6 +3521,36 @@ html:not(.warp-in) .warp-title.on {
     gap: 4px;
   }
 }
+/* How far can you see: a card for the instrument, and all five on one bar. */
+#reach-h {
+  margin-top: 32px;
+}
+.reach-card {
+  max-width: 720px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #f472b6;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.reach-card h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.reach-card p {
+  margin: 4px 0;
+}
+.reach-rows {
+  --c: #f472b6;
+}
+.reach-rows li {
+  opacity: 0.7;
+}
+.reach-rows li.on {
+  opacity: 1;
+}
 /* The pedigree: the steps a distance stands on, with the error after each on a log bar. */
 .ped-out {
   margin: 14px 0 6px;
