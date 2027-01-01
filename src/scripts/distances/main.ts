@@ -41,6 +41,7 @@ import { setupPedigree } from "./pedigree-view.ts";
 import { setupHistory } from "./history-view.ts";
 import { setupTravel } from "./travel-view.ts";
 import { setupModel } from "./model-view.ts";
+import { setupStretch } from "./stretch-view.ts";
 import { setupQuiz } from "./quiz-view.ts";
 import { arcText, fmt, fmt0, fmt1, fmt2, shortLightYears } from "./format.ts";
 import {
@@ -579,6 +580,7 @@ function setView(next: View): void {
     farMade = true;
     setupTravel();
     setupModel();
+    setupStretch();
     setupQuiz();
   }
   if (next === "measure") {
