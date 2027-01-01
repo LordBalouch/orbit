@@ -1778,6 +1778,11 @@ Lenker videre: «Finn perioden» peker til Leavitt og Hubble på nivå 4, «Andr
 Hubble-spenningen under Teorier, vinklene til stjernebildene fra siden på nivå 3, og «Hvor langt?»
 til lyset fra fødselsdagen og radioboblen på nivå 3.
 
+Nederst på fanene Mål selv, Andre veier, Stamtavlen, Historien og Hvor langt? står en
+**utfordring**: ett spørsmål med tre svar som fanen selv gir svaret på. Riktige svar lagres i
+nettleseren (`orbit-distance-challenges`), og hver boks viser hvor mange av de fem som er klart.
+`src/scripts/distances/challenges.ts`.
+
 **Historien** (`#view=history`) viser hvor mye hver måling bommet da den var ny, som en strek ut
 fra «riktig» på logaritmisk skala: avstanden til sola fra Aristarkhos (20 ganger for lite) via
 Cassini og Richer 1672, Encke 1824 og Newcomb 1895 til radaren fra Venus 1961, de første
