@@ -9,19 +9,28 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2027-01-01 kveld, MacBook, `~/kode/orbit`): idéer for Teorier, under arbeid.** Brukeren:
-  «ide for nivå Theories», så «gjør det» til Claudes rekkefølge 0–13:
-  - 0 axe-sjekk (0 brudd, ingen endring), 1 faner, 2 «Hva kan avgjøre det?», 3 Einstein på prøve,
-    4 DESI 2025 på skjebnekortet, 5 Urstoffene (BBN), 6 Inflasjonen, 7 Dobbeltspalten,
-    8 Hawking-stråling, 9 Kulehopen, 10 Finjustering, 11 Tidslinjen, 12 Sorteringsspill,
-    13 Lenker videre. Simuleringshypotesen er holdt ute (ingenting å regne på).
-  - **Ferdig så langt:** #334 faner (Universet, Tyngde og materie, Tolkninger, Liv; `views.ts`,
-    `#view=`), #335 `deciders.ts`, #336 `einstein.ts`, #337 `desi.ts` (cosmicFate tar nå `wa`),
-    #338 `bbn.ts`, #339 `inflation.ts`, #340 `slit.ts` (simulert, merket), #341 `bullet.ts` +
-    `public/img/theories/bullet-cluster.jpg` (NASA, PD).
-  - **Igjen:** 8 Hawking, 10 Finjustering, 11 Tidslinjen og 12 spillet (ny femte fane «Oversikt»,
-    `support` blir valgfritt på kort), 13 lenker. Patchene ligger i scratchpad; lages på nytt hvis
-    økten faller ut.
+- **Nyest (2027-01-01 kveld, MacBook, `~/kode/orbit`): idéer for Teorier, alle ferdige (#334–#346).**
+  Brukeren: «ide for nivå Theories», så «gjør det» til Claudes rekkefølge 0–13.
+  Simuleringshypotesen er holdt ute (ingenting å regne på eller måle).
+  - 0 axe-sjekk av siden slik den var: 0 brudd, ingen endring. Etter alt: 0 brudd på alle fem faner.
+  - **#334:** fire faner (`views.ts`, `#view=gravity`; kort-lenker og gamle norske navn åpner riktig
+    fane). **#344** la til en femte, **Oversikt**.
+  - **#335:** «Hva kan avgjøre det?» på hvert kort (`deciders.ts`, én tekst per kort-id).
+  - **#336:** Einstein på prøve (`einstein.ts`): Merkur 43″, lys 1,75″, Pound–Rebka, GPS 38,5 µs.
+  - **#337:** Vis DESI 2025 på skjebnekortet (`desi.ts`). `cosmicFate` tar nå `wa` (CPL).
+    DESI DR2 + CMB + DESY5: w0 −0,752, wa −0,86, Ωm 0,3191, H0 66,74.
+  - **#338:** Urstoffene (`bbn.ts`, Steigman-formler, σ med teoriusikkerhet).
+  - **#339:** Inflasjonen (`inflation.ts`, flekker 2,3°, ~10 000).
+  - **#340:** Dobbeltspalten (`slit.ts`, simulert og merket, tre tolkninger).
+  - **#341:** Kulehopen (`bullet.ts`, `public/img/theories/bullet-cluster.jpg`, NASA, PD, kreditert
+    og i README-kildelisten).
+  - **#342:** Hawking-stråling (`hawking.ts`). **#343:** Finjustert for galakser? (`finetune.ts`,
+    lineær vekst, grove grenser ~200× og ~30 000×).
+  - **#344:** tidslinjen (`timeline.ts`; `support` er valgfritt på kort). **#345:** sorteringsspill
+    (`sort.ts`; `main.ts` lytter på `hashchange`). **#346:** lenker videre (`links.ts`) og ny
+    innledning.
+  - **Neste steg / åpne spørsmål:** Teorier har nå 15 kort. Mulig neste: egen utfordring per fane
+    som på Avstandene, og om spillets poeng skal huskes i localStorage. Ingen kjente feil.
 
 - **Forrige (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene, alle ferdige (#321–#333).** Brukeren:
   «flere ideer til nivå distances?», og så «gjør det» til Claudes rekkefølge. Rekkefølgen:
@@ -1860,6 +1869,9 @@ Neste økt skal startes fra `~/kode/orbit`.
 ## Logg
 
 Nyeste først. Én linje eller to per økt: hva som ble gjort og besluttet.
+
+- **2027-01-01 kveld (MacBook, `~/kode/orbit`), Teorier:** 13 idéer + axe, «gjør det». Faner
+  (fem), «Hva kan avgjøre det?» og 9 nye kort/knapper laget og merget (#334–#346).
 
 - **2026-12-25 kveld (Mac mini, `~/kode/orbit`), nivå 6 runde 2:** 18 idéer, «kjør i den
   rekkefølgen du mener er best». Faner (#256) og 17 idéer laget og merget (#257–#273). Nye data:
