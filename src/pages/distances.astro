@@ -29,6 +29,9 @@ import TopBar from "../components/TopBar.astro";
       <button type="button" data-mode="routes" aria-pressed="false" data-en="Other routes">
         Andre veier
       </button>
+      <button type="button" data-mode="pedigree" aria-pressed="false" data-en="The pedigree">
+        Stamtavlen
+      </button>
       <button type="button" data-mode="history" aria-pressed="false" data-en="History">
         Historien
       </button>
@@ -366,6 +369,30 @@ import TopBar from "../components/TopBar.astro";
     </p>
     <div class="routes-h0" id="routes-h0"></div>
     <div class="routes-grid" id="routes-grid"></div>
+  </section>
+
+  <section id="pedigree" class="panel lad-measure" hidden aria-labelledby="pedigree-h">
+    <div class="kicker" data-en="The pedigree">
+      Stamtavlen
+    </div>
+    <h2 id="pedigree-h" data-en="What does the distance stand on?">
+      Hva står avstanden på?
+    </h2>
+    <p data-en="No distance in space is measured in one go. Pick a thing in the sky and see the steps its distance stands on, from the ground up, and how the uncertainty grows with each. The bars are logarithmic: each step to the right is ten times less certain.">
+      Ingen avstand i rommet måles i ett jafs. Velg noe på himmelen og se trinnene avstanden står
+      på, nedenfra og opp, og hvordan usikkerheten vokser for hvert trinn. Strekene er logaritmiske:
+      hvert hakk mot høyre er ti ganger mer usikkert.
+    </p>
+    <div
+      class="seg lad-exercises"
+      id="ped-pick"
+      role="group"
+      aria-label="Velg noe på himmelen"
+      data-en-aria-label="Pick a thing in the sky"
+    ></div>
+    <p class="ped-out" id="ped-out" aria-live="polite"></p>
+    <ol class="ped-steps" id="ped-steps"></ol>
+    <p class="note" id="ped-fact"></p>
   </section>
 
   <section id="history" class="panel lad-measure" hidden aria-labelledby="history-h">

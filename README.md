@@ -1743,6 +1743,13 @@ Toppen av de røde kjempene (CCHP 2024: 69,96) og Tully–Fisher (Schombert, McG
 gravitasjonsbølgene fra GW170817 (LIGO og Virgo 2017: 70, +12/−8) og linsene med
 tidsforsinkelse (H0LiCOW 2020: 73,3) klarer seg uten. `src/scripts/distances/routes.ts`.
 
+**Stamtavlen** (`#view=pedigree`) viser hva avstanden til elleve ting på himmelen står på, fra
+Månen (laser, ± 1 mm) og Sola (radar, ± 3 m) via Sirius, Plejadene, Den store magellanske sky,
+Andromeda, NGC 4258 (vannmaseren hopper over hele stigen), M87 og Comahopen til GN-z11 og
+bakgrunnsstrålingen, der modellen av universet er det usikre. Hvert trinn har sin egen feil, og
+feilene legges sammen i kvadratur på en logaritmisk strek fra en billiondel til 10 %. Knappen «Se
+trinnet» går til trinnet i stigen. `src/scripts/distances/pedigree.ts`.
+
 **Historien** (`#view=history`) viser hvor mye hver måling bommet da den var ny, som en strek ut
 fra «riktig» på logaritmisk skala: avstanden til sola fra Aristarkhos (20 ganger for lite) via
 Cassini og Richer 1672, Encke 1824 og Newcomb 1895 til radaren fra Venus 1961, de første
