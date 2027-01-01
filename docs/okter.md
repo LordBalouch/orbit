@@ -37,6 +37,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   - **#350:** menyen fikk plass igjen (rullet sidelengs under ~1 430 px). «Liv» i menyen, tettere
     lenker under 1 500 og 1 366 px; siste lenke ender på 1 272 px ved 1 280 px. README-innledningen
     nevner temaene.
+  - **#351:** direkte lenke til https://lordbalouch.github.io/orbit/ øverst i README (brukerens ønske).
   - Alle tre sider: axe 0 brudd på alle faner, testet i nettleseren. Tester 914 → 974.
   - **oxlint-grensen er nå 16 advarsler** (var 13): hver ny side har samme
     `no-unassigned-import`-advarsel for skriptet som alle sidene har. Bruk 16 i sjekkrekka.
