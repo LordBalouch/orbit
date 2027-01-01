@@ -1,0 +1,67 @@
+---
+import Layout from "../layouts/Layout.astro";
+import LevelNav from "../components/LevelNav.astro";
+---
+
+<Layout
+  title="ORBIT · liv i rommet: hvor livet kan finnes, hvordan vi ville vite det, og hvem som kan se oss"
+  titleEn="ORBIT · life in space: where life could be, how we would know, and who could see us"
+  description="Hvor mye livet tåler, havene under isen på Europa og Enceladus, hvordan James Webb leser lufta på fjerne planeter, stjernene som kan se jorda passere sola, og jorda sett fra Voyager 1."
+  descriptionEn="How much life can take, the seas under the ice of Europa and Enceladus, how James Webb reads the air of far planets, the stars that could see the Earth pass the Sun, and the Earth seen from Voyager 1."
+  htmlClass="doc-html"
+  bodyAttrs={{ class: "doc-page th-page" }}
+>
+  <header class="doc-head">
+    <a class="brand" href="./">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <b>ORBIT</b>
+        <small data-en="Theme · Life in space">Tema · Liv i rommet</small>
+      </div>
+    </a>
+    <LevelNav current="life" />
+  </header>
+  <main class="doc">
+    <section class="doc-hero">
+      <div class="kicker" data-en="Theme · Life in space">
+        Tema · Liv i rommet
+      </div>
+      <h1 data-en="Are we alone?">Er vi alene?</h1>
+      <p
+        class="lead"
+        data-en="Nobody has found life anywhere but on Earth. But we now know where to look, how it could be seen, and that the places are more than we thought: seas under ice, the air of planets around other stars. This page shows what is measured, what is only hinted at, and the missions on their way."
+      >
+        Ingen har funnet liv noe annet sted enn på jorda. Men nå vet vi hvor vi skal lete, hvordan
+        det kunne sees, og at stedene er flere enn vi trodde: hav under is og lufta på planeter
+        rundt andre stjerner. Denne siden viser hva som er målt, hva som bare er antydet, og ferdene
+        som er på vei.
+      </p>
+      <div class="th-legend">
+        <span class="th-badge measured" data-en="Measured">
+          Målt
+        </span>
+        <span data-en="the picture is real measurements">bildet er ekte målinger</span>
+        <span class="th-badge computed" data-en="Worked out">
+          Utregnet
+        </span>
+        <span data-en="the picture is worked out from the laws of physics">
+          bildet er regnet ut fra fysikkens lover
+        </span>
+        <span class="th-badge illustration" data-en="Illustration">
+          Illustrasjon
+        </span>
+        <span data-en="the picture is drawn">bildet er tegnet</span>
+      </div>
+    </section>
+    <section id="cards"></section>
+  </main>
+  <footer class="doc-foot">
+    <a href="./" data-en="← Back to ORBIT">
+      ← Tilbake til ORBIT
+    </a>
+  </footer>
+</Layout>
+
+<script>
+  import "../scripts/life/main.ts";
+</script>

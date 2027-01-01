@@ -1957,6 +1957,27 @@ er, på kort i tre faner: **Himmelen**, **Kalenderen** (`time.html#view=calendar
   regnet med den generelle relativitetsteorien (og farten i banen), med en teller som spoler et år
   per sekund.
 
+## Liv i rommet
+
+`life.html`, et tema etter Tiden. Ingen har funnet liv andre steder enn på jorda, men siden viser
+hvor vi leter, hvordan det kunne sees og hvem som kan se oss. To faner: **I solsystemet** og
+**Langt unna** (`life.html#view=far`). Kortene ligger i `src/scripts/life/`.
+
+- **Hvor mye tåler livet?** Det livet vi kjenner tåler (−20 til 122 °C, pH 0 til 12,5), mot havet
+  på jorda, overflaten på Mars, havene under isen på Europa og Enceladus, skyene på Venus og Titan.
+- **Der vi leter i solsystemet:** hva som er målt på Mars (Cheyava Falls), Europa, Enceladus
+  (fosfat i sprutene), Titan og Venus (fosfin, ikke bekreftet), med en tidslinje for Europa
+  Clipper, JUICE, Rosalind Franklin og Dragonfly.
+- **Å lese lufta på en planet vi ikke ser:** gassene tar lys ved sine egne bølgelengder. Jorda,
+  Mars, K2-18 b og en tørr planet med oksygen (en falsk positiv), og knapper for hver gass. Oksygen
+  og metan sammen er den sterkeste biosignaturen. Tegnet, ikke målt.
+- **Hvem kan se oss?** De 1 371 stjernene i stjernekartet som ligger innenfor 0,264° av ekliptikken,
+  der jorda kan sees passere foran sola (Kaltenegger og Pepper 2020; Kaltenegger og Faherty 2021
+  fant 1 402), hvor mange av dem radiosendingene våre har nådd, og de 26 kjente planetsystemene i
+  sonen. Regnes av `pipeline/life.ts` (`make life`) fra stjernekartet til
+  `public/data/life/transit.json`; kjøres på nytt når stjernene bygges på nytt.
+- **Den lyseblå prikken:** Voyager 1s bilde av jorda fra 6 milliarder km (1990, bearbeidet 2020).
+
 ## Turen
 
 ![Turen ved ISS](public/img/screens/tour.jpg)
@@ -2301,6 +2322,8 @@ Koden er MIT-lisensiert (se `LICENSE`).
 | Spektrallinjene på Lyset | [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/lines_form.html), de sterkeste linjene i synlig lys | Offentlig eiendom (NIST) |
 | Sola i seks bølgelengder på Lyset (vises rett fra NASA) | [NASA/SDO](https://sdo.gsfc.nasa.gov) og AIA-, EVE- og HMI-teamene | NASA, kreditert på siden |
 | Fargen på et varmt legeme | CIE 1931 som tilpasset i [Wyman, Sloan og Shirley 2013](https://jcgt.org/published/0002/02/01/) | Formler |
+| Den lyseblå prikken på Liv i rommet (`public/img/life/pale-blue-dot.jpg`, utsnitt) | NASA/JPL-Caltech, [PIA23645](https://photojournal.jpl.nasa.gov/catalog/PIA23645) (Wikimedia Commons) | Offentlig eiendom, kreditert på siden |
+| Transittsonen på Liv i rommet | Regnet fra stjernekartet (Gaia DR3) og NASA Exoplanet Archive, etter [Kaltenegger og Pepper 2020](https://doi.org/10.1093/mnrasl/slaa161) | Som stjernekartet |
 | Bildene på avstandsstigen | ESA/Hubble: PGC 18431 (potw1523a), NGC 4710 (heic0914a), M106 (heic1302a) og HE0435-1223 (heic1702a); ESO: nøytronstjerner (eso1733a); Bernardo Strozzi, *Eratosthenes underviser i Alexandria* (1635, PD, Wikimedia Commons); NASA (Apollo 11 og SDOs bilde av Venuspassasjen 2012, PD); ESA/Gaia/DPAC (CC BY-SA 3.0 IGO); ESA/Hubble: RS Puppis (heic1323a) og SN 1994D (opo9919i); NASA, ESA og Hubble Heritage Team: cefeiden V1 (opo1115a); ESA/Webb: weic2209a; NASA/WMAP | Fri bruk eller CC BY 4.0 / CC BY-SA 3.0 IGO, kreditert på siden |
 | Avstandsstigen | Leavitts lov fra Benedict mfl. (2007, *AJ* 133, 1810); V1 i Andromeda fra Hubble (1925) og AAVSO; Hubble-konstanten fra Riess mfl. (2022, SH0ES) og Planck (2018); den kosmiske linjalen (BAO) fra Planck 2018; Månens avstand fra Astronomical Almanac | Egne tekster |
 | Formørkelsene (nivå 1) | [NASA Eclipse Web Site](https://eclipse.gsfc.nasa.gov/), Fred Espenak (GSFC): tiårstabellene og stitabellene | Offentlig (NASA), kreditert her |
