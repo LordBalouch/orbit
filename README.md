@@ -1837,8 +1837,8 @@ klikk et trinn for å gå dit. Lenke: `distances.html#rung=parallax`. Regningen 
 `theories.html`, fanen etter Avstandene. Resten av ORBIT er data; her er de store idéene, hver på
 et kort med en tegning som beveger seg. Hvert kort sier hvor solid idéen er (godt underbygd,
 uavklart, tolkning, spekulativt), og om tegningen er **målt**, **utregnet** eller bare en
-**illustrasjon**. Kortene ligger i fire faner: **Universet**, **Tyngde og materie**, **Tolkninger**
-og **Liv** (`theories.html#view=gravity`). Hvert kort har en boks, **Hva kan avgjøre det?**, med
+**illustrasjon**. Kortene ligger i fem faner: **Universet**, **Tyngde og materie**, **Tolkninger**,
+**Liv** og **Oversikt** (`theories.html#view=gravity`). Hvert kort har en boks, **Hva kan avgjøre det?**, med
 målingen som kan motbevise idéen eller forsøkene som pågår, og sier det rett ut når ingen måling
 kan røre den. En lenke til et kort åpner fanen det ligger i:
 
@@ -1890,6 +1890,9 @@ kan røre den. En lenke til et kort åpner fanen det ligger i:
 - **Ormehull:** Flamms paraboloide speilet; formen er utregnet, broen er tenkt. Knapper velger et mål
   (Proxima, TRAPPIST-1, Melkeveiens sentrum, Andromeda, Comahopen) og setter reisen med lyset og
   med Parker Solar Probe mot snarveien, med hva den ville kreve.
+- **Hvor lenge ventet de på bevis?** (Oversikt) En tidslinje fra 1910 til i dag med 14 idéer, fra
+  de ble foreslått til de ble bekreftet (grønt) eller fortsatt venter (gult, stiplet). Tyngdebølgene
+  ventet lengst, 99 år. Den samme lista ligger som tabell bak knappen **Vis som tabell**.
 
 Fysikken ligger i `src/scripts/theories/physics.ts` og testes i `physics.test.ts`, tegningene i
 `src/scripts/theories/plot.ts`. Lenke til et kort: `theories.html#multivers`.
