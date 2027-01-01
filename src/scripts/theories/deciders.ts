@@ -12,6 +12,10 @@ export const DECIDERS: Readonly<Record<string, string>> = {
     "Nye veier til H0 som ikke bruker stigen: tyngdebølger fra nøytronstjerner som smelter sammen, og tiden lyset bruker på ulike veier rundt en gravitasjonslinse. Lander de på 73, mangler noe i modellen. Lander de på 67, er feilen i stigen.",
     "New routes to H0 that do not use the ladder: gravitational waves from merging neutron stars, and the time light takes on different paths round a gravitational lens. If they land on 73, something is missing from the model. If they land on 67, the error is in the ladder.",
   ),
+  einstein: tr(
+    "Et avvik der tyngden er aller sterkest eller avstandene aller minst. Event Horizon Telescope ser skyggene av svarte hull, og LISA skal fra rundt 2035 lytte etter svarte hull som smelter sammen. Og teorien er ennå ikke forent med kvantefysikken, så et sted må den slutte å gjelde.",
+    "A deviation where gravity is strongest or distances smallest. The Event Horizon Telescope sees the shadows of black holes, and LISA is to listen from around 2035 for black holes merging. And the theory is not yet united with quantum physics, so somewhere it must stop holding.",
+  ),
   "dark-matter": tr(
     "Finner et forsøk partikkelen, som LZ og XENONnT dypt under bakken, er saken avgjort. Galaksehopene er vanskelige for MOND. Hvis Euclid og Rubin finner at de minste galaksene ikke passer med mørk materie, blir det vanskelig for den.",
     "If an experiment finds the particle, like LZ and XENONnT deep underground, it is settled. Galaxy clusters are hard for MOND. If Euclid and Rubin find that the smallest galaxies do not fit dark matter, that is hard for it.",

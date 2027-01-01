@@ -23,6 +23,7 @@ import {
   seededRandom,
 } from "./plot.ts";
 import { fermiCard } from "./fermi.ts";
+import { einsteinCard } from "./einstein.ts";
 import { adjusted, tensionAct, tensionControls } from "./tension.ts";
 import { shortcutAct, shortcutControls } from "./shortcut.ts";
 import type { Group } from "./views.ts";
@@ -573,6 +574,7 @@ const dimensionsCard: TheoryCard = {
 export const CARDS: readonly TheoryCard[] = [
   fateCard,
   hubbleCard,
+  einsteinCard,
   darkMatterCard,
   multiverseCard(),
   manyWorldsCard,

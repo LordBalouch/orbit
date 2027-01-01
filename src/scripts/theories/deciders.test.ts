@@ -5,6 +5,7 @@ test("every card says what could settle it", () => {
   const ids = [
     "fate",
     "hubble",
+    "einstein",
     "dark-matter",
     "multiverse",
     "many-worlds",
