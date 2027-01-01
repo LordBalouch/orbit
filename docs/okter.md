@@ -9,7 +9,21 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 
 ## Hvor vi slapp
 
-- **Nyest (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene, alle ferdige (#321–#333).** Brukeren:
+- **Nyest (2027-01-01 kveld, MacBook, `~/kode/orbit`): idéer for Teorier, under arbeid.** Brukeren:
+  «ide for nivå Theories», så «gjør det» til Claudes rekkefølge 0–13:
+  - 0 axe-sjekk (0 brudd, ingen endring), 1 faner, 2 «Hva kan avgjøre det?», 3 Einstein på prøve,
+    4 DESI 2025 på skjebnekortet, 5 Urstoffene (BBN), 6 Inflasjonen, 7 Dobbeltspalten,
+    8 Hawking-stråling, 9 Kulehopen, 10 Finjustering, 11 Tidslinjen, 12 Sorteringsspill,
+    13 Lenker videre. Simuleringshypotesen er holdt ute (ingenting å regne på).
+  - **Ferdig så langt:** #334 faner (Universet, Tyngde og materie, Tolkninger, Liv; `views.ts`,
+    `#view=`), #335 `deciders.ts`, #336 `einstein.ts`, #337 `desi.ts` (cosmicFate tar nå `wa`),
+    #338 `bbn.ts`, #339 `inflation.ts`, #340 `slit.ts` (simulert, merket), #341 `bullet.ts` +
+    `public/img/theories/bullet-cluster.jpg` (NASA, PD).
+  - **Igjen:** 8 Hawking, 10 Finjustering, 11 Tidslinjen og 12 spillet (ny femte fane «Oversikt»,
+    `support` blir valgfritt på kort), 13 lenker. Patchene ligger i scratchpad; lages på nytt hvis
+    økten faller ut.
+
+- **Forrige (2027-01-01, MacBook, `~/kode/orbit`): runde 2 med ideer for Avstandene, alle ferdige (#321–#333).** Brukeren:
   «flere ideer til nivå distances?», og så «gjør det» til Claudes rekkefølge. Rekkefølgen:
   - Først axe-sjekk (WCAG 2.1) av fanene og øvelsene fra runde 1.
   - 5 Stamtavlen til en avstand (velg et objekt, se trinnene det hviler på og usikkerheten).
