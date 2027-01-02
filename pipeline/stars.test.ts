@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 
-import type {
-  ConstellationFile,
-  MessageFile,
-  StarMeta,
-  StarName,
+import {
+  type ConstellationFile,
+  type MessageFile,
+  type StarMeta,
+  type StarName,
+  unpackPositions,
 } from "../src/scripts/stars/data.ts";
 import { round } from "./shared/files.ts";
 import { equatorialUnit, toGalactic } from "./shared/sky.ts";
@@ -115,7 +116,7 @@ describe.runIf(existsSync(`${OUT}stars.bin`))("the built files", () => {
   const names = new Map(read<StarName[]>("names.json").map(([i, name]) => [name, i]));
   const bin = readFileSync(`${OUT}stars.bin`);
   const buffer = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
-  const positions = new Float32Array(buffer, meta.layout.position.offset, meta.n * 3);
+  const positions = unpackPositions(meta, buffer);
   const magnitudes = new Int16Array(buffer, meta.layout.magnitude.offset, meta.n);
   const position = (i: number) => [...positions.subarray(i * 3, i * 3 + 3)];
 

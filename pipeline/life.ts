@@ -9,7 +9,12 @@
 Run again after the stars are rebuilt. */
 
 import { readFileSync } from "node:fs";
-import type { Exoplanets, StarMeta, StarName } from "../src/scripts/stars/data.ts";
+import {
+  type Exoplanets,
+  type StarMeta,
+  type StarName,
+  unpackPositions,
+} from "../src/scripts/stars/data.ts";
 import { ensureDir, round, writeJson } from "./shared/files.ts";
 import { DATA_DIR } from "./shared/paths.ts";
 
@@ -42,7 +47,8 @@ function build(): void {
   const names = JSON.parse(readFileSync(`${dir}names.json`, "utf8")) as StarName[];
   const bin = readFileSync(`${dir}stars.bin`);
   const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
-  const { position, flags } = meta.layout;
+  const { flags } = meta.layout;
+  const p = unpackPositions(meta, bin.buffer as ArrayBuffer, bin.byteOffset);
   const nameOf = new Map(names.map(([k, name]) => [k, name]));
 
   const stars: [lightYears: number, longitude: number, latitude: number, host: number][] = [];
@@ -52,10 +58,7 @@ function build(): void {
     const f = view.getUint8(flags.offset + k);
     if (f & meta.flags.outside) continue;
     inSample++;
-    const at = position.offset + k * 12;
-    const x = view.getFloat32(at, true);
-    const y = view.getFloat32(at + 4, true);
-    const z = view.getFloat32(at + 8, true);
+    const [x, y, z] = [p[k * 3], p[k * 3 + 1], p[k * 3 + 2]];
     const [lon, lat] = eclipticOf(x, y, z);
     if (Math.abs(lat) > 1.2) continue;
     const ly = Math.hypot(x, y, z) * LIGHT_YEARS_PER_PARSEC;

@@ -30,9 +30,17 @@ export interface StarMeta {
   starsFetched: string;
   /** Stars in stars.bin. */
   n: number;
-  /** Columns in stars.bin: positions (3 per star, parsecs), velocities (3 per star, km/s × 50),
+  /** Columns in stars.bin: positions (3 per star, parsecs × a scale in POSITION_SCALES), which
+      scale, velocities (3 per star, km/s × 50),
       absolute G magnitude (× 1000), BP-RP colour (× 1000) and flags. */
-  layout: { position: Block; velocity: Block; magnitude: Block; colour: Block; flags: Block };
+  layout: {
+    position: Block;
+    scale: Block;
+    velocity: Block;
+    magnitude: Block;
+    colour: Block;
+    flags: Block;
+  };
   /** The year the positions are for. */
   epoch: number;
   /** Stars within 100 parsecs (the sample), and how many of them come from Hipparcos. */
@@ -134,4 +142,20 @@ interface Message {
 export interface MessageFile {
   source: string;
   messages: Message[];
+}
+
+/** Positions are stored as int16, in parsecs times one of these scales: the finest the star's
+    coordinates fit in (the scale column says which). Steps of 0.0003 parsecs within 10 parsecs,
+    0.003 within 100 and 0.1 out to 3 276: finer than the error the stored velocities already
+    give a star's path over a million years, and half the size of float32. */
+export const POSITION_SCALES = [3000, 300, 10] as const;
+
+/** The positions in stars.bin as parsecs, 3 per star. */
+export function unpackPositions(meta: StarMeta, buffer: ArrayBuffer, byteOffset = 0): Float32Array {
+  const { n, layout } = meta;
+  const stored = new Int16Array(buffer, byteOffset + layout.position.offset, n * 3);
+  const scale = new Uint8Array(buffer, byteOffset + layout.scale.offset, n);
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) out[i] = stored[i] / POSITION_SCALES[scale[(i / 3) | 0]];
+  return out;
 }
