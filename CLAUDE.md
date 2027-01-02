@@ -36,8 +36,10 @@ Push som bare endrer `docs/okter.md` eller `CLAUDE.md`, starter ikke jobben «Fe
   med GitHub Pages fra `main`. Se `README.md` for alt om innhold, data og kilder.
 - Siden er på norsk og engelsk (språkknapp). README, commit-meldinger og svar til brukeren
   skrives på norsk.
-- `make setup`, `make serve` (port 8770), `make data`. Tester: `pytest`. Lint: `ruff check .` og
-  `ruff format --check .`.
+- Node 24, Astro, TypeScript (strict, `erasableSyntaxOnly`). `make setup` (npm ci), `make serve`
+  (port 8770), `make data`. Typer: `npm run typecheck`. Tester: `npm test` (vitest). Lint:
+  `npm run lint` (oxlint, advarsler stopper CI) og `npm run format:check` (oxfmt). Død kode:
+  `npx fallow dead-code`. CI kjører alle disse pluss `npm run build`.
 - three.js er låst til 0.183.2 (brukerens Chrome 90).
 - Ny funksjonalitet på egen gren, i små biter som pushes med én gang. Fra 2026-12-16 publiserer
   Claude hvert ferdige steg selv (PR, grønn CI, merge).
