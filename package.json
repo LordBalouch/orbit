@@ -12,7 +12,7 @@
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "fallow": "fallow"
