@@ -59,12 +59,15 @@ export interface EpicFile {
 export function trimEvents(events: readonly EonetEvent[]): EonetEvent[] {
   return events
     .filter((e) => EVENT_CATEGORIES.includes(e.categories[0]?.id))
-    .map((e) => ({
-      id: e.id,
-      title: e.title,
-      categories: [{ id: e.categories[0].id }],
-      ...(e.sources?.[0]?.url ? { sources: [{ url: e.sources[0].url }] } : {}),
-      geometry: e.geometry
+    .map((e) => {
+      const out: EonetEvent = {
+        id: e.id,
+        title: e.title,
+        categories: [{ id: e.categories[0].id }],
+        geometry: [],
+      };
+      if (e.sources?.[0]?.url) out.sources = [{ url: e.sources[0].url }];
+      out.geometry = e.geometry
         .filter((g) => g.type === "Point")
         .map((g) => ({
           type: g.type,
@@ -72,8 +75,9 @@ export function trimEvents(events: readonly EonetEvent[]): EonetEvent[] {
           coordinates: g.coordinates.map((x) => Math.round(x * 1000) / 1000),
           magnitudeValue: g.magnitudeValue ?? null,
           magnitudeUnit: g.magnitudeUnit ?? null,
-        })),
-    }))
+        }));
+      return out;
+    })
     .filter((e) => e.geometry.length > 0);
 }
 
