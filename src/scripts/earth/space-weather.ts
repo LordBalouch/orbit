@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { tr, LOCALE } from "../shared/language.ts";
 import { base, axis, MONO } from "../shared/chart-style.ts";
-import type { EChartsType } from "echarts";
+import type { EChartsType } from "../shared/echarts";
 
 const SWPC = "https://services.swpc.noaa.gov";
 const REFRESH_MS = 10 * 60e3;

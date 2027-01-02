@@ -8,7 +8,7 @@
    the globe. Everything follows the clock on the page, so the time buttons run the weather
    forward too, between the model's three-hour steps. */
 
-import * as echarts from "echarts";
+import * as echarts from "../shared/echarts";
 import * as THREE from "three";
 import { tr, LOCALE } from "../shared/language.ts";
 import { base, axis, nf, MONO } from "../shared/chart-style.ts";

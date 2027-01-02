@@ -1,6 +1,6 @@
 /* The weather, the sea and space weather. */
 
-import * as echarts from "echarts";
+import * as echarts from "../../shared/echarts";
 import { lonLat } from "../scene.ts";
 import { SpaceWeather, kpText, kpColor, sunHeight } from "../space-weather.ts";
 import { SunNow } from "../sun.ts";

@@ -1,7 +1,7 @@
 /* ORBIT, black holes: the charts. Three for the stars round Sagittarius A*, four for the
    mergers. Clicking a point or a bar locks that star or merger in the scene. */
 
-import * as echarts from "echarts";
+import * as echarts from "../shared/echarts";
 import { axis, base, MONO, nf, TEXT } from "../shared/chart-style.ts";
 import { EN, LOCALE, tr } from "../shared/language.ts";
 import type { MergerColumns, SStar } from "./data.ts";

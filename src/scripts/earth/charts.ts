@@ -2,7 +2,7 @@
    own (cross-filtering), so a chart never hides the choices you can still make in it. Selecting
    in a chart sets a filter; the globe and the other charts follow. */
 
-import * as echarts from "echarts";
+import * as echarts from "../shared/echarts";
 import { tr } from "../shared/language.ts";
 import { EVENT_WORDS, type EventKey } from "./words.ts";
 import { axis, base, MONO, nf, TEXT } from "../shared/chart-style.ts";

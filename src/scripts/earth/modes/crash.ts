@@ -1,6 +1,6 @@
 /* «Hva om?»: a collision in orbit, and the debris it leaves (the model is in what-if.ts). */
 
-import * as echarts from "echarts";
+import * as echarts from "../../shared/echarts";
 import * as THREE from "three";
 import { Collision, HEIGHTS, PARENTS, tOf, xOf, duration } from "../what-if.ts";
 import { tr, EN, WIKI } from "../../shared/language.ts";
