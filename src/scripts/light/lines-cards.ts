@@ -2,7 +2,7 @@
    find the atoms in six real light sources, and the Doppler wobble that found the first planet
    around another sun. */
 
-import type { Card } from "../shared/card-page.ts";
+import { type Card, pressOne, setOutput as output } from "../shared/card-page.ts";
 import { tr } from "../shared/language.ts";
 import { drawLabel } from "../theories/plot.ts";
 import { big, sig3 } from "./format.ts";
@@ -11,16 +11,6 @@ import { EARTH_KG, JUPITER_KG, lineShift, SUN_KG, spectralColour, wobbleSpeed } 
 
 const FROM_NM = 380;
 const TO_NM = 720;
-
-function output(article: HTMLElement, html: string): void {
-  const out = article.querySelector<HTMLElement>("[data-out]");
-  if (out) out.innerHTML = html;
-}
-
-function pressOne(article: HTMLElement, attribute: string, value: string): void {
-  for (const b of article.querySelectorAll<HTMLButtonElement>(`[${attribute}]`))
-    b.setAttribute("aria-pressed", String(b.getAttribute(attribute) === value));
-}
 
 /** A strip of spectrum: bright lines on black, or dark lines on a rainbow. */
 function strip(

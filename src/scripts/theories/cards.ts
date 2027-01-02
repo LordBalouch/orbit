@@ -36,35 +36,16 @@ import { DESI_FATE, desiAct, desiControls, desiShown, sizeAt } from "./desi.ts";
 import { adjusted, tensionAct, tensionControls } from "./tension.ts";
 import { shortcutAct, shortcutControls } from "./shortcut.ts";
 import type { Group } from "./views.ts";
+import type { Card } from "../shared/card-page.ts";
 
-type PictureKind = "measured" | "computed" | "illustration";
 type Support = "solid" | "open" | "interpretation" | "speculative";
 
-export interface TheoryCard {
-  id: string;
+export interface TheoryCard extends Card {
   /** The tab the card is on. */
   group: Group;
-  kind: PictureKind;
   /** How solid the idea is; left out on cards that are not one idea. */
   support?: Support;
-  title: string;
-  status: string;
-  text: string;
-  note: string;
-  /** Draw the picture at time t (seconds), dt seconds after the last frame. */
-  draw(ctx: CanvasRenderingContext2D, width: number, height: number, t: number, dt: number): void;
-  /** Start again after the picture changed size. */
-  reset?(): void;
-  /** Sliders and buttons under the text, and what they do. */
-  controls?(): string;
-  act?(el: HTMLElement, article: HTMLElement): void;
 }
-
-export const KIND_LABELS: Readonly<Record<PictureKind, string>> = {
-  measured: tr("Målt", "Measured"),
-  computed: tr("Utregnet", "Worked out"),
-  illustration: tr("Illustrasjon", "Illustration"),
-};
 
 export const SUPPORT_LABELS: Readonly<Record<Support, string>> = {
   solid: tr("Godt underbygd", "Well supported"),
