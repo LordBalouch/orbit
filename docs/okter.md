@@ -1,6 +1,6 @@
 # Øktnotat for ORBIT
 
-Sist oppdatert: 2027-01-01 natt (tre nye temaer #347–#350: Lyset, Tiden, Liv i rommet; økten kjørte på brukerens MacBook i ~/kode/orbit). Før det: 2026-12-30 kveld (kalenderen #307: ekte bilder bak månedene; før det samme dag #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#289; økten kjørte på brukerens MacBook i ~/kode/orbit)
+Sist oppdatert: 2027-01-02 (gjennomgang og optimalisering #352–#357; økten kjørte på brukerens MacBook i ~/kode/orbit). Før det: 2027-01-01 natt (tre nye temaer #347–#350: Lyset, Tiden, Liv i rommet). Før det: 2026-12-30 kveld (kalenderen #307: ekte bilder bak månedene; før det samme dag #296–#306: plakat, gulv, nyttårsaften, bilder, nedlasting, liste, skalaer, utfolding, gå selv, neste år, quiz; før det 2026-12-28: størrelser #277–#289; økten kjørte på brukerens MacBook i ~/kode/orbit)
 
 Denne filen er hukommelsen til prosjektet. Claude sin egen hukommelse og samtaleloggen ligger
 bare på maskinen der økten kjørte, så alt en ny økt trenger for å fortsette, skal stå her.
@@ -8,6 +8,35 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
 `CLAUDE.md`).
 
 ## Hvor vi slapp
+
+- **Nyest (2027-01-02, MacBook, `~/kode/orbit`): gjennomgang, «hva kan vi gjøre mer optimalt og
+  bedre» (#352–#357).** Claude målte alle sidene (4G-struping), bygget, data, kode og CI, foreslo ti
+  punkter, og brukeren sa «gjør det». Gjort:
+  - **#352 ECharts:** `src/scripts/shared/echarts.ts` laster bare linje/stolpe/punkt og komponentene
+    som brukes (grid, tooltip, legend, markLine, brush, toolbox, axisPointer). Importer alltid
+    derfra, aldri `"echarts"` direkte. 336 → 195 kB gzip på sju sider.
+  - **CLAUDE.md** hadde pytest/ruff (feil); rettet til npm/vitest/oxlint/oxfmt/fallow (ed10153).
+  - **#353 CI:** `npm run lint` = `oxlint --deny-warnings` (0 advarsler nå; `no-unassigned-import`
+    er av), og `npx fallow dead-code` er eget steg. Sjekkrekka trenger ikke lenger å telle 16
+    advarsler.
+  - **#354:** kalenderens år bruker små bilder (640 px, `public/img/calendar/small/`,
+    `make calendar-small`): 3,1 → 0,7 MB ved åpning. Skriftene forhåndslastes i `Layout.astro`.
+  - **#355 mobil:** under 720 px en «Meny»-knapp (`LevelNav.astro`, `shared/nav-menu.ts`) som
+    åpner nivåer og temaer i to kolonner; Esc/klikk utenfor lukker. Temasidene hadde ingen meny på
+    mobil før, 3D-toppen rullet sidelengs.
+  - **#356 stjernekartet:** posisjonene i `stars.bin` er int16 med tre skalaer
+    (`POSITION_SCALES` = 3000/300/10 per parsec, kolonnen `scale` sier hvilken) og leses med
+    `unpackPositions` (`src/scripts/stars/data.ts`). gzip 5,3 → 4,0 MB. Bygget på nytt fra rådata
+    (`make stars-build`); transittsonen ble 1 372 (én stjerne på kanten).
+  - **#357:** Teorier bruker nå `shared/card-page.ts` (`mountCards(box, tabs, cards, { head, more,
+    aliases })`); private kopier av `output`/`pressOne` i Lyset og Tiden fjernet. −180 linjer.
+  - **Ikke gjort, med vilje:** dele opp `app.css` (10 000 linjer). Sidespesifikk CSS er bare
+    ~20 kB av 136 kB (~5 kB gzip per side); ikke verdt risikoen.
+  - **Mulig neste:** bildene i `public/img` (56 MB JPG) kan bli WebP (Chrome 90 kan det);
+    `small-bodies.json` (1,6 MB gzip) og `objects.json` (1,2 MB gzip) er de neste store filene.
+    På temasidene brytes EN·NO-knappen til egen linje på PC fordi menyen er lang.
+  - Sjekkrekka nå: `npx tsc --noEmit -p . && npx oxfmt --check && npm run -s lint && npx fallow
+    dead-code && npx vitest run && npx astro build` (974 tester).
 
 - **Nyest (2027-01-01 natt, MacBook, `~/kode/orbit`): tre nye temaer, alle ferdige (#347–#350).**
   Brukeren: «andre ideer om flere nivåer?», så «kanskje flere med flere ideer. deretter bare gjør
@@ -18,7 +47,7 @@ Les hele filen før du gjør noe. Oppdater den underveis og på slutten av hver 
   Teorier). Utforskningen venter (brukeren tidligere: «Vent med fly og skip»). Laget tre sider med
   kort i faner, som på Teorier:
   - **Felles kortside:** `src/scripts/shared/card-page.ts` (`mountCards`, `seeAlsoLine`,
-    `setOutput`, `pressOne`). Teorier bruker fortsatt sin egen `main.ts`; kan flyttes over senere.
+    `setOutput`, `pressOne`). Teorier ble flyttet over i #357.
   - **#347 Lyset** (`light.html`, `src/scripts/light/`): spekteret og lufta (forenklet, merket),
     fargen er temperaturen (Planck + CIE 1931-fit), sola i seks bølgelengder (SDO live), fotonene
     som treffer øyet, strekkodene (NIST), spillet «Hvilke stoffer er det?» (6 kilder, bl.a.
