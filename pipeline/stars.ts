@@ -23,7 +23,13 @@ refreshed by the daily job. */
 
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 
-import type { Block, Exoplanets, StarMeta, StarName } from "../src/scripts/stars/data.ts";
+import {
+  type Block,
+  type Exoplanets,
+  POSITION_SCALES,
+  type StarMeta,
+  type StarName,
+} from "../src/scripts/stars/data.ts";
 import { type CsvRow, csvRows } from "./shared/csv.ts";
 import { ensureDir, round, sizesIn, writeJson } from "./shared/files.ts";
 import { getBytes, getText } from "./shared/http.ts";
@@ -231,6 +237,14 @@ const roundEven = (x: number) => {
 const roundOrNull = (x: number | null, decimals: number) =>
   x === null ? null : round(x, decimals);
 const clamp16 = (x: number) => Math.max(-32767, Math.min(32767, roundEven(x)));
+
+/** Which of POSITION_SCALES a star's position is stored with: the finest it fits in. */
+function scaleOf(position: readonly number[]): number {
+  const far = Math.max(...position.map(Math.abs));
+  const k = POSITION_SCALES.findIndex((scale) => Math.round(far * scale) <= 32767);
+  if (k < 0) throw new Error(`A position ${far} parsecs out does not fit in int16.`);
+  return k;
+}
 
 export interface IauName {
   name: string;
@@ -558,10 +572,17 @@ export function build(raw = RAW, out = OUT): StarMeta {
   }
   named.sort((a, b) => a[0] - b[0]);
 
-  // Stars: one binary file of columns (positions as float32, the rest packed).
+  // Stars: one binary file of columns, all packed as integers.
   const n = stars.length;
   const columns: [keyof StarMeta["layout"], Block["type"], number[]][] = [
-    ["position", "f", stars.flatMap((s) => s.position)],
+    [
+      "position",
+      "h",
+      stars.flatMap((s) =>
+        s.position.map((c) => Math.round(c * POSITION_SCALES[scaleOf(s.position)])),
+      ),
+    ],
+    ["scale", "B", stars.map((s) => scaleOf(s.position))],
     ["velocity", "h", stars.flatMap((s) => s.velocity.map((c) => clamp16(c * 50)))],
     ["magnitude", "h", stars.map((s) => roundEven(s.magnitude * 1000))],
     ["colour", "h", stars.map((s) => clamp16(s.colour * 1000))],

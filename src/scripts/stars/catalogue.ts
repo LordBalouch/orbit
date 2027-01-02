@@ -1,6 +1,6 @@
 /* ORBIT level 3: the stars and planets as the page uses them, unpacked from the files. */
 
-import type { Exoplanets, StarMeta } from "./data.ts";
+import { type Exoplanets, type StarMeta, unpackPositions } from "./data.ts";
 import { KMS_PC_YR } from "./scene.ts";
 
 export const LY_PER_PC = 3.261563777;
@@ -36,7 +36,7 @@ export function unpackStars(meta: StarMeta, buffer: ArrayBuffer): StarColumns {
   const colour16 = new Int16Array(buffer, layout.colour.offset, n);
   const S: StarColumns = {
     n,
-    position: new Float32Array(buffer, layout.position.offset, n * 3),
+    position: unpackPositions(meta, buffer),
     velocity: Float32Array.from(velocity16, (v) => v / 50),
     magnitude: Float32Array.from(magnitude16, (m) => m / 1000),
     colour: Float32Array.from(colour16, (c) => c / 1000),

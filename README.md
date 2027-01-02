@@ -1983,7 +1983,7 @@ hvor vi leter, hvordan det kunne sees og hvem som kan se oss. To faner: **I sols
 - **Å lese lufta på en planet vi ikke ser:** gassene tar lys ved sine egne bølgelengder. Jorda,
   Mars, K2-18 b og en tørr planet med oksygen (en falsk positiv), og knapper for hver gass. Oksygen
   og metan sammen er den sterkeste biosignaturen. Tegnet, ikke målt.
-- **Hvem kan se oss?** De 1 371 stjernene i stjernekartet som ligger innenfor 0,264° av ekliptikken,
+- **Hvem kan se oss?** De 1 372 stjernene i stjernekartet som ligger innenfor 0,264° av ekliptikken,
   der jorda kan sees passere foran sola (Kaltenegger og Pepper 2020; Kaltenegger og Faherty 2021
   fant 1 402), hvor mange av dem radiosendingene våre har nådd, og de 26 kjente planetsystemene i
   sonen. Regnes av `pipeline/life.ts` (`make life`) fra stjernekartet til
@@ -2156,6 +2156,10 @@ Nivå 3:
 - 186 498 røde dverger (M og kaldere), 27 263 K, 13 604 G, 9 345 F, 1 445 A og 121 B,
   1 205 kjemper og 22 520 hvite dverger. Typene er anslått fra farge og lysstyrke.
 - 6 477 eksoplaneter i 4 868 systemer, 1 108 av dem rundt en stjerne i stjernekartet.
+- Posisjonene i `stars.bin` er lagret som 16-biters heltall med tre skalaer (`POSITION_SCALES` i
+  `src/scripts/stars/data.ts`): trinn på 0,0003 parsec innenfor 10 parsec, 0,003 innenfor 100 og
+  0,1 lenger ut. Det er finere enn usikkerheten fra de lagrede farts-tallene, og fila er 4,0 MB
+  komprimert i stedet for 5,3.
 
 Svarte hull, hentet 16. desember 2026:
 
