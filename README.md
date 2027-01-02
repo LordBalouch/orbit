@@ -67,6 +67,8 @@ Fargene står i `--btn-bg`, `--btn-line` og `--btn-text`. Nivåene og fanene øv
 - **Navn:** knapper med bare symboler (▶▶, ❚❚, ‹, ×) får `title` som navn for skjermlesere
   (`shared/names.ts`), også etter bytte av språk.
 - **Ikke-klikkbare forklaringer** ser ikke ut som knapper.
+- **Mobil:** under 720 px samles nivåene og temaene bak en «Meny»-knapp (`aria-expanded`), som
+  lukkes med Esc eller et klikk utenfor.
 
 Sjekket med axe-core 4.14 (wcag2a/2aa/21a/21aa) på alle sider og visninger, med en egen
 kontrastberegning over mørk og lys bakgrunn og en tastaturtest.
