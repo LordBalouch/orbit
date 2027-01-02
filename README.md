@@ -1575,6 +1575,10 @@ så ut da (`month-pictures.ts`, `pictures.ts`, bildene i `public/img/calendar/`)
 - **bilder fra Wikimedia Commons:** stromatolitter, båndet jern, snøballjorda, Ediacara og Burgess
   Shale, Olduvai, Lascaux og Göbekli Tepe.
 
+Året på én side viser tolv bilder samtidig, så der brukes små kopier på 640 px
+(`public/img/calendar/small/`, lages med `make calendar-small`, macOS). Siden laster da 0,7 MB bilder
+i stedet for 3,1 MB. En måned for seg selv bruker det store bildet.
+
 Hvert bilde har en alder, og en måned får bildet nærmest midten av måneden. Finnes ingen, får den
 det nærmeste. Fem måneder er valgt for hånd: bakgrunnsstrålingen i universets januar, HL Tauri i
 september og jorda i desember, dinosaurene i jordas desember og hulemalerne i menneskenes desember.

@@ -9,9 +9,10 @@ const ROOT = new URL("../../../public/img/calendar/", import.meta.url);
 const at = (age: number) => ({ ...PICTURES[0], file: `${age}`, age });
 
 describe("the month pictures", () => {
-  it("are all there, with a credit, a licence and a source", () => {
+  it("are all there, large and small, with a credit, a licence and a source", () => {
     for (const p of PICTURES) {
       expect(existsSync(new URL(p.file, ROOT))).toBe(true);
+      expect(existsSync(new URL(`small/${p.file}`, ROOT))).toBe(true);
       expect(p.credit.length).toBeGreaterThan(2);
       expect(p.license).toMatch(/^(PD|CC BY(-SA)? \d\.\d)$/);
       expect(p.source).toMatch(/^https:\/\//);

@@ -57,9 +57,12 @@ export function pictureFor(scale: string, span: number, month: number, next = fa
 export const pictureOf = (month: number, next = false): Picture =>
   pictureFor(SCALE, SPAN, month, next);
 
-/** Where a picture is, as a full address (a CSS url() in a custom property needs one). */
-export const pictureUrl = (p: Picture): string =>
-  typeof document === "undefined" ? DIR + p.file : new URL(DIR + p.file, document.baseURI).href;
+/** Where a picture is, as a full address (a CSS url() in a custom property needs one). The small
+    copy (640 px, `make calendar-small`) is for the year, where twelve show at once. */
+export const pictureUrl = (p: Picture, small = false): string => {
+  const path = DIR + (small ? "small/" : "") + p.file;
+  return typeof document === "undefined" ? path : new URL(path, document.baseURI).href;
+};
 
 /** Who took or made a picture, and its title, for the reader. */
 export const creditText = (p: Picture): string => `${tr(p.no, p.en)} · ${p.credit}`;

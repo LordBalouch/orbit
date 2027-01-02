@@ -187,9 +187,9 @@ export function setupGrid(
       put on the root once. */
   const pictured = new Set<string>();
   function art(month: number, large: boolean): string {
-    const name = `--art-${month}`;
+    const name = `--art-${large ? "l" : "s"}-${month}`;
     if (!pictured.has(name)) {
-      root.style.setProperty(name, `url("${pictureUrl(pictureOf(month))}")`);
+      root.style.setProperty(name, `url("${pictureUrl(pictureOf(month), !large)}")`);
       pictured.add(name);
     }
     // A veil over the picture, so the writing on it can be read.
