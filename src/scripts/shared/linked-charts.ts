@@ -1,7 +1,7 @@
 /* ORBIT: linked charts, as on levels 4 to 6. Each chart counts what passes every filter except
    its own, and selecting in a chart filters the scene and the other charts. */
 
-import * as echarts from "echarts";
+import * as echarts from "./echarts";
 import { axis, base, MONO, nf, TEXT } from "./chart-style.ts";
 import { LOCALE, tr } from "./language.ts";
 

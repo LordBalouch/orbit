@@ -5,7 +5,7 @@
    The two orbits the objects were on are drawn as thin rings that turn the way J2 turns them. */
 
 import * as THREE from "three";
-import type * as echarts from "echarts";
+import type * as echarts from "../shared/echarts";
 import { tr, LOCALE } from "../shared/language.ts";
 import { base, axis, MONO } from "../shared/chart-style.ts";
 import { collide, positions, remaining, spread, rates, RE, type Fragments } from "./kessler.ts";
