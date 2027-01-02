@@ -1,7 +1,7 @@
 /* ORBIT, theme: time, the tab «The sky»: when the Sun is really highest where you are, why the
    stars rise four minutes earlier every night, and the pole star that changes over 25 772 years. */
 
-import type { Card } from "../shared/card-page.ts";
+import { type Card, pressOne, setOutput as output } from "../shared/card-page.ts";
 import { LOCALE, tr } from "../shared/language.ts";
 import { drawLabel } from "../theories/plot.ts";
 import {
@@ -18,16 +18,6 @@ import {
 
 const YEAR = new Date().getFullYear();
 const TODAY = Math.min(365, dayOfYear(new Date()));
-
-function output(article: HTMLElement, html: string): void {
-  const out = article.querySelector<HTMLElement>("[data-out]");
-  if (out) out.innerHTML = html;
-}
-
-function pressOne(article: HTMLElement, attribute: string, value: string): void {
-  for (const b of article.querySelectorAll<HTMLButtonElement>(`[${attribute}]`))
-    b.setAttribute("aria-pressed", String(b.getAttribute(attribute) === value));
-}
 
 /** A day of this year as «15. januar». */
 const dateText = (day: number): string =>

@@ -1,4 +1,4 @@
-/* ORBIT: a page of cards in tabs, as on Theories, for the themes Light, Time and Life in space.
+/* ORBIT: a page of cards in tabs, for the themes Theories, Light, Time and Life in space.
    Each card has a small picture on a canvas, drawn only while it is on screen (and once when the
    page or tab opens), a badge that says whether the picture is measured, worked out or only an
    illustration, and the text beside it. The address says which tab is open (#view=lines) or which
@@ -39,23 +39,26 @@ const KIND_LABELS: Readonly<Record<PictureKind, string>> = {
   illustration: tr("Illustrasjon", "Illustration"),
 };
 
-/** The tab to open, and the card to scroll to, from the part of the address after #. */
-function tabFromHash(
+/** The tab to open, and the card to scroll to, from the part of the address after #. Old names
+    of cards (aliases) still find them. */
+export function tabFromHash(
   hash: string,
   tabs: readonly Tab[],
   cards: readonly { id: string; group: string }[],
+  aliases: Readonly<Record<string, string>> = {},
 ): { tab: string; card?: string } {
   const text = decodeURIComponent(hash.replace(/^#/, ""));
   const view = new URLSearchParams(text).get("view");
   const tab = tabs.find((g) => g.key === view);
   if (tab) return { tab: tab.key };
-  const card = cards.find((c) => c.id === text);
+  const id = aliases[text] ?? text;
+  const card = cards.find((c) => c.id === id);
   if (card) return { tab: card.group, card: card.id };
   return { tab: tabs[0].key };
 }
 
 /** The address for a tab: the first tab needs none. */
-const hashForTab = (tabs: readonly Tab[], key: string): string =>
+export const hashForTab = (tabs: readonly Tab[], key: string): string =>
   key === tabs[0].key ? "" : `#view=${key}`;
 
 interface Picture {
@@ -67,16 +70,27 @@ interface Picture {
   drawn: boolean;
 }
 
-/** Put the tabs and cards in the box. `more(id)` adds text under a card's note (links on). */
+/** What a page adds to each card, by the card's id. */
+interface CardExtras {
+  /** Above the title (on Theories: how solid the idea is). */
+  head?: (id: string) => string;
+  /** Under the note (links on, and on Theories what could settle the idea). */
+  more?: (id: string) => string;
+  /** Old names of cards in the address, and the cards they are now. */
+  aliases?: Readonly<Record<string, string>>;
+}
+
+/** Put the tabs and cards in the box. */
 export function mountCards(
   box: HTMLElement,
   tabs: readonly Tab[],
   cards: readonly Card[],
-  more: (id: string) => string = () => "",
+  { head = () => "", more = () => "", aliases = {} }: CardExtras = {},
 ): void {
   const cardHtml = (card: Card): string => `<article class="th-card" id="${card.id}">
   <div class="th-pic"><canvas></canvas><span class="th-badge ${card.kind}">${KIND_LABELS[card.kind]}</span></div>
   <div class="th-body">
+    ${head(card.id)}
     <h2>${card.title}</h2>
     <p class="th-status">${card.status}</p>
     <p>${card.text}</p>
@@ -175,10 +189,11 @@ export function mountCards(
     });
 
   const follow = (): void => {
-    const wanted = tabFromHash(location.hash, tabs, cards);
+    const wanted = tabFromHash(location.hash, tabs, cards, aliases);
     show(wanted.tab);
     if (wanted.card) document.getElementById(wanted.card)?.scrollIntoView();
   };
+  // A link to a card on another tab (like the ones in the sorting game) opens that tab.
   addEventListener("hashchange", follow);
   follow();
 }

@@ -13,4 +13,4 @@ const TABS: readonly Tab[] = [
 
 addLanguageButton();
 const box = document.querySelector<HTMLElement>("#cards");
-if (box) mountCards(box, TABS, [...NEAR_CARDS, ...FAR_CARDS], lifeLinks);
+if (box) mountCards(box, TABS, [...NEAR_CARDS, ...FAR_CARDS], { more: lifeLinks });

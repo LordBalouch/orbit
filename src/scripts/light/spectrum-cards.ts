@@ -2,7 +2,7 @@
    through the air, the colour of a hot body, the Sun in six wavelengths right now, and how many
    photons from a star land in your eye. */
 
-import type { Card } from "../shared/card-page.ts";
+import { type Card, pressOne, setOutput as output } from "../shared/card-page.ts";
 import { tr } from "../shared/language.ts";
 import { drawLabel } from "../theories/plot.ts";
 import { airHeightKm, airSteps, BANDS, bandAt, sizeLike } from "./bands.ts";
@@ -19,18 +19,6 @@ import {
 const C = 299_792_458;
 const MIN_LOG = -14;
 const MAX_LOG = 2;
-
-/** Set the text of the output on a card. */
-function output(article: HTMLElement, html: string): void {
-  const out = article.querySelector<HTMLElement>("[data-out]");
-  if (out) out.innerHTML = html;
-}
-
-/** Buttons that act as a set of choices, one pressed. */
-function pressOne(article: HTMLElement, attribute: string, value: string): void {
-  for (const b of article.querySelectorAll<HTMLButtonElement>(`[${attribute}]`))
-    b.setAttribute("aria-pressed", String(b.getAttribute(attribute) === value));
-}
 
 function rainbow(ctx: CanvasRenderingContext2D, x0: number, x1: number, y: number, h: number) {
   for (let x = x0; x < x1; x += 1) {

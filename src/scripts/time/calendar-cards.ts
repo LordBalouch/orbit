@@ -2,7 +2,7 @@
    day getting longer, the leap seconds, how clocks got better, and the clock on a mountain that
    runs faster. */
 
-import type { Card } from "../shared/card-page.ts";
+import { type Card, pressOne, setOutput as output } from "../shared/card-page.ts";
 import { LOCALE, cite, tr } from "../shared/language.ts";
 import { drawLabel } from "../theories/plot.ts";
 import {
@@ -17,16 +17,6 @@ import {
 const YEAR = new Date().getFullYear();
 const one = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const three = new Intl.NumberFormat(LOCALE, { maximumSignificantDigits: 3 });
-
-function output(article: HTMLElement, html: string): void {
-  const out = article.querySelector<HTMLElement>("[data-out]");
-  if (out) out.innerHTML = html;
-}
-
-function pressOne(article: HTMLElement, attribute: string, value: string): void {
-  for (const b of article.querySelectorAll<HTMLButtonElement>(`[${attribute}]`))
-    b.setAttribute("aria-pressed", String(b.getAttribute(attribute) === value));
-}
 
 const yearText = (year: number): string =>
   year < 0 ? tr(`${-year} f.Kr.`, `${-year} BC`) : tr(`år ${year}`, `AD ${year}`);
