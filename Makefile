@@ -1,4 +1,4 @@
-.PHONY: life setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars space-weather comets stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
+.PHONY: life calendar-small setup fetch build data places plates magnetic seasons geoid climate eclipses solar-system solar-system-fetch solar-system-build near jwst mars space-weather comets stars stars-fetch stars-build galaxies galaxies-fetch galaxies-build black-holes black-holes-fetch black-holes-build cosmos cosmos-fetch cosmos-build yesterday weather sea encounters earth-now serve test lint fmt typecheck
 
 setup:
 	npm ci
@@ -151,3 +151,9 @@ typecheck:
 
 fmt:
 	npm run format
+
+# Small copies (640 px) of the calendar's month pictures, for the year on one page, where twelve
+# show at once. The large ones are for a month on its own. Scales with sips, so it runs on macOS.
+calendar-small:
+	mkdir -p public/img/calendar/small
+	for f in public/img/calendar/*.jpg; do sips -Z 640 -s formatOptions 60 "$$f" --out public/img/calendar/small/ >/dev/null; done
